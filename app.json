@@ -35,7 +35,11 @@
         "projectId": "866dad53-6326-44c6-9670-a8d44d5cff0d"
       }
     },
-    "plugins": ["expo-font", "expo-asset"],
+    "plugins": [
+      "expo-font",
+      "expo-asset",
+      "expo-localization"
+    ],
     "updates": {
       "url": "https://u.expo.dev/8c9a82d1-6375-4a2d-8306-c88f65fa09ca"
     }
