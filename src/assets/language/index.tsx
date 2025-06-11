@@ -1,20 +1,13 @@
 import i18next, { InitOptions } from 'i18next'
 import { initReactI18next } from 'react-i18next'
-import * as Localization from 'expo-localization'
 
-import en from './en.json'
-import hi from './hi.json'
-import ar from './ar.json'
-import fr from './fr.json'
+import es from './es.json'
 
 const i18nOptions: InitOptions = {
-  compatibilityJSON: 'v3',
-  lng: 'en',
+  compatibilityJSON: 'v4',
+  lng: 'es',
   resources: {
-    en: en,
-    hi: hi,
-    ar: ar,
-    fr: fr,
+    es: es,
   },
 }
 
