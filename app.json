@@ -1,0 +1,42 @@
+{
+  "expo": {
+    "name": "midoExpo",
+    "slug": "midoExpo",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/Logo.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/Logo.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "runtimeVersion": {
+        "policy": "appVersion"
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/AppLogo.png",
+        "backgroundColor": "#ffffff"
+      },
+      "package": "com.midoExpo",
+      "runtimeVersion": "1.0.0"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "866dad53-6326-44c6-9670-a8d44d5cff0d"
+      }
+    },
+    "plugins": ["expo-font", "expo-asset"],
+    "updates": {
+      "url": "https://u.expo.dev/8c9a82d1-6375-4a2d-8306-c88f65fa09ca"
+    }
+  }
+}
