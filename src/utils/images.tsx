@@ -68,7 +68,6 @@ export default Images = {
   darkApplyCode: require('../assets/images/offer/darkApplyCode.png'),
   colorProduct: require('../assets/images/profile/color.png'),
   colorProductTwo: require('../assets/images/profile/darkColor.png'),
-  onboarding: require('../assets/images/onboarding/onboarding.png'),
   onboardingOne: require('../assets/images/onboarding/onboardingImageOne.png'),
   onboardingTwo: require('../assets/images/onboarding/onboardingTwo.png'),
   ProductImage: require('../assets/images/onboarding/ProductImage.png'),

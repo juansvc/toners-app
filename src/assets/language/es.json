@@ -264,7 +264,6 @@
       "page": "Páginas"
     },
     "pages": {
-      "onBoarding": "Inicio",
       "onboardingTwo": "Inicio 2",
       "signIn": "Iniciar sesión",
       "signUp": "Registrarse",
@@ -305,7 +304,6 @@
       "productDetailThree": "Detalle del producto 3",
       "myBeg": "Mi carrito",
       "profileScreen": "Pantalla de perfil",
-      "splash": "Pantalla de inicio",
       "profile": "Perfil",
       "otherPage": "Otras páginas",
       "category": "Categoría",

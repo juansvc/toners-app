@@ -124,11 +124,9 @@ export function OnboardingTwo({ navigation }: OnboardingTwoProps) {
       style={[commonStyles.commonContainer, { backgroundColor: bgFullStyle }]}
     >
       <View style={[external.fd_row, external.ai_center, external.js_center]}>
-        <TouchableOpacity onPress={() => navigation.navigate('SignIn')}>
-          <Text style={[commonStyles.subtitleText, { bottom: '12%' }]}>
-            {skip}
-          </Text>
-        </TouchableOpacity>
+        <View style={[external.fg_8]}>
+          <Image style={styles.smallLogo} source={imageBgSmall} />
+        </View>
       </View>
       <View style={styles.VerticalLineView}>
         <VerticalLine dynamicHeight={'145%'} />
@@ -145,10 +143,10 @@ export function OnboardingTwo({ navigation }: OnboardingTwoProps) {
               },
             ]}
           >
-            <Text style={{ color: isDark ? 'white' : 'black' }}>Discover </Text>
-            <Text style={{ color: 'blue' }}>new </Text>
-            <Text style={{ color: isDark ? 'white' : 'black' }}>upcoming </Text>
-            <Text style={{ color: isDark ? 'white' : 'black' }}>things</Text>
+            <Text style={{ color: isDark ? 'white' : 'black' }}>Descubre </Text>
+            <Text style={{ color: 'blue' }}>nuevos </Text>
+            <Text style={{ color: isDark ? 'white' : 'black' }}>productos </Text>
+            <Text style={{ color: isDark ? 'white' : 'black' }}>y servicios</Text>
           </Text>
         </View>
       </View>
@@ -158,19 +156,10 @@ export function OnboardingTwo({ navigation }: OnboardingTwoProps) {
       <View style={styles.navigationBtnView}>
         <View style={{ bottom: windowHeight(3.5) }}>
           <NavigationButton
-            title={i_Have_An_Account}
+            title="Ir a la tienda"
             backgroundColor={appColors.primary}
-            onPress={() => navigation.navigate('SignIn')}
+            onPress={() => navigation.navigate('DrawerScreen')}
             color={appColors.screenBg}
-          />
-        </View>
-        <View style={[external.mv_10]}>
-          <NavigationButton
-            title={create_An_Account}
-            color={textColorStyle}
-            borderColor={'#EDF0FF'}
-            borderWidth={windowHeight(1.5)}
-            onPress={() => navigation.navigate('SignUp')}
           />
         </View>
       </View>

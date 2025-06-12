@@ -40,7 +40,6 @@ import {
   MyWhishList,
   NotificationContainer,
   NotificationScreen,
-  Onboarding,
   OnboardingTwo,
   OrderHistory,
   OrderStatus,
@@ -55,7 +54,6 @@ import {
   Settings,
   SignIn,
   SignUp,
-  Splash,
   VoucherScreen,
   WhishlitContainer,
 } from '@src/screens'
@@ -167,8 +165,6 @@ export default function App(): JSX.Element | null {
 
           <NavigationContainer>
             <RootStack.Navigator screenOptions={{ headerShown: false }}>
-              <RootStack.Screen name="Splash" component={Splash} />
-              <RootStack.Screen name="Onboarding" component={Onboarding} />
               <RootStack.Screen
                 name="OnboardingTwo"
                 component={OnboardingTwo}

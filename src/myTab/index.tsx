@@ -23,7 +23,6 @@ import {
   HomeScreen,
   LoaderScreen,
   MyBeg,
-  Onboarding,
   OnboardingTwo,
   OtpVerification,
   PageListScreen,
@@ -31,7 +30,6 @@ import {
   ResetPassword,
   SignIn,
   SignUp,
-  Splash,
 } from '@src/screens'
 import { createStackNavigator } from '@react-navigation/stack'
 import { NavigationContainer } from '@react-navigation/native'
@@ -43,8 +41,6 @@ const AuthStack = createNativeStackNavigator()
 export function AuthStackScreen() {
   return (
     <AuthStack.Navigator screenOptions={{ headerShown: false }}>
-      <AuthStack.Screen name="Splash" component={Splash} />
-      <AuthStack.Screen name="Onboarding" component={Onboarding} />
       <AuthStack.Screen name="OnboardingTwo" component={OnboardingTwo} />
       <AuthStack.Screen name="SignIn" component={SignIn} />
       <AuthStack.Screen name="SignUp" component={SignUp} />
