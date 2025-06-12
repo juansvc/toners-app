@@ -36,8 +36,8 @@ export function AddtocartOne() {
         contentContainerStyle={{ paddingBottom: windowHeight(70) }}
       >
         <LocationContainer
-          borderColor={appColors.bgLayer}
-          backgroundColor={appColors.bgLayout}
+          // borderColor={appColors.bgLayer}
+          // backgroundColor={appColors.bgLayout}
           locationBg={'rgba(77, 102, 255, 0.10)'}
           borderRadius={windowHeight(6)}
           value={<Text style={styles.changeText}>{change}</Text>}

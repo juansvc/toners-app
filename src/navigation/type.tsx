@@ -35,4 +35,6 @@ export type RootStackParamList = {
   ProductDetailThree: undefined
   CategoryScreen: undefined
   PageListScreen: undefined
+  PaymentezTest: undefined
+
 }

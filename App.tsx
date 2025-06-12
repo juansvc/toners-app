@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react'
+import React, { createContext, JSX, useContext, useEffect, useState } from 'react'
 import { LogBox, SafeAreaView, StatusBar } from 'react-native'
 import { I18nextProvider } from 'react-i18next'
 import { external } from '@src/style/external.css'
@@ -59,6 +59,11 @@ import {
   VoucherScreen,
   WhishlitContainer,
 } from '@src/screens'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { tonersTheme } from './src/themes/tonersTheme';
+import { ThemeProvider } from 'react-native-paper'
+
+const queryClient = new QueryClient();
 
 interface CommonContextType {
   isRTL: boolean
@@ -150,6 +155,8 @@ export default function App(): JSX.Element | null {
   }
 
   return (
+    <QueryClientProvider client={queryClient}>
+      <ThemeProvider theme={tonersTheme}>
     <CommonContext.Provider value={contextValues}>
       <SafeAreaView style={[external.fx_1]}>
         <I18nextProvider i18n={i18n}>
@@ -258,5 +265,7 @@ export default function App(): JSX.Element | null {
         </I18nextProvider>
       </SafeAreaView>
     </CommonContext.Provider>
+    </ThemeProvider>
+    </QueryClientProvider>
   )
 }

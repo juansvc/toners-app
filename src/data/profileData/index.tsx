@@ -50,4 +50,11 @@ export const profileData = [
     icon: <LogOut />,
     screenName: '',
   },
+  ...__DEV__ ? [{
+    id: 7,
+    title: 'Paymentez Testing', // Título directo para testing
+    icon: require('@src/assets/icons/cards'), // Usar icono de tarjetas
+    onPress: 'PaymentezTest',
+    isTestingFeature: true // Flag para identificar que es testing
+  }] : [],
 ]

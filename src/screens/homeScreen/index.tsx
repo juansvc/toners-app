@@ -44,7 +44,7 @@ export function HomeScreen() {
         show={true}
         showPlus={true}
       />
-      <TrendingContainer />
+      {/* <TrendingContainer /> */}
       <NewArrivalContainer
         data={newArrivalSmallData}
         value={t('transData.topRating')}

@@ -21,6 +21,7 @@ import {
   SolidLine,
   TextInputs,
 } from '@src/commonComponents'
+import { paymentezService } from '../../services/paymentez';
 
 interface CheckoutScreenProps {
   navigation: {
@@ -60,6 +61,20 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
     ? ['#3D3F45', '#45474B', '#2A2C32']
     : [appColors.screenBg, appColors.screenBg]
 
+  const handlePayment = async (paymentData: any) => {
+    try {
+      // Integrar Paymentez manteniendo UI existente
+      const result = await paymentezService.processPayment(paymentData);
+      
+      if (result.success) {
+        // Usar navegación existente de MidoExpo
+        navigation.navigate('OrderStatus');
+      }
+    } catch (error) {
+      // Mostrar error usando componentes existentes
+      showExistingAlert('Error', 'Payment failed');
+    }
+  };
   return (
     <View
       style={[commonStyles.commonContainer, { backgroundColor: bgFullStyle }]}
@@ -75,7 +90,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
           colors={colors}
           style={[
             styles.viewContainer,
-            { shadowColor: appColors.shadowColor, borderRadius: 6 },
+            { borderRadius: 6 },
           ]}
         >
           <LinearGradient
@@ -84,7 +99,6 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
             colors={linearColorStyle}
             style={[
               styles.menuItemContent,
-              { shadowColor: appColors.shadowColor },
             ]}
           >
             <View
@@ -166,7 +180,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
                 colors={colors}
                 style={[
                   styles.otherPaymentModeText,
-                  { shadowColor: appColors.shadowColor, borderRadius: 6 },
+                  { borderRadius: 6 },
                   { flexDirection: viewRTLStyle },
                 ]}
               >
@@ -176,7 +190,6 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
                   colors={linearColorStyle}
                   style={[
                     styles.menuItemContentTwo,
-                    { shadowColor: appColors.shadowColor },
                     { flexDirection: viewRTLStyle },
                   ]}
                 >
@@ -328,7 +341,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
                 <NavigationButton
                   backgroundColor={appColors.screenBg}
                   title={'Cancel'}
-                  color={appColors.titleText}
+                  color={appColors.textPrimary}
                   borderWidth={0.3}
                   onPress={closeSecondModel}
                 />
@@ -348,3 +361,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
     </View>
   )
 }
+function showExistingAlert(arg0: string, arg1: string) {
+  throw new Error('Function not implemented.')
+}
+

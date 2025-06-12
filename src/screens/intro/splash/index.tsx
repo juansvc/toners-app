@@ -39,7 +39,7 @@ export function Splash({ navigation }: SplashProps) {
         useNativeDriver: false,
       }).start()
       const navigationTimeout = setTimeout(() => {
-        navigation.navigate('Onboarding')
+        navigation.navigate('OnboardingTwo')
       }, 2000)
 
       return () => clearTimeout(navigationTimeout)

@@ -7,6 +7,9 @@ import { useNavigation } from '@react-navigation/native'
 import { useValues } from '@App'
 import { LinearGradient } from 'expo-linear-gradient'
 import appColors from '@src/themes/appColors'
+import { useProducts } from '../../../data/homeScreenTwo/homeScreenTwo';
+import LoadingComponent from '@src/components/common/LoadingComponent'
+
 
 export function ProductContainer() {
   const { isDark, textColorStyle, linearColorStyle, t } = useValues()
@@ -14,6 +17,8 @@ export function ProductContainer() {
     ? ['#3D3F45', '#45474B', '#2A2C32']
     : [appColors.screenBg, appColors.screenBg]
   const navigation = useNavigation<any>()
+  const { data: products, isLoading, error } = useProducts();
+
 
   if (categoryData.length === 0) {
     return (
@@ -31,7 +36,7 @@ export function ProductContainer() {
         colors={colors}
         style={[
           styles.container,
-          { shadowColor: appColors.shadowColor, borderRadius: 6 },
+          { borderRadius: 6 },
         ]}
       >
         <LinearGradient
@@ -40,7 +45,6 @@ export function ProductContainer() {
           colors={linearColorStyle}
           style={[
             styles.menuItemContent,
-            { shadowColor: appColors.shadowColor },
           ]}
         >
           {item.img ? (
@@ -56,11 +60,15 @@ export function ProductContainer() {
     </TouchableOpacity>
   )
 
+  if (isLoading) {
+    return <LoadingComponent />; // Componente existente de MidoExpo
+  }
+
   return (
     <View>
       <FlatList
         numColumns={4}
-        data={categoryData}
+        data={products}
         renderItem={renderItem}
         contentContainerStyle={[external.mt_10, external.mh_20]}
         keyExtractor={item => item.id.toString()}

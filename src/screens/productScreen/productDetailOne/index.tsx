@@ -21,16 +21,28 @@ import {
   NewArrivalBigContainer,
 } from '@src/components'
 import { BottomContainer, HeadingCategory } from '@src/commonComponents'
+import { apiService } from '../../../services/api';
+import { useQuery } from '@tanstack/react-query'
 
 interface ProductDetailOneProps {
   navigation: {
     navigate: (screen: string) => void
   }
+  route: {
+    params: {
+      productId: string
+    }
+  }
 }
 
-export function ProductDetailOne({ navigation }: ProductDetailOneProps) {
+export function ProductDetailOne({ navigation, route }: ProductDetailOneProps) {
   const { bgFullStyle, textColorStyle, t, textRTLStyle, iconColorStyle } =
     useValues()
+  const { productId } = route.params;
+  const { data: product, isLoading } = useQuery({
+    queryKey: ['product', productId],
+    queryFn: () => apiService.getProduct(productId),
+  });
   return (
     <View
       style={[commonStyles.commonContainer, { backgroundColor: bgFullStyle }]}
@@ -43,21 +55,8 @@ export function ProductDetailOne({ navigation }: ProductDetailOneProps) {
         <View>
           <SliderDetails />
           <View style={[external.mh_20]}>
-            <Text
-              style={[
-                commonStyles.titleText19,
-                external.mt_8,
-                { color: textColorStyle },
-                { textAlign: textRTLStyle },
-              ]}
-            >
-              {t('transData.Beatssolo3')}
-            </Text>
-            <Text
-              style={[commonStyles.subtitleText, { textAlign: textRTLStyle }]}
-            >
-              {t('transData.headphones')}
-            </Text>
+          <Text>{product?.message.item_name}</Text>
+          <Text>${product?.message.precios.precio_a}</Text>
             <DetailsTextContainer />
             <DescriptionText />
             <InfoContainer />

@@ -124,9 +124,6 @@ export function OnboardingTwo({ navigation }: OnboardingTwoProps) {
       style={[commonStyles.commonContainer, { backgroundColor: bgFullStyle }]}
     >
       <View style={[external.fd_row, external.ai_center, external.js_center]}>
-        <View style={[external.fg_8]}>
-          <Image style={styles.smallLogo} source={imageBgSmall} />
-        </View>
         <TouchableOpacity onPress={() => navigation.navigate('SignIn')}>
           <Text style={[commonStyles.subtitleText, { bottom: '12%' }]}>
             {skip}

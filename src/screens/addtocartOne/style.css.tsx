@@ -42,7 +42,7 @@ const styles = StyleSheet.create({
   textContainer: {
     ...commonStyles.H1Banner,
     fontSize: fontSizes.FONT23,
-    color: appColors.titleText,
+    // color: appColors.titleText,
     paddingHorizontal: windowHeight(14),
     top: windowHeight(3),
   },

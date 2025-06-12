@@ -39,6 +39,7 @@ import {
   ProfileScreen,
   MyBeg,
   CategoryScreen,
+  PaymentezTestScreen,
 } from '@src/screens'
 
 import { DrawerScreen } from '@src/drawer'
@@ -85,7 +86,7 @@ export function MyStack() {
         component={ChangeAddressScreen}
       />
       <RootStack.Screen name="CheckoutScreen" component={CheckoutScreen} />
-      <RootStack.Screen name="ProductDetailOne" component={ProductDetailOne} />
+      <RootStack.Screen name="ProductDetailOne" getComponent={ProductDetailOne} />
       <RootStack.Screen name="RatingScreen" component={RatingScreen} />
 
       <RootStack.Screen name="CategoryTwo" component={CategoryTwo} />
@@ -98,6 +99,7 @@ export function MyStack() {
         name="ProductDetailThree"
         component={ProductDetailThree}
       />
+      <RootStack.Screen name="PaymentezTest" component={PaymentezTestScreen} />
     </RootStack.Navigator>
   )
 }
