@@ -158,7 +158,7 @@ export function OnboardingTwo({ navigation }: OnboardingTwoProps) {
           <NavigationButton
             title="Ir a la tienda"
             backgroundColor={appColors.primary}
-            onPress={() => navigation.navigate('DrawerScreen')}
+            onPress={() => navigation.navigate('LoaderScreen')}
             color={appColors.screenBg}
           />
         </View>

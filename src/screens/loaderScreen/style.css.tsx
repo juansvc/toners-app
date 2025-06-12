@@ -20,13 +20,7 @@ const styles = StyleSheet.create({
     borderRadius: windowHeight(200),
   },
 
-  gif: {
-    resizeMode: 'contain',
-    height: windowHeight(200),
-    width: windowWidth(300),
-    alignSelf: 'center',
-    top: windowHeight(2),
-  },
+  
 })
 
 export default styles

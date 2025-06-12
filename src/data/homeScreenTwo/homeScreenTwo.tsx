@@ -10,7 +10,7 @@ export const useProducts = (filters = {}) => {
       // Transformar datos de la API a formato esperado por MidoExpo
       return data.message.data.map(product => ({
         id: product.name, // SKU como ID
-        productName: product.item_name,
+        productName: `Toners P ${product.item_name}`,
         price: `$${product.precios.precio_a.toFixed(2)}`,
         image: product.image,
         category: product.item_group,

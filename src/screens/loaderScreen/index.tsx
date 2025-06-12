@@ -1,4 +1,5 @@
-import { Image, ImageBackground } from 'react-native'
+import { ImageBackground } from 'react-native'
+import { Image } from 'expo-image'
 import React, { useEffect } from 'react'
 import images from '@utils/images'
 import styles from './style.css'
@@ -15,8 +16,7 @@ export function LoaderScreen({ navigation }: LoaderScreenProps) {
   useEffect(() => {
     const timer: NodeJS.Timeout = setTimeout(() => {
       navigation.replace('Drawer')
-    }, 1000)
-
+    }, 3000)
     return () => clearTimeout(timer)
   }, [navigation])
 
@@ -31,6 +31,8 @@ export function LoaderScreen({ navigation }: LoaderScreenProps) {
       <Image
         style={isDark ? styles.imgStyleDark : styles.imgStyle}
         source={loader}
+        contentFit="contain"
+        transition={200}
       />
     </ImageBackground>
   )
