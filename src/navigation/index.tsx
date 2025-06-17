@@ -3,17 +3,9 @@ import { NavigationContainer } from '@react-navigation/native'
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
 import {
   OnboardingTwo,
-  SignIn,
-  ForgetPassword,
-  SignUp,
-  OtpVerification,
-  ResetPassword,
   LoaderScreen,
-  NotificationScreen,
-  NotificationContainer,
   MyWhishList,
   WhishlitContainer,
-  HomeScreenTwo,
   OfferScreen,
   ChangePasswordScreen,
   AddtocartOne,
@@ -22,17 +14,14 @@ import {
   CheckoutScreen,
   ProductDetailOne,
   RatingScreen,
-  CategoryTwo,
   VoucherScreen,
   CategoryDetail,
   ProductDetailTwo,
   OrderStatus,
   ProductDetailThree,
   AddressScreen,
-  EditProfile,
   OrderHistory,
   PaymentScreen,
-  Settings,
   PageListScreen,
   ProfileScreen,
   MyBeg,
@@ -53,24 +42,13 @@ export function MyStack() {
       <RootStack.Screen name="CategoryScreen" component={CategoryScreen} />
 
       <RootStack.Screen name="CategoryDetail" component={CategoryDetail} />
-      <RootStack.Screen
-        name="NotificationScreen"
-        component={NotificationScreen}
-      />
-      <RootStack.Screen
-        name="NotificationContainer"
-        component={NotificationContainer}
-      />
       <RootStack.Screen name="MyWhishList" component={MyWhishList} />
       <RootStack.Screen
         name="WhishlitContainer"
         component={WhishlitContainer}
       />
-      <RootStack.Screen name="EditProfile" component={EditProfile} />
       <RootStack.Screen name="OrderHistory" component={OrderHistory} />
-      <RootStack.Screen name="HomeScreenTwo" component={HomeScreenTwo} />
       <RootStack.Screen name="OfferScreen" component={OfferScreen} />
-      <RootStack.Screen name="Settings" component={Settings} />
       <RootStack.Screen name="PaymentScreen" component={PaymentScreen} />
       <RootStack.Screen
         name="ChangePasswordScreen"
@@ -87,7 +65,6 @@ export function MyStack() {
       <RootStack.Screen name="ProductDetailOne" getComponent={ProductDetailOne} />
       <RootStack.Screen name="RatingScreen" component={RatingScreen} />
 
-      <RootStack.Screen name="CategoryTwo" component={CategoryTwo} />
       <RootStack.Screen name="VoucherScreen" component={VoucherScreen} />
 
       <RootStack.Screen name="ProfileScreen" component={ProfileScreen} />

@@ -5,15 +5,8 @@ import {
   LogOut,
   OrderHistory,
   Profile,
-  Setting,
 } from '@src/utils/icon'
 export const profileData = [
-  {
-    id: 0,
-    title: 'transData.myAccount',
-    icon: <Profile />,
-    screenName: 'EditProfile',
-  },
   {
     id: 1,
     title: 'transData.manageDeliveryAddress',
@@ -28,33 +21,14 @@ export const profileData = [
   },
   {
     id: 3,
-    title: 'transData.setting',
-    icon: <Setting />,
-    screenName: 'Settings',
-  },
-  {
-    id: 4,
     title: 'transData.managePaymentMethod',
     icon: <Cards />,
     screenName: 'PaymentScreen',
   },
   {
-    id: 5,
-    title: 'transData.changePassword',
-    icon: <Key width={24} height={24} />,
-    screenName: 'ChangePasswordScreen',
+    id: 4,
+    title: 'Paymentez Testing',
+    icon: <Cards />,
+    screenName: 'PaymentezTestScreen',
   },
-  {
-    id: 6,
-    title: 'transData.logOut',
-    icon: <LogOut />,
-    screenName: '',
-  },
-  ...__DEV__ ? [{
-    id: 7,
-    title: 'Paymentez Testing', // Título directo para testing
-    icon: require('@src/assets/icons/cards'), // Usar icono de tarjetas
-    onPress: 'PaymentezTest',
-    isTestingFeature: true // Flag para identificar que es testing
-  }] : [],
 ]

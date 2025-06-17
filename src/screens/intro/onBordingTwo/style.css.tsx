@@ -47,7 +47,7 @@ const styles = StyleSheet.create({
     ...external.mh_15,
   },
   imageBg: {
-    bottom: windowHeight(90),
+    bottom: windowHeight(70),
     height: '73%',
   },
   navigationBtnView: {
@@ -58,8 +58,9 @@ const styles = StyleSheet.create({
   smallLogo: {
     width: windowWidth(190),
     height: windowHeight(100),
-    resizeMode: 'cover',
+    resizeMode: 'contain',
     alignSelf: 'center',
+    marginBottom: '5%'
   },
 })
 export { styles }

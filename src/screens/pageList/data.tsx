@@ -4,11 +4,6 @@ export const pagesData = [
     subtitle: 'pages.onBoardingDesc',
     innerPages: [
       { screen: 'OnboardingTwo', title: 'pages.onboardingTwo' },
-      // { screen: 'SignIn', title: 'pages.signIn' },
-      // { screen: 'SignUp', title: 'pages.signUp' },
-      // { screen: 'ForgetPassword', title: 'pages.forgetPassword' },
-      // { screen: 'ResetPassword', title: 'pages.resetPassword' },
-      // { screen: 'OtpVerfication', title: 'pages.otpVerification' },
       { screen: 'LoaderScreen', title: 'pages.loaderScreen' },
     ],
   },
@@ -16,8 +11,6 @@ export const pagesData = [
     title: 'pages.home',
     subtitle: 'pages.homeProductDesc',
     innerPages: [
-      { screen: 'HomeScreenTwo', title: 'pages.homeScreenTwo' },
-      { screen: 'CategoryTwo', title: 'pages.categoryTwo' },
       { screen: 'CategoryDetail', title: 'pages.categoryDetail' },
       { screen: 'ProfileScreen', title: 'pages.profileScreen' },
       { screen: 'MyBeg', title: 'pages.myBeg' },
@@ -45,18 +38,8 @@ export const pagesData = [
     title: 'pages.profile',
     subtitle: 'pages.profileDesc',
     innerPages: [
-      { screen: 'EditProfile', title: 'pages.editProfile' },
       { screen: 'OrderHistory', title: 'pages.orderHistory' },
-      { screen: 'Settings', title: 'pages.settings' },
       { screen: 'AddressScreen', title: 'pages.addressScreen' },
-    ],
-  },
-  {
-    title: 'pages.otherPage',
-    subtitle: 'pages.otherPageDesc',
-    innerPages: [
-      { screen: 'NotificationScreen', title: 'pages.notificationScreen' },
-      { screen: 'NotificationContainer', title: 'pages.notificationContainer' },
     ],
   },
 ]

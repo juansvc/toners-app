@@ -1,6 +1,4 @@
 import {
-  BackHandler,
-  Image,
   Pressable,
   ScrollView,
   Text,
@@ -9,31 +7,15 @@ import {
 import React, { useEffect } from 'react'
 import { external } from '@src/style/external.css'
 import { commonStyles } from '@src/style/commonStyle.css'
-import images from '@src/utils/images'
 import { profileData } from '@src/data/profileData'
 import { RightArrow } from '@src/assets/icons/rightArrow'
 import styles from './style.css'
 import { useValues } from '@App'
 import { LinearGradient } from 'expo-linear-gradient'
 import appColors from '@src/themes/appColors'
-import AsyncStorage from '@react-native-async-storage/async-storage'
 
 export function ProfileScreen({ navigation }: any) {
-  useEffect(() => {
-    const backAction = () => {
-      navigation.navigate('HomeScreen')
-      return true
-    }
-  }, [navigation])
 
-  const handleLogout = async () => {
-    try {
-      await AsyncStorage.removeItem('userToken')
-      navigation.navigate('SignIn')
-    } catch (error) {
-      console.error('Error logging out:', error)
-    }
-  }
 
   const {
     textColorStyle,
@@ -52,44 +34,13 @@ export function ProfileScreen({ navigation }: any) {
 
   return (
     <View style={[styles.viewContainer, { backgroundColor: bgFullStyle }]}>
-      <Text
-        style={[
-          external.ti_center,
-          commonStyles.hederH2,
-          { color: textColorStyle },
-        ]}
-      >
-        {t('transData.myProfile')}
-      </Text>
-      <View style={[external.as_center]}>
-        <View
-          style={[
-            styles.grayBorder,
-            { borderColor: isDark ? '#202439' : '#EBEEFD' },
-          ]}
-        >
-          <View>
-            <Image style={styles.imgStyle} source={images.user} />
-          </View>
-        </View>
-        <Text style={[styles.nameText, { color: textColorStyle }]}>
-          {t('transData.smithaWilliams')}
-        </Text>
-        <Text style={[commonStyles.subtitleText, external.ti_center]}>
-          {t('transData.smithaWilliamsMail')}
-        </Text>
-      </View>
       <ScrollView showsVerticalScrollIndicator={false}>
         <View style={[external.mt_10]}>
           {profileData.map((item, index) => (
             <Pressable
               key={index}
               onPress={() => {
-                if (item.id === 6) {
-                  handleLogout()
-                } else {
-                  navigation.navigate(item.screenName)
-                }
+                navigation.navigate(item.screenName)
               }}
             >
               <LinearGradient

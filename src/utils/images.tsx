@@ -98,7 +98,7 @@ export default Images = {
   Successfull: require('../assets/images/darkModeGIF/Successfull.gif'),
   DarkNotification: require('../assets/images/darkModeGIF/darkNotification.gif'),
   authGif: require('../assets/images/darkModeGIF/authGif.gif'),
-  smallLogo: require('../assets/images/onBording/smallLogo.png'),
+  smallLogo: require('../assets/images/onBording/logo.png'),
   smallLogoDark: require('../assets/images/onBording/smallLogoDark.png'),
   logosmall: require('../assets/images/onboarding/logosmall.png'),
 }

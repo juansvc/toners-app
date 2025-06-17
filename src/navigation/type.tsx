@@ -2,23 +2,13 @@ export type RootStackParamList = {
   Splash: undefined
   OnBoarding: undefined
   OnboardingTwo: undefined
-  Login: undefined
-  ForgetPassword: undefined
-  SignUp: undefined
-  OtpVerfication: undefined
-  ResetPassword: undefined
   CategoryDetail: undefined
   LoaderScreen: undefined
   DrawerScreen: undefined
-  NotificationScreen: undefined
-  NotificationContainer: undefined
   MyWhishList: undefined
   WhishlitContainer: undefined
-  EditProfile: undefined
   OrderHistory: undefined
-  HomeScreenTwo: undefined
   OfferScreen: undefined
-  Settings: undefined
   PaymentScreen: undefined
   ChangePasswordScreen: undefined
   AddressScreen: undefined
@@ -28,7 +18,6 @@ export type RootStackParamList = {
   CheckoutScreen: undefined
   ProductDetailOne: undefined
   RatingScreen: undefined
-  CategoryTwo: undefined
   VoucherScreen: undefined
   ProductDetailTwo: undefined
   OrderStatus: undefined

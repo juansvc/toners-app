@@ -1,4 +1,3 @@
-// src/screens/paymentezTest/index.tsx
 import React, { useState } from 'react';
 import {
   View,

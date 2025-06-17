@@ -1,5 +1,4 @@
 export * from './homeScreen/homeIndex'
-export * from './homeScreenTwo'
 export * from './InmyBegContainer'
 export * from './locationContainer'
 export * from './categoryDetailScreen'

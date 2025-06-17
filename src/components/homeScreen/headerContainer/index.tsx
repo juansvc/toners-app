@@ -37,17 +37,6 @@ export function HeaderContainer({ onPress }: HeaderContainerProps) {
         ]}
       >
         <IconBackground value={<Drawer />} onPress={onPress} />
-        <View style={[external.ml_5]}>
-          <Text
-            style={[
-              commonStyles.titleText19,
-              { color: textColorStyle, top: windowHeight(3) },
-            ]}
-          >
-            {t('transData.hiSmitha')}
-          </Text>
-        </View>
-        <Image style={styles.img} source={images.hifi} resizeMode="contain" />
       </View>
       <View style={[external.fd_row, external.ai_center]}>
         <IconBackground
@@ -60,10 +49,6 @@ export function HeaderContainer({ onPress }: HeaderContainerProps) {
             onPress={() => navigation.navigate('OfferScreen')}
           />
         </View>
-        <IconBackground
-          onPress={() => navigation.navigate('NotificationScreen')}
-          value={<Notification />}
-        />
       </View>
     </View>
   )

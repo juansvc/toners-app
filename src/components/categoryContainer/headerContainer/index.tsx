@@ -34,12 +34,6 @@ export function HeaderContainer() {
         >
           {t('transData.categories')}
         </Text>
-        <TouchableOpacity>
-          <IconBackground
-            onPress={() => navigation.navigate('NotificationScreen')}
-            value={<Notification />}
-          />
-        </TouchableOpacity>
       </View>
     </View>
   )

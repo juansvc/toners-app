@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "midoExpo",
+    "name": "Toners",
     "slug": "toners-app",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -24,8 +24,13 @@
         "foregroundImage": "./assets/AppLogo.png",
         "backgroundColor": "#ffffff"
       },
-      "package": "com.midoExpo",
+      "package": "com.juansvivanco.toners",
       "runtimeVersion": "1.0.0"
+    },
+    "androidStatusBar": {
+      "barStyle": "dark-content",
+      "backgroundColor": "#ffffff",
+      "translucent": false
     },
     "web": {
       "favicon": "./assets/favicon.png"

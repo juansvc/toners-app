@@ -138,14 +138,6 @@ export function CategoryDetail() {
     <View
       style={[commonStyles.commonContainer, { backgroundColor: bgFullStyle }]}
     >
-      <View style={[external.mh_20]}>
-        <FullHeader
-          value={<Notification />}
-          title={'Mobile & Accessories'}
-          onpressBack={back}
-          modelPress={() => navigation.navigate('NotificationScreen')}
-        />
-      </View>
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[external.Pb_30]}

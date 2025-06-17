@@ -52,31 +52,27 @@ export function DrawerContent(props: DrawerContentComponentProps) {
     {
       icon: <HomeIcon color={iconColorStyle} />,
       title: 'pages.home',
-      data: ['pages.Home Variant 1', 'pages.Home Variant 2'],
+      data: ['pages.Home Variant 1'],
     },
     {
       icon: <Category color={iconColorStyle} />,
       title: 'pages.category',
-      data: ['pages.Category Variant 1', 'pages.Category Variant 2'],
+      data: ['pages.Category Variant 1'],
     },
     {
       icon: <MyBegs color={iconColorStyle} />,
       title: 'pages.myBag',
-      data: ['pages.My Bag Variant 1', 'pages.My Bag Variant 2'],
+      data: ['pages.My Bag Variant 1'],
     },
     {
       icon: <ProfileTab color={iconColorStyle} />,
       title: 'pages.product',
-      data: [
-        'pages.My Product Variant 1',
-        'pages.My Product Variant 2',
-        'pages.My Product Variant 3',
-      ],
+      data: [],
     },
     {
       icon: <PageListIcon color={iconColorStyle} />,
       title: 'transData.page',
-      data: ['pages.pagelist'],
+      data: [],
     },
   ]
 
@@ -86,40 +82,12 @@ export function DrawerContent(props: DrawerContentComponentProps) {
         navigation.navigate('Drawer', { screen: 'Home' })
         break
 
-      case 'pages.Home Variant 2':
-        navigation.navigate('Drawer', { screen: 'HomeScreenTwo' })
-        break
-
       case 'pages.Category Variant 1':
         navigation.navigate('Drawer', { screen: 'CategoryScreen' })
         break
 
-      case 'pages.Category Variant 2':
-        navigation.navigate('Drawer', { screen: 'CategoryTwo' })
-        break
-
       case 'pages.My Bag Variant 1':
         navigation.navigate('Drawer', { screen: 'AddToCartTwo' })
-        break
-
-      case 'pages.My Bag Variant 2':
-        navigation.navigate('Drawer', { screen: 'AddToCartTwo' })
-        break
-
-      case 'pages.My Product Variant 1':
-        navigation.navigate('Drawer', { screen: 'ProductDetailTwo' })
-        break
-
-      case 'pages.My Product Variant 2':
-        navigation.navigate('Drawer', { screen: 'ProductDetailTwo' })
-        break
-
-      case 'pages.My Product Variant 3':
-        navigation.navigate('Drawer', { screen: 'ProductDetailThree' })
-        break
-
-      case 'pages.pagelist':
-        navigation.navigate('Drawer', { screen: 'PageListScreen' })
         break
 
       default:

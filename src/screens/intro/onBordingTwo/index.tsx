@@ -113,7 +113,7 @@ export function OnboardingTwo({ navigation }: OnboardingTwoProps) {
     return cards
   }
 
-  const { bgFullStyle, isDark, textColorStyle } = useValues()
+  const { isDark, textColorStyle } = useValues()
   const imageBg: ImageSourcePropType = isDark
     ? images.onboardingTwoDark
     : images.onboardingTwo
@@ -121,7 +121,7 @@ export function OnboardingTwo({ navigation }: OnboardingTwoProps) {
 
   return (
     <View
-      style={[commonStyles.commonContainer, { backgroundColor: bgFullStyle }]}
+      style={[commonStyles.commonContainer, { backgroundColor: 'white' }]}
     >
       <View style={[external.fd_row, external.ai_center, external.js_center]}>
         <View style={[external.fg_8]}>

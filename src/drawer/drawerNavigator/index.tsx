@@ -6,8 +6,6 @@ import {
   AddtocartOne,
   AddToCartTwo,
   CategoryScreen,
-  CategoryTwo,
-  HomeScreenTwo,
   PageListScreen,
   ProductDetailOne,
   ProductDetailThree,
@@ -40,9 +38,7 @@ export function CustomDrawerNavigator() {
       }}
     >
       <Drawer.Screen name="Home" component={MyTabs} />
-      <Drawer.Screen name="HomeScreenTwo" component={HomeScreenTwo} />
       <Drawer.Screen name="CategoryScreen" component={CategoryScreen} />
-      <Drawer.Screen name="CategoryTwo" component={CategoryTwo} />
       <Drawer.Screen name="PageListScreen" component={PageListScreen} />
       <Drawer.Screen name="AddToCartTwo" component={AddToCartTwo} />
       <Drawer.Screen name="AddtocartOne" component={AddtocartOne} />

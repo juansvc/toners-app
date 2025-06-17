@@ -1,7 +1,7 @@
 import React, { createContext, JSX, useContext, useEffect, useState } from 'react'
-import { LogBox, SafeAreaView, StatusBar } from 'react-native'
+import { LogBox } from 'react-native'
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
 import { I18nextProvider } from 'react-i18next'
-import { external } from '@src/style/external.css'
 import {
   textRTLStyle,
   imageRTLStyle,
@@ -30,30 +30,20 @@ import {
   AddToCartTwo,
   CategoryDetail,
   CategoryScreen,
-  CategoryTwo,
   ChangePasswordScreen,
   CheckoutScreen,
-  EditProfile,
-  ForgetPassword,
   LoaderScreen,
   MyBeg,
   MyWhishList,
-  NotificationContainer,
-  NotificationScreen,
   OnboardingTwo,
   OrderHistory,
   OrderStatus,
-  OtpVerification,
   PaymentScreen,
   ProductDetailOne,
   ProductDetailThree,
   ProductDetailTwo,
   ProfileScreen,
   RatingScreen,
-  ResetPassword,
-  Settings,
-  SignIn,
-  SignUp,
   VoucherScreen,
   WhishlitContainer,
 } from '@src/screens'
@@ -154,47 +144,21 @@ export default function App(): JSX.Element | null {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider theme={tonersTheme}>
     <CommonContext.Provider value={contextValues}>
-      <SafeAreaView style={[external.fx_1]}>
+    <SafeAreaProvider>
+      <SafeAreaView style={{ flex: 1 }}>
+      <ThemeProvider theme={tonersTheme}>
         <I18nextProvider i18n={i18n}>
-          <StatusBar
-            barStyle={isDark ? 'light-content' : 'light-content'}
-            backgroundColor={isDark ? 'black' : 'black'}
-          />
-
           <NavigationContainer>
             <RootStack.Navigator screenOptions={{ headerShown: false }}>
               <RootStack.Screen
                 name="OnboardingTwo"
                 component={OnboardingTwo}
               />
-              <RootStack.Screen name="SignIn" component={SignIn} />
-              <RootStack.Screen
-                name="ForgetPassword"
-                component={ForgetPassword}
-              />
-              <RootStack.Screen name="SignUp" component={SignUp} />
-              <RootStack.Screen
-                name="OtpVerfication"
-                component={OtpVerification}
-              />
-              <RootStack.Screen
-                name="ResetPassword"
-                component={ResetPassword}
-              />
               <RootStack.Screen name="LoaderScreen" component={LoaderScreen} />
               <RootStack.Screen
                 name="Drawer"
                 component={CustomDrawerNavigator}
-              />
-              <RootStack.Screen
-                name="NotificationContainer"
-                component={NotificationContainer}
-              />
-              <RootStack.Screen
-                name="NotificationScreen"
-                component={NotificationScreen}
               />
               <RootStack.Screen
                 name="CategoryScreen"
@@ -204,9 +168,7 @@ export default function App(): JSX.Element | null {
                 name="CategoryDetail"
                 component={CategoryDetail}
               />
-              <RootStack.Screen name="EditProfile" component={EditProfile} />
               <RootStack.Screen name="OrderHistory" component={OrderHistory} />
-              <RootStack.Screen name="Settings" component={Settings} />
               <RootStack.Screen
                 name="ProductDetailOne"
                 component={ProductDetailOne}
@@ -231,7 +193,6 @@ export default function App(): JSX.Element | null {
                 name="WhishlitContainer"
                 component={WhishlitContainer}
               />
-              <RootStack.Screen name="CategoryTwo" component={CategoryTwo} />
               <RootStack.Screen
                 name="ChangePasswordScreen"
                 component={ChangePasswordScreen}
@@ -259,9 +220,10 @@ export default function App(): JSX.Element | null {
             </RootStack.Navigator>
           </NavigationContainer>
         </I18nextProvider>
+          </ThemeProvider>
       </SafeAreaView>
+    </SafeAreaProvider>
     </CommonContext.Provider>
-    </ThemeProvider>
     </QueryClientProvider>
   )
 }

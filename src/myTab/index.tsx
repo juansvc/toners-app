@@ -19,17 +19,12 @@ import { windowHeight, windowWidth } from '@src/themes/appConstant'
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
 import {
   CategoryScreen,
-  ForgetPassword,
   HomeScreen,
   LoaderScreen,
   MyBeg,
   OnboardingTwo,
-  OtpVerification,
   PageListScreen,
   ProfileScreen,
-  ResetPassword,
-  SignIn,
-  SignUp,
 } from '@src/screens'
 import { createStackNavigator } from '@react-navigation/stack'
 import { NavigationContainer } from '@react-navigation/native'
@@ -42,11 +37,6 @@ export function AuthStackScreen() {
   return (
     <AuthStack.Navigator screenOptions={{ headerShown: false }}>
       <AuthStack.Screen name="OnboardingTwo" component={OnboardingTwo} />
-      <AuthStack.Screen name="SignIn" component={SignIn} />
-      <AuthStack.Screen name="SignUp" component={SignUp} />
-      <AuthStack.Screen name="OtpVerification" component={OtpVerification} />
-      <AuthStack.Screen name="ForgetPassword" component={ForgetPassword} />
-      <AuthStack.Screen name="ResetPassword" component={ResetPassword} />
       <AuthStack.Screen name="LoaderScreen" component={LoaderScreen} />
     </AuthStack.Navigator>
   )

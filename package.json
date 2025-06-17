@@ -28,11 +28,11 @@
     "expo-font": "~13.3.1",
     "expo-image": "~2.3.0",
     "expo-linear-gradient": "~14.1.5",
-    "expo-linking": "~6.3.1",
+    "expo-linking": "~7.1.5",
     "expo-localization": "~16.1.5",
     "expo-status-bar": "~2.2.3",
+    "expo-updates": "^0.28.0",
     "expo-web-browser": "^14.0.0",
-    "expo-updates": "^0.28.0", 
     "i": "^0.3.7",
     "i18next": "^25.2.1",
     "react": "19.0.0",
@@ -51,7 +51,7 @@
     "react-native-radial-gradient": "^1.1.4",
     "react-native-reanimated": "~3.17.4",
     "react-native-reanimated-carousel": "^4.0.0-canary.17",
-    "react-native-safe-area-context": "5.4.0",
+    "react-native-safe-area-context": "^5.4.0",
     "react-native-screens": "~4.11.1",
     "react-native-snap-carousel": "^3.9.1",
     "react-native-step-indicator": "^1.0.3",
@@ -66,7 +66,6 @@
     "@types/crypto-js": "^4.2.2",
     "@types/node": "^24.0.1",
     "@types/react": "~19.0.10",
-    "@types/react-native": "^0.72.8",
     "eslint-config-prettier": "^10.1.1",
     "prettier": "^3.5.3"
   },
@@ -84,7 +83,8 @@
           "react-native-snap-carousel",
           "react-native-step-indicator",
           "react-native-swiper",
-          "react-native-table-component"
+          "react-native-table-component",
+          "react-native-flip-card"
         ],
         "listUnknownPackages": false
       }

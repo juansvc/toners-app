@@ -6,7 +6,6 @@ import {
   addNewCards,
   cardHolderName,
   cardNumber,
-  smithaWilliams,
 } from '@src/constant'
 import { dataPayment } from '@src/data'
 import styles from './style.css'
@@ -98,7 +97,7 @@ export function PaymentScreen() {
             />
             <TextInputs
               title={cardHolderName}
-              placeHolder={smithaWilliams}
+              placeHolder={"--"}
               onChangeText={handleAddressChange}
             />
 

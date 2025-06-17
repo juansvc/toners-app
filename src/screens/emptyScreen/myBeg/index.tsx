@@ -17,7 +17,7 @@ interface MyBegProps {
 }
 
 export function MyBeg({ navigation }: MyBegProps) {
-  const { isDark, bgFullStyle, textColorStyle, t } = useValues()
+  const { isDark, textColorStyle, t } = useValues()
   const colors: string[] = isDark
     ? ['#3D3F45', '#45474B', '#2A2C32']
     : [appColors.screenBg, appColors.screenBg]
@@ -32,7 +32,7 @@ export function MyBeg({ navigation }: MyBegProps) {
 
   return (
     <View
-      style={[commonStyles.commonContainer, { backgroundColor: bgFullStyle }]}
+      style={[commonStyles.commonContainer, { backgroundColor: 'white' }]}
     >
       <View style={[styles.container]}>
         <View
@@ -55,10 +55,6 @@ export function MyBeg({ navigation }: MyBegProps) {
             onPress={() => navigation.navigate('MyWhishList')}
           />
         </View>
-        <IconBackground
-          value={<Notification />}
-          onPress={() => navigation.navigate('NotificationScreen')}
-        />
       </View>
       <View style={styles.flexView}>
         <View>
