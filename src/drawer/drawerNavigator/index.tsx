@@ -43,8 +43,6 @@ export function CustomDrawerNavigator() {
       <Drawer.Screen name="AddToCartTwo" component={AddToCartTwo} />
       <Drawer.Screen name="AddtocartOne" component={AddtocartOne} />
       <Drawer.Screen name="ProductDetailOne" component={ProductDetailOne} />
-      <Drawer.Screen name="ProductDetailTwo" component={ProductDetailTwo} />
-      <Drawer.Screen name="ProductDetailThree" component={ProductDetailThree} />
     </Drawer.Navigator>
   )
 }

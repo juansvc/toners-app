@@ -34,9 +34,9 @@ export function HeadingCategory({ value, seeall, show }: HeadingCategoryProps) {
       <Text style={[styles.valueText, { color: textColorStyle } as TextStyle]}>
         {value}
       </Text>
-      <TouchableOpacity onPress={() => navigation.navigate('ProductDetailTwo')}>
+      {/* <TouchableOpacity onPress={() => navigation.navigate('ProductDetailTwo')}>
         {show ? <View /> : <Text style={[styles.seeAllText]}>{seeall}</Text>}
-      </TouchableOpacity>
+      </TouchableOpacity> */}
     </View>
   )
 }

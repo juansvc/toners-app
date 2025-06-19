@@ -30,8 +30,6 @@ export const pagesData = [
       { screen: 'VoucherScreen', title: 'pages.voucherScreen' },
       { screen: 'OrderStatus', title: 'pages.orderStatus' },
       { screen: 'ProductDetailOne', title: 'pages.productDetailOne' },
-      { screen: 'ProductDetailTwo', title: 'pages.productDetailTwo' },
-      { screen: 'ProductDetailThree', title: 'pages.productDetailThree' },
     ],
   },
   {
