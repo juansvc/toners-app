@@ -40,8 +40,6 @@ import {
   OrderStatus,
   PaymentScreen,
   ProductDetailOne,
-  ProductDetailThree,
-  ProductDetailTwo,
   ProfileScreen,
   RatingScreen,
   VoucherScreen,
@@ -173,15 +171,7 @@ export default function App(): JSX.Element | null {
                 name="ProductDetailOne"
                 component={ProductDetailOne}
               />
-              <RootStack.Screen
-                name="ProductDetailTwo"
-                component={ProductDetailTwo}
-              />
 
-              <RootStack.Screen
-                name="ProductDetailThree"
-                component={ProductDetailThree}
-              />
               <RootStack.Screen name="RatingScreen" component={RatingScreen} />
 
               <RootStack.Screen
