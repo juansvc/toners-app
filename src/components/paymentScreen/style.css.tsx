@@ -1,118 +1,39 @@
-export const styles = {
-  summaryContainer: {
-    padding: 20,
-    marginBottom: 20,
-    borderRadius: 12,
-    elevation: 3,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-  },
-  summaryTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    marginBottom: 10,
-  },
-  summaryDescription: {
-    fontSize: 14,
-    marginBottom: 8,
-    opacity: 0.8,
-  },
-  summaryAmount: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    marginBottom: 5,
-  },
-  summaryVat: {
-    fontSize: 14,
-    marginBottom: 10,
-    opacity: 0.7,
-  },
-  divider: {
-    height: 1,
-    backgroundColor: '#E0E0E0',
-    marginVertical: 10,
-  },
-  summaryTotal: {
-    fontSize: 20,
-    fontWeight: 'bold',
-  },
-  formContainer: {
-    padding: 20,
-    marginBottom: 20,
-    borderRadius: 12,
-    elevation: 3,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-  },
-  formTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    marginBottom: 20,
-  },
-  inputContainer: {
-    marginBottom: 15,
-  },
-  inputLabel: {
-    fontSize: 14,
-    fontWeight: '600',
-    marginBottom: 8,
-  },
-  input: {
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 15,
-    paddingVertical: 12,
-    fontSize: 16,
-    backgroundColor: '#FAFAFA',
-  },
-  cardType: {
-    fontSize: 12,
-    fontWeight: 'bold',
-    marginTop: 5,
-    textAlign: 'right',
-  },
-  errorText: {
-    color: '#FF6B6B',
-    fontSize: 12,
-    marginTop: 5,
-  },
-  rowContainer: {
+import { StyleSheet } from 'react-native'
+import { fontSizes, windowHeight, windowWidth } from '@src/themes/appConstant'
+import appColors from '@src/themes/appColors'
+import { commonStyles } from '@src/style/commonStyle.css'
+
+const styles = StyleSheet.create({
+  container: {
+    marginVertical: windowHeight(8),
+    borderColor: appColors.bgLayer,
+    borderRadius: windowHeight(8),
     flexDirection: 'row',
-    alignItems: 'flex-start',
-  },
-  paymentButton: {
-    paddingVertical: 16,
-    borderRadius: 12,
     alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 20,
-    elevation: 3,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 4,
+    elevation: 1,
+    shadowColor: 'gray',
+    padding: 1,
   },
-  paymentButtonText: {
-    color: 'white',
-    fontSize: 18,
-    fontWeight: 'bold',
+  img: {
+    width: windowWidth(54),
+    height: windowHeight(35),
+    resizeMode: 'contain',
   },
-  securityContainer: {
+  titleText: {
+    ...commonStyles.titleText19,
+    fontSize: fontSizes.FONT17,
+    lineHeight: 22,
+    fontFamily: 'semiBold',
+  },
+  menuItemContent: {
     alignItems: 'center',
-    paddingVertical: 15,
+    flexDirection: 'row',
+    width: '100%',
+    paddingVertical: 10,
+    paddingHorizontal: 10,
+    borderRadius: 10,
+    padding: windowHeight(10),
   },
-  securityText: {
-    fontSize: 14,
-    textAlign: 'center',
-    marginBottom: 5,
-  },
-  securitySubtext: {
-    fontSize: 12,
-    opacity: 0.7,
-    textAlign: 'center',
-  },
-};
+})
+
+export default styles
