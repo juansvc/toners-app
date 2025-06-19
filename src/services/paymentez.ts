@@ -1,12 +1,21 @@
-import { Alert } from 'react-native';
-import * as WebBrowser from 'expo-web-browser';
-import * as Linking from 'expo-linking';
-import CryptoJS from 'crypto-js';
+import { APP_CONFIG } from '@src/utils/constants';
 
 export interface PaymentezConfig {
-  client_app_code: string;
-  client_app_key: string;
-  env_mode: 'stg' | 'prod';
+  clientAppCode: string;
+  clientAppKey: string;
+  envMode: 'stg' | 'prod';
+}
+
+export interface PaymentData {
+  user_id: string;
+  user_email: string;
+  order_description: string;
+  order_amount: number;
+  order_vat?: number;
+  order_reference: string;
+  order_installments_type?: number;
+  success_url?: string;
+  failure_url?: string;
 }
 
 export interface CardData {
@@ -15,461 +24,286 @@ export interface CardData {
   expiry_month: number;
   expiry_year: number;
   cvc: string;
-}
-
-export interface UserData {
-  id: string;
-  email: string;
-  phone?: string;
-  fiscal_number?: string;
-  ip_address?: string;
-}
-
-export interface OrderData {
-  amount: number;
-  description: string;
-  dev_reference: string;
-  vat?: number;
-  installments?: number;
-  currency?: string;
-  country?: string;
-}
-
-export interface PaymentData {
-  user: UserData;
-  order: OrderData;
-  card?: CardData;
+  type?: string;
 }
 
 export interface PaymentResponse {
   transaction: {
     id: string;
-    status: string;
+    status: 'success' | 'failure' | 'pending';
     status_detail: number;
-    payment_date?: string;
+    date: string;
     amount: number;
     authorization_code?: string;
-    dev_reference: string;
-    message?: string;
     carrier_code?: string;
   };
   card?: {
-    token: string;
     bin: string;
-    number: string;
-    type: string;
-    status: string;
-    transaction_reference?: string;
-  };
-}
-
-export interface AddCardResponse {
-  card: {
-    token: string;
-    status: 'valid' | 'review' | 'pending' | 'rejected';
-    bin: string;
-    number: string;
-    type: string;
-    transaction_reference?: string;
-    message?: string;
+    last4: string;
+    brand: string;
+    exp_month: number;
+    exp_year: number;
   };
 }
 
 class PaymentezService {
   private config: PaymentezConfig;
-  private baseUrl: string;
+  private paymentez: any;
 
-  constructor(config: PaymentezConfig) {
-    this.config = config;
-    this.baseUrl = config.env_mode === 'prod' 
-      ? 'https://ccapi.paymentez.com'
-      : 'https://ccapi-stg.paymentez.com';
-  }
-
-  // Generar auth token para Paymentez según documentación
-  private generateAuthToken(): { authToken: string; timestamp: number } {
-    const timestamp = Math.floor(Date.now() / 1000);
-    
-    // Crear UNIQ-TOKEN: sha256(secret-key + timestamp) en hexadecimal
-    const uniqTokenString = this.config.client_app_key + timestamp.toString();
-    const uniqToken = CryptoJS.SHA256(uniqTokenString).toString(CryptoJS.enc.Hex);
-    
-    // Crear AUTH-TOKEN: base64(APPLICATION-CODE;TIMESTAMP;UNIQ-TOKEN)
-    const authString = `${this.config.client_app_code};${timestamp};${uniqToken}`;
-    const authToken = btoa(authString);
-    
-    return { authToken, timestamp };
-  }
-
-  // Headers comunes para todas las requests
-  private getHeaders(): HeadersInit {
-    const { authToken } = this.generateAuthToken();
-    
-    return {
-      'Content-Type': 'application/json',
-      'Auth-Token': authToken,
+  constructor() {
+    this.config = {
+      clientAppCode: APP_CONFIG.paymentez.clientAppCode,
+      clientAppKey: APP_CONFIG.paymentez.clientAppKey,
+      envMode: APP_CONFIG.paymentez.envMode,
     };
   }
 
-  // Agregar tarjeta (tokenización) - Endpoint /v2/card/add
-  async addCard(userData: UserData, cardData: CardData): Promise<AddCardResponse> {
+  // Inicializar Paymentez
+  async initialize(): Promise<boolean> {
     try {
-      const headers = this.getHeaders();
+      // En React Native, necesitarás instalar el SDK de Paymentez
+      // npm install @paymentez/react-native-paymentez
       
-      const body = {
-        card: cardData,
-        user: userData,
-      };
-
-      console.log('Adding card with Paymentez...', { 
-        url: `${this.baseUrl}/v2/card/add`,
-        user_id: userData.id 
+      const { PaymentezSDK } = await import('@paymentez/react-native-paymentez');
+      
+      this.paymentez = new PaymentezSDK({
+        client_app_code: this.config.clientAppCode,
+        client_app_key: this.config.clientAppKey,
+        env_mode: this.config.envMode,
       });
 
-      const response = await fetch(`${this.baseUrl}/v2/card/add`, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify(body),
-      });
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.error?.description || `HTTP ${response.status}: ${response.statusText}`);
-      }
-
-      console.log('Card added successfully:', result);
-      return result;
-    } catch (error: unknown) {
-      console.error('Add card error:', error);
-      throw new Error(`Failed to add card: ${error instanceof Error ? error.message : String(error)}`);
+      console.log('Paymentez initialized successfully');
+      return true;
+    } catch (error) {
+      console.error('Failed to initialize Paymentez:', error);
+      return false;
     }
   }
 
-  // Procesar pago con token - Endpoint /v2/transaction/debit_cc
-  async processPaymentWithToken(
-    userData: UserData, 
-    orderData: OrderData, 
-    cardToken: string
+  // Procesar pago con tarjeta
+  async processCardPayment(
+    cardData: CardData,
+    paymentData: PaymentData
   ): Promise<PaymentResponse> {
     try {
-      const headers = this.getHeaders();
+      if (!this.paymentez) {
+        const initialized = await this.initialize();
+        if (!initialized) {
+          throw new Error('Failed to initialize Paymentez');
+        }
+      }
+
+      // Validar datos de la tarjeta
+      this.validateCardData(cardData);
       
-      const body = {
-        user: userData,
-        order: orderData,
-        card: { token: cardToken },
-      };
+      // Validar datos del pago
+      this.validatePaymentData(paymentData);
 
-      console.log('Processing payment with token...', { 
-        url: `${this.baseUrl}/v2/transaction/debit_cc`,
-        order_reference: orderData.dev_reference,
-        amount: orderData.amount 
+      console.log('Processing card payment...', {
+        amount: paymentData.order_amount,
+        reference: paymentData.order_reference
       });
 
-      const response = await fetch(`${this.baseUrl}/v2/transaction/debit_cc`, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify(body),
+      const response = await this.paymentez.debit({
+        card: {
+          number: cardData.number,
+          holder_name: cardData.holder_name,
+          expiry_month: cardData.expiry_month,
+          expiry_year: cardData.expiry_year,
+          cvc: cardData.cvc,
+        },
+        user: {
+          id: paymentData.user_id,
+          email: paymentData.user_email,
+        },
+        order: {
+          amount: paymentData.order_amount,
+          description: paymentData.order_description,
+          dev_reference: paymentData.order_reference,
+          vat: paymentData.order_vat || 0,
+          installments_type: paymentData.order_installments_type || 0,
+        },
       });
 
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.error?.description || `HTTP ${response.status}: ${response.statusText}`);
-      }
-
-      console.log('Payment processed:', result);
-      return result;
-    } catch (error: unknown) {
-      console.error('Payment processing error:', error);
-      throw new Error(`Payment failed: ${error instanceof Error ? error.message : String(error)}`);
+      console.log('Payment processed successfully:', response);
+      return response;
+    } catch (error) {
+      console.error('Payment processing failed:', error);
+      throw this.handlePaymentError(error);
     }
   }
 
-  // Procesar pago directo con tarjeta - Endpoint /v2/transaction/debit
-  async processPayment(paymentData: PaymentData): Promise<PaymentResponse> {
+  // Verificar estado de transacción
+  async verifyTransaction(transactionId: string): Promise<PaymentResponse> {
     try {
-      const headers = this.getHeaders();
-
-      console.log('Processing direct payment...', { 
-        url: `${this.baseUrl}/v2/transaction/debit`,
-        order_reference: paymentData.order.dev_reference,
-        amount: paymentData.order.amount 
-      });
-
-      const response = await fetch(`${this.baseUrl}/v2/transaction/debit`, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify(paymentData),
-      });
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.error?.description || `HTTP ${response.status}: ${response.statusText}`);
+      if (!this.paymentez) {
+        await this.initialize();
       }
 
-      console.log('Direct payment processed:', result);
-      return result;
-    } catch (error: unknown) {
-      console.error('Direct payment error:', error);
-      throw new Error(`Direct payment failed: ${error instanceof Error ? error.message : String(error)}`);
+      const response = await this.paymentez.verify({
+        transaction: {
+          id: transactionId,
+        },
+      });
+
+      console.log('Transaction verified:', response);
+      return response;
+    } catch (error) {
+      console.error('Transaction verification failed:', error);
+      throw this.handlePaymentError(error);
     }
   }
 
-  // Verificar transacción si está pendiente - Endpoint /v2/transaction/verify
-  async verifyTransaction(
-    transactionId: string, 
-    userId: string, 
-    verificationType: 'BY_AMOUNT' | 'BY_AUTH_CODE' | 'BY_OTP',
-    verificationValue: string
+  // Procesar reembolso
+  async processRefund(
+    transactionId: string,
+    amount?: number
   ): Promise<PaymentResponse> {
     try {
-      const headers = this.getHeaders();
-      
-      const body = {
-        transaction: { id: transactionId },
-        user: { id: userId },
-        type: verificationType,
-        value: verificationValue,
-      };
-
-      console.log('Verifying transaction...', { transactionId, verificationType });
-
-      const response = await fetch(`${this.baseUrl}/v2/transaction/verify`, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify(body),
-      });
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.error?.description || `HTTP ${response.status}: ${response.statusText}`);
+      if (!this.paymentez) {
+        await this.initialize();
       }
 
-      console.log('Transaction verified:', result);
-      return result;
-    } catch (error: unknown) {
-      console.error('Transaction verification error:', error);
-      throw new Error(`Verification failed: ${error instanceof Error ? error.message : String(error)}`);
+      const response = await this.paymentez.refund({
+        transaction: {
+          id: transactionId,
+        },
+        order: {
+          amount: amount, // Si no se especifica, reembolso total
+        },
+      });
+
+      console.log('Refund processed:', response);
+      return response;
+    } catch (error) {
+      console.error('Refund processing failed:', error);
+      throw this.handlePaymentError(error);
     }
   }
 
-  // Obtener estado de transacción - Endpoint /v2/transaction/{id}
-  async getTransactionStatus(transactionId: string): Promise<PaymentResponse> {
-    try {
-      const headers = this.getHeaders();
-
-      console.log('Getting transaction status...', { transactionId });
-
-      const response = await fetch(`${this.baseUrl}/v2/transaction/${transactionId}`, {
-        method: 'GET',
-        headers,
-      });
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.error?.description || `HTTP ${response.status}: ${response.statusText}`);
-      }
-
-      console.log('Transaction status retrieved:', result);
-      return result;
-    } catch (error: unknown) {
-      console.error('Get transaction status error:', error);
-      throw new Error(`Failed to get transaction status: ${error instanceof Error ? error.message : String(error)}`);
-    }
-  }
-
-  // Refund de transacción - Endpoint /v2/transaction/refund
-  async refundTransaction(transactionId: string, amount?: number): Promise<any> {
-    try {
-      const headers = this.getHeaders();
-      
-      const body: any = {
-        transaction: { id: transactionId },
-      };
-
-      if (amount) {
-        body.order = { amount };
-      }
-
-      console.log('Processing refund...', { transactionId, amount });
-
-      const response = await fetch(`${this.baseUrl}/v2/transaction/refund`, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify(body),
-      });
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.error?.description || `HTTP ${response.status}: ${response.statusText}`);
-      }
-
-      console.log('Refund processed:', result);
-      return result;
-    } catch (error: unknown) {
-      console.error('Refund error:', error);
-      throw new Error(`Refund failed: ${error instanceof Error ? error.message : String(error)}`);
-    }
-  }
-
-  // Obtener tarjetas guardadas de un usuario - Endpoint /v2/card/list
-  async getUserCards(userId: string): Promise<AddCardResponse[]> {
-    try {
-      const headers = this.getHeaders();
-
-      console.log('Getting user cards...', { userId });
-
-      const response = await fetch(`${this.baseUrl}/v2/card/list?uid=${userId}`, {
-        method: 'GET',
-        headers,
-      });
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.error?.description || `HTTP ${response.status}: ${response.statusText}`);
-      }
-
-      console.log('User cards retrieved:', result);
-      return result.cards || [];
-    } catch (error: unknown) {
-      console.error('Get user cards error:', error);
-      throw new Error(`Failed to get user cards: ${error instanceof Error ? error.message : String(error)}`);
-    }
-  }
-
-  // Eliminar tarjeta - Endpoint /v2/card/delete
-  async deleteCard(userId: string, cardToken: string): Promise<any> {
-    try {
-      const headers = this.getHeaders();
-      
-      const body = {
-        user: { id: userId },
-        card: { token: cardToken },
-      };
-
-      console.log('Deleting card...', { userId, cardToken });
-
-      const response = await fetch(`${this.baseUrl}/v2/card/delete`, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify(body),
-      });
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.error?.description || `HTTP ${response.status}: ${response.statusText}`);
-      }
-
-      console.log('Card deleted successfully:', result);
-      return result;
-    } catch (error: unknown) {
-      console.error('Delete card error:', error);
-      throw new Error(`Failed to delete card: ${error instanceof Error ? error.message : String(error)}`);
-    }
-  }
-
-  // Abrir checkout web usando el browser (para casos específicos)
-  async openWebCheckout(paymentData: Omit<PaymentData, 'card'>, returnUrl?: string) {
-    try {
-      // Para checkout web, se puede usar Link To Pay
-      const redirectUrl = returnUrl || 'tonersapp://payment-result';
-      
-      // Crear una URL de checkout personalizada o usar WebView
-      const checkoutUrl = `${this.baseUrl}/checkout/?` + new URLSearchParams({
-        amount: paymentData.order.amount.toString(),
-        description: paymentData.order.description,
-        dev_reference: paymentData.order.dev_reference,
-        user_id: paymentData.user.id,
-        user_email: paymentData.user.email,
-        return_url: redirectUrl,
-      }).toString();
-
-      console.log('Opening web checkout...', { checkoutUrl });
-
-      const result = await WebBrowser.openBrowserAsync(checkoutUrl, {
-        dismissButtonStyle: 'close',
-        presentationStyle: WebBrowser.WebBrowserPresentationStyle.FULL_SCREEN,
-      });
-
-      return result;
-    } catch (error: unknown) {
-      console.error('Web checkout error:', error);
-      throw new Error(`Web checkout failed: ${error instanceof Error ? error.message : String(error)}`);
-    }
-  }
-
-  // Utilidades para validaciones
-  static validateCard(cardData: CardData): { isValid: boolean; errors: string[] } {
-    const errors: string[] = [];
-
-    if (!cardData.number || cardData.number.length < 13 || cardData.number.length > 19) {
-      errors.push('Número de tarjeta inválido');
+  // Validar datos de tarjeta
+  private validateCardData(cardData: CardData): void {
+    if (!cardData.number || cardData.number.length < 13) {
+      throw new Error('Invalid card number');
     }
 
     if (!cardData.holder_name || cardData.holder_name.trim().length < 2) {
-      errors.push('Nombre del titular requerido');
+      throw new Error('Invalid cardholder name');
     }
 
-    if (!cardData.expiry_month || cardData.expiry_month < 1 || cardData.expiry_month > 12) {
-      errors.push('Mes de expiración inválido');
+    if (!cardData.cvc || cardData.cvc.length < 3) {
+      throw new Error('Invalid CVC');
     }
 
     const currentYear = new Date().getFullYear();
-    if (!cardData.expiry_year || cardData.expiry_year < currentYear) {
-      errors.push('Año de expiración inválido');
+    const currentMonth = new Date().getMonth() + 1;
+
+    if (cardData.expiry_year < currentYear || 
+        (cardData.expiry_year === currentYear && cardData.expiry_month < currentMonth)) {
+      throw new Error('Card has expired');
     }
 
-    if (!cardData.cvc || cardData.cvc.length < 3 || cardData.cvc.length > 4) {
-      errors.push('CVC inválido');
+    if (cardData.expiry_month < 1 || cardData.expiry_month > 12) {
+      throw new Error('Invalid expiry month');
     }
-
-    return {
-      isValid: errors.length === 0,
-      errors,
-    };
   }
 
-  // Obtener tipo de tarjeta por BIN
-  static getCardType(cardNumber: string): string {
-    const number = cardNumber.replace(/\s/g, '');
+  // Validar datos de pago
+  private validatePaymentData(paymentData: PaymentData): void {
+    if (!paymentData.user_id) {
+      throw new Error('User ID is required');
+    }
+
+    if (!paymentData.user_email || !this.isValidEmail(paymentData.user_email)) {
+      throw new Error('Valid email is required');
+    }
+
+    if (!paymentData.order_amount || paymentData.order_amount <= 0) {
+      throw new Error('Valid order amount is required');
+    }
+
+    if (!paymentData.order_reference) {
+      throw new Error('Order reference is required');
+    }
+
+    if (!paymentData.order_description) {
+      throw new Error('Order description is required');
+    }
+  }
+
+  // Validar email
+  private isValidEmail(email: string): boolean {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
+  }
+
+  // Manejar errores de pago
+  private handlePaymentError(error: any): Error {
+    if (error.detail) {
+      switch (error.detail) {
+        case 3:
+          return new Error('Tarjeta rechazada');
+        case 5:
+          return new Error('Tarjeta expirada');
+        case 6:
+          return new Error('Fondos insuficientes');
+        case 9:
+          return new Error('Tarjeta restringida');
+        case 19:
+          return new Error('Error en la transacción');
+        default:
+          return new Error(`Error de pago: ${error.message || 'Error desconocido'}`);
+      }
+    }
+
+    return new Error(error.message || 'Error en el procesamiento del pago');
+  }
+
+  // Obtener tipos de tarjeta soportados
+  getSupportedCardTypes(): string[] {
+    return ['visa', 'mastercard', 'american_express', 'diners_club'];
+  }
+
+  // Detectar tipo de tarjeta por número
+  detectCardType(cardNumber: string): string {
+    const cleanNumber = cardNumber.replace(/\s/g, '');
     
-    if (/^4/.test(number)) return 'visa';
-    if (/^5[1-5]/.test(number)) return 'mastercard';
-    if (/^3[47]/.test(number)) return 'amex';
-    if (/^3[0689]/.test(number)) return 'diners';
-    if (/^6(?:011|5)/.test(number)) return 'discover';
-    if (/^35/.test(number)) return 'jcb';
+    if (/^4/.test(cleanNumber)) {
+      return 'visa';
+    } else if (/^5[1-5]/.test(cleanNumber) || /^2[2-7]/.test(cleanNumber)) {
+      return 'mastercard';
+    } else if (/^3[47]/.test(cleanNumber)) {
+      return 'american_express';
+    } else if (/^3[0689]/.test(cleanNumber)) {
+      return 'diners_club';
+    }
     
     return 'unknown';
   }
 
   // Formatear número de tarjeta
-  static formatCardNumber(cardNumber: string): string {
-    const number = cardNumber.replace(/\s/g, '');
-    const cardType = PaymentezService.getCardType(number);
+  formatCardNumber(cardNumber: string): string {
+    const cleanNumber = cardNumber.replace(/\s/g, '');
+    const cardType = this.detectCardType(cleanNumber);
     
-    if (cardType === 'amex') {
-      return number.replace(/(\d{4})(\d{6})(\d{5})/, '$1 $2 $3');
+    if (cardType === 'american_express') {
+      return cleanNumber.replace(/(\d{4})(\d{6})(\d{5})/, '$1 $2 $3');
+    } else {
+      return cleanNumber.replace(/(\d{4})/g, '$1 ').trim();
     }
-    
-    return number.replace(/(\d{4})/g, '$1 ').trim();
   }
 }
 
-// Configuración por defecto para testing (reemplazar con credenciales reales)
-const paymentezConfig: PaymentezConfig = {
-  client_app_code: 'TONERS_TEST_CODE', // Reemplazar con código real
-  client_app_key: 'TONERS_TEST_KEY',   // Reemplazar con clave real
-  env_mode: 'stg', // Cambiar a 'prod' en producción
-};
+export const paymentezService = new PaymentezService();
 
-export const paymentezService = new PaymentezService(paymentezConfig);
-export default PaymentezService;
+// Hook para usar Paymentez
+export const usePaymentez = () => {
+  return {
+    processCardPayment: paymentezService.processCardPayment.bind(paymentezService),
+    verifyTransaction: paymentezService.verifyTransaction.bind(paymentezService),
+    processRefund: paymentezService.processRefund.bind(paymentezService),
+    getSupportedCardTypes: paymentezService.getSupportedCardTypes.bind(paymentezService),
+    detectCardType: paymentezService.detectCardType.bind(paymentezService),
+    formatCardNumber: paymentezService.formatCardNumber.bind(paymentezService),
+  };
+};

@@ -1,199 +1,188 @@
-import {
-  Image,
-  ImageSourcePropType,
-  Text,
-  TouchableOpacity,
-  View,
-  ActivityIndicator,
-  ScrollView,
-} from 'react-native'
 import React from 'react'
-import appColors from '@src/themes/appColors'
+import { FlatList, TouchableOpacity, View, Text, Image } from 'react-native'
+import { LinearGradient } from 'expo-linear-gradient'
 import { external } from '@src/style/external.css'
-import { commonStyles } from '@src/style/commonStyle.css'
-import { YellowStar } from '@src/assets/icons/yellowStar'
-import styles from './style.css'
 import { windowWidth } from '@src/themes/appConstant'
 import { useValues } from '@App'
-import { LinearGradient } from 'expo-linear-gradient'
+import { YellowStar } from '@src/assets/icons/yellowStar'
 import { useNavigation } from '@react-navigation/native'
-import { HeadingCategory, PlusIcon } from '@src/commonComponents'
+import styles from './style.css'
 
 interface NewArrivalBigContainerProps {
   data: Array<{
-    img: any
-    title: string
-    subtitle: string
-    price: number
-    rating: number
-    id: number
+    id?: number | string
+    img?: any
+    title?: string
+    subtitle?: string
+    price?: number
+    rating?: number
+    name?: string // Para productos de API
+    item_name?: string
+    marca?: string
+    precios?: {
+      precio_a: number
+    }
+    key?: string
   }>
-  width?: number
-  value?: string
   horizontal?: boolean
-  numColumns?: number
-  valueTwo?: string
-  show?: boolean
-  style?: object
-  isLoading?: boolean
+  width?: number
+  style?: any
+  onItemPress?: (item: any) => void
 }
 
 export function NewArrivalBigContainer({
   data,
-  width,
-  value,
-  horizontal,
-  numColumns,
-  valueTwo,
-  show,
+  horizontal = true,
+  width = windowWidth(220),
   style,
-  isLoading,
+  onItemPress
 }: NewArrivalBigContainerProps) {
+  const navigation = useNavigation<any>()
   const {
     bgFullStyle,
     textColorStyle,
     linearColorStyle,
     linearColorStyleTwo,
     isDark,
-    isRTL,
-    textRTLStyle,
-    viewRTLStyle,
-    t,
-    currSymbol,
-    currPrice,
   } = useValues()
-  const color: string = isDark ? appColors.blackBg : '#F3F5FB'
-  const navigation = useNavigation<any>()
 
-  const renderItem = (item: {
-    img: ImageSourcePropType
-    title: string
-    subtitle: string
-    price: number
-    rating: number
-    id: number
-  }) => (
-    <View style={{ paddingHorizontal: windowWidth(12) }}>
-      <TouchableOpacity
-        activeOpacity={0.9}
-        onPress={() => navigation.navigate('ProductDetailOne', { id: item.id })}
+  const color: string = isDark ? '#000' : '#F3F5FB'
+
+  const handleItemPress = (item: any) => {
+    if (onItemPress) {
+      onItemPress(item)
+    } else {
+      // Navegar a ProductDetailOne con el ID correcto
+      const productId = item.name || item.id || item.key
+      navigation.navigate('ProductDetailOne', { 
+        productId: productId.toString(),
+        id: productId.toString() // Para compatibilidad
+      })
+    }
+  }
+
+  const renderItem = ({ item, index }: { item: any; index: number }) => {
+    // Generar key único si no existe
+    const itemKey = item.key || item.id || item.name || `item-${index}`
+    
+    // Normalizar datos para compatibilidad con diferentes estructuras
+    const title = item.item_name || item.title || 'Product'
+    const subtitle = item.marca || item.subtitle || ''
+    const price = item.precios?.precio_a || item.price || 0
+    const image = item.image || item.img
+    const rating = item.rating || 4.5
+
+    return (
+      <View 
+        style={[
+          { paddingHorizontal: windowWidth(6) },
+          horizontal && { width }
+        ]}
       >
-        <LinearGradient
-          start={{ x: 0.0, y: 0.0 }}
-          end={{ x: 0.0, y: 1.0 }}
-          colors={linearColorStyleTwo}
-          style={[
-            styles.viewContainer,
-            style,
-            { backgroundColor: bgFullStyle },
-            { width: width || windowWidth(200) },
-          ]}
+        <TouchableOpacity
+          activeOpacity={0.9}
+          onPress={() => handleItemPress(item)}
         >
           <LinearGradient
             start={{ x: 0.0, y: 0.0 }}
             end={{ x: 0.0, y: 1.0 }}
-            colors={linearColorStyle}
-            style={styles.menuItemContent}
+            colors={linearColorStyleTwo}
+            style={[
+              styles.viewContainer,
+              { backgroundColor: bgFullStyle },
+              horizontal && { width: width - windowWidth(12) }
+            ]}
           >
-            <View style={[styles.imgContainer, { backgroundColor: color }]}>
-              <Image style={styles.img} source={item.img} />
-            </View>
-            <View style={styles.plusICon}>
-              <PlusIcon />
-            </View>
-            <View style={[external.ph_10, external.pt_10]}>
-              <Text
-                style={[
-                  commonStyles.titleText19,
-                  { color: textColorStyle },
-                  { textAlign: textRTLStyle },
-                ]}
-              >
-                {t(item.title)}
-              </Text>
-              <Text
-                style={[commonStyles.subtitleText, { textAlign: textRTLStyle }]}
-              >
-                {t(item.subtitle)}
-              </Text>
-              <View
-                style={[
-                  external.fd_row,
-                  external.ai_center,
-                  { flexDirection: viewRTLStyle },
-                ]}
-              >
-                <View style={[external.fg_1]}>
-                  <Text
-                    style={[
-                      commonStyles.H1Banner,
-                      { color: textColorStyle },
-                      { textAlign: textRTLStyle },
-                      { fontFamily: 'semiBold' },
-                    ]}
+            <LinearGradient
+              start={{ x: 0.0, y: 0.0 }}
+              end={{ x: 0.0, y: 1.0 }}
+              colors={linearColorStyle}
+              style={styles.menuItemContent}
+            >
+              <View style={[styles.imgContainer, { backgroundColor: color }]}>
+                {/* <Image 
+                  style={styles.img} 
+                  source={
+                    typeof image === 'string' 
+                      ? { uri: image }
+                      : image || require('@src/assets/images/placeholder.png')
+                  }
+                  resizeMode="contain"
+                /> */}
+              </View>
+              
+              <View style={[external.ph_10, external.pv_10]}>
+                <Text 
+                  style={[styles.title, { color: textColorStyle }]}
+                  numberOfLines={2}
+                >
+                  {title}
+                </Text>
+                
+                {subtitle && (
+                  <Text 
+                    style={[styles.subtitle, { color: textColorStyle }]}
+                    numberOfLines={1}
                   >
-                    {currSymbol}
-                    {(currPrice * item.price).toFixed(2)}
+                    {subtitle}
+                  </Text>
+                )}
+                
+                <View style={[external.fd_row, external.ai_center, external.mt_5]}>
+                  <YellowStar />
+                  <Text style={[styles.rating, { color: textColorStyle }]}>
+                    {rating}
                   </Text>
                 </View>
-                <View
-                  style={[
-                    external.fd_row,
-                    external.ai_center,
-                    { flexDirection: viewRTLStyle },
-                  ]}
-                >
-                  <YellowStar />
-                  <Text style={styles.ratingContainer}>{item.rating}</Text>
-                </View>
+                
+                <Text style={[styles.price, { color: textColorStyle }]}>
+                  ${price}
+                </Text>
               </View>
-            </View>
+            </LinearGradient>
           </LinearGradient>
-        </LinearGradient>
-      </TouchableOpacity>
-    </View>
-  )
-
-  const renderEmpty = () => {
-    if (isLoading) {
-      return <ActivityIndicator size="large" color={appColors.primary} />
-    }
-    return (
-      <Text style={[commonStyles.subtitleText, { textAlign: 'center' }]}>
-        No Data Found
-      </Text>
+        </TouchableOpacity>
+      </View>
     )
   }
 
-  return (
-    <View>
-      {show && (
-        <View style={[external.mh_20, external.mt_15, { top: windowWidth(3) }]}>
-          <HeadingCategory
-            value={value}
-            seeall={valueTwo || t('transData.seeAll')}
-          />
-        </View>
-      )}
-      {horizontal ? (
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{
-            flexDirection: viewRTLStyle,
-          }}
-        >
-          {data.length === 0
-            ? renderEmpty()
-            : data.map(item => renderItem(item))}
-        </ScrollView>
-      ) : (
-        <View>
-          {data.length === 0
-            ? renderEmpty()
-            : data.map(item => renderItem(item))}
-        </View>
-      )}
+  const renderEmptyComponent = () => (
+    <View style={styles.emptyContainer}>
+      <Text style={[styles.emptyText, { color: textColorStyle }]}>
+        No products available
+      </Text>
     </View>
+  )
+
+  return (
+    <FlatList
+      data={data}
+      renderItem={renderItem}
+      keyExtractor={(item, index) => {
+        // Generar key único y estable
+        return item.key || item.id?.toString() || item.name || `new-arrival-${index}`
+      }}
+      horizontal={horizontal}
+      showsHorizontalScrollIndicator={false}
+      showsVerticalScrollIndicator={false}
+      contentContainerStyle={[
+        external.pt_10,
+        !horizontal && external.pb_20,
+        style
+      ]}
+      ListEmptyComponent={renderEmptyComponent}
+      // Evitar VirtualizedList warnings
+      nestedScrollEnabled={false}
+      removeClippedSubviews={true}
+      maxToRenderPerBatch={10}
+      windowSize={10}
+      // Para horizontal scrolling
+      {...(horizontal && {
+        pagingEnabled: false,
+        decelerationRate: 'fast',
+        snapToInterval: width,
+        snapToAlignment: 'start'
+      })}
+    />
   )
 }

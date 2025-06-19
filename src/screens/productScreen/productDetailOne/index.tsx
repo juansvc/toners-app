@@ -1,5 +1,6 @@
-import { ScrollView, Text, TouchableOpacity, View } from 'react-native'
-import React, { FC } from 'react'
+// src/screens/productScreen/productDetailOne/index.tsx
+import { ScrollView, Text, TouchableOpacity, View, ActivityIndicator, Alert } from 'react-native'
+import React, { FC, useEffect } from 'react'
 import { commonStyles } from '@src/style/commonStyle.css'
 import { windowWidth } from '@src/themes/appConstant'
 import { external } from '@src/style/external.css'
@@ -21,42 +22,134 @@ import {
   NewArrivalBigContainer,
 } from '@src/components'
 import { BottomContainer, HeadingCategory } from '@src/commonComponents'
-import { apiService } from '../../../services/api';
+import { apiService, Product } from '../../../services/api'
 import { useQuery } from '@tanstack/react-query'
 
 interface ProductDetailOneProps {
   navigation: {
     navigate: (screen: string) => void
+    goBack: () => void
   }
   route: {
     params: {
-      productId: string
+      productId?: string
+      id?: string // Para compatibilidad con navegación existente
     }
   }
 }
 
 export function ProductDetailOne({ navigation, route }: ProductDetailOneProps) {
-  const { bgFullStyle, textColorStyle, t, textRTLStyle, iconColorStyle } =
-    useValues()
-  const { productId } = route.params;
-  const { data: product, isLoading } = useQuery({
+  const { bgFullStyle, textColorStyle, t, textRTLStyle, iconColorStyle } = useValues()
+  
+  // Manejar tanto productId como id para compatibilidad
+  const productId = route.params?.productId || route.params?.id
+  
+  // Validar que tenemos un productId
+  useEffect(() => {
+    if (!productId) {
+      Alert.alert(
+        'Error',
+        'Product ID is required',
+        [{ text: 'OK', onPress: () => navigation.goBack() }]
+      )
+    }
+  }, [productId, navigation])
+
+  const { data: productResponse, isLoading, error } = useQuery({
     queryKey: ['product', productId],
-    queryFn: () => apiService.getProduct(productId),
-  });
+    queryFn: () => apiService.getProduct(productId as string),
+    enabled: !!productId, // Solo ejecutar si tenemos productId
+  })
+
+  // Mostrar loading
+  if (isLoading) {
+    return (
+      <View style={[commonStyles.commonContainer, { 
+        backgroundColor: bgFullStyle, 
+        justifyContent: 'center', 
+        alignItems: 'center' 
+      }]}>
+        <ActivityIndicator size="large" color={iconColorStyle} />
+        <Text style={[{ color: textColorStyle, marginTop: 10 }]}>
+          Loading product...
+        </Text>
+      </View>
+    )
+  }
+
+  // Mostrar error
+  if (error || !productResponse) {
+    return (
+      <View style={[commonStyles.commonContainer, { 
+        backgroundColor: bgFullStyle, 
+        justifyContent: 'center', 
+        alignItems: 'center' 
+      }]}>
+        <Text style={[{ color: textColorStyle, textAlign: 'center', marginBottom: 20 }]}>
+          Error loading product
+        </Text>
+        <TouchableOpacity
+          onPress={() => navigation.goBack()}
+          style={{
+            backgroundColor: iconColorStyle,
+            paddingHorizontal: 20,
+            paddingVertical: 10,
+            borderRadius: 5
+          }}
+        >
+          <Text style={{ color: 'white' }}>Go Back</Text>
+        </TouchableOpacity>
+      </View>
+    )
+  }
+
+  const product = productResponse.message
+
   return (
-    <View
-      style={[commonStyles.commonContainer, { backgroundColor: bgFullStyle }]}
-    >
+    <View style={[commonStyles.commonContainer, { backgroundColor: bgFullStyle }]}>
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[external.Pb_80]}
         style={[commonStyles.commonContainer, { backgroundColor: bgFullStyle }]}
       >
         <View>
-          <SliderDetails />
+          <SliderDetails product={product} />
           <View style={[external.mh_20]}>
-          <Text>{product?.message.item_name}</Text>
-          <Text>${product?.message.precios.precio_a}</Text>
+            <Text style={[styles.productTitle, { color: textColorStyle }]}>
+              {product.item_name}
+            </Text>
+            <Text style={[styles.productPrice, { color: iconColorStyle }]}>
+              ${product.precios?.precio_a || 0}
+            </Text>
+            
+            {/* Stock availability */}
+            {product.stocks && product.stocks.length > 0 && (
+              <View style={styles.stockContainer}>
+                <Text style={[styles.stockText, { color: textColorStyle }]}>
+                  Stock: {product.stocks.reduce((total, stock) => total + stock.actual_qty, 0)} units
+                </Text>
+              </View>
+            )}
+
+            {/* Brand */}
+            {product.marca && (
+              <Text style={[styles.brandText, { color: textColorStyle }]}>
+                Brand: {product.marca}
+              </Text>
+            )}
+
+            {/* Description */}
+            {product.description && (
+              <View style={styles.descriptionContainer}>
+                <Text style={[styles.descriptionTitle, { color: textColorStyle }]}>
+                  Description
+                </Text>
+                <Text style={[styles.descriptionText, { color: textColorStyle }]}>
+                  {product.description}
+                </Text>
+              </View>
+            )}
+
             <DetailsTextContainer />
             <DescriptionText />
             <InfoContainer />
@@ -65,47 +158,55 @@ export function ProductDetailOne({ navigation, route }: ProductDetailOneProps) {
             <KeyFeatures />
           </View>
         </View>
+        
         <RatingScreen />
-        <Text style={styles.writeYourReview}>{writeYourReview}</Text>
+        <Text style={[styles.writeYourReview, { color: textColorStyle }]}>
+          {writeYourReview}
+        </Text>
+        
         <View style={[external.mh_20, external.mt_20]}>
           <HeadingCategory
             value={'Similar Products'}
             seeall={t('transData.seeAll')}
           />
+          {/* Usar key único para cada item */}
           <NewArrivalBigContainer
-            data={newArrivalBigData}
-            horizontal={true}
-            width={windowWidth(205)}
-            style={{ right: windowWidth(10) }}
+            data={newArrivalBigData.map((item, index) => ({
+              ...item,
+              key: `similar-product-${index}-${item.id || Math.random()}`
+            }))}
+            style={external.mt_15}
           />
         </View>
       </ScrollView>
-      <View style={styles.bottomContainerView}>
-        <BottomContainer
-          onPress={() => navigation.navigate('AddtocartOne')}
-          leftValue={
-            <View style={[external.fd_row, external.ai_center, external.mh_20]}>
-              <View
-                style={[external.mh_15, external.fd_row, external.ai_center]}
-              >
-                <Plus color={iconColorStyle} />
-                <Text style={[styles.addToBeg, { color: textColorStyle }]}>
-                  {addtoBag}
-                </Text>
-              </View>
-            </View>
-          }
-          value={
-            <TouchableOpacity
-              onPress={() => navigation.navigate('AddtocartOne')}
-              style={[external.fd_row, external.ai_center, external.pt_4]}
-            >
-              <Cart />
-              <Text style={styles.buyNowText}>{buyNow}</Text>
-            </TouchableOpacity>
-          }
-        />
-      </View>
+
+      {/* Bottom action buttons */}
+      <BottomContainer>
+        <View style={[external.fd_row, external.js_space]}>
+          <TouchableOpacity
+            activeOpacity={0.9}
+            style={[
+              styles.bottomButton,
+              { backgroundColor: bgFullStyle, borderColor: iconColorStyle }
+            ]}
+          >
+            <Cart />
+            <Text style={[styles.bottomButtonText, { color: textColorStyle }]}>
+              {addtoBag}
+            </Text>
+          </TouchableOpacity>
+          
+          <TouchableOpacity
+            activeOpacity={0.9}
+            style={[styles.bottomButton, { backgroundColor: iconColorStyle }]}
+          >
+            <Plus />
+            <Text style={[styles.bottomButtonText, { color: 'white' }]}>
+              {buyNow}
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </BottomContainer>
     </View>
   )
 }

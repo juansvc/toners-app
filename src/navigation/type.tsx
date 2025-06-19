@@ -16,12 +16,13 @@ export type RootStackParamList = {
   AddToCartTwo: undefined
   ChangeAddressScreen: undefined
   CheckoutScreen: undefined
-  ProductDetailOne: undefined
+  ProductDetailOne: { 
+    productId: string 
+    id?: string // Para compatibilidad
+  }
   RatingScreen: undefined
   VoucherScreen: undefined
-  ProductDetailTwo: undefined
   OrderStatus: undefined
-  ProductDetailThree: undefined
   CategoryScreen: undefined
   PageListScreen: undefined
   PaymentezTest: undefined

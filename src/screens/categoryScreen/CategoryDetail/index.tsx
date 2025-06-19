@@ -1,5 +1,5 @@
-import { ScrollView, TouchableOpacity, View, Text, Image } from 'react-native'
-import React from 'react'
+import { ScrollView, TouchableOpacity, View, Text, Image, FlatList } from 'react-native'
+import React, { useState } from 'react'
 import { FullHeader, PlusIcon } from '@src/commonComponents'
 import { external } from '@src/style/external.css'
 import { Notification } from '@src/utils/icon'
@@ -13,9 +13,18 @@ import { LinearGradient } from 'expo-linear-gradient'
 import { YellowStar } from '@src/assets/icons/yellowStar'
 import { commonStyles } from '@src/style/commonStyle.css'
 import styles from './styles'
+import { apiService, ProductFilters } from '@src/services/api'
+import { useQuery } from '@tanstack/react-query'
 
 export function CategoryDetail() {
   const navigation = useNavigation<any>()
+  const [filters, setFilters] = useState<ProductFilters>({
+    lpl: 20,
+    lps: 0,
+    oby: 'modified',
+    obyd: 'desc'
+  })
+
   const {
     bgFullStyle,
     textColorStyle,
@@ -29,6 +38,11 @@ export function CategoryDetail() {
     currPrice,
   } = useValues()
 
+  const { data: productsResponse, isLoading, error } = useQuery({
+    queryKey: ['products', filters],
+    queryFn: () => apiService.getProducts(filters),
+  })
+
   const back = () => {
     navigation.pop(1)
   }
@@ -39,25 +53,21 @@ export function CategoryDetail() {
     <Text
       style={[
         commonStyles.subtitleText,
-        { textAlign: 'center', marginTop: 20 },
+        { textAlign: 'center', marginTop: 20, color: textColorStyle },
       ]}
     >
-      No Data Found
+      {isLoading ? 'Loading...' : 'No Data Found'}
     </Text>
   )
 
-  const renderItem = (item: {
-    img: any
-    title: string
-    subtitle: string
-    price: number
-    rating: number
-    id: number
-  }) => (
+  const renderItem = ({ item, index }: { item: any; index: number }) => (
     <View style={{ paddingHorizontal: windowWidth(12) }}>
       <TouchableOpacity
         activeOpacity={0.9}
-        onPress={() => navigation.navigate('ProductDetailOne', { id: item.id })}
+        onPress={() => navigation.navigate('ProductDetailOne', { 
+          productId: item.name, // Usar el SKU como productId
+          id: item.name // Para compatibilidad
+        })}
       >
         <LinearGradient
           start={{ x: 0.0, y: 0.0 }}
@@ -76,57 +86,38 @@ export function CategoryDetail() {
             style={styles.menuItemContent}
           >
             <View style={[styles.imgContainer, { backgroundColor: color }]}>
-              <Image style={styles.img} source={item.img} />
+              {/* <Image 
+                style={styles.img} 
+                source={
+                  item.image 
+                    ? { uri: item.image }
+                    : require('@src/assets/images/placeholder.png')
+                }
+                resizeMode="contain"
+              /> */}
             </View>
-            <View style={styles.plusICon}>
-              <PlusIcon />
-            </View>
-            <View style={[external.ph_10, external.pt_10]}>
-              <Text
-                style={[
-                  commonStyles.titleText19,
-                  { color: textColorStyle },
-                  { textAlign: textRTLStyle },
-                ]}
+            <View style={[external.ph_10, external.pv_10]}>
+              <Text 
+                style={[styles.title, { color: textColorStyle }]}
+                numberOfLines={2}
               >
-                {t(item.title)}
+                {item.item_name}
               </Text>
-              <Text
-                style={[commonStyles.subtitleText, { textAlign: textRTLStyle }]}
+              <Text 
+                style={[styles.subtitle, { color: textColorStyle }]}
+                numberOfLines={1}
               >
-                {t(item.subtitle)}
+                {item.marca || 'N/A'}
               </Text>
-              <View
-                style={[
-                  external.fd_row,
-                  external.ai_center,
-                  { flexDirection: viewRTLStyle },
-                ]}
-              >
-                <View style={[external.fg_1]}>
-                  <Text
-                    style={[
-                      commonStyles.H1Banner,
-                      { color: textColorStyle },
-                      { textAlign: textRTLStyle },
-                      { fontFamily: 'semiBold' },
-                    ]}
-                  >
-                    {currSymbol}
-                    {(currPrice * item.price).toFixed(2)}
-                  </Text>
-                </View>
-                <View
-                  style={[
-                    external.fd_row,
-                    external.ai_center,
-                    { flexDirection: viewRTLStyle },
-                  ]}
-                >
-                  <YellowStar />
-                  <Text style={styles.ratingContainer}>{item.rating}</Text>
-                </View>
+              <View style={[external.fd_row, external.ai_center, external.mt_5]}>
+                <YellowStar />
+                <Text style={[styles.rating, { color: textColorStyle }]}>
+                  4.5 {/* Placeholder rating */}
+                </Text>
               </View>
+              <Text style={[styles.price, { color: textColorStyle }]}>
+                ${item.precios?.precio_a || 0}
+              </Text>
             </View>
           </LinearGradient>
         </LinearGradient>
@@ -134,29 +125,32 @@ export function CategoryDetail() {
     </View>
   )
 
+  const products = productsResponse?.message?.data || []
+
   return (
-    <View
-      style={[commonStyles.commonContainer, { backgroundColor: bgFullStyle }]}
-    >
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={[external.Pb_30]}
-      >
+    <View style={[commonStyles.commonContainer, { backgroundColor: bgFullStyle }]}>
+      <FullHeader
+        onpress={back}
+        text="Products"
+        rightIcon={<Notification />}
+        containerStyle={[external.mh_20, external.mb_15]}
+      />
+      
+      <View style={[external.mh_20]}>
         <SearchContainer />
         <SortContainer />
-        <View
-          style={{
-            marginHorizontal: windowWidth(10),
-            flexDirection: 'row',
-            flexWrap: 'wrap',
-            justifyContent: 'space-between',
-          }}
-        >
-          {categoryDetailData.length === 0
-            ? renderEmpty()
-            : categoryDetailData.map(item => renderItem(item))}
-        </View>
-      </ScrollView>
+      </View>
+
+      <FlatList
+        data={products}
+        renderItem={renderItem}
+        keyExtractor={(item, index) => `product-${item.name}-${index}`}
+        numColumns={2}
+        contentContainerStyle={[external.pt_20, external.pb_80]}
+        ListEmptyComponent={renderEmpty}
+        showsVerticalScrollIndicator={false}
+        columnWrapperStyle={{ justifyContent: 'space-between' }}
+      />
     </View>
   )
 }
