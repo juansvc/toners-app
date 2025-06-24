@@ -20,12 +20,12 @@ const styles = StyleSheet.create({
     marginHorizontal: windowHeight(10),
     marginTop: windowHeight(8),
     borderRadius: windowHeight(7),
-    paddingVertical: windowHeight(14),
+    paddingVertical: windowHeight(2.5),
   },
   img: {
     resizeMode: 'contain',
-    height: windowHeight(62),
-    width: windowWidth(140),
+    height: windowHeight(82),
+    width: windowWidth(160),
   },
   viewContainer: {
     marginHorizontal: windowHeight(0),
@@ -35,7 +35,6 @@ const styles = StyleSheet.create({
     alignContent: 'center',
     borderRadius: 10,
     borderColor: '#EDF0FF',
-    marginBottom: windowHeight(10),
     shadowColor: appColors.shadowColor,
     overflow: 'hidden',
     elevation: 2,

@@ -101,4 +101,5 @@ export default Images = {
   smallLogo: require('../assets/images/onBording/logo.png'),
   smallLogoDark: require('../assets/images/onBording/smallLogoDark.png'),
   logosmall: require('../assets/images/onboarding/logosmall.png'),
+  placeholder: require('../assets/images/placeholder.png'),
 }
