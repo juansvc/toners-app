@@ -38,6 +38,7 @@ import {
   OnboardingTwo,
   OrderHistory,
   OrderStatus,
+  PaymentezTestScreen,
   PaymentScreen,
   ProductDetailOne,
   ProfileScreen,
@@ -171,7 +172,10 @@ export default function App(): JSX.Element | null {
                 name="ProductDetailOne"
                 component={ProductDetailOne}
               />
-
+              <RootStack.Screen
+                name="PaymentezTestScreen"
+                component={PaymentezTestScreen}
+              />
               <RootStack.Screen name="RatingScreen" component={RatingScreen} />
 
               <RootStack.Screen

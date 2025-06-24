@@ -26,5 +26,6 @@ export type RootStackParamList = {
   CategoryScreen: undefined
   PageListScreen: undefined
   PaymentezTest: undefined
+  PaymentezTestScreen: undefined
 
 }
