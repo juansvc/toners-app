@@ -1,8 +1,6 @@
-// src/screens/productScreen/productDetailOne/index.tsx
 import { ScrollView, Text, TouchableOpacity, View, ActivityIndicator, Alert } from 'react-native'
-import React, { FC, useEffect } from 'react'
+import React, { useEffect } from 'react'
 import { commonStyles } from '@src/style/commonStyle.css'
-import { windowWidth } from '@src/themes/appConstant'
 import { external } from '@src/style/external.css'
 import { Plus } from '@src/utils/icon'
 import { addtoBag, buyNow, writeYourReview } from '@src/constant'
@@ -10,20 +8,62 @@ import styles from './style.css'
 import { newArrivalBigData } from '@src/data/homeScreenTwo'
 import { Cart } from '@src/assets/icons/cart'
 import { useValues } from '@App'
-import {
-  SliderDetails,
-  RatingScreen,
-  KeyFeatures,
-  IconProduct,
-  BrandData,
-  InfoContainer,
-  DescriptionText,
-  DetailsTextContainer,
-  NewArrivalBigContainer,
-} from '@src/components'
 import { BottomContainer, HeadingCategory } from '@src/commonComponents'
-import { apiService, Product } from '../../../services/api'
+import { apiService } from '../../../services/api'
 import { useQuery } from '@tanstack/react-query'
+
+// Importar solo los componentes que existen y funcionan
+import { SliderDetails } from '@src/components/productDetail/productOne/sliderDetails'
+import { BrandData } from '@src/components/productDetail/productOne/brandData'
+import { KeyFeatures } from '@src/components/productDetail/productOne/keyFeatures'
+import { RatingScreen } from '@src/components/productDetail/productOne/reviewScreen'
+
+// Crear componentes fallback simples para los que faltan
+const InfoContainer = () => {
+  const { textColorStyle } = useValues()
+  return (
+    <View style={[external.mt_15]}>
+      <Text style={[commonStyles.titleText19, { color: textColorStyle }]}>
+        Product Information
+      </Text>
+    </View>
+  )
+}
+
+const DescriptionText = () => {
+  const { textColorStyle } = useValues()
+  return (
+    <View style={[external.mt_10]}>
+      <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
+        Product description will be displayed here
+      </Text>
+    </View>
+  )
+}
+
+const DetailsTextContainer = () => {
+  const { textColorStyle } = useValues()
+  return (
+    <View style={[external.mt_10]}>
+      <Text style={[commonStyles.titleText19, { color: textColorStyle }]}>
+        Product Details
+      </Text>
+    </View>
+  )
+}
+
+const IconProduct = () => <View style={[external.mt_10]} />
+
+const NewArrivalBigContainer = ({ data, style }: { data: any[], style?: any }) => {
+  const { textColorStyle } = useValues()
+  return (
+    <View style={style}>
+      <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
+        Similar products coming soon...
+      </Text>
+    </View>
+  )
+}
 
 interface ProductDetailOneProps {
   navigation: {
@@ -33,7 +73,7 @@ interface ProductDetailOneProps {
   route: {
     params: {
       productId?: string
-      id?: string // Para compatibilidad con navegación existente
+      id?: string
     }
   }
 }
@@ -41,12 +81,13 @@ interface ProductDetailOneProps {
 export function ProductDetailOne({ navigation, route }: ProductDetailOneProps) {
   const { bgFullStyle, textColorStyle, t, textRTLStyle, iconColorStyle } = useValues()
   
-  // Manejar tanto productId como id para compatibilidad
   const productId = route.params?.productId || route.params?.id
   
-  // Validar que tenemos un productId
+  console.log('ProductDetailOne - productId:', productId)
+
   useEffect(() => {
     if (!productId) {
+      console.error('ProductDetailOne - No productId provided')
       Alert.alert(
         'Error',
         'Product ID is required',
@@ -57,11 +98,21 @@ export function ProductDetailOne({ navigation, route }: ProductDetailOneProps) {
 
   const { data: productResponse, isLoading, error } = useQuery({
     queryKey: ['product', productId],
-    queryFn: () => apiService.getProduct(productId as string),
-    enabled: !!productId, // Solo ejecutar si tenemos productId
+    queryFn: () => {
+      console.log('Fetching product with ID:', productId)
+      return apiService.getProduct(productId as string)
+    },
+    enabled: !!productId,
+    retry: 3,
+    retryDelay: 1000,
   })
 
-  // Mostrar loading
+  useEffect(() => {
+    if (error) {
+      console.error('ProductDetailOne - Error loading product:', error)
+    }
+  }, [error])
+
   if (isLoading) {
     return (
       <View style={[commonStyles.commonContainer, { 
@@ -71,22 +122,22 @@ export function ProductDetailOne({ navigation, route }: ProductDetailOneProps) {
       }]}>
         <ActivityIndicator size="large" color={iconColorStyle} />
         <Text style={[{ color: textColorStyle, marginTop: 10 }]}>
-          Loading product...
+          Loading product details...
         </Text>
       </View>
     )
   }
 
-  // Mostrar error
   if (error || !productResponse) {
     return (
       <View style={[commonStyles.commonContainer, { 
         backgroundColor: bgFullStyle, 
         justifyContent: 'center', 
-        alignItems: 'center' 
+        alignItems: 'center',
+        padding: 20
       }]}>
         <Text style={[{ color: textColorStyle, textAlign: 'center', marginBottom: 20 }]}>
-          Error loading product
+          Error loading product details
         </Text>
         <TouchableOpacity
           onPress={() => navigation.goBack()}
@@ -104,6 +155,7 @@ export function ProductDetailOne({ navigation, route }: ProductDetailOneProps) {
   }
 
   const product = productResponse.message
+  console.log('ProductDetailOne - Product loaded:', product.item_name)
 
   return (
     <View style={[commonStyles.commonContainer, { backgroundColor: bgFullStyle }]}>
@@ -114,37 +166,52 @@ export function ProductDetailOne({ navigation, route }: ProductDetailOneProps) {
       >
         <View>
           <SliderDetails product={product} />
+          
           <View style={[external.mh_20]}>
-            <Text style={[styles.productTitle, { color: textColorStyle }]}>
+            <Text style={[commonStyles.titleText19, { 
+              color: textColorStyle, 
+              fontSize: 20, 
+              fontWeight: 'bold',
+              marginTop: 15 
+            }]}>
               {product.item_name}
             </Text>
-            <Text style={[styles.productPrice, { color: iconColorStyle }]}>
-              ${product.precios?.precio_a || 0}
+            
+            <Text style={[{ 
+              color: iconColorStyle, 
+              fontSize: 18, 
+              marginTop: 5,
+              fontWeight: 'bold'
+            }]}>
+              ${product.precios?.precio_a?.toFixed(2) || '0.00'}
             </Text>
             
-            {/* Stock availability */}
             {product.stocks && product.stocks.length > 0 && (
-              <View style={styles.stockContainer}>
-                <Text style={[styles.stockText, { color: textColorStyle }]}>
-                  Stock: {product.stocks.reduce((total, stock) => total + stock.actual_qty, 0)} units
+              <View style={[external.mt_10]}>
+                <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
+                  Stock: {product.stocks.reduce((total: number, stock: any) => total + stock.actual_qty, 0)} units
                 </Text>
               </View>
             )}
 
-            {/* Brand */}
             {product.marca && (
-              <Text style={[styles.brandText, { color: textColorStyle }]}>
+              <Text style={[commonStyles.subtitleText, { color: textColorStyle, marginTop: 5 }]}>
                 Brand: {product.marca}
               </Text>
             )}
 
-            {/* Description */}
+            {product.item_group && (
+              <Text style={[commonStyles.subtitleText, { color: textColorStyle, marginTop: 5 }]}>
+                Category: {product.item_group}
+              </Text>
+            )}
+
             {product.description && (
-              <View style={styles.descriptionContainer}>
-                <Text style={[styles.descriptionTitle, { color: textColorStyle }]}>
+              <View style={[external.mt_15]}>
+                <Text style={[commonStyles.titleText19, { color: textColorStyle }]}>
                   Description
                 </Text>
-                <Text style={[styles.descriptionText, { color: textColorStyle }]}>
+                <Text style={[commonStyles.subtitleText, { color: textColorStyle, marginTop: 5 }]}>
                   {product.description}
                 </Text>
               </View>
@@ -160,7 +227,13 @@ export function ProductDetailOne({ navigation, route }: ProductDetailOneProps) {
         </View>
         
         <RatingScreen />
-        <Text style={[styles.writeYourReview, { color: textColorStyle }]}>
+        
+        <Text style={[{ 
+          color: textColorStyle, 
+          textAlign: 'center', 
+          marginTop: 15,
+          fontSize: 16
+        }]}>
           {writeYourReview}
         </Text>
         
@@ -169,39 +242,52 @@ export function ProductDetailOne({ navigation, route }: ProductDetailOneProps) {
             value={'Similar Products'}
             seeall={t('transData.seeAll')}
           />
-          {/* Usar key único para cada item */}
           <NewArrivalBigContainer
-            data={newArrivalBigData.map((item, index) => ({
-              ...item,
-              key: `similar-product-${index}-${item.id || Math.random()}`
-            }))}
-            style={external.mt_15}
+            data={newArrivalBigData}
+            style={[external.mt_15]}
           />
         </View>
       </ScrollView>
 
-      {/* Bottom action buttons */}
       <BottomContainer>
-        <View style={[external.fd_row, external.js_space]}>
+        <View style={[external.fd_row, external.js_space, external.mh_20]}>
           <TouchableOpacity
             activeOpacity={0.9}
             style={[
-              styles.bottomButton,
-              { backgroundColor: bgFullStyle, borderColor: iconColorStyle }
+              {
+                flex: 1,
+                backgroundColor: bgFullStyle,
+                borderColor: iconColorStyle,
+                borderWidth: 1,
+                borderRadius: 8,
+                paddingVertical: 12,
+                marginRight: 10,
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }
             ]}
           >
             <Cart />
-            <Text style={[styles.bottomButtonText, { color: textColorStyle }]}>
+            <Text style={[{ color: textColorStyle, marginLeft: 8 }]}>
               {addtoBag}
             </Text>
           </TouchableOpacity>
           
           <TouchableOpacity
             activeOpacity={0.9}
-            style={[styles.bottomButton, { backgroundColor: iconColorStyle }]}
+            style={[{
+              flex: 1,
+              backgroundColor: iconColorStyle,
+              borderRadius: 8,
+              paddingVertical: 12,
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center'
+            }]}
           >
             <Plus />
-            <Text style={[styles.bottomButtonText, { color: 'white' }]}>
+            <Text style={[{ color: 'white', marginLeft: 8 }]}>
               {buyNow}
             </Text>
           </TouchableOpacity>

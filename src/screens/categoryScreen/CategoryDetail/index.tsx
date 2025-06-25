@@ -1,4 +1,3 @@
-// Busqueda de productos?
 import { TouchableOpacity, View, Text, Image, FlatList, ActivityIndicator, Alert } from 'react-native'
 import React, { useState, useEffect } from 'react'
 import { FullHeader } from '@src/commonComponents'
@@ -78,12 +77,12 @@ export function CategoryDetail() {
         <>
           <ActivityIndicator size="large" color={textColorStyle} />
           <Text style={[commonStyles.subtitleText, { color: textColorStyle, marginTop: 10 }]}>
-            Cargando productos...
+            Loading products...
           </Text>
         </>
       ) : (
         <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
-          No se encontraron productos
+          No products found
         </Text>
       )}
     </View>
@@ -93,13 +92,11 @@ export function CategoryDetail() {
     // Obtener imagen
     let imageSource
     if (item.imagenes && item.imagenes.length > 0) {
-      // Si tiene múltiples imágenes, usar la primera
       imageSource = { uri: item.imagenes[0] }
     } else if (item.image) {
-      // Si tiene una imagen individual
       imageSource = { uri: item.image }
     } else {
-      // Imagen placeholder
+      // Usar placeholder o imagen por defecto
       imageSource = require('@src/assets/images/placeholder.png')
     }
 
@@ -107,15 +104,15 @@ export function CategoryDetail() {
       <View style={{ 
         paddingHorizontal: windowWidth(6), 
         marginBottom: 15,
-        width: '48%' // Para que quepan 2 columnas
+        width: '48%'
       }}>
         <TouchableOpacity
           activeOpacity={0.9}
           onPress={() => {
             try {
               navigation.navigate('ProductDetailOne', { 
-                productId: item.name, // SKU
-                id: item.name // Para compatibilidad
+                productId: item.name,
+                id: item.name
               })
             } catch (error) {
               console.error('Navigation error:', error)
@@ -146,7 +143,6 @@ export function CategoryDetail() {
                   onError={(error) => {
                     console.warn('Image load error:', error.nativeEvent.error)
                   }}
-                  defaultSource={require('@src/assets/images/placeholder.png')}
                 />
               </View>
               
@@ -183,7 +179,7 @@ export function CategoryDetail() {
                       ? '#4CAF50' : '#F44336' 
                   }]}>
                     {item.stocks.reduce((total: number, stock: any) => total + stock.actual_qty, 0) > 0 
-                      ? 'Disponible' : 'Agotado'}
+                      ? 'In Stock' : 'Out of Stock'}
                   </Text>
                 )}
               </View>
@@ -196,8 +192,9 @@ export function CategoryDetail() {
 
   const products = productsResponse?.message?.data || []
 
-  return (
-    <View style={[commonStyles.commonContainer, { backgroundColor: bgFullStyle }]}>
+  // Header component separado para evitar ScrollView anidado
+  const HeaderComponent = () => (
+    <View>
       <FullHeader
         onpress={back}
         text="Products"
@@ -209,7 +206,15 @@ export function CategoryDetail() {
         <SearchContainer />
         <SortContainer />
       </View>
+    </View>
+  )
 
+  return (
+    <View style={[commonStyles.commonContainer, { backgroundColor: bgFullStyle }]}>
+      {/* Header separado del FlatList */}
+      <HeaderComponent />
+      
+      {/* FlatList principal - SIN ScrollView wrapper */}
       {isLoading && products.length === 0 ? (
         renderEmpty()
       ) : (
@@ -227,14 +232,21 @@ export function CategoryDetail() {
           }}
           onRefresh={refetch}
           refreshing={isLoading}
-          // Error recovery
           onEndReachedThreshold={0.5}
           onEndReached={() => {
-            // Pagination logic if needed
             if (products.length >= filters.lpl!) {
               setFilters(prev => ({ ...prev, lps: (prev.lps || 0) + (prev.lpl || 20) }))
             }
           }}
+          // Optimizaciones para performance
+          removeClippedSubviews={true}
+          maxToRenderPerBatch={10}
+          windowSize={10}
+          getItemLayout={(data, index) => ({
+            length: 200, // Altura estimada del item
+            offset: 200 * index,
+            index,
+          })}
         />
       )}
     </View>

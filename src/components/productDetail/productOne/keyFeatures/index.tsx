@@ -3,7 +3,7 @@ import React from 'react'
 import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
 import { fontSizes } from '@src/themes/appConstant'
-import { keyFeature } from '../../../../data/productDetailBrand'
+import { keyFeature } from '../../../../data/productDetailBrand' // IMPORT CORRECTO
 import { Right } from '@src/utils/icon'
 import { useValues } from '@App'
 
@@ -25,7 +25,10 @@ export function KeyFeatures() {
           Key Features :
         </Text>
         {keyFeature.map((item, index) => (
-          <View style={[external.fd_row, { flexDirection: viewRTLStyle }]}>
+          <View 
+            key={`keyfeature-${index}-${item.id}`} // KEY ÚNICA AGREGADA
+            style={[external.fd_row, { flexDirection: viewRTLStyle }]}
+          >
             <View style={[external.mt_3, external.mh_2]}>
               <Right />
             </View>

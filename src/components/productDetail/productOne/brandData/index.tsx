@@ -1,7 +1,7 @@
 import { Text, View } from 'react-native'
 import React from 'react'
 import { external } from '@src/style/external.css'
-import { brandData } from '../../../../data/productDetailBrand'
+import { brandData } from '../../../../data/productDetailBrand' // IMPORT CORRECTO
 import { commonStyles } from '@src/style/commonStyle.css'
 import appColors from '@src/themes/appColors'
 import { fontSizes } from '@src/themes/appConstant'
@@ -15,6 +15,7 @@ export function BrandData() {
       <View style={[external.mt_10]}>
         {brandData.map((item, index) => (
           <View
+            key={`brand-${index}-${item.id}-${item.title}`} // KEY ÚNICA CORREGIDA
             style={[
               external.fd_row,
               external.mt_5,
