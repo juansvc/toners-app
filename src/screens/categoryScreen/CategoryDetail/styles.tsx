@@ -13,7 +13,6 @@ const styles = StyleSheet.create({
     right: windowHeight(17),
   },
   imgContainer: {
-    backgroundColor: appColors.bgLayout,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: windowHeight(14),
@@ -35,9 +34,7 @@ const styles = StyleSheet.create({
     alignContent: 'center',
     borderRadius: 10,
     borderColor: '#EDF0FF',
-    shadowColor: appColors.shadowColor,
     overflow: 'hidden',
-    elevation: 2,
     margin: 1,
   },
   ratingContainer: {
@@ -50,8 +47,6 @@ const styles = StyleSheet.create({
   menuItemContent: {
     borderRadius: 10,
     width: '100%',
-
-    shadowColor: appColors.shadowColor,
   },
 })
 

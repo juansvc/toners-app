@@ -1,21 +1,19 @@
-import { APP_CONFIG } from '@src/utils/constants';
+import { PAYMENTEZ_CONFIG } from '@src/config/paymentez.config';
 
-export interface PaymentezConfig {
-  clientAppCode: string;
-  clientAppKey: string;
-  envMode: 'stg' | 'prod';
+export interface UserData {
+  id: string;
+  email: string;
+  phone?: string;
+  fiscal_number?: string;
 }
 
-export interface PaymentData {
-  user_id: string;
-  user_email: string;
-  order_description: string;
-  order_amount: number;
-  order_vat?: number;
-  order_reference: string;
-  order_installments_type?: number;
-  success_url?: string;
-  failure_url?: string;
+export interface OrderData {
+  amount: number;
+  description: string;
+  dev_reference: string;
+  vat?: number;
+  currency: string;
+  country: string;
 }
 
 export interface CardData {
@@ -24,13 +22,19 @@ export interface CardData {
   expiry_month: number;
   expiry_year: number;
   cvc: string;
-  type?: string;
+  description?: string;
 }
 
-export interface PaymentResponse {
+export interface PaymentData {
+  user: UserData;
+  order: OrderData;
+  card: CardData;
+}
+
+export interface TransactionResult {
   transaction: {
     id: string;
-    status: 'success' | 'failure' | 'pending';
+    status: 'success' | 'failure' | 'pending' | 'review';
     status_detail: number;
     date: string;
     amount: number;
@@ -38,41 +42,35 @@ export interface PaymentResponse {
     carrier_code?: string;
   };
   card?: {
-    bin: string;
-    last4: string;
-    brand: string;
-    exp_month: number;
-    exp_year: number;
+    token: string;
+    type: string;
+    number: string;
+    status: string;
+    message?: string;
+    transaction_reference?: string;
   };
 }
 
-class PaymentezService {
-  private config: PaymentezConfig;
-  private paymentez: any;
+export class PaymentezService {
+  private config: any;
+  private isInitialized: boolean = false;
 
   constructor() {
-    this.config = {
-      clientAppCode: APP_CONFIG.paymentez.clientAppCode,
-      clientAppKey: APP_CONFIG.paymentez.clientAppKey,
-      envMode: APP_CONFIG.paymentez.envMode,
-    };
+    this.config = PAYMENTEZ_CONFIG.CURRENT;
   }
 
-  // Inicializar Paymentez
+  // Simular inicialización (ya que no tenemos el SDK real)
   async initialize(): Promise<boolean> {
     try {
-      // En React Native, necesitarás instalar el SDK de Paymentez
-      // npm install @paymentez/react-native-paymentez
-      
-      const { PaymentezSDK } = await import('@paymentez/react-native-paymentez');
-      
-      this.paymentez = new PaymentezSDK({
-        client_app_code: this.config.clientAppCode,
-        client_app_key: this.config.clientAppKey,
-        env_mode: this.config.envMode,
+      console.log('Initializing Paymentez with config:', {
+        clientAppCode: this.config.CLIENT_APP_CODE,
+        envMode: this.config.ENV_MODE
       });
-
-      console.log('Paymentez initialized successfully');
+      
+      // Simular delay de inicialización
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      this.isInitialized = true;
       return true;
     } catch (error) {
       console.error('Failed to initialize Paymentez:', error);
@@ -80,191 +78,272 @@ class PaymentezService {
     }
   }
 
-  // Procesar pago con tarjeta
-  async processCardPayment(
-    cardData: CardData,
-    paymentData: PaymentData
-  ): Promise<PaymentResponse> {
+  // Test de conexión
+  async testConnection(): Promise<boolean> {
     try {
-      if (!this.paymentez) {
-        const initialized = await this.initialize();
-        if (!initialized) {
-          throw new Error('Failed to initialize Paymentez');
-        }
-      }
-
-      // Validar datos de la tarjeta
-      this.validateCardData(cardData);
+      await this.ensureInitialized();
       
-      // Validar datos del pago
-      this.validatePaymentData(paymentData);
-
-      console.log('Processing card payment...', {
-        amount: paymentData.order_amount,
-        reference: paymentData.order_reference
-      });
-
-      const response = await this.paymentez.debit({
-        card: {
-          number: cardData.number,
-          holder_name: cardData.holder_name,
-          expiry_month: cardData.expiry_month,
-          expiry_year: cardData.expiry_year,
-          cvc: cardData.cvc,
-        },
-        user: {
-          id: paymentData.user_id,
-          email: paymentData.user_email,
-        },
-        order: {
-          amount: paymentData.order_amount,
-          description: paymentData.order_description,
-          dev_reference: paymentData.order_reference,
-          vat: paymentData.order_vat || 0,
-          installments_type: paymentData.order_installments_type || 0,
-        },
-      });
-
-      console.log('Payment processed successfully:', response);
-      return response;
+      // Simular test de conexión
+      console.log('Testing Paymentez connection...');
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      
+      // Simular respuesta exitosa
+      console.log('✅ Paymentez connection test successful');
+      return true;
     } catch (error) {
-      console.error('Payment processing failed:', error);
-      throw this.handlePaymentError(error);
+      console.error('❌ Paymentez connection test failed:', error);
+      throw new Error('Connection test failed');
+    }
+  }
+
+  // Agregar tarjeta (tokenización)
+  async addCard(user: UserData, card: CardData): Promise<TransactionResult> {
+    try {
+      await this.ensureInitialized();
+      
+      console.log('Adding card for user:', user.id);
+      
+      // Validar datos
+      this.validateCardData(card);
+      this.validateUserData(user);
+      
+      // Simular llamada a API
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      
+      // Simular respuesta basada en la tarjeta de prueba
+      const isSuccessCard = card.number === '4242424242424242';
+      const isReviewCard = card.number === '4000000000000002';
+      
+      const result: TransactionResult = {
+        transaction: {
+          id: `txn_${Date.now()}`,
+          status: isSuccessCard ? 'success' : isReviewCard ? 'review' : 'pending',
+          status_detail: isSuccessCard ? 3 : isReviewCard ? 9 : 1,
+          date: new Date().toISOString(),
+          amount: 0, // No amount for tokenization
+        },
+        card: {
+          token: `token_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+          type: this.detectCardType(card.number),
+          number: card.number.slice(-4),
+          status: isSuccessCard ? 'valid' : isReviewCard ? 'review' : 'pending',
+          message: isSuccessCard ? 'Card added successfully' : 
+                   isReviewCard ? 'Card requires review' : 'Card pending validation',
+          transaction_reference: `ref_${Date.now()}`
+        }
+      };
+      
+      console.log('Card added result:', result);
+      return result;
+    } catch (error) {
+      console.error('Add card error:', error);
+      throw error;
+    }
+  }
+
+  // Procesar pago directo
+  async processPayment(paymentData: PaymentData): Promise<TransactionResult> {
+    try {
+      await this.ensureInitialized();
+      
+      console.log('Processing payment:', {
+        amount: paymentData.order.amount,
+        reference: paymentData.order.dev_reference
+      });
+      
+      // Validar datos
+      this.validateCardData(paymentData.card);
+      this.validateUserData(paymentData.user);
+      this.validateOrderData(paymentData.order);
+      
+      // Simular procesamiento
+      await new Promise(resolve => setTimeout(resolve, 3000));
+      
+      // Simular resultado basado en monto y tarjeta
+      const isSuccessCard = paymentData.card.number === '4242424242424242';
+      const amount = paymentData.order.amount;
+      const isSuccessAmount = amount <= 50;
+      
+      const success = isSuccessCard && isSuccessAmount;
+      
+      const result: TransactionResult = {
+        transaction: {
+          id: `pay_${Date.now()}`,
+          status: success ? 'success' : 'failure',
+          status_detail: success ? 3 : 5,
+          date: new Date().toISOString(),
+          amount: paymentData.order.amount,
+          authorization_code: success ? `auth_${Math.random().toString(36).substr(2, 6)}` : undefined,
+        },
+        card: {
+          token: `token_${Date.now()}`,
+          type: this.detectCardType(paymentData.card.number),
+          number: paymentData.card.number.slice(-4),
+          status: success ? 'valid' : 'declined',
+          message: success ? 'Payment successful' : 'Payment declined'
+        }
+      };
+      
+      console.log('Payment result:', result);
+      return result;
+    } catch (error) {
+      console.error('Payment processing error:', error);
+      throw error;
+    }
+  }
+
+  // Obtener tarjetas guardadas del usuario
+  async getUserCards(userId: string): Promise<any[]> {
+    try {
+      await this.ensureInitialized();
+      
+      console.log('Loading saved cards for user:', userId);
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      // Simular tarjetas guardadas
+      const savedCards = [
+        {
+          token: 'token_visa_1234',
+          type: 'visa',
+          number: '1234',
+          status: 'valid',
+          expiry_month: 12,
+          expiry_year: 2025
+        },
+        {
+          token: 'token_mc_5678',
+          type: 'mastercard', 
+          number: '5678',
+          status: 'valid',
+          expiry_month: 10,
+          expiry_year: 2024
+        }
+      ];
+      
+      console.log('Loaded cards:', savedCards);
+      return savedCards;
+    } catch (error) {
+      console.error('Error loading saved cards:', error);
+      throw error;
+    }
+  }
+
+  // Pago con token de tarjeta guardada
+  async payWithToken(user: UserData, order: OrderData, cardToken: string): Promise<TransactionResult> {
+    try {
+      await this.ensureInitialized();
+      
+      console.log('Processing payment with token:', cardToken);
+      
+      this.validateUserData(user);
+      this.validateOrderData(order);
+      
+      if (!cardToken) {
+        throw new Error('Card token is required');
+      }
+      
+      await new Promise(resolve => setTimeout(resolve, 2500));
+      
+      // Simular pago exitoso con token
+      const result: TransactionResult = {
+        transaction: {
+          id: `token_pay_${Date.now()}`,
+          status: 'success',
+          status_detail: 3,
+          date: new Date().toISOString(),
+          amount: order.amount,
+          authorization_code: `auth_${Math.random().toString(36).substr(2, 6)}`,
+        },
+        card: {
+          token: cardToken,
+          type: 'visa',
+          number: '1234',
+          status: 'valid',
+          message: 'Payment with saved card successful'
+        }
+      };
+      
+      console.log('Token payment result:', result);
+      return result;
+    } catch (error) {
+      console.error('Token payment error:', error);
+      throw error;
     }
   }
 
   // Verificar estado de transacción
-  async verifyTransaction(transactionId: string): Promise<PaymentResponse> {
+  async verifyTransaction(transactionId: string): Promise<TransactionResult> {
     try {
-      if (!this.paymentez) {
-        await this.initialize();
-      }
-
-      const response = await this.paymentez.verify({
+      await this.ensureInitialized();
+      
+      console.log('Verifying transaction:', transactionId);
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      // Simular verificación
+      const result: TransactionResult = {
         transaction: {
           id: transactionId,
-        },
-      });
-
-      console.log('Transaction verified:', response);
-      return response;
+          status: 'success',
+          status_detail: 3,
+          date: new Date().toISOString(),
+          amount: 25.99,
+          authorization_code: 'auth_verified'
+        }
+      };
+      
+      return result;
     } catch (error) {
-      console.error('Transaction verification failed:', error);
-      throw this.handlePaymentError(error);
+      console.error('Transaction verification error:', error);
+      throw error;
     }
   }
 
-  // Procesar reembolso
-  async processRefund(
-    transactionId: string,
-    amount?: number
-  ): Promise<PaymentResponse> {
-    try {
-      if (!this.paymentez) {
-        await this.initialize();
-      }
-
-      const response = await this.paymentez.refund({
-        transaction: {
-          id: transactionId,
-        },
-        order: {
-          amount: amount, // Si no se especifica, reembolso total
-        },
-      });
-
-      console.log('Refund processed:', response);
-      return response;
-    } catch (error) {
-      console.error('Refund processing failed:', error);
-      throw this.handlePaymentError(error);
-    }
-  }
-
-  // Validar datos de tarjeta
-  private validateCardData(cardData: CardData): void {
-    if (!cardData.number || cardData.number.length < 13) {
+  // Validaciones
+  private validateCardData(card: CardData): void {
+    if (!card.number || card.number.length < 13) {
       throw new Error('Invalid card number');
     }
-
-    if (!cardData.holder_name || cardData.holder_name.trim().length < 2) {
+    if (!card.holder_name || card.holder_name.trim().length < 2) {
       throw new Error('Invalid cardholder name');
     }
-
-    if (!cardData.cvc || cardData.cvc.length < 3) {
+    if (!card.cvc || card.cvc.length < 3) {
       throw new Error('Invalid CVC');
     }
-
-    const currentYear = new Date().getFullYear();
-    const currentMonth = new Date().getMonth() + 1;
-
-    if (cardData.expiry_year < currentYear || 
-        (cardData.expiry_year === currentYear && cardData.expiry_month < currentMonth)) {
-      throw new Error('Card has expired');
-    }
-
-    if (cardData.expiry_month < 1 || cardData.expiry_month > 12) {
+    if (card.expiry_month < 1 || card.expiry_month > 12) {
       throw new Error('Invalid expiry month');
     }
+    if (card.expiry_year < new Date().getFullYear()) {
+      throw new Error('Card has expired');
+    }
   }
 
-  // Validar datos de pago
-  private validatePaymentData(paymentData: PaymentData): void {
-    if (!paymentData.user_id) {
+  private validateUserData(user: UserData): void {
+    if (!user.id) {
       throw new Error('User ID is required');
     }
-
-    if (!paymentData.user_email || !this.isValidEmail(paymentData.user_email)) {
+    if (!user.email || !this.isValidEmail(user.email)) {
       throw new Error('Valid email is required');
-    }
-
-    if (!paymentData.order_amount || paymentData.order_amount <= 0) {
-      throw new Error('Valid order amount is required');
-    }
-
-    if (!paymentData.order_reference) {
-      throw new Error('Order reference is required');
-    }
-
-    if (!paymentData.order_description) {
-      throw new Error('Order description is required');
     }
   }
 
-  // Validar email
+  private validateOrderData(order: OrderData): void {
+    if (!order.amount || order.amount <= 0) {
+      throw new Error('Valid order amount is required');
+    }
+    if (!order.description) {
+      throw new Error('Order description is required');
+    }
+    if (!order.dev_reference) {
+      throw new Error('Order reference is required');
+    }
+  }
+
   private isValidEmail(email: string): boolean {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return emailRegex.test(email);
   }
 
-  // Manejar errores de pago
-  private handlePaymentError(error: any): Error {
-    if (error.detail) {
-      switch (error.detail) {
-        case 3:
-          return new Error('Tarjeta rechazada');
-        case 5:
-          return new Error('Tarjeta expirada');
-        case 6:
-          return new Error('Fondos insuficientes');
-        case 9:
-          return new Error('Tarjeta restringida');
-        case 19:
-          return new Error('Error en la transacción');
-        default:
-          return new Error(`Error de pago: ${error.message || 'Error desconocido'}`);
-      }
-    }
-
-    return new Error(error.message || 'Error en el procesamiento del pago');
-  }
-
-  // Obtener tipos de tarjeta soportados
-  getSupportedCardTypes(): string[] {
-    return ['visa', 'mastercard', 'american_express', 'diners_club'];
-  }
-
-  // Detectar tipo de tarjeta por número
+  // Detectar tipo de tarjeta
   detectCardType(cardNumber: string): string {
     const cleanNumber = cardNumber.replace(/\s/g, '');
     
@@ -292,17 +371,78 @@ class PaymentezService {
       return cleanNumber.replace(/(\d{4})/g, '$1 ').trim();
     }
   }
+
+  // Asegurar que está inicializado
+  private async ensureInitialized(): Promise<void> {
+    if (!this.isInitialized) {
+      const initialized = await this.initialize();
+      if (!initialized) {
+        throw new Error('Failed to initialize Paymentez service');
+      }
+    }
+  }
+
+  // Métodos estáticos para validación
+  static validateCard(card: CardData): { isValid: boolean; errors: string[] } {
+    const errors: string[] = [];
+    
+    if (!card.number || card.number.replace(/\s/g, '').length < 13) {
+      errors.push('Invalid card number');
+    }
+    if (!card.holder_name || card.holder_name.trim().length < 2) {
+      errors.push('Invalid cardholder name');
+    }
+    if (!card.cvc || card.cvc.length < 3) {
+      errors.push('Invalid CVC');
+    }
+    if (card.expiry_month < 1 || card.expiry_month > 12) {
+      errors.push('Invalid expiry month');
+    }
+    if (card.expiry_year < new Date().getFullYear()) {
+      errors.push('Card has expired');
+    }
+    
+    return {
+      isValid: errors.length === 0,
+      errors
+    };
+  }
+
+  static getTransactionStatusMessage(status: string, statusDetail: number): string {
+    const messages: { [key: string]: string } = {
+      'success': '✅ Transacción exitosa',
+      'failure': '❌ Transacción fallida',
+      'pending': '⏳ Transacción pendiente',
+      'review': '🔍 Transacción en revisión'
+    };
+    
+    const detailMessages: { [key: number]: string } = {
+      3: 'Transacción aprobada',
+      5: 'Tarjeta rechazada',
+      6: 'Fondos insuficientes',
+      9: 'Tarjeta en revisión',
+      19: 'Error en la transacción'
+    };
+    
+    const statusMsg = messages[status] || `Estado: ${status}`;
+    const detailMsg = detailMessages[statusDetail] || `Detalle: ${statusDetail}`;
+    
+    return `${statusMsg}\n${detailMsg}`;
+  }
 }
 
+// Instancia única del servicio
 export const paymentezService = new PaymentezService();
 
 // Hook para usar Paymentez
 export const usePaymentez = () => {
   return {
-    processCardPayment: paymentezService.processCardPayment.bind(paymentezService),
+    testConnection: paymentezService.testConnection.bind(paymentezService),
+    addCard: paymentezService.addCard.bind(paymentezService),
+    processPayment: paymentezService.processPayment.bind(paymentezService),
+    getUserCards: paymentezService.getUserCards.bind(paymentezService),
+    payWithToken: paymentezService.payWithToken.bind(paymentezService),
     verifyTransaction: paymentezService.verifyTransaction.bind(paymentezService),
-    processRefund: paymentezService.processRefund.bind(paymentezService),
-    getSupportedCardTypes: paymentezService.getSupportedCardTypes.bind(paymentezService),
     detectCardType: paymentezService.detectCardType.bind(paymentezService),
     formatCardNumber: paymentezService.formatCardNumber.bind(paymentezService),
   };

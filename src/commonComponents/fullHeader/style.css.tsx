@@ -25,6 +25,7 @@ const styles = StyleSheet.create({
     shadowColor: appColors.shadowColor,
   },
   container: {
+    ...external.ml_15,
     ...external.mt_15,
     ...external.js_space,
     ...external.fd_row,
@@ -33,7 +34,7 @@ const styles = StyleSheet.create({
   titleText: {
     ...commonStyles.hederH2,
     fontSize: fontSizes.FONT21,
-    paddingLeft: windowHeight(15),
+    // paddingLeft: windowHeight(15),
   },
 })
 

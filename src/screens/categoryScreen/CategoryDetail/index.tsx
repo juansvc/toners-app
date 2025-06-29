@@ -1,3 +1,4 @@
+// src/screens/categoryScreen/CategoryDetail/index.tsx
 import { TouchableOpacity, View, Text, Image, FlatList, ActivityIndicator, Alert } from 'react-native'
 import React, { useState, useEffect } from 'react'
 import { FullHeader } from '@src/commonComponents'
@@ -12,16 +13,34 @@ import { LinearGradient } from 'expo-linear-gradient'
 import { YellowStar } from '@src/assets/icons/yellowStar'
 import { commonStyles } from '@src/style/commonStyle.css'
 import styles from './styles'
-import { apiService, ProductFilters } from '@src/services/api'
+import { tfacturaApiService, ProductFilters } from '@src/services/api'
 import { useQuery } from '@tanstack/react-query'
+import { SubcategoryList } from '@src/components/categoryContainer/CategoryTreeContainer'
 
-export function CategoryDetail() {
+interface CategoryDetailProps {
+  route: {
+    params?: {
+      categoryName?: string;
+      parentCategory?: string;
+      categoryFilter?: string;
+    }
+  }
+}
+
+export function CategoryDetail({ route }: CategoryDetailProps) {
   const navigation = useNavigation<any>()
+  const { categoryName, parentCategory, categoryFilter } = route.params || {}
+  
+  // Si tenemos categoryFilter, filtrar por esa categoría específica
+  // Si tenemos parentCategory, es una navegación de categorías padre
+  const categoryToFilter = categoryFilter || parentCategory
+  
   const [filters, setFilters] = useState<ProductFilters>({
     lpl: 20,
     lps: 0,
     oby: 'modified',
-    obyd: 'desc'
+    obyd: 'desc',
+    ...(categoryToFilter && { cat: categoryToFilter })
   })
 
   const {
@@ -37,7 +56,7 @@ export function CategoryDetail() {
 
   const { data: productsResponse, isLoading, error, refetch } = useQuery({
     queryKey: ['products', filters],
-    queryFn: () => apiService.getProducts(filters),
+    queryFn: () => tfacturaApiService.getProducts(filters),
     retry: 3,
     retryDelay: 1000,
   })
@@ -77,12 +96,12 @@ export function CategoryDetail() {
         <>
           <ActivityIndicator size="large" color={textColorStyle} />
           <Text style={[commonStyles.subtitleText, { color: textColorStyle, marginTop: 10 }]}>
-            Loading products...
+            Cargando productos...
           </Text>
         </>
       ) : (
         <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
-          No products found
+          No se encontraron productos en esta categoría
         </Text>
       )}
     </View>
@@ -96,7 +115,7 @@ export function CategoryDetail() {
     } else if (item.image) {
       imageSource = { uri: item.image }
     } else {
-      // Usar placeholder o imagen por defecto
+      // Usar placeholder
       imageSource = require('@src/assets/images/placeholder.png')
     }
 
@@ -104,10 +123,9 @@ export function CategoryDetail() {
       <View style={{ 
         paddingHorizontal: windowWidth(6), 
         marginBottom: 15,
-        width: '48%'
+        width: '48%',
       }}>
         <TouchableOpacity
-          activeOpacity={0.9}
           onPress={() => {
             try {
               navigation.navigate('ProductDetailOne', { 
@@ -123,19 +141,18 @@ export function CategoryDetail() {
           <LinearGradient
             start={{ x: 0.0, y: 0.0 }}
             end={{ x: 0.0, y: 1.0 }}
-            colors={linearColorStyleTwo}
+            colors={['#fff', '#fff']}
             style={[
               styles.viewContainer,
-              { backgroundColor: bgFullStyle },
             ]}
           >
             <LinearGradient
               start={{ x: 0.0, y: 0.0 }}
               end={{ x: 0.0, y: 1.0 }}
-              colors={linearColorStyle}
+              colors={['#fff', '#fff']}
               style={styles.menuItemContent}
             >
-              <View style={[styles.imgContainer, { backgroundColor: color }]}>
+              <View style={[styles.imgContainer, { backgroundColor: '#fff' }]}>
                 <Image 
                   style={styles.img} 
                   source={imageSource}
@@ -174,12 +191,13 @@ export function CategoryDetail() {
                 
                 {/* Stock indicator */}
                 {item.stocks && item.stocks.length > 0 && (
-                  <Text style={[styles.stock, { 
+                  <Text style={[{ 
+                    fontSize: 10,
                     color: item.stocks.reduce((total: number, stock: any) => total + stock.actual_qty, 0) > 0 
                       ? '#4CAF50' : '#F44336' 
                   }]}>
                     {item.stocks.reduce((total: number, stock: any) => total + stock.actual_qty, 0) > 0 
-                      ? 'In Stock' : 'Out of Stock'}
+                      ? 'En Stock' : 'Agotado'}
                   </Text>
                 )}
               </View>
@@ -192,29 +210,74 @@ export function CategoryDetail() {
 
   const products = productsResponse?.message?.data || []
 
-  // Header component separado para evitar ScrollView anidado
+  // Título dinámico basado en el contexto
+  const getPageTitle = () => {
+    if (categoryName) return categoryName
+    if (categoryFilter) return categoryFilter
+    if (parentCategory) return parentCategory
+    return 'Productos'
+  }
+
+  // Header component separado
   const HeaderComponent = () => (
     <View>
       <FullHeader
-        onpress={back}
-        text="Products"
-        rightIcon={<Notification />}
-        containerStyle={[external.mh_20, external.mb_15]}
+        onpressBack={back}
+        text={getPageTitle()}
       />
       
-      <View style={[external.mh_20]}>
+      <View>
         <SearchContainer />
+        
+        {/* Mostrar subcategorías si estamos viendo una categoría padre */}
+        {parentCategory && !categoryFilter && (
+          <SubcategoryList
+            parentCategory={parentCategory}
+            onSubcategorySelect={(subcategory) => {
+              setFilters(prev => ({ ...prev, cat: subcategory.name }))
+            }}
+          />
+        )}
+        
         <SortContainer />
+        
+        {/* Información de filtros activos */}
+        {categoryToFilter && (
+          <View style={[
+            external.mt_10,
+            external.p_10,
+            {
+              backgroundColor: '#E3F2FD',
+              borderRadius: 8,
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between'
+            }
+          ]}>
+            <Text style={[commonStyles.subtitleText, { color: '#1976D2' }]}>
+              📁 Filtrando por: {categoryToFilter}
+            </Text>
+            <TouchableOpacity
+              onPress={() => setFilters(prev => ({ ...prev, cat: undefined }))}
+              style={{
+                backgroundColor: '#1976D2',
+                paddingHorizontal: 8,
+                paddingVertical: 4,
+                borderRadius: 4
+              }}
+            >
+              <Text style={{ color: 'white', fontSize: 12 }}>Limpiar</Text>
+            </TouchableOpacity>
+          </View>
+        )}
       </View>
     </View>
   )
 
   return (
     <View style={[commonStyles.commonContainer, { backgroundColor: bgFullStyle }]}>
-      {/* Header separado del FlatList */}
       <HeaderComponent />
       
-      {/* FlatList principal - SIN ScrollView wrapper */}
       {isLoading && products.length === 0 ? (
         renderEmpty()
       ) : (

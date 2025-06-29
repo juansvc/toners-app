@@ -1,8 +1,13 @@
+// src/navigation/type.tsx - Actualizado con parámetros de categorías
 export type RootStackParamList = {
   Splash: undefined
   OnBoarding: undefined
   OnboardingTwo: undefined
-  CategoryDetail: undefined
+  CategoryDetail: {
+    categoryName?: string;      // Nombre de la categoría para el título
+    parentCategory?: string;    // Categoría padre para mostrar subcategorías  
+    categoryFilter?: string;    // Filtro específico de categoría para productos
+  }
   LoaderScreen: undefined
   DrawerScreen: undefined
   MyWhishList: undefined
@@ -27,5 +32,5 @@ export type RootStackParamList = {
   PageListScreen: undefined
   PaymentezTest: undefined
   PaymentezTestScreen: undefined
-
+  ProfileScreen: undefined
 }

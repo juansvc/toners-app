@@ -78,13 +78,13 @@ export function SearchContainer({
       <LinearGradient
         start={{ x: 0.0, y: 0.0 }}
         end={{ x: 0.0, y: 1.0 }}
-        colors={linearColorStyleTwo}
+        colors={["#fff", "#fff"]}
         style={[styles.container, { flexDirection: viewRTLStyle }]}
       >
         <LinearGradient
           start={{ x: 0.0, y: 0.0 }}
           end={{ x: 0.0, y: 1.0 }}
-          colors={linearColorStyle}
+          colors={["#fff", "#fff"]}
           style={[styles.menuItemContent, { flexDirection: viewRTLStyle }]}
         >
           <View
