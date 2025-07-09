@@ -16,7 +16,7 @@ export function LoaderScreen({ navigation }: LoaderScreenProps) {
   useEffect(() => {
     const timer: NodeJS.Timeout = setTimeout(() => {
       navigation.replace('Drawer')
-    }, 3000)
+    }, 200)
     return () => clearTimeout(timer)
   }, [navigation])
 

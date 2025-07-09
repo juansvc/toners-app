@@ -30,13 +30,11 @@ import {
   AddToCartTwo,
   CategoryDetail,
   CategoryScreen,
-  ChangePasswordScreen,
   CheckoutScreen,
   LoaderScreen,
   MyBeg,
   MyWhishList,
   OnboardingTwo,
-  OrderHistory,
   OrderStatus,
   PaymentezTestScreen,
   PaymentScreen,
@@ -167,7 +165,6 @@ export default function App(): JSX.Element | null {
                 name="CategoryDetail"
                 component={CategoryDetail}
               />
-              <RootStack.Screen name="OrderHistory" component={OrderHistory} />
               <RootStack.Screen
                 name="ProductDetailOne"
                 component={ProductDetailOne}
@@ -186,10 +183,6 @@ export default function App(): JSX.Element | null {
               <RootStack.Screen
                 name="WhishlitContainer"
                 component={WhishlitContainer}
-              />
-              <RootStack.Screen
-                name="ChangePasswordScreen"
-                component={ChangePasswordScreen}
               />
               <RootStack.Screen name="AddtocartOne" component={AddtocartOne} />
               <RootStack.Screen name="AddToCartTwo" component={AddToCartTwo} />

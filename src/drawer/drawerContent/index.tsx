@@ -291,7 +291,7 @@ export function DrawerContent(props: DrawerContentComponentProps) {
         {/* Footer del drawer */}
         <View style={styles.footer}>
           <Text style={[styles.footerText, { color: textColorStyle }]}>
-            Toners Store App v0.1.14
+            Toners Store App v0.2.8
           </Text>
           <Text style={[styles.footerSubtext, { color: textColorStyle }]}>
             Tecnología y más

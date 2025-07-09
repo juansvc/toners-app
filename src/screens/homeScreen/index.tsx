@@ -4,7 +4,7 @@ import styles from './style.css'
 import { newArrivalSmallData } from '@src/data/homeScreen/newArrivalData'
 import { external } from '@src/style/external.css'
 import { dealData } from '@src/data/homeScreen'
-import { justWatchedData } from '@src/data/homeScreenTwo'
+// import { justWatchedData } from '@src/data/homeScreenTwo'
 import { useValues } from '@App'
 import { DrawerActions, useNavigation } from '@react-navigation/native'
 import { windowHeight } from '@src/themes/appConstant'
@@ -54,7 +54,7 @@ export function HomeScreen() {
       <View style={{ marginTop: windowHeight(10) }}>
         <DealContainer data={dealData} />
       </View>
-      <View style={{ marginHorizontal: windowHeight(0) }}>
+      {/* <View style={{ marginHorizontal: windowHeight(0) }}>
         <NewArrivalBigContainer
           data={justWatchedData}
           width={170}
@@ -63,7 +63,7 @@ export function HomeScreen() {
           show={true}
           style={{ left: windowHeight(8) }}
         />
-      </View>
+      </View> */}
       <TopBrandContainer />
     </ScrollView>
   )

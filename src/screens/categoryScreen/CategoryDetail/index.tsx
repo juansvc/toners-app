@@ -239,7 +239,7 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
           />
         )}
         
-        <SortContainer />
+        {/* <SortContainer /> */}
         
         {/* Información de filtros activos */}
         {categoryToFilter && (

@@ -6,8 +6,6 @@ import {
   LoaderScreen,
   MyWhishList,
   WhishlitContainer,
-  OfferScreen,
-  ChangePasswordScreen,
   AddtocartOne,
   AddToCartTwo,
   ChangeAddressScreen,
@@ -18,7 +16,6 @@ import {
   CategoryDetail,
   OrderStatus,
   AddressScreen,
-  OrderHistory,
   PaymentScreen,
   PageListScreen,
   ProfileScreen,
@@ -45,13 +42,7 @@ export function MyStack() {
         name="WhishlitContainer"
         component={WhishlitContainer}
       />
-      <RootStack.Screen name="OrderHistory" component={OrderHistory} />
-      <RootStack.Screen name="OfferScreen" component={OfferScreen} />
       <RootStack.Screen name="PaymentScreen" component={PaymentScreen} />
-      <RootStack.Screen
-        name="ChangePasswordScreen"
-        component={ChangePasswordScreen}
-      />
       <RootStack.Screen name="AddressScreen" component={AddressScreen} />
       <RootStack.Screen name="AddtocartOne" component={AddtocartOne} />
       <RootStack.Screen name="AddToCartTwo" component={AddToCartTwo} />

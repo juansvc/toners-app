@@ -43,12 +43,6 @@ export function HeaderContainer({ onPress }: HeaderContainerProps) {
           onPress={() => navigation.navigate('MyWhishList')}
           value={<Heart />}
         />
-        <View style={[external.mh_8]}>
-          <IconBackground
-            value={<Offer />}
-            onPress={() => navigation.navigate('OfferScreen')}
-          />
-        </View>
       </View>
     </View>
   )

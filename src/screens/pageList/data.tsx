@@ -36,7 +36,6 @@ export const pagesData = [
     title: 'pages.profile',
     subtitle: 'pages.profileDesc',
     innerPages: [
-      { screen: 'OrderHistory', title: 'pages.orderHistory' },
       { screen: 'AddressScreen', title: 'pages.addressScreen' },
     ],
   },

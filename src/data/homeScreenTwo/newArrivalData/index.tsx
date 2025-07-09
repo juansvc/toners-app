@@ -28,32 +28,32 @@ export const newArrivalBigData = [
     underlinePrice: '450',
   },
 ]
-export const justWatchedData = [
-  {
-    id: 0,
-    img: images.iphone,
-    title: 'transData.iphone',
-    subtitle: 'transData.theBestPhone',
-    price: 250,
-    rating: 4.3,
-  },
-  {
-    id: 1,
-    img: images.macBook,
-    title: 'transData.macbook',
-    subtitle: 'transData.amazingSmartLaptop',
-    price: 320,
-    rating: 1.2,
-  },
-  {
-    id: 2,
-    img: images.iphone,
-    title: 'transData.oneHeadset',
-    subtitle: 'transData.theBestProduct',
-    price: 250,
-    rating: 1.2,
-  },
-]
+// export const justWatchedData = [
+//   {
+//     id: 0,
+//     img: images.iphone,
+//     title: 'transData.iphone',
+//     subtitle: 'transData.theBestPhone',
+//     price: 250,
+//     rating: 4.3,
+//   },
+//   {
+//     id: 1,
+//     img: images.macBook,
+//     title: 'transData.macbook',
+//     subtitle: 'transData.amazingSmartLaptop',
+//     price: 320,
+//     rating: 1.2,
+//   },
+//   {
+//     id: 2,
+//     img: images.iphone,
+//     title: 'transData.oneHeadset',
+//     subtitle: 'transData.theBestProduct',
+//     price: 250,
+//     rating: 1.2,
+//   },
+// ]
 export const topRatingData = [
   {
     id: 0,

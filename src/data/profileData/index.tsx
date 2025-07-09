@@ -3,7 +3,6 @@ import {
   Key,
   Location,
   LogOut,
-  OrderHistory,
   Profile,
 } from '@src/utils/icon'
 export const profileData = [
@@ -15,18 +14,12 @@ export const profileData = [
   },
   {
     id: 2,
-    title: 'transData.orderHistory',
-    icon: <OrderHistory />,
-    screenName: 'OrderHistory',
-  },
-  {
-    id: 3,
     title: 'transData.managePaymentMethod',
     icon: <Cards />,
     screenName: 'PaymentScreen',
   },
   {
-    id: 4,
+    id: 3,
     title: 'Paymentez Testing',
     icon: <Cards />,
     screenName: 'PaymentezTestScreen',

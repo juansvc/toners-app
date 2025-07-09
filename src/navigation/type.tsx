@@ -12,10 +12,7 @@ export type RootStackParamList = {
   DrawerScreen: undefined
   MyWhishList: undefined
   WhishlitContainer: undefined
-  OrderHistory: undefined
-  OfferScreen: undefined
   PaymentScreen: undefined
-  ChangePasswordScreen: undefined
   AddressScreen: undefined
   AddtocartOne: undefined
   AddToCartTwo: undefined
