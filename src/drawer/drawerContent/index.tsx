@@ -33,12 +33,12 @@ import { JSX, useEffect } from 'react'
 
 export function DrawerContent(props: DrawerContentComponentProps) {
   const { isDark, t, linearColorStyle, textColorStyle, iconColorStyle } = useValues()
-  const navigation = useNavigation<any>()
+  // CAMBIO CRÍTICO: Usar props.navigation en lugar de useNavigation()
+  const navigation = props.navigation
   
   const colors: [string, string] = isDark
     ? ['#1A1A2E', '#16213E']
     : linearColorStyle
-    // : ['#5385FC', '#355FE9']
 
   // Obtener categorías principales de Tfactura
   const { data: categoryResponse, isLoading: categoriesLoading } = useQuery({
@@ -112,8 +112,12 @@ export function DrawerContent(props: DrawerContentComponentProps) {
   ]
 
   const handleItemPress = (item: string | CategoryNode): void => {
-    // Cerrar drawer antes de navegar
-    navigation.closeDrawer()
+    // SOLUCIÓN: Usar props.navigation.closeDrawer()
+    try {
+      props.navigation.closeDrawer()
+    } catch (error) {
+      console.error('Error closing drawer:', error)
+    }
 
     if (typeof item === 'string') {
       // Navegaciones estáticas
@@ -150,72 +154,41 @@ export function DrawerContent(props: DrawerContentComponentProps) {
     }
   }
 
-  const renderCategoryItem = (category: CategoryNode) => (
-    <TouchableOpacity
-      key={`category-${category.name}`}
-      onPress={() => handleItemPress(category)}
-      style={styles.categoryItem}
-    >
-      <View style={[external.fd_row, external.ai_center]}>
-        {getCategoryIcon(category.name)}
-        <Text style={[styles.categoryTitle, { color: textColorStyle }]}>
-          {category.name}
-        </Text>
-        {category.is_group === 1 && category.subs && (
-          <Text style={[styles.subcategoryCount, { color: iconColorStyle }]}>
-            ({category.subs.length})
-          </Text>
-        )}
-      </View>
-    </TouchableOpacity>
-  )
-
-  const renderItem = ({ item }: { item: string | CategoryNode }) => {
-    if (typeof item === 'string') {
-      // Items estáticos
-      let displayText = ''
-      switch (item) {
-        case 'home':
-          displayText = 'Inicio'
-          break
-        case 'cart':
-          displayText = 'Mi Carrito'
-          break
-        case 'profile':
-          displayText = 'Mi Perfil'
-          break
-        default:
-          displayText = item
-      }
-
-      return (
-        <TouchableOpacity
-          onPress={() => handleItemPress(item)}
-          style={styles.item}
-        >
+  const renderCategoryItem = (category: CategoryNode) => {
+    // SOLUCIÓN: Verificar que category es un objeto y tiene name
+    const categoryName = typeof category === 'object' && category?.name ? category.name : 'Categoría'
+    
+    return (
+      <TouchableOpacity
+        key={`category-${categoryName}`}
+        style={styles.item}
+        activeOpacity={0.8}
+        onPress={() => handleItemPress(category)}
+      >
+        <View style={styles.iconContainer}>
+          {getCategoryIcon(categoryName)}
+        </View>
+        <View style={styles.textContainer}>
           <Text style={[styles.title, { color: textColorStyle }]}>
-            - {displayText}
+            {categoryName}
           </Text>
-        </TouchableOpacity>
-      )
-    } else {
-      // Items de categorías
-      return renderCategoryItem(item as CategoryNode)
-    }
+          {category?.subs && category.subs.length > 0 && (
+            <Text style={[styles.subtitle, { color: textColorStyle, opacity: 0.7 }]}>
+              {category.subs.length} subcategorías
+            </Text>
+          )}
+        </View>
+        <View style={styles.chevronContainer}>
+          <Text style={{ color: textColorStyle, opacity: 0.5 }}>{'>'}</Text>
+        </View>
+      </TouchableOpacity>
+    )
   }
 
-  const renderSectionHeader = ({ section: { title, icon } }: any) => (
-    <View
-      style={[
-        external.fd_row,
-        external.ai_center,
-        external.mh_20,
-        external.mt_20,
-      ]}
-    >
-      {icon}
-      <Text style={[styles.header, { color: textColorStyle }]}>
-        {title}
+  const renderSectionHeader = ({ section }: { section: any }) => (
+    <View style={styles.sectionHeaderContainer}>
+      <Text style={[styles.sectionTitle, { color: textColorStyle }]}>
+        {section.title}
       </Text>
     </View>
   )
@@ -255,10 +228,6 @@ export function DrawerContent(props: DrawerContentComponentProps) {
         style={styles.containerStyle}
       >
         <Image style={styles.logoPng} source={images.logo} />
-        {/* <View style={styles.logoTextContainer}>
-          <Text style={styles.logoText}>Toners Store</Text>
-          <Text style={styles.logoSubtext}>Tu tienda tecnológica</Text>
-        </View> */}
       </LinearGradient>
 
       {/* Contenido del menú */}
@@ -275,118 +244,104 @@ export function DrawerContent(props: DrawerContentComponentProps) {
             
             {/* Items de sección */}
             <View style={styles.sectionContent}>
-              {section.title === 'Categorías' ? (
-                renderCategoriesSection(section.data as CategoryNode[])
+              {Array.isArray(section.data) && section.data.length > 0 ? (
+                // Verificar si son CategoryNode o strings
+                typeof section.data[0] === 'object' ? 
+                  renderCategoriesSection(section.data as CategoryNode[]) :
+                  (section.data as string[]).map((item, itemIndex) => (
+                    <TouchableOpacity
+                      key={`${section.title}-${item}-${itemIndex}`}
+                      style={styles.item}
+                      activeOpacity={0.8}
+                      onPress={() => handleItemPress(item)}
+                    >
+                      {section.icon && (
+                        <View style={styles.iconContainer}>
+                          {section.icon}
+                        </View>
+                      )}
+                      <View style={styles.textContainer}>
+                        <Text style={[styles.title, { color: textColorStyle }]}>
+                          {t(item)}
+                        </Text>
+                      </View>
+                    </TouchableOpacity>
+                  ))
               ) : (
-                (section.data as string[]).map((item, itemIndex) => (
-                  <View key={`item-${itemIndex}`}>
-                    {renderItem({ item })}
-                  </View>
-                ))
+                <View style={styles.item}>
+                  <Text style={[styles.title, { color: textColorStyle }]}>
+                    - No hay datos disponibles
+                  </Text>
+                </View>
               )}
             </View>
           </View>
         ))}
-
-        {/* Footer del drawer */}
-        <View style={styles.footer}>
-          <Text style={[styles.footerText, { color: textColorStyle }]}>
-            Toners Store App v0.2.8
-          </Text>
-          <Text style={[styles.footerSubtext, { color: textColorStyle }]}>
-            Tecnología y más
-          </Text>
-        </View>
       </LinearGradient>
     </ScrollView>
   )
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    paddingTop: StatusBar.currentHeight,
-    marginHorizontal: 16,
-  },
   containerStyle: {
-    height: windowHeight(90),
-    flexDirection: 'row',
-    alignItems: 'center',
+    height: windowHeight(180),
+    paddingTop: windowHeight(50),
+    paddingHorizontal: windowWidth(20),
     justifyContent: 'center',
-    paddingHorizontal: 20,
+    alignItems: 'center',
   },
   logoPng: {
-    height: 180,
-    width: 180,
-    marginBottom: -40,
+    height: windowHeight(80),
+    width: windowWidth(120),
     resizeMode: 'contain',
   },
-  logoTextContainer: {
-    marginLeft: 15,
-    flex: 1,
-  },
-  logoText: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: 'white',
-  },
-  logoSubtext: {
-    fontSize: 12,
-    color: 'rgba(255, 255, 255, 0.8)',
-    marginTop: 2,
-  },
   sectionContent: {
-    marginBottom: 10,
+    paddingHorizontal: windowWidth(10),
+  },
+  sectionHeaderContainer: {
+    paddingHorizontal: windowWidth(20),
+    paddingVertical: windowHeight(10),
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255, 255, 255, 0.1)',
+  },
+  sectionTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    textTransform: 'uppercase',
+    letterSpacing: 1,
   },
   item: {
-    marginVertical: 4,
-    paddingHorizontal: 20,
-    paddingVertical: 8,
-  },
-  categoryItem: {
-    marginVertical: 2,
-    paddingHorizontal: 5,
-    paddingVertical: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: windowHeight(12),
+    paddingHorizontal: windowWidth(15),
+    marginHorizontal: windowWidth(5),
+    marginVertical: windowHeight(2),
     borderRadius: 8,
-    marginHorizontal: 10,
   },
-  header: {
-    ...commonStyles.titleText19,
-    paddingHorizontal: 5,
-    fontWeight: 'bold',
+  iconContainer: {
+    width: windowWidth(30),
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: windowWidth(15),
   },
-  title: {
-    ...commonStyles.subtitleText,
-    paddingHorizontal: 20,
-  },
-  categoryTitle: {
-    ...commonStyles.subtitleText,
-    paddingHorizontal: 10,
-    fontSize: 14,
+  textContainer: {
     flex: 1,
   },
-  subcategoryCount: {
+  title: {
+    fontSize: 14,
+    fontWeight: '500',
+  },
+  subtitle: {
     fontSize: 12,
-    fontWeight: 'bold',
+    marginTop: 2,
+  },
+  chevronContainer: {
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   loadingText: {
-    ...commonStyles.subtitleText,
-    marginTop: 5,
-    fontSize: 12,
-  },
-  footer: {
-    marginTop: 30,
-    marginBottom: 20,
-    alignItems: 'center',
-    paddingVertical: 20,
-  },
-  footerText: {
+    marginLeft: windowWidth(10),
     fontSize: 14,
-    fontWeight: 'bold',
-  },
-  footerSubtext: {
-    fontSize: 12,
-    opacity: 0.7,
-    marginTop: 2,
   },
 })

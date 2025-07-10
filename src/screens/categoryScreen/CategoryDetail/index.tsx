@@ -226,7 +226,7 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
         text={getPageTitle()}
       />
       
-      <View>
+      <View style={[external.mb_20]}>
         <SearchContainer />
         
         {/* Mostrar subcategorías si estamos viendo una categoría padre */}
@@ -286,7 +286,7 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
           renderItem={renderItem}
           keyExtractor={(item, index) => `product-${item.name}-${index}`}
           numColumns={2}
-          contentContainerStyle={[external.pt_20, external.pb_80]}
+          contentContainerStyle={[external.pb_80]}
           ListEmptyComponent={!isLoading ? renderEmpty : null}
           showsVerticalScrollIndicator={false}
           columnWrapperStyle={{ 
