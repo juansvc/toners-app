@@ -1,3 +1,4 @@
+// src/screens/paymentezTest/index.tsx
 import React, { useState } from 'react';
 import {
   View,
@@ -19,81 +20,111 @@ import {
   SolidLine, 
   TextInputs,
   CommonModal,
-  CheckBox,
 } from '@src/commonComponents';
-import { paymentezService, CardData, UserData, OrderData, PaymentezService } from '@src/services/paymentez';
+import { 
+  paymentezService, 
+  PaymentezCard, 
+  PaymentezUser, 
+  PaymentezOrder,
+  PaymentezService
+} from '@src/services/paymentez';
 import { PAYMENTEZ_CONFIG } from '@src/config/paymentez.config';
 import { Cross } from '@src/utils/icon';
 import styles from './styles.css';
 
-interface TestPaymentData {
-  user: UserData;
-  order: OrderData;
-  card: CardData;
-}
-
 export function PaymentezTestScreen({ navigation }: any) {
-  const { bgFullStyle, textColorStyle, linearColorStyle, isDark, t, textRTLStyle, viewRTLStyle } = useValues();
+  const { bgFullStyle, textColorStyle, linearColorStyle, isDark, t } = useValues();
   
   const [loading, setLoading] = useState(false);
   const [savedCards, setSavedCards] = useState<any[]>([]);
   const [selectedCardToken, setSelectedCardToken] = useState('');
   const [showCardModal, setShowCardModal] = useState(false);
-  const [showResultModal, setShowResultModal] = useState(false);
   const [transactionResult, setTransactionResult] = useState<any>(null);
   
-  // Datos de prueba predefinidos usando las tarjetas de testing de MidoExpo
-  const [testData, setTestData] = useState<TestPaymentData>({
+  // Datos de prueba con tus credenciales reales
+  const [testData, setTestData] = useState({
     user: {
       id: 'toners_test_user_123',
       email: 'test@tonersstore.com',
-      phone: '+593987654321',
-      fiscal_number: '1234567890',
-    },
+    } as PaymentezUser,
     order: {
       amount: 25.99,
-      description: 'Prueba Toners Store - Paymentez Integration',
+      description: 'Prueba Toners Store - Paymentez Real',
       dev_reference: `TONERS_${Date.now()}`,
       vat: 3.12, // 12% IVA
-      currency: 'USD',
-      country: 'ECU',
-    },
-    card: PAYMENTEZ_CONFIG.TEST_CARDS.VISA_SUCCESS,
+    } as PaymentezOrder,
+    card: {
+      number: '4242424242424242',
+      holder_name: 'Test Toners User',
+      expiry_month: 12,
+      expiry_year: 2025,
+      cvc: '123',
+    } as PaymentezCard,
   });
 
   const colors: [string, string, ...string[]] = isDark
     ? ['#3D3F45', '#45474B', '#2A2C32']
     : [appColors.screenBg, appColors.screenBg];
 
-  // Test 1: Agregar tarjeta (tokenización)
+  // Test de conectividad REAL con múltiples variantes
+  const testConnection = async () => {
+    try {
+      setLoading(true);
+      console.log('🔵 Testing real Paymentez connection...');
+      
+      const isConnected = await paymentezService.testConnection();
+      
+      Alert.alert(
+        isConnected ? '✅ Conexión Exitosa' : '❌ Conexión Fallida',
+        isConnected 
+          ? `Conectado a Paymentez Staging\nCredenciales: ${PAYMENTEZ_CONFIG.CURRENT.CLIENT_APP_CODE}`
+          : 'No se pudo conectar con Paymentez. Mira los logs para ver las 4 variantes de hash intentadas.'
+      );
+    } catch (error) {
+      console.error('🔴 Connection test error:', error);
+      
+      // Mostrar las variantes en el alert para debugging
+      Alert.alert(
+        '❌ Error de Conexión', 
+        `${error.message}\n\nRevisa los logs para ver las 4 variantes de hash generadas. Podemos probar manualmente con cada una.`
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Test 1: Agregar tarjeta REAL
   const testAddCard = async () => {
     try {
       setLoading(true);
       setTransactionResult(null);
+      console.log('🔵 Testing real card tokenization...');
 
+      // Validar tarjeta localmente primero
       const validation = PaymentezService.validateCard(testData.card);
       if (!validation.isValid) {
         Alert.alert('❌ Error de Validación', validation.errors.join('\n'));
         return;
       }
 
+      // Llamada REAL a la API de Paymentez
       const result = await paymentezService.addCard(testData.user, testData.card);
       setTransactionResult(result);
       
-      if (result.card.status === 'valid') {
+      console.log('🟢 Add card result:', result);
+
+      if (result.card?.status === 'valid' || result.card?.status === 'pending') {
         Alert.alert('✅ Tarjeta Agregada', 
-          `Token generado: ${result.card.token.substring(0, 20)}...\nTipo: ${result.card.type.toUpperCase()}`
-        );
-      } else if (result.card.status === 'review') {
-        Alert.alert('⏳ Tarjeta en Revisión', 
-          `Token: ${result.card.token}\nTransacción: ${result.card.transaction_reference}`
+          `Token: ${result.card.token}\nEstado: ${result.card.status}\nMensaje: ${result.card.message}`
         );
       } else {
-        Alert.alert('❌ Error', `Estado: ${result.card.status}\n${result.card.message || 'Error desconocido'}`);
+        Alert.alert('⚠️ Resultado', 
+          `Estado: ${result.card?.status}\nMensaje: ${result.card?.message || 'Sin mensaje'}`
+        );
       }
 
     } catch (error) {
-      console.error('Add card error:', error);
+      console.error('🔴 Add card error:', error);
       Alert.alert('❌ Error', `No se pudo agregar la tarjeta:\n${error.message}`);
       setTransactionResult({ error: error.message });
     } finally {
@@ -101,36 +132,46 @@ export function PaymentezTestScreen({ navigation }: any) {
     }
   };
 
-  // Test 2: Pago directo con tarjeta
+  // Test 2: Pago directo REAL
   const testDirectPayment = async () => {
     try {
       setLoading(true);
       setTransactionResult(null);
+      console.log('🔵 Testing real payment processing...');
 
-      const paymentData = {
-        user: testData.user,
-        order: { ...testData.order, dev_reference: `DIRECT_${Date.now()}` },
-        card: testData.card,
+      const paymentOrder = {
+        ...testData.order,
+        dev_reference: `DIRECT_${Date.now()}`,
       };
 
-      const result = await paymentezService.processPayment(paymentData);
+      // Llamada REAL a la API de Paymentez
+      const result = await paymentezService.processPayment(
+        testData.user, 
+        paymentOrder, 
+        testData.card
+      );
       setTransactionResult(result);
       
-      const statusMessage = PaymentezService.getTransactionStatusMessage(
-        result.transaction.status, 
-        result.transaction.status_detail
-      );
-      
-      if (result.transaction.status === 'success') {
-        Alert.alert('✅ Pago Exitoso', 
-          `${statusMessage}\nID: ${result.transaction.id}\nMonto: $${result.transaction.amount}`
-        );
+      console.log('🟢 Payment result:', result);
+
+      if (result.transaction) {
+        const { status, message, id, authorization_code } = result.transaction;
+        
+        if (status === 'success') {
+          Alert.alert('✅ Pago Exitoso', 
+            `ID: ${id}\nCódigo: ${authorization_code}\nMonto: $${result.transaction.amount}`
+          );
+        } else {
+          Alert.alert('⚠️ Estado del Pago', 
+            `Estado: ${status}\nID: ${id}\nMensaje: ${message}`
+          );
+        }
       } else {
-        Alert.alert('⏳ Estado del Pago', statusMessage);
+        Alert.alert('❌ Error', 'No se recibió respuesta de transacción');
       }
 
     } catch (error) {
-      console.error('Direct payment error:', error);
+      console.error('🔴 Payment error:', error);
       Alert.alert('❌ Pago Fallido', error.message);
       setTransactionResult({ error: error.message });
     } finally {
@@ -138,12 +179,16 @@ export function PaymentezTestScreen({ navigation }: any) {
     }
   };
 
-  // Cargar tarjetas guardadas
-  const loadSavedCards = async () => {
+  // Test 3: Cargar tarjetas guardadas REAL
+  const testLoadCards = async () => {
     try {
       setLoading(true);
+      console.log('🔵 Loading real saved cards...');
+      
       const cards = await paymentezService.getUserCards(testData.user.id);
       setSavedCards(cards);
+      
+      console.log('🟢 Loaded cards:', cards);
       
       Alert.alert('📋 Tarjetas Cargadas', 
         cards.length > 0 
@@ -151,150 +196,162 @@ export function PaymentezTestScreen({ navigation }: any) {
           : 'No se encontraron tarjetas guardadas'
       );
     } catch (error) {
+      console.error('🔴 Load cards error:', error);
       Alert.alert('❌ Error', `No se pudieron cargar las tarjetas:\n${error.message}`);
     } finally {
       setLoading(false);
     }
   };
 
-  // Test de conectividad
-  const testConnection = async () => {
+  // Test 4: Pago con token REAL
+  const testTokenPayment = async () => {
+    if (!selectedCardToken) {
+      Alert.alert('❌ Error', 'Selecciona una tarjeta guardada primero');
+      return;
+    }
+
     try {
       setLoading(true);
-      const isConnected = await paymentezService.testConnection();
-      
-      Alert.alert(
-        isConnected ? '✅ Conexión Exitosa' : '❌ Conexión Fallida',
-        isConnected 
-          ? 'La conexión con Paymentez funciona correctamente'
-          : 'No se pudo conectar con Paymentez. Verificar credenciales.'
+      console.log('🔵 Testing token payment...');
+
+      const tokenOrder = {
+        ...testData.order,
+        dev_reference: `TOKEN_${Date.now()}`,
+      };
+
+      const result = await paymentezService.payWithToken(
+        testData.user,
+        tokenOrder,
+        selectedCardToken
       );
+      
+      console.log('🟢 Token payment result:', result);
+      
+      if (result.transaction?.status === 'success') {
+        Alert.alert('✅ Pago con Token Exitoso', 
+          `ID: ${result.transaction.id}\nMonto: $${result.transaction.amount}`
+        );
+      } else {
+        Alert.alert('⚠️ Resultado', 
+          `Estado: ${result.transaction?.status}\nMensaje: ${result.transaction?.message}`
+        );
+      }
+
     } catch (error) {
-      Alert.alert('❌ Error de Conexión', error.message);
+      console.error('🔴 Token payment error:', error);
+      Alert.alert('❌ Error', error.message);
     } finally {
       setLoading(false);
     }
   };
 
-  // Renderizar tarjeta guardada
-  const renderSavedCard = (card: any, index: number) => (
-    <TouchableOpacity
-      key={index}
-      onPress={() => setSelectedCardToken(card.token)}
-      style={[
-        styles.cardContainer,
-        selectedCardToken === card.token && styles.cardSelected
-      ]}
-    >
-      <LinearGradient
-        start={{ x: 0.0, y: 0.0 }}
-        end={{ x: 1.0, y: 1.0 }}
-        colors={selectedCardToken === card.token ? ['#1196d4', '#0e7bb0'] : linearColorStyle}
-        style={styles.cardGradient}
-      >
-        <Text style={styles.cardType}>{card.type.toUpperCase()}</Text>
-        <Text style={styles.cardNumber}>**** **** **** {card.number}</Text>
-        <Text style={styles.cardStatus}>Estado: {card.status}</Text>
-      </LinearGradient>
-    </TouchableOpacity>
-  );
-
-  // Modal para mostrar configuración de tarjeta
-  const CardConfigModal = () => (
+  // Modal para configurar tarjeta
+  const renderCardModal = () => (
     <CommonModal
       isVisible={showCardModal}
-      value={
-        <View>
-          <View style={[external.fd_row, external.ai_center, external.js_space]}>
-            <Text style={[commonStyles.titleText19, { color: textColorStyle }]}>
-              🔧 Configurar Tarjeta de Prueba
-            </Text>
-            <TouchableOpacity onPress={() => setShowCardModal(false)}>
-              <Cross />
-            </TouchableOpacity>
-          </View>
-          <SolidLine />
-          
+      closeModal={() => setShowCardModal(false)}
+      title="⚙️ Configurar Tarjeta de Prueba"
+    >
+      <View>
+        <TextInputs
+          title="Número de Tarjeta"
+          value={testData.card.number}
+          onChangeText={(text) => setTestData({
+            ...testData, 
+            card: { ...testData.card, number: text.replace(/\s/g, '') }
+          })}
+          placeholder="4242424242424242"
+          keyboardType="numeric"
+        />
+        
+        <View style={external.mt_10}>
           <TextInputs
-            title="Número de Tarjeta"
-            placeHolder="4242424242424242"
-            value={testData.card.number}
-            onChangeText={(text) => setTestData({
-              ...testData, 
-              card: { ...testData.card, number: text.replace(/\s/g, '') }
-            })}
-          />
-          
-          <TextInputs
-            title="Nombre del Titular"
-            placeHolder="Test User"
+            title="Titular"
             value={testData.card.holder_name}
             onChangeText={(text) => setTestData({
               ...testData, 
               card: { ...testData.card, holder_name: text }
             })}
+            placeholder="Test User"
           />
-          
-          <View style={[external.fd_row, external.ai_center]}>
-            <View style={{ width: '45%', marginHorizontal: 10 }}>
-              <TextInputs
-                title="Mes"
-                placeHolder="12"
-                value={testData.card.expiry_month.toString()}
-                onChangeText={(text) => setTestData({
-                  ...testData, 
-                  card: { ...testData.card, expiry_month: parseInt(text) || 12 }
-                })}
-              />
-            </View>
-            <View style={{ width: '45%', marginHorizontal: 10 }}>
-              <TextInputs
-                title="Año"
-                placeHolder="2025"
-                value={testData.card.expiry_year.toString()}
-                onChangeText={(text) => setTestData({
-                  ...testData, 
-                  card: { ...testData.card, expiry_year: parseInt(text) || 2025 }
-                })}
-              />
-            </View>
-          </View>
+        </View>
 
-          <View style={[external.fd_row, external.ai_center, external.js_space, external.mt_30]}>
-            <View style={{ width: 170 }}>
-              <NavigationButton
-                backgroundColor={appColors.screenBg}
-                title="Cancelar"
-                // color={appColors.titleText}
-                borderWidth={0.3}
-                onPress={() => setShowCardModal(false)}
-              />
-            </View>
-            <View style={{ width: windowHeight(142) }}>
-              <NavigationButton
-                backgroundColor="#1196d4"
-                title="Guardar"
-                color={appColors.screenBg}
-                onPress={() => setShowCardModal(false)}
-              />
-            </View>
+        <View style={[external.fd_row, external.js_space, external.mt_10]}>
+          <View style={{ flex: 1, marginRight: 10 }}>
+            <TextInputs
+              title="Mes"
+              value={testData.card.expiry_month.toString()}
+              onChangeText={(text) => setTestData({
+                ...testData, 
+                card: { ...testData.card, expiry_month: parseInt(text) || 12 }
+              })}
+              placeholder="12"
+              keyboardType="numeric"
+            />
+          </View>
+          
+          <View style={{ flex: 1, marginLeft: 10 }}>
+            <TextInputs
+              title="Año"
+              value={testData.card.expiry_year.toString()}
+              onChangeText={(text) => setTestData({
+                ...testData, 
+                card: { ...testData.card, expiry_year: parseInt(text) || 2025 }
+              })}
+              placeholder="2025"
+              keyboardType="numeric"
+            />
           </View>
         </View>
-      }
-    />
+
+        <View style={external.mt_10}>
+          <TextInputs
+            title="CVC"
+            value={testData.card.cvc}
+            onChangeText={(text) => setTestData({
+              ...testData, 
+              card: { ...testData.card, cvc: text }
+            })}
+            placeholder="123"
+            keyboardType="numeric"
+            maxLength={4}
+            secureTextEntry
+          />
+        </View>
+
+        <View style={[external.fd_row, external.js_space, external.mt_20]}>
+          <View style={{ width: 150 }}>
+            <NavigationButton
+              backgroundColor={appColors.screenBg}
+              title="Cancelar"
+              borderWidth={0.3}
+              onPress={() => setShowCardModal(false)}
+            />
+          </View>
+          <View style={{ width: 150 }}>
+            <NavigationButton
+              backgroundColor="#1196d4"
+              title="Guardar"
+              color={appColors.screenBg}
+              onPress={() => setShowCardModal(false)}
+            />
+          </View>
+        </View>
+      </View>
+    </CommonModal>
   );
 
   return (
     <View style={[commonStyles.commonContainer, { backgroundColor: bgFullStyle }]}>
       <View style={[external.mh_20]}>
         <HeaderContainer
-          value="🧪 Paymentez Testing"
+          value="🧪 Paymentez - Pruebas Reales"
           onPress={() => navigation.goBack()}
         />
         
         <ScrollView showsVerticalScrollIndicator={false} style={external.mt_10}>
           
-          {/* Configuración de Prueba */}
+          {/* Configuración de Credenciales */}
           <LinearGradient
             start={{ x: 0.0, y: 0.0 }}
             end={{ x: 0.0, y: 1.0 }}
@@ -308,10 +365,16 @@ export function PaymentezTestScreen({ navigation }: any) {
               style={styles.sectionContent}
             >
               <Text style={[commonStyles.titleText19, { color: textColorStyle }]}>
-                ⚙️ Configuración
+                🔧 Configuración Real
               </Text>
               <SolidLine />
               
+              <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
+                Entorno: {PAYMENTEZ_CONFIG.CURRENT.ENV_MODE.toUpperCase()}
+              </Text>
+              <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
+                Cliente: {PAYMENTEZ_CONFIG.CURRENT.CLIENT_APP_CODE}
+              </Text>
               <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
                 Usuario: {testData.user.email}
               </Text>
@@ -319,7 +382,7 @@ export function PaymentezTestScreen({ navigation }: any) {
                 Monto: ${testData.order.amount}
               </Text>
               <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
-                Tarjeta: {testData.card.number.replace(/(\d{4})/g, '$1 ').trim()}
+                Tarjeta: {PaymentezService.formatCardNumber(testData.card.number)}
               </Text>
               
               <View style={external.mt_15}>
@@ -333,12 +396,12 @@ export function PaymentezTestScreen({ navigation }: any) {
             </LinearGradient>
           </LinearGradient>
 
-          {/* Tests de Paymentez */}
+          {/* Tests de la API Real */}
           <LinearGradient
             start={{ x: 0.0, y: 0.0 }}
             end={{ x: 0.0, y: 1.0 }}
             colors={colors}
-            style={styles.sectionContainer}
+            style={[styles.sectionContainer, external.mt_15]}
           >
             <LinearGradient
               start={{ x: 0.0, y: 0.0 }}
@@ -347,7 +410,7 @@ export function PaymentezTestScreen({ navigation }: any) {
               style={styles.sectionContent}
             >
               <Text style={[commonStyles.titleText19, { color: textColorStyle }]}>
-                🧪 Tests de Integración
+                🧪 Tests de API Real
               </Text>
               <SolidLine />
               
@@ -357,15 +420,17 @@ export function PaymentezTestScreen({ navigation }: any) {
                   title="🔗 Test Conexión"
                   color={appColors.screenBg}
                   onPress={testConnection}
+                  disabled={loading}
                 />
               </View>
               
               <View style={external.mt_10}>
                 <NavigationButton
-                  backgroundColor="#1196d4"
-                  title="💳 Agregar Tarjeta"
+                  backgroundColor="#4CAF50"
+                  title="💳 Agregar Tarjeta (Tokenizar)"
                   color={appColors.screenBg}
                   onPress={testAddCard}
+                  disabled={loading}
                 />
               </View>
               
@@ -375,17 +440,31 @@ export function PaymentezTestScreen({ navigation }: any) {
                   title="💰 Pago Directo"
                   color={appColors.screenBg}
                   onPress={testDirectPayment}
+                  disabled={loading}
                 />
               </View>
-              
+
               <View style={external.mt_10}>
                 <NavigationButton
-                  backgroundColor="#fbe912"
-                  title="📋 Cargar Tarjetas"
-                  color="#000"
-                  onPress={loadSavedCards}
+                  backgroundColor="#FF9800"
+                  title="📋 Cargar Tarjetas Guardadas"
+                  color={appColors.screenBg}
+                  onPress={testLoadCards}
+                  disabled={loading}
                 />
               </View>
+
+              {savedCards.length > 0 && (
+                <View style={external.mt_10}>
+                  <NavigationButton
+                    backgroundColor="#9C27B0"
+                    title="🎯 Pago con Token"
+                    color={appColors.screenBg}
+                    onPress={testTokenPayment}
+                    disabled={loading || !selectedCardToken}
+                  />
+                </View>
+              )}
             </LinearGradient>
           </LinearGradient>
 
@@ -395,7 +474,7 @@ export function PaymentezTestScreen({ navigation }: any) {
               start={{ x: 0.0, y: 0.0 }}
               end={{ x: 0.0, y: 1.0 }}
               colors={colors}
-              style={styles.sectionContainer}
+              style={[styles.sectionContainer, external.mt_15]}
             >
               <LinearGradient
                 start={{ x: 0.0, y: 0.0 }}
@@ -408,82 +487,35 @@ export function PaymentezTestScreen({ navigation }: any) {
                 </Text>
                 <SolidLine />
                 
-                {savedCards.map((card, index) => renderSavedCard(card, index))}
-                
-                {selectedCardToken && (
-                  <View style={external.mt_15}>
-                    <NavigationButton
-                      backgroundColor="#34C759"
-                      title="💰 Pagar con Tarjeta Seleccionada"
-                      color={appColors.screenBg}
-                      onPress={async () => {
-                        try {
-                          setLoading(true);
-                          const result = await paymentezService.processPaymentWithToken(
-                            testData.user,
-                            { ...testData.order, dev_reference: `TOKEN_${Date.now()}` },
-                            selectedCardToken
-                          );
-                          setTransactionResult(result);
-                          Alert.alert('✅ Pago con Token', 
-                            `Transacción: ${result.transaction.id}\nEstado: ${result.transaction.status}`
-                          );
-                        } catch (error: unknown) {
-                          Alert.alert('❌ Error', error instanceof Error ? error.message : String(error));
-                        } finally {
-                          setLoading(false);
-                        }
-                      }}
-                    />
-                  </View>
-                )}
+                {savedCards.map((card, index) => (
+                  <TouchableOpacity
+                    key={index}
+                    onPress={() => setSelectedCardToken(card.token)}
+                    style={[
+                      styles.cardContainer,
+                      selectedCardToken === card.token && styles.cardSelected,
+                      external.mt_10,
+                    ]}
+                  >
+                    <Text style={[styles.cardText, { color: textColorStyle }]}>
+                      {card.type?.toUpperCase()} •••• {card.number}
+                    </Text>
+                    <Text style={[styles.cardToken, { color: textColorStyle }]}>
+                      Token: {card.token?.substring(0, 20)}...
+                    </Text>
+                  </TouchableOpacity>
+                ))}
               </LinearGradient>
             </LinearGradient>
           )}
 
-          {/* Información de Testing */}
-          <LinearGradient
-            start={{ x: 0.0, y: 0.0 }}
-            end={{ x: 0.0, y: 1.0 }}
-            colors={colors}
-            style={styles.sectionContainer}
-          >
-            <LinearGradient
-              start={{ x: 0.0, y: 0.0 }}
-              end={{ x: 0.0, y: 1.0 }}
-              colors={linearColorStyle}
-              style={styles.sectionContent}
-            >
-              <Text style={[commonStyles.titleText19, { color: textColorStyle }]}>
-                ℹ️ Tarjetas de Prueba
-              </Text>
-              <SolidLine />
-              
-              <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
-                • Visa Éxito: 4242424242424242
-              </Text>
-              <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
-                • Mastercard: 5555555555554444
-              </Text>
-              <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
-                • Visa Debit: 4000056655665556
-              </Text>
-              <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
-                • CVC: 123 | Mes: 12 | Año: 2025+
-              </Text>
-              <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
-                • Monto recomendado: $25.99
-              </Text>
-            </LinearGradient>
-          </LinearGradient>
-
-          {/* Último Resultado */}
+          {/* Resultado de última transacción */}
           {transactionResult && (
             <LinearGradient
               start={{ x: 0.0, y: 0.0 }}
               end={{ x: 0.0, y: 1.0 }}
               colors={colors}
-              style={[styles.sectionContainer, external.mb_30]}
+              style={[styles.sectionContainer, external.mt_15]}
             >
               <LinearGradient
                 start={{ x: 0.0, y: 0.0 }}
@@ -492,35 +524,34 @@ export function PaymentezTestScreen({ navigation }: any) {
                 style={styles.sectionContent}
               >
                 <Text style={[commonStyles.titleText19, { color: textColorStyle }]}>
-                  📋 Último Resultado
+                  📊 Último Resultado
                 </Text>
                 <SolidLine />
                 
-                <View style={styles.resultContainer}>
-                  <Text style={[commonStyles.subtitleText, { color: textColorStyle, fontSize: 12 }]}>
+                <ScrollView style={{ maxHeight: 200 }}>
+                  <Text style={[styles.resultText, { color: textColorStyle }]}>
                     {JSON.stringify(transactionResult, null, 2)}
                   </Text>
-                </View>
+                </ScrollView>
               </LinearGradient>
             </LinearGradient>
           )}
+
+          {/* Loading Indicator */}
+          {loading && (
+            <View style={[external.ai_center, external.pv_20]}>
+              <ActivityIndicator size="large" color="#1196d4" />
+              <Text style={[commonStyles.subtitleText, { color: textColorStyle, marginTop: 10 }]}>
+                Conectando con Paymentez...
+              </Text>
+            </View>
+          )}
+
+          <View style={{ height: 50 }} />
         </ScrollView>
+
+        {renderCardModal()}
       </View>
-
-      {/* Loading Overlay */}
-      {loading && (
-        <View style={styles.loadingOverlay}>
-          <LinearGradient
-            colors={['rgba(17, 150, 212, 0.9)', 'rgba(14, 123, 176, 0.9)']}
-            style={styles.loadingContainer}
-          >
-            <ActivityIndicator size="large" color="#fff" />
-            <Text style={styles.loadingText}>Procesando con Paymentez...</Text>
-          </LinearGradient>
-        </View>
-      )}
-
-      <CardConfigModal />
     </View>
   );
 }

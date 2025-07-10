@@ -1,101 +1,42 @@
 // src/screens/paymentezTest/styles.css.ts
 import { StyleSheet } from 'react-native';
-import { windowHeight, windowWidth } from '@src/themes/appConstant';
+import { fontSizes } from '@src/themes/appConstant';
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 20,
-  },
+export default StyleSheet.create({
   sectionContainer: {
-    marginVertical: 10,
-    borderRadius: 12,
-    elevation: 3,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
+    borderRadius: 8,
+    padding: 1,
     overflow: 'hidden',
   },
   sectionContent: {
-    padding: 20,
-    borderRadius: 12,
-  },
-  cardContainer: {
-    marginVertical: 8,
-    borderRadius: 12,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
-    overflow: 'hidden',
-  },
-  cardSelected: {
-    elevation: 4,
-    shadowOpacity: 0.2,
-    transform: [{ scale: 1.02 }],
-  },
-  cardGradient: {
-    padding: 16,
-    borderRadius: 12,
-    minHeight: 80,
-    justifyContent: 'space-between',
-  },
-  cardType: {
-    fontSize: 12,
-    fontWeight: 'bold',
-    color: 'white',
-    opacity: 0.9,
-  },
-  cardNumber: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: 'white',
-    letterSpacing: 1,
-  },
-  cardStatus: {
-    fontSize: 12,
-    color: 'white',
-    opacity: 0.8,
-  },
-  loadingContainer: {
-    padding: 40,
-    alignItems: 'center',
-  },
-  loadingText: {
-    marginTop: 10,
-    fontSize: 14,
-  },
-  resultContainer: {
-    marginTop: 20,
     padding: 15,
     borderRadius: 8,
-    backgroundColor: '#F8F9FA',
   },
-  resultTitle: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    marginBottom: 10,
+  cardContainer: {
+    padding: 12,
+    borderRadius: 6,
+    backgroundColor: 'rgba(255,255,255,0.1)',
+    borderWidth: 1,
+    borderColor: 'transparent',
+  },
+  cardSelected: {
+    borderColor: '#1196d4',
+    backgroundColor: 'rgba(17, 150, 212, 0.1)',
+  },
+  cardText: {
+    fontSize: fontSizes.FONT16,
+    fontWeight: '600',
+  },
+  cardToken: {
+    fontSize: fontSizes.FONT12,
+    opacity: 0.7,
+    marginTop: 4,
   },
   resultText: {
-    fontSize: 14,
-    marginBottom: 5,
-  },
-  configRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginVertical: 5,
-  },
-  configLabel: {
-    fontSize: 14,
-    fontWeight: '500',
-  },
-  configValue: {
-    fontSize: 14,
+    fontSize: fontSizes.FONT12,
     fontFamily: 'monospace',
+    backgroundColor: 'rgba(0,0,0,0.1)',
+    padding: 10,
+    borderRadius: 4,
   },
 });
-
-export default styles;

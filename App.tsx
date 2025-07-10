@@ -1,5 +1,6 @@
+// App.tsx - Versión limpia y corregida
 import React, { createContext, JSX, useContext, useEffect, useState } from 'react'
-import { LogBox } from 'react-native'
+import { LogBox, View, ActivityIndicator, Text } from 'react-native'
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
 import { I18nextProvider } from 'react-i18next'
 import {
@@ -73,45 +74,20 @@ interface CommonContextType {
   setCurrPrice: (value: number) => void
 }
 
-const CommonContext = createContext<CommonContextType | null>(null)
+export const valuesContext = createContext<CommonContextType | null>(null)
 
-export const useValues = (): CommonContextType => {
-  const context = useContext(CommonContext)
-  if (!context) {
-    throw new Error('useValues must be used within a CommonContext.Provider')
-  }
-  return context
+interface AppProviderProps {
+  children: React.ReactNode
 }
 
-export default function App(): JSX.Element | null {
-  useEffect(() => {
-    LogBox.ignoreAllLogs()
-  }, [])
-
+function AppProvider({ children }: AppProviderProps): JSX.Element {
   const [isRTL, setIsRTL] = useState<boolean>(false)
   const [isDark, setIsDark] = useState<boolean>(false)
   const [currSymbol, setCurrSymbol] = useState<string>('$')
   const [currPrice, setCurrPrice] = useState<number>(1)
   const { t } = useTranslation()
-  const [isAuth, setIsAuth] = useState<boolean>(false)
-  const [isLoading, setIsLoading] = useState<boolean>(true)
 
-  useEffect(() => {
-    checkUserAuth()
-  }, [])
-
-  const RootStack = createNativeStackNavigator()
-  const checkUserAuth = async () => {
-    try {
-      const userToken = await AsyncStorage.getItem('userToken')
-      setIsAuth(!!userToken)
-    } catch (error) {
-      console.log('Error checking auth:', error)
-    } finally {
-      setIsLoading(false)
-    }
-  }
-  const contextValues: CommonContextType = {
+  const contextValue: CommonContextType = {
     isRTL,
     setIsRTL,
     isDark,
@@ -134,83 +110,96 @@ export default function App(): JSX.Element | null {
     setCurrPrice,
   }
 
-  const fontsLoaded: boolean = useCustomFonts()
+  return (
+    <valuesContext.Provider value={contextValue}>
+      {children}
+    </valuesContext.Provider>
+  )
+}
+
+export const useValues = (): CommonContextType => {
+  const context = useContext(valuesContext)
+  if (context === null) {
+    throw new Error('useValues must be used within an AppProvider')
+  }
+  return context
+}
+
+// Componente simple de carga que no depende del contexto
+function SimpleLoader() {
+  return (
+    <View style={{ 
+      flex: 1, 
+      justifyContent: 'center', 
+      alignItems: 'center', 
+      backgroundColor: '#ffffff' 
+    }}>
+      <ActivityIndicator size="large" color="#1196d4" />
+      <Text style={{ marginTop: 16, fontSize: 16, color: '#333' }}>
+        Cargando fuentes...
+      </Text>
+    </View>
+  )
+}
+
+const Stack = createNativeStackNavigator()
+
+export default function App(): JSX.Element {
+  // 🔧 FIX: Cambiar de destructuring a asignación directa
+  const fontsLoaded = useCustomFonts()
+  
+  // Suprimir advertencias de desarrollo
+  LogBox.ignoreLogs([
+    'Warning: ...',
+    'Module RCTImageLoader requires',
+    'Require cycle:',
+    'VirtualizedLists should never be nested',
+  ])
+
+  // Usar SimpleLoader hasta que las fuentes carguen
   if (!fontsLoaded) {
-    return null
+    return <SimpleLoader />
   }
 
   return (
     <QueryClientProvider client={queryClient}>
-    <CommonContext.Provider value={contextValues}>
-    <SafeAreaProvider>
-      <SafeAreaView style={{ flex: 1 }}>
       <ThemeProvider theme={tonersTheme}>
         <I18nextProvider i18n={i18n}>
-          <NavigationContainer>
-            <RootStack.Navigator screenOptions={{ headerShown: false }}>
-              <RootStack.Screen
-                name="OnboardingTwo"
-                component={OnboardingTwo}
-              />
-              <RootStack.Screen name="LoaderScreen" component={LoaderScreen} />
-              <RootStack.Screen
-                name="Drawer"
-                component={CustomDrawerNavigator}
-              />
-              <RootStack.Screen
-                name="CategoryScreen"
-                component={CategoryScreen}
-              />
-              <RootStack.Screen
-                name="CategoryDetail"
-                component={CategoryDetail}
-              />
-              <RootStack.Screen
-                name="ProductDetailOne"
-                component={ProductDetailOne}
-              />
-              <RootStack.Screen
-                name="PaymentezTestScreen"
-                component={PaymentezTestScreen}
-              />
-              <RootStack.Screen name="RatingScreen" component={RatingScreen} />
-
-              <RootStack.Screen
-                name="VoucherScreen"
-                component={VoucherScreen}
-              />
-              <RootStack.Screen name="MyWhishList" component={MyWhishList} />
-              <RootStack.Screen
-                name="WhishlitContainer"
-                component={WhishlitContainer}
-              />
-              <RootStack.Screen name="AddtocartOne" component={AddtocartOne} />
-              <RootStack.Screen name="AddToCartTwo" component={AddToCartTwo} />
-              <RootStack.Screen
-                name="ProfileScreen"
-                component={ProfileScreen}
-              />
-              <RootStack.Screen
-                name="AddressScreen"
-                component={AddressScreen}
-              />
-              <RootStack.Screen name="MyBeg" component={MyBeg} />
-              <RootStack.Screen name="OrderStatus" component={OrderStatus} />
-              <RootStack.Screen
-                name="CheckoutScreen"
-                component={CheckoutScreen}
-              />
-              <RootStack.Screen
-                name="PaymentScreen"
-                component={PaymentScreen}
-              />
-            </RootStack.Navigator>
-          </NavigationContainer>
+          <AppProvider>
+            <SafeAreaProvider>
+              <SafeAreaView style={{ flex: 1 }}>
+                <NavigationContainer>
+                  <Stack.Navigator
+                    initialRouteName="OnboardingTwo"
+                    screenOptions={{ headerShown: false }}
+                  >
+                    <Stack.Screen name="OnboardingTwo" component={OnboardingTwo} />
+                    <Stack.Screen name="Drawer" component={CustomDrawerNavigator} />
+                    <Stack.Screen name="CustomDrawerNavigator" component={CustomDrawerNavigator} />
+                    <Stack.Screen name="CategoryScreen" component={CategoryScreen} />
+                    <Stack.Screen name="CategoryDetail" component={CategoryDetail} />
+                    <Stack.Screen name="ProductDetailOne" component={ProductDetailOne} />
+                    <Stack.Screen name="AddtocartOne" component={AddtocartOne} />
+                    <Stack.Screen name="AddToCartTwo" component={AddToCartTwo} />
+                    <Stack.Screen name="WhishlitContainer" component={WhishlitContainer} />
+                    <Stack.Screen name="MyWhishList" component={MyWhishList} />
+                    <Stack.Screen name="CheckoutScreen" component={CheckoutScreen} />
+                    <Stack.Screen name="PaymentScreen" component={PaymentScreen} />
+                    <Stack.Screen name="PaymentezTestScreen" component={PaymentezTestScreen} />
+                    <Stack.Screen name="AddressScreen" component={AddressScreen} />
+                    <Stack.Screen name="VoucherScreen" component={VoucherScreen} />
+                    <Stack.Screen name="OrderStatus" component={OrderStatus} />
+                    <Stack.Screen name="MyBeg" component={MyBeg} />
+                    <Stack.Screen name="ProfileScreen" component={ProfileScreen} />
+                    <Stack.Screen name="RatingScreen" component={RatingScreen} />
+                    <Stack.Screen name="LoaderScreen" component={LoaderScreen} />
+                  </Stack.Navigator>
+                </NavigationContainer>
+              </SafeAreaView>
+            </SafeAreaProvider>
+          </AppProvider>
         </I18nextProvider>
-          </ThemeProvider>
-      </SafeAreaView>
-    </SafeAreaProvider>
-    </CommonContext.Provider>
+      </ThemeProvider>
     </QueryClientProvider>
   )
 }
