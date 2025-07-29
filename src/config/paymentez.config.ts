@@ -1,6 +1,6 @@
 // src/config/paymentez.config.ts
 export const PAYMENTEZ_CONFIG = {
-  // Credenciales reales de staging proporcionadas
+  // Credenciales reales de staging proporcionadas por Nuvei/Paymentez
   STAGING: {
     CLIENT_APP_CODE: 'NUVEISTG-EC-CLIENT',
     CLIENT_APP_KEY: 'rvpKAv2tc49x6YL38fvtv5jJxRRiPs',
@@ -25,10 +25,10 @@ export const PAYMENTEZ_CONFIG = {
     return __DEV__ ? this.STAGING : this.PRODUCTION;
   },
   
-  // Endpoints de la API según documentación
+  // Endpoints de la API según documentación oficial
   ENDPOINTS: {
     ADD_CARD: '/v2/card/add',
-    DELETE_CARD: '/v2/card/delete',
+    DELETE_CARD: '/v2/card/delete', 
     LIST_CARDS: '/v2/card/list',
     DEBIT: '/v2/transaction/debit',
     DEBIT_WITH_TOKEN: '/v2/transaction/debit_cc',
@@ -38,10 +38,10 @@ export const PAYMENTEZ_CONFIG = {
     VERIFY: '/v2/transaction/verify',
   },
   
-  // Configuraciones de la app
+  // Configuraciones de la app para Ecuador
   APP_CONFIG: {
     CURRENCY: 'USD',
-    COUNTRY: 'ECU',
+    COUNTRY: 'ECU', 
     VAT_RATE: 0.12, // 12% IVA Ecuador
   },
 };
