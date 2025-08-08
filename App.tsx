@@ -48,6 +48,7 @@ import {
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { tonersTheme } from './src/themes/tonersTheme';
 import { ThemeProvider } from 'react-native-paper'
+import cartService from '@src/services/cartService'
 
 const queryClient = new QueryClient();
 
@@ -86,6 +87,19 @@ function AppProvider({ children }: AppProviderProps): JSX.Element {
   const [currSymbol, setCurrSymbol] = useState<string>('$')
   const [currPrice, setCurrPrice] = useState<number>(1)
   const { t } = useTranslation()
+
+  useEffect(() => {
+    const initializeCart = async () => {
+      try {
+        await cartService.initializeCart();
+        console.log('🛒 Cart initialized successfully');
+      } catch (error) {
+        console.error('❌ Error initializing cart:', error);
+      }
+    };
+    
+    initializeCart();
+  }, []);
 
   const contextValue: CommonContextType = {
     isRTL,

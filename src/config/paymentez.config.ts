@@ -12,12 +12,18 @@ export const PAYMENTEZ_CONFIG = {
   
   // Credenciales de producción (cambiar cuando las tengas)
   PRODUCTION: {
-    CLIENT_APP_CODE: 'PROD_CLIENT_CODE',
-    CLIENT_APP_KEY: 'PROD_CLIENT_KEY', 
-    SERVER_APP_CODE: 'PROD_SERVER_CODE',
-    SERVER_APP_KEY: 'PROD_SERVER_KEY',
-    ENV_MODE: 'prod' as const,
-    BASE_URL: 'https://ccapi.paymentez.com',
+    CLIENT_APP_CODE: 'NUVEISTG-EC-CLIENT',
+    CLIENT_APP_KEY: 'rvpKAv2tc49x6YL38fvtv5jJxRRiPs',
+    SERVER_APP_CODE: 'NUVEISTG-EC-SERVER',
+    SERVER_APP_KEY: 'Kn9v6ICvoRXQozQG2rK92WtjG6l08a',
+    ENV_MODE: 'stg' as const,
+    BASE_URL: 'https://ccapi-stg.paymentez.com',
+    // CLIENT_APP_CODE: 'PROD_CLIENT_CODE',
+    // CLIENT_APP_KEY: 'PROD_CLIENT_KEY', 
+    // SERVER_APP_CODE: 'PROD_SERVER_CODE',
+    // SERVER_APP_KEY: 'PROD_SERVER_KEY',
+    // ENV_MODE: 'prod' as const,
+    // BASE_URL: 'https://ccapi.paymentez.com',
   },
   
   // Configuración actual

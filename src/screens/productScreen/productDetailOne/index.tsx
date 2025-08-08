@@ -1,4 +1,4 @@
-// src/screens/productScreen/productDetailOne/index.tsx
+// src/screens/productScreen/productDetailOne/index.tsx - CORREGIDO
 import { ScrollView, Text, TouchableOpacity, View, ActivityIndicator, Alert } from 'react-native'
 import React, { useEffect } from 'react'
 import { commonStyles } from '@src/style/commonStyle.css'
@@ -12,12 +12,16 @@ import { useValues } from '@App'
 import { BottomContainer, HeadingCategory } from '@src/commonComponents'
 import { tfacturaApiService } from '@src/services/api'
 import { useQuery } from '@tanstack/react-query'
+import { useNavigation } from '@react-navigation/native'
 
-// Importar solo los componentes que existen y funcionan
+// Importar componentes existentes
 import { SliderDetails } from '@src/components/productDetail/productOne/sliderDetails'
 import { BrandData } from '@src/components/productDetail/productOne/brandData'
 import { KeyFeatures } from '@src/components/productDetail/productOne/keyFeatures'
 import { RatingScreen } from '@src/components/productDetail/productOne/reviewScreen'
+
+// 🔧 FIX: Importar componentes del carrito desde la ubicación correcta
+import { CartButton, FavoriteButton, useCart } from '@src/components/cartComponents'
 
 // Crear componentes fallback simples para los que faltan
 const InfoContainer = () => {
@@ -76,319 +80,433 @@ const IconProduct = () => <View style={[external.mt_10]} />
 
 const NewArrivalBigContainer = ({ data, style }: { data: any[], style?: any }) => {
   const { textColorStyle } = useValues()
+  
+  if (!data || data.length === 0) {
+    return (
+      <View style={[external.mt_20, external.ai_center]}>
+        <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
+          No hay productos relacionados disponibles
+        </Text>
+      </View>
+    )
+  }
+
   return (
-    <View style={style}>
-      <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
-        Productos similares próximamente...
+    <View style={[external.mt_20, style]}>
+      <Text style={[commonStyles.titleText19, { color: textColorStyle, marginBottom: 15 }]}>
+        Productos Relacionados
       </Text>
+      {/* Aquí podrías implementar una lista horizontal de productos relacionados */}
     </View>
   )
 }
 
-interface ProductDetailOneProps {
-  navigation: {
-    navigate: (screen: string) => void
-    goBack: () => void
-    canGoBack: () => boolean
-  }
-  route: {
-    params: {
-      productId?: string
-      id?: string
-    }
-  }
-}
-
-export function ProductDetailOne({ navigation, route }: ProductDetailOneProps) {
-  const { bgFullStyle, textColorStyle, t, textRTLStyle, iconColorStyle } = useValues()
+// COMPONENTE PRINCIPAL ACTUALIZADO
+export function ProductDetailOne({ route }: { route: any }) {
+  const navigation = useNavigation()
+  const { bgFullStyle, textColorStyle, iconColorStyle, viewRTLStyle } = useValues()
   
-  const productId = route.params?.productId || route.params?.id
-  
-  console.log('ProductDetailOne - productId:', productId)
+  // Obtener el SKU del producto desde los parámetros de navegación
+  const productSku = route?.params?.productId || route?.params?.id
 
-  // Validación del productId al cargar
-  useEffect(() => {
-    if (!productId) {
-      console.error('ProductDetailOne - No productId provided')
-      Alert.alert(
-        'Error',
-        'Se requiere un ID de producto',
-        [{ 
-          text: 'OK', 
-          onPress: () => {
-            try {
-              if (navigation.canGoBack()) {
-                navigation.goBack()
-              } else {
-                navigation.navigate('Home')
-              }
-            } catch (error) {
-              console.error('ProductDetailOne - Navigation error:', error)
-            }
-          }
-        }]
-      )
-    }
-  }, [productId, navigation])
+  // Estados del carrito
+  const { 
+    addToCart, 
+    isInCart, 
+    getItemQuantity, 
+    summary,
+    isFavorite,
+    addToFavorites,
+    removeFromFavorites 
+  } = useCart()
 
-  // Query para obtener datos del producto
-  const { data: productResponse, isLoading, error } = useQuery({
-    queryKey: ['product', productId],
-    queryFn: () => {
-      console.log('ProductDetailOne - Fetching product with ID:', productId)
-      return tfacturaApiService.getProduct(productId as string)
-    },
-    enabled: !!productId, // Solo ejecutar si hay productId
-    retry: 3,
-    retryDelay: 1000,
+  // Query para obtener el producto desde la API
+  const { 
+    data: productResponse, 
+    isLoading, 
+    error,
+    refetch 
+  } = useQuery({
+    queryKey: ['product', productSku],
+    queryFn: () => tfacturaApiService.getProduct(productSku),
+    enabled: !!productSku,
+    retry: 2,
+    staleTime: 1000 * 60 * 5, // 5 minutos
   })
 
-  // Manejo de errores
-  useEffect(() => {
-    if (error) {
-      console.error('ProductDetailOne - Error loading product:', error)
+  const product = productResponse?.message
+  const stockAvailable = product?.stocks?.reduce((total, stock) => total + stock.actual_qty, 0) || 0
+  const currentQuantity = getItemQuantity(productSku)
+  const isProductInCart = isInCart(productSku)
+  const isProductFavorite = isFavorite(productSku)
+
+  // Función para regresar
+  const back = () => {
+    navigation.goBack()
+  }
+
+  // Función para agregar al carrito
+  const handleAddToCart = async () => {
+    if (!product) {
+      Alert.alert('Error', 'Producto no disponible')
+      return
+    }
+
+    const result = await addToCart(product, 1)
+    
+    if (result.success) {
       Alert.alert(
-        'Error',
-        'Error al cargar el producto. ¿Deseas intentar de nuevo?',
+        '✅ ¡Agregado al carrito!',
+        result.message,
         [
+          { text: 'Seguir comprando', style: 'cancel' },
           { 
-            text: 'Reintentar', 
-            onPress: () => {
-              // El query se reintentará automáticamente
-            }
-          },
-          { 
-            text: 'Volver', 
-            onPress: () => {
-              try {
-                if (navigation.canGoBack()) {
-                  navigation.goBack()
-                } else {
-                  navigation.navigate('Home')
-                }
-              } catch (navError) {
-                console.error('ProductDetailOne - Navigation error:', navError)
-              }
-            }
+            text: 'Ver carrito', 
+            onPress: () => navigation.navigate('MyBeg' as never)
           }
         ]
       )
+    } else {
+      Alert.alert('❌ Error', result.message, [{ text: 'OK' }])
     }
-  }, [error, navigation])
+  }
+
+  // Función para comprar ahora
+  const handleBuyNow = async () => {
+    if (!product) {
+      Alert.alert('Error', 'Producto no disponible')
+      return
+    }
+
+    if (stockAvailable <= 0) {
+      Alert.alert('Sin stock', 'Este producto no está disponible')
+      return
+    }
+
+    // Si no está en el carrito, agregarlo
+    if (!isProductInCart) {
+      const result = await addToCart(product, 1)
+      if (!result.success) {
+        Alert.alert('Error', result.message)
+        return
+      }
+    }
+
+    // Navegar directamente al checkout
+    navigation.navigate('CheckoutScreen' as never)
+  }
+
+  // Función para toggle favoritos
+  const handleToggleFavorite = async () => {
+    if (!product) return
+
+    if (isProductFavorite) {
+      await removeFromFavorites(product.name)
+    } else {
+      await addToFavorites(product.name)
+    }
+  }
 
   // Pantalla de carga
   if (isLoading) {
     return (
       <View style={[commonStyles.commonContainer, { 
-        backgroundColor: bgFullStyle, 
-        justifyContent: 'center', 
-        alignItems: 'center' 
+        backgroundColor: bgFullStyle,
+        justifyContent: 'center',
+        alignItems: 'center'
       }]}>
-        <ActivityIndicator size="large" color={iconColorStyle} />
-        <Text style={[{ color: textColorStyle, marginTop: 10 }]}>
-          Cargando detalles del producto...
+        <ActivityIndicator size="large" color="#1196d4" />
+        <Text style={[commonStyles.subtitleText, { 
+          color: textColorStyle,
+          marginTop: 16
+        }]}>
+          Cargando producto...
         </Text>
       </View>
     )
   }
 
   // Pantalla de error
-  if (error || !productResponse) {
+  if (error || !product) {
     return (
       <View style={[commonStyles.commonContainer, { 
-        backgroundColor: bgFullStyle, 
-        justifyContent: 'center', 
+        backgroundColor: bgFullStyle,
+        justifyContent: 'center',
         alignItems: 'center',
-        padding: 20
+        paddingHorizontal: 20
       }]}>
-        <Text style={[{ color: textColorStyle, textAlign: 'center', marginBottom: 20 }]}>
-          Error al cargar los detalles del producto
+        <Text style={[commonStyles.titleText19, { 
+          color: textColorStyle,
+          textAlign: 'center',
+          marginBottom: 16
+        }]}>
+          ❌ Producto no encontrado
+        </Text>
+        <Text style={[commonStyles.subtitleText, { 
+          color: textColorStyle,
+          textAlign: 'center',
+          marginBottom: 24
+        }]}>
+          No se pudo cargar la información del producto
         </Text>
         <TouchableOpacity
-          onPress={() => {
-            try {
-              if (navigation.canGoBack()) {
-                navigation.goBack()
-              } else {
-                navigation.navigate('Home')
-              }
-            } catch (navError) {
-              console.error('ProductDetailOne - Navigation error:', navError)
-            }
-          }}
           style={{
-            backgroundColor: iconColorStyle,
-            paddingHorizontal: 20,
-            paddingVertical: 10,
-            borderRadius: 5
+            backgroundColor: '#1196d4',
+            paddingHorizontal: 24,
+            paddingVertical: 12,
+            borderRadius: 8,
+            marginBottom: 12
           }}
+          onPress={() => refetch()}
         >
-          <Text style={{ color: 'white' }}>Volver</Text>
+          <Text style={{ color: 'white', fontWeight: 'bold' }}>
+            Intentar de nuevo
+          </Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={{
+            backgroundColor: textColorStyle + '20',
+            paddingHorizontal: 24,
+            paddingVertical: 12,
+            borderRadius: 8,
+          }}
+          onPress={back}
+        >
+          <Text style={{ color: textColorStyle }}>
+            Volver
+          </Text>
         </TouchableOpacity>
       </View>
     )
   }
 
-  const product = productResponse.message
-  console.log('ProductDetailOne - Product loaded:', product.item_name)
-
   return (
     <View style={[commonStyles.commonContainer, { backgroundColor: bgFullStyle }]}>
-      <ScrollView
+      <ScrollView 
+        contentContainerStyle={[external.pb_100]}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[external.Pb_80]}
-        style={[commonStyles.commonContainer, { backgroundColor: bgFullStyle }]}
       >
-        <View>
-          {/* COMPONENTE PRINCIPAL: SliderDetails con navigation pasado */}
-          <SliderDetails 
-  product={product} 
-  onBackPress={() => {
-    try {
-      if (navigation.canGoBack()) {
-        navigation.goBack()
-      } else {
-        navigation.navigate('Home')
-      }
-    } catch (error) {
-      console.error('Navigation error:', error)
-    }
-  }}
-/>
-          
-          <View style={[external.mh_20]}>
-            {/* Título del producto */}
-            <Text style={[commonStyles.titleText19, { 
-              color: textColorStyle, 
-              marginTop: 15,
-              marginBottom: 10
-            }]}>
-              {product.item_name || 'Producto sin nombre'}
-            </Text>
+        {/* Slider de imágenes y controles superiores */}
+        <SliderDetails 
+          product={product} 
+          onBackPress={back}
+        />
 
-            {/* Precio */}
-            {product.precios && (
-              <View style={[external.fd_row, external.ai_center, external.mb_10]}>
-                <Text style={[commonStyles.titleText19, { 
-                  color: '#007AFF', 
-                  fontWeight: 'bold' 
+        {/* Información principal del producto */}
+        <View style={[external.ph_20, external.mt_20]}>
+          {/* Header con nombre, precio y favorito */}
+          <View style={[external.fd_row, external.jc_sb, external.ai_start]}>
+            <View style={{ flex: 1, marginRight: 16 }}>
+              <Text style={[commonStyles.titleText19, { 
+                color: textColorStyle,
+                marginBottom: 8,
+                lineHeight: 24
+              }]}>
+                {product.item_name}
+              </Text>
+              
+              {product.marca && (
+                <Text style={[commonStyles.subtitleText, { 
+                  color: textColorStyle + '80',
+                  marginBottom: 12
                 }]}>
-                  ${product.precios.precio_a?.toFixed(2) || '0.00'}
+                  Marca: {product.marca}
                 </Text>
-                {product.precios.precio_d && product.precios.precio_d > product.precios.precio_a && (
+              )}
+
+              {/* Precios */}
+              <View style={[external.fd_row, external.ai_center, external.mb_8]}>
+                <Text style={[commonStyles.titleText19, { 
+                  color: '#1196d4',
+                  fontWeight: 'bold',
+                  marginRight: 12
+                }]}>
+                  ${product.precios?.precio_a?.toFixed(2) || '0.00'}
+                </Text>
+                
+                {product.precios?.precio_d && product.precios.precio_d > product.precios.precio_a && (
                   <Text style={[commonStyles.subtitleText, { 
-                    color: textColorStyle, 
-                    textDecorationLine: 'line-through',
-                    marginLeft: 10,
-                    opacity: 0.6
+                    color: textColorStyle + '60',
+                    textDecorationLine: 'line-through'
                   }]}>
                     ${product.precios.precio_d.toFixed(2)}
                   </Text>
                 )}
               </View>
-            )}
 
-            {/* Stock */}
-            {product.stocks && (
-              <View style={[external.mb_10]}>
-                <Text style={[commonStyles.subtitleText, { 
-                  color: product.stocks.reduce((total: number, stock: any) => total + stock.actual_qty, 0) > 0 
-                    ? '#4CAF50' : '#F44336' 
-                }]}>
-                  {product.stocks.reduce((total: number, stock: any) => total + stock.actual_qty, 0) > 0 
-                    ? `En Stock (${product.stocks.reduce((total: number, stock: any) => total + stock.actual_qty, 0)} disponibles)` 
-                    : 'Agotado'}
-                </Text>
+              {/* Stock */}
+              <View style={[external.fd_row, external.ai_center]}>
+                <View style={{
+                  backgroundColor: stockAvailable > 0 ? '#E8F5E8' : '#FFEBEE',
+                  paddingHorizontal: 8,
+                  paddingVertical: 4,
+                  borderRadius: 4,
+                }}>
+                  <Text style={[commonStyles.subtitleText, {
+                    color: stockAvailable > 0 ? '#4CAF50' : '#F44336',
+                    fontSize: 12,
+                    fontWeight: 'bold'
+                  }]}>
+                    {stockAvailable > 0 
+                      ? `✅ En Stock (${stockAvailable} disponibles)`
+                      : '❌ Agotado'
+                    }
+                  </Text>
+                </View>
               </View>
-            )}
-
-            {/* Descripción */}
-            <DescriptionText product={product} />
-            
-            {/* Detalles */}
-            <DetailsTextContainer product={product} />
-            
-            {/* Información adicional */}
-            <InfoContainer />
-            
-            {/* Componentes existentes */}
-            {/* <BrandData />
-            <KeyFeatures />
-            <IconProduct /> */}
-            
-            {/* Productos similares */}
-            <View style={[external.mt_20]}>
-              <HeadingCategory text="Productos Similares" style={[external.mt_10]} />
-              <NewArrivalBigContainer data={newArrivalBigData} style={[external.mt_10]} />
             </View>
+
+            {/* Botón de favorito */}
+            <FavoriteButton 
+              productSku={product.name}
+              style={{ marginLeft: 8 }}
+            />
           </View>
+
+          {/* Información de cantidad en carrito si aplica */}
+          {isProductInCart && (
+            <View style={[
+              external.mt_15,
+              external.p_12,
+              {
+                backgroundColor: '#E3F2FD',
+                borderRadius: 8,
+                borderLeftWidth: 4,
+                borderLeftColor: '#1196d4'
+              }
+            ]}>
+              <Text style={[commonStyles.subtitleText, { color: '#1976D2' }]}>
+                🛒 Ya tienes {currentQuantity} unidades en tu carrito
+              </Text>
+            </View>
+          )}
+
+          {/* Información adicional del producto */}
+          <InfoContainer />
+          <DescriptionText product={product} />
+          <DetailsTextContainer product={product} />
+          
+          {/* Características clave */}
+          <KeyFeatures />
+          
+          {/* Información de marca */}
+          <BrandData />
+          
+          {/* Sección de reseñas */}
+          <RatingScreen />
+          
+          {/* Productos relacionados */}
+          <NewArrivalBigContainer 
+            data={newArrivalBigData} 
+            style={[external.mt_20]}
+          />
         </View>
       </ScrollView>
 
-      {/* Botones de acción en la parte inferior */}
+      {/* Footer con botones de acción */}
       <View style={[
         external.ph_20, 
         external.pv_15,
         {
           backgroundColor: bgFullStyle,
           borderTopWidth: 1,
-          borderTopColor: textColorStyle + '20'
+          borderTopColor: textColorStyle + '20',
+          position: 'absolute',
+          bottom: 0,
+          left: 0,
+          right: 0,
         }
       ]}>
-        <View style={[external.fd_row, external.jc_sb]}>
-          <TouchableOpacity
-            style={[
-              styles.addToBagButton,
-              {
-                backgroundColor: textColorStyle + '20',
+        {stockAvailable > 0 ? (
+          <View style={[external.fd_row, external.jc_sb]}>
+            {/* Botón de agregar al carrito */}
+            <CartButton
+              product={product}
+              style={{
                 flex: 1,
                 marginRight: 10,
-                paddingVertical: 15,
-                borderRadius: 8,
-                alignItems: 'center'
-              }
-            ]}
-            onPress={() => {
-              // Lógica para agregar al carrito
-              console.log('Add to cart:', product.name)
-            }}
-          >
-            <View style={[external.fd_row, external.ai_center]}>
-              <Cart color={textColorStyle} />
-              <Text style={[commonStyles.subtitleText, { 
-                color: textColorStyle, 
-                marginLeft: 8 
-              }]}>
-                Agregar al carrito
-              </Text>
-            </View>
-          </TouchableOpacity>
-          
-          <TouchableOpacity
-            style={[
-              styles.buyNowButton,
-              {
-                backgroundColor: '#007AFF',
+              }}
+              showQuantity={true}
+            />
+            
+            {/* Botón de comprar ahora */}
+            <TouchableOpacity
+              style={{
+                backgroundColor: '#1196d4',
                 flex: 1,
                 marginLeft: 10,
                 paddingVertical: 15,
                 borderRadius: 8,
-                alignItems: 'center'
-              }
-            ]}
-            onPress={() => {
-              // Lógica para comprar ahora
-              console.log('Buy now:', product.name)
-            }}
-          >
+                alignItems: 'center',
+                shadowColor: '#1196d4',
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.3,
+                shadowRadius: 4,
+                elevation: 5,
+              }}
+              onPress={handleBuyNow}
+            >
+              <Text style={[commonStyles.subtitleText, { 
+                color: 'white',
+                fontWeight: 'bold',
+                fontSize: 16
+              }]}>
+                Comprar ahora
+              </Text>
+            </TouchableOpacity>
+          </View>
+        ) : (
+          /* Producto agotado */
+          <View style={{
+            backgroundColor: '#FFEBEE',
+            paddingVertical: 16,
+            borderRadius: 8,
+            alignItems: 'center',
+            borderWidth: 1,
+            borderColor: '#FFCDD2'
+          }}>
             <Text style={[commonStyles.subtitleText, { 
-              color: 'white',
+              color: '#D32F2F',
               fontWeight: 'bold'
             }]}>
-              Comprar ahora
+              😔 Producto agotado
+            </Text>
+            <Text style={[commonStyles.subtitleText, { 
+              color: '#D32F2F',
+              fontSize: 12,
+              marginTop: 4
+            }]}>
+              Te notificaremos cuando esté disponible
+            </Text>
+          </View>
+        )}
+
+        {/* Indicador de carrito */}
+        {summary.totalItems > 0 && (
+          <TouchableOpacity
+            style={[
+              external.mt_12,
+              external.p_12,
+              {
+                backgroundColor: '#4CAF50',
+                borderRadius: 8,
+                alignItems: 'center',
+                flexDirection: 'row',
+                justifyContent: 'center'
+              }
+            ]}
+            onPress={() => navigation.navigate('MyBeg' as never)}
+          >
+            <Cart color="white" size={20} />
+            <Text style={[commonStyles.subtitleText, { 
+              color: 'white',
+              marginLeft: 8,
+              fontWeight: 'bold'
+            }]}>
+              Ver carrito ({summary.totalItems} productos)
             </Text>
           </TouchableOpacity>
-        </View>
+        )}
       </View>
     </View>
   )
