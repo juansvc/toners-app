@@ -23,17 +23,23 @@ interface CategoryDetailProps {
       categoryName?: string;
       parentCategory?: string;
       categoryFilter?: string;
+      searchQuery?: string;
+      searchMode?: boolean;
     }
   }
 }
 
 export function CategoryDetail({ route }: CategoryDetailProps) {
   const navigation = useNavigation<any>()
-  const { categoryName, parentCategory, categoryFilter } = route.params || {}
+  const { categoryName, parentCategory, categoryFilter, 
+    searchQuery,
+    searchMode  } = route.params || {}
   
   // Si tenemos categoryFilter, filtrar por esa categoría específica
   // Si tenemos parentCategory, es una navegación de categorías padre
   const categoryToFilter = categoryFilter || parentCategory
+  const [isSearchMode, setIsSearchMode] = useState(searchMode || false)
+  const [searchText, setSearchText] = useState(searchQuery || '')
   
   const [filters, setFilters] = useState<ProductFilters>({
     lpl: 20,
@@ -55,8 +61,19 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
   } = useValues()
 
   const { data: productsResponse, isLoading, error, refetch } = useQuery({
-    queryKey: ['products', filters],
-    queryFn: () => tfacturaApiService.getProducts(filters),
+    queryKey: ['products', filters, searchText, isSearchMode],
+    queryFn: () => {
+      if (isSearchMode && searchText.trim().length >= 2) {
+        // Usar búsqueda con texto
+        return tfacturaApiService.searchProducts({ 
+          searchTerm: searchText,
+          ...filters 
+        });
+      } else {
+        // Usar listado normal
+        return tfacturaApiService.getProducts(filters);
+      }
+    },
     retry: 3,
     retryDelay: 1000,
   })
@@ -75,6 +92,34 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
       )
     }
   }, [error])
+
+  // Función para manejar búsqueda desde SearchContainer
+const handleSearch = (query: string) => {
+  console.log('🔍 Search triggered:', query);
+  setSearchText(query);
+  setIsSearchMode(true);
+  
+  // Limpiar filtros de categoría al buscar
+  setFilters(prev => ({ 
+    ...prev, 
+    cat: undefined,
+    lps: 0 
+  }));
+};
+
+// Función para limpiar búsqueda
+const clearSearch = () => {
+  console.log('🧹 Clearing search');
+  setSearchText('');
+  setIsSearchMode(false);
+  
+  // Restaurar filtros de categoría
+  setFilters(prev => ({ 
+    ...prev, 
+    ...(categoryToFilter && { cat: categoryToFilter }),
+    lps: 0 
+  }));
+};
 
   const back = () => {
     try {
@@ -218,6 +263,9 @@ const products = (productsResponse?.message?.data || []).filter(item => {
 
   // Título dinámico basado en el contexto
   const getPageTitle = () => {
+    if (isSearchMode && searchText) {
+      return `Buscar: ${searchText}`;
+    }
     if (categoryName) return categoryName
     if (categoryFilter) return categoryFilter
     if (parentCategory) return parentCategory
@@ -233,7 +281,11 @@ const products = (productsResponse?.message?.data || []).filter(item => {
       />
       
       <View style={[external.mb_20]}>
-        <SearchContainer />
+      <SearchContainer 
+  onSearch={handleSearch}
+  searchQuery={searchText}
+  editable={true}
+/>
         
         {/* Mostrar subcategorías si estamos viendo una categoría padre */}
         {parentCategory && !categoryFilter && (

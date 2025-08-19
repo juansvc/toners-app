@@ -38,19 +38,18 @@ export function HomeScreen() {
       <SearchContainer show={true} />
       <BannerContainer />
       <ProductSwiper />
-      <NewArrivalContainer
+      {/* <NewArrivalContainer
         data={newArrivalSmallData}
         value={t('transData.newArrival')}
         show={true}
         showPlus={true}
       />
-      {/* <TrendingContainer /> */}
       <NewArrivalContainer
         data={newArrivalSmallData}
         value={t('transData.topRating')}
         show={true}
         showPlus={true}
-      />
+      /> */}
       <View style={{ marginTop: windowHeight(10) }}>
         <DealContainer data={dealData} />
       </View>

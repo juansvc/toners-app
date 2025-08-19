@@ -1,31 +1,66 @@
-import { Text, TouchableOpacity, View } from 'react-native'
-import React, { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { tfacturaApiService } from '@src/services/api'
+import { FlatList, ScrollView, TouchableOpacity, View } from 'react-native'
+import { SolidLine } from '@src/commonComponents/solidLine'
 import { commonStyles } from '@src/style/commonStyle.css'
-import { homeProductData } from '@src/data'
-import { external } from '@src/style/external.css'
 import styles from './style'
+import { useState } from 'react'
 import { useValues } from '@App'
-import { SolidLine } from '@src/commonComponents'
+import { Text } from 'react-native'
+import { external } from '@src/style/external.css'
+import { useNavigation } from '@react-navigation/native'
+import { NewArrivalContainer } from '@src/components/homeScreen/homeIndex'
+
 
 export function ProductSwiper() {
-  const [selectedItem, setSelectedItem] = useState(0)
-  const { isRTL, t } = useValues()
+  const [selectedCategory, setSelectedCategory] = useState('all')
+  const { textColorStyle, t } = useValues()
 
-  const renderItem = (item: any) => (
+  // Obtener categorías dinámicamente
+  const { data: categories } = useQuery({
+    queryKey: ['categories'],
+    queryFn: () => tfacturaApiService.getCategories(),
+  })
+
+  // Obtener productos de la categoría seleccionada
+  const { data: productsResponse } = useQuery({
+    queryKey: ['category-products', selectedCategory],
+    queryFn: () => {
+      if (selectedCategory === 'all') {
+        return tfacturaApiService.getProducts({ lpl: 4 })
+      } else {
+        return tfacturaApiService.getProductsByCategory(selectedCategory, { lpl: 4 })
+      }
+    },
+    enabled: !!selectedCategory
+  })
+
+  // Preparar datos de categorías para mostrar
+  const categoryItems = [
+    { id: 'all', name: 'Todo' },
+    ...(categories?.slice(0, 6).map((cat, index) => ({ 
+      id: cat.name, 
+      name: cat.name 
+    })) || [])
+  ]
+
+  const products = productsResponse?.message?.data || []
+
+  const renderCategoryItem = (item: any) => (
     <TouchableOpacity
       style={[
         styles.container,
-        item.id === selectedItem ? styles.selectedMenuItem : null,
+        item.id === selectedCategory ? styles.selectedMenuItem : null,
       ]}
-      onPress={() => setSelectedItem(item.id)}
+      onPress={() => setSelectedCategory(item.id)}
     >
       <Text
         style={[
           commonStyles.subtitleText,
-          item.id === selectedItem ? styles.selectedMenuItemText : null,
+          item.id === selectedCategory ? styles.selectedMenuItemText : null,
         ]}
       >
-        {t(item.title)}
+        {item.name}
       </Text>
     </TouchableOpacity>
   )
@@ -33,12 +68,39 @@ export function ProductSwiper() {
   return (
     <View style={[external.mh_20, external.mt_15]}>
       <SolidLine />
-      <View style={{ flexDirection: 'row', flexWrap: 'nowrap' }}>
-        {homeProductData.map(item => (
-          <View key={item.id}>{renderItem(item)}</View>
+      <ScrollView 
+        horizontal 
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={{ paddingHorizontal: 5 }}
+      >
+        {categoryItems.map(item => (
+          <View key={item.id}>{renderCategoryItem(item)}</View>
         ))}
-      </View>
+      </ScrollView>
       <SolidLine />
+      
+      {/* Mostrar productos de la categoría seleccionada */}
+      {products.length > 0 && (
+        <View style={[ { marginHorizontal: -20 }]}>
+          <NewArrivalContainer
+            data={products.map(product => ({
+              img: product.imagenes?.[0] 
+                ? { uri: product.imagenes[0] } 
+                : require('@src/assets/images/placeholder.png'),
+              title: product.item_name || 'Producto',
+              subtitle: product.marca || 'Sin marca',
+              rating: 4.5,
+              price: product.precios?.precio_a || 0,
+              underlinePrice: product.precios?.precio_d || (product.precios?.precio_a || 0) + 10,
+              id: product.name,
+              originalData: product
+            }))}
+            value="" 
+            show={false}
+            showPlus={false}
+          />
+        </View>
+      )}
     </View>
   )
 }

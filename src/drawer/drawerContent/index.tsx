@@ -240,7 +240,7 @@ export function DrawerContent(props: DrawerContentComponentProps) {
         {DATA.map((section, sectionIndex) => (
           <View key={`section-${sectionIndex}`}>
             {/* Header de sección */}
-            {renderSectionHeader({ section })}
+            {/* {renderSectionHeader({ section })} */}
             
             {/* Items de sección */}
             <View style={styles.sectionContent}>
@@ -284,9 +284,7 @@ export function DrawerContent(props: DrawerContentComponentProps) {
 
 const styles = StyleSheet.create({
   containerStyle: {
-    height: windowHeight(180),
-    paddingTop: windowHeight(50),
-    paddingHorizontal: windowWidth(20),
+    height: windowHeight(80),
     justifyContent: 'center',
     alignItems: 'center',
   },

@@ -1,6 +1,6 @@
 // src/components/homeScreen/searchContainer/index.tsx
 import { TextInput, TouchableOpacity, View, Alert } from 'react-native'
-import React, { useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { external } from '@src/style/external.css'
 import { commonStyles } from '@src/style/commonStyle.css'
 import { Filter, Search } from '@src/utils/icon'
@@ -34,6 +34,7 @@ export function SearchContainer({
   
   const navigation = useNavigation<any>()
   const [localQuery, setLocalQuery] = useState(searchQuery)
+  const debounceRef = useRef<NodeJS.Timeout>()
 
   const handleSearch = () => {
     try {
@@ -60,15 +61,26 @@ export function SearchContainer({
 
   const handleTextChange = (text: string) => {
     setLocalQuery(text)
-    // Si hay callback de búsqueda en tiempo real
+    
+    // Debounce search - solo buscar después de 800ms sin escribir
     if (onSearch && editable) {
-      // Debounce search
-      const timeoutId = setTimeout(() => {
-        onSearch(text)
-      }, 500)
-      return () => clearTimeout(timeoutId)
+      clearTimeout(debounceRef.current)
+      debounceRef.current = setTimeout(() => {
+        if (text.trim().length >= 2) {
+          onSearch(text)
+        }
+      }, 800)
     }
   }
+
+  // Cleanup timeout on unmount
+useEffect(() => {
+  return () => {
+    if (debounceRef.current) {
+      clearTimeout(debounceRef.current)
+    }
+  }
+}, [])
 
   return (
     <TouchableOpacity 

@@ -187,41 +187,76 @@ class TfacturaApiService {
     }
   }
 
-  // Búsqueda avanzada de productos
+ // Búsqueda avanzada de productos
   async searchProducts(searchFilters: SearchFilters): Promise<ProductsResponse> {
     try {
       const { searchTerm, priceMin, priceMax, inStock, ...filters } = searchFilters;
       
-      // Implementar búsqueda por marca/categoría si searchTerm está presente
-      let searchParams = { ...filters };
-      
+      // Si hay texto de búsqueda, usar la nueva API search_product
       if (searchTerm && searchTerm.trim().length >= 2) {
-        // Intentar buscar por marca primero
-        searchParams.marca = searchTerm;
+        console.log('🔍 Using new search_product API with:', searchTerm);
+        
+        const searchParams = {
+          texto: searchTerm.trim(),
+          ...filters
+        };
+
+        const response = await this.axiosInstance.get<ProductsResponse>(
+          '/tfactura_api.search_product',
+          { 
+            params: searchParams,
+            timeout: 10000
+          }
+        );
+
+        if (!response.data || !response.data.message) {
+          throw new Error('Formato de respuesta inválido desde Tfactura');
+        }
+
+        let products = response.data.message.data;
+
+        // Aplicar filtros adicionales localmente
+        if (priceMin !== undefined || priceMax !== undefined) {
+          products = products.filter(product => {
+            const price = product.precios?.precio_a || 0;
+            return (priceMin === undefined || price >= priceMin) &&
+                  (priceMax === undefined || price <= priceMax);
+          });
+        }
+        
+        if (inStock) {
+          products = products.filter(product => {
+            const totalStock = product.stocks?.reduce((total, stock) => total + stock.actual_qty, 0) || 0;
+            return totalStock > 0;
+          });
+        }
+
+        console.log(`✅ Search found ${products.length} products`);
+        return {
+          ...response.data,
+          message: {
+            ...response.data.message,
+            data: products,
+            length: products.length
+          }
+        };
       }
 
-      console.log('🔍 Searching products with:', searchParams);
+      // Si no hay texto de búsqueda, usar método original con filtros
+      let searchParams = { ...filters };
+      
+      console.log('🔍 Searching products with filters:', searchParams);
       
       const response = await this.getProducts(searchParams);
       
       // Filtrar resultados adicionales localmente si es necesario
       let products = response.message.data;
       
-      if (searchTerm && searchTerm.trim().length >= 2) {
-        const term = searchTerm.toLowerCase().trim();
-        products = products.filter(product => 
-          product.item_name.toLowerCase().includes(term) ||
-          product.marca?.toLowerCase().includes(term) ||
-          product.item_group.toLowerCase().includes(term) ||
-          product.name.toLowerCase().includes(term)
-        );
-      }
-      
       if (priceMin !== undefined || priceMax !== undefined) {
         products = products.filter(product => {
           const price = product.precios?.precio_a || 0;
           return (priceMin === undefined || price >= priceMin) &&
-                 (priceMax === undefined || price <= priceMax);
+                (priceMax === undefined || price <= priceMax);
         });
       }
       
