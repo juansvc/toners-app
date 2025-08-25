@@ -26,6 +26,8 @@ interface NewArrivalContainerProps {
     rating: number
     price: number
     underlinePrice: number
+    name?: string
+    id?: string 
   }>
   value: string
   show: boolean
@@ -65,9 +67,17 @@ export function NewArrivalContainer({
     rating: number
     price: number
     underlinePrice: number
+    name?: string
   }) => (
     <TouchableOpacity
-      onPress={() => navigation.navigate('ProductDetailOne')}
+    onPress={() => {
+      const productId = item.name || item.id || item.title
+      console.log('🚀 NewArrivalContainer navigating with:', productId)
+      navigation.navigate('ProductDetailOne', { 
+        productId: productId,
+        id: productId 
+      })
+    }}
       activeOpacity={0.9}
     >
       <LinearGradient

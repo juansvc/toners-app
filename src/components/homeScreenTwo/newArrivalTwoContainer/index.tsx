@@ -49,11 +49,20 @@ export function NewArrivalBigContainer({
   const color: string = isDark ? '#000' : '#F3F5FB'
 
   const handleItemPress = (item: any) => {
+    console.log('🔍 Item pressed from home:', {
+    item: item,
+    productId: item.name || item.id || item.key,
+    hasName: !!item.name,
+    hasId: !!item.id,
+    hasKey: !!item.key,
+    itemKeys: Object.keys(item)
+  });
     if (onItemPress) {
       onItemPress(item)
     } else {
       // Navegar a ProductDetailOne con el ID correcto
       const productId = item.name || item.id || item.key
+      console.log('🚀 Navigating with productId:', productId);
       navigation.navigate('ProductDetailOne', { 
         productId: productId.toString(),
         id: productId.toString() // Para compatibilidad

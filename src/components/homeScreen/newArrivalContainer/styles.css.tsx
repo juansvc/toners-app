@@ -6,7 +6,7 @@ import appFonts from '../../../themes/appFonts'
 import { commonStyles } from '@src/style/commonStyle.css'
 const styles = StyleSheet.create({
   container: {
-    marginTop: windowHeight(13),
+    marginTop: windowHeight(12),
     flexDirection: 'row',
     padding: windowHeight(1),
     borderRadius: windowHeight(10),
@@ -25,8 +25,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   image: {
-    width: windowWidth(76),
-    height: windowHeight(45),
+    width: windowWidth(110),
+    height: windowHeight(75),
     resizeMode: 'contain',
   },
   textContainer: {
@@ -70,8 +70,8 @@ const styles = StyleSheet.create({
     ...external.ph_20,
   },
   linearBorderStyle: {
-    width: windowHeight(25),
-    height: windowHeight(25),
+    width: windowHeight(22),
+    height: windowHeight(22),
     borderRadius: windowHeight(25),
     alignItems: 'center',
     justifyContent: 'center',

@@ -150,8 +150,24 @@ class TfacturaApiService {
         throw new Error('Formato de respuesta inválido desde Tfactura');
       }
 
-      console.log(`✅ Successfully fetched ${response.data.message.length} products from Tfactura`);
-      return response.data;
+      const allProducts = response.data.message.data;
+    
+    // Filtrar productos sin stock
+    const productsWithStock = allProducts.filter(product => {
+      const stockAvailable = product.stocks?.reduce((total, stock) => total + stock.actual_qty, 0) || 0;
+      return stockAvailable > 0;
+    });
+
+    console.log(`✅ Successfully fetched ${productsWithStock.length} products with stock from Tfactura (filtered from ${allProducts.length})`);
+    
+    // Devolver con la estructura correcta
+    return {
+      ...response.data,
+      message: {
+        length: productsWithStock.length,
+        data: productsWithStock
+      }
+    };
     } catch (error) {
       console.error('❌ Error fetching products from Tfactura:', error);
       throw error instanceof Error ? error : new Error('Failed to fetch products from Tfactura');
@@ -214,6 +230,10 @@ class TfacturaApiService {
         }
 
         let products = response.data.message.data;
+        products = products.filter(product => {
+          const totalStock = product.stocks?.reduce((total, stock) => total + stock.actual_qty, 0) || 0;
+          return totalStock > 0;
+        });
 
         // Aplicar filtros adicionales localmente
         if (priceMin !== undefined || priceMax !== undefined) {
@@ -281,26 +301,50 @@ class TfacturaApiService {
     }
   }
 
-  // Obtener categorías disponibles con conteos
   async getCategories(): Promise<CategoryInfo[]> {
     try {
       console.log('📁 Fetching categories from Tfactura...');
-      const response = await this.getProducts({ lpl: 100 });
+      
+      // CAMBIO: Obtener productos SIN filtrar por stock para ver todas las categorías
+      const validatedFilters = this.validateProductFilters({ lpl: 500 });
+      
+      const response = await this.axiosInstance.get<ProductsResponse>(
+        '/tfactura_api.get_products',
+        { 
+          params: validatedFilters,
+          timeout: 10000
+        }
+      );
+  
+      if (!response.data || !response.data.message) {
+        throw new Error('Formato de respuesta inválido desde Tfactura');
+      }
+  
+      // USAR TODOS LOS PRODUCTOS (sin filtrar por stock) para obtener categorías
+      const allProducts = response.data.message.data;
       
       const categoryMap = new Map<string, number>();
       
-      response.message.data.forEach(product => {
+      // Contar solo productos CON STOCK por categoría
+      allProducts.forEach(product => {
         if (product.item_group) {
-          const count = categoryMap.get(product.item_group) || 0;
-          categoryMap.set(product.item_group, count + 1);
+          const stockAvailable = product.stocks?.reduce((total, stock) => total + stock.actual_qty, 0) || 0;
+          if (stockAvailable > 0) { // Solo contar productos con stock
+            const count = categoryMap.get(product.item_group) || 0;
+            categoryMap.set(product.item_group, count + 1);
+          }
         }
       });
-
+  
+      // Solo incluir categorías que tienen al menos 1 producto con stock
       const categories = Array.from(categoryMap.entries())
+        .filter(([name, count]) => count > 0) // Filtrar categorías sin productos con stock
         .map(([name, count]) => ({ name, count }))
         .sort((a, b) => a.name.localeCompare(b.name));
-
-      console.log(`✅ Found ${categories.length} categories`);
+  
+      console.log(`✅ Found ${categories.length} categories with stock`);
+      console.log('📁 Categories with stock:', categories.map(cat => `${cat.name} (${cat.count})`));
+      
       return categories;
     } catch (error) {
       console.error('❌ Error fetching categories:', error);

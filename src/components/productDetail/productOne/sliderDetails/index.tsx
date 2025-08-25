@@ -1,4 +1,4 @@
-// src/components/productDetail/productOne/sliderDetails/index.tsx
+// PRODUCT PAGE TOP
 import React, { useState, useEffect } from 'react'
 import { Image, TouchableOpacity, Text, View, ScrollView } from 'react-native'
 import { commonStyles } from '@src/style/commonStyle.css'
@@ -13,6 +13,7 @@ import { Search } from '@src/assets/icons/search'
 import { windowHeight, windowWidth } from '@src/themes/appConstant'
 import { useNavigation } from '@react-navigation/native'
 import { IconBackground } from '@src/commonComponents'
+import { FavoriteButton } from '@src/components/cartComponents'
 
 interface SliderDetailsProps {
   product?: any
@@ -108,25 +109,33 @@ export function SliderDetails({ product, onBackPress }: SliderDetailsProps) {  c
         { backgroundColor: isDark ? '#1A1C22' : '#F3F5FB' },
       ]}
     >
-      {/* Header - SOLUCIÓN 2: Botón "atrás" de la pantalla funcional */}
+      {/* Header */}
       <View style={[sliderStyles.header]}>
-      <TouchableOpacity onPress={onBackPress}>
-
-          <IconBackground value={<BackLeft />} />
+        <TouchableOpacity 
+          onPress={() => {
+            console.log('🔙 Back button with IconBackground pressed');
+            if (onBackPress) {
+              onBackPress();
+            }
+          }}
+          style={{ zIndex: 1000 }}
+        >
+          <IconBackground 
+            value={<BackLeft />}
+            onPress={() => {
+              console.log('🔙 IconBackground onPress called');
+              if (onBackPress) {
+                onBackPress();
+              }
+            }}
+          />
         </TouchableOpacity>
         
         <Text style={[commonStyles.titleText19, sliderStyles.titleText, { color: textColorStyle }]}>
           {details}
         </Text>
         
-        <View style={[sliderStyles.iconContainer]}>
-          <TouchableOpacity style={sliderStyles.iconMargin}>
-            <IconBackground value={<Search />} />
-          </TouchableOpacity>
-          <TouchableOpacity>
-            <IconBackground value={<Heart />} />
-          </TouchableOpacity>
-        </View>
+        <View style={{ width: 40 }} />
       </View>
 
       {/* Product Image - Mostrar imagen del producto */}

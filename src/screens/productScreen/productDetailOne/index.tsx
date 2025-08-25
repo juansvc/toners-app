@@ -1,9 +1,9 @@
-// src/screens/productScreen/productDetailOne/index.tsx - CORREGIDO
+// PRODUCT PAGE BOTTOM
 import { ScrollView, Text, TouchableOpacity, View, ActivityIndicator, Alert } from 'react-native'
 import React, { useEffect } from 'react'
 import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
-import { Plus } from '@src/utils/icon'
+import { Heart, Plus } from '@src/utils/icon'
 import { addtoBag, buyNow, writeYourReview } from '@src/constant'
 import styles from './style.css'
 import { newArrivalBigData } from '@src/data/homeScreenTwo'
@@ -103,6 +103,11 @@ const NewArrivalBigContainer = ({ data, style }: { data: any[], style?: any }) =
 
 // COMPONENTE PRINCIPAL ACTUALIZADO
 export function ProductDetailOne({ route }: { route: any }) {
+  console.log('📱 ProductDetailOne received params:', {
+    route: route?.params,
+    productId: route?.params?.productId,
+    id: route?.params?.id
+  });
   const navigation = useNavigation()
   const { bgFullStyle, textColorStyle, iconColorStyle, viewRTLStyle } = useValues()
   
@@ -141,9 +146,20 @@ export function ProductDetailOne({ route }: { route: any }) {
   const isProductFavorite = isFavorite(productSku)
 
   // Función para regresar
-  const back = () => {
-    navigation.goBack()
+const back = () => {
+  console.log('🔙 ProductDetailOne back() function called');
+  try {
+    if (navigation.canGoBack()) {
+      console.log('🔙 Can go back - calling navigation.goBack()');
+      navigation.goBack();
+    } else {
+      console.log('🔙 Cannot go back - navigating to Home');
+      navigation.navigate('HomeScreen' as never);
+    }
+  } catch (error) {
+    console.error('🔙 Navigation error:', error);
   }
+}
 
   // Función para agregar al carrito
   const handleAddToCart = async () => {
@@ -358,9 +374,12 @@ export function ProductDetailOne({ route }: { route: any }) {
 
             {/* Botón de favorito */}
             <FavoriteButton 
-              productSku={product.name}
-              style={{ marginLeft: 8 }}
-            />
+  productSku={product.name}
+  size={20}
+  style={{ 
+    marginLeft: 8,
+  }}
+/>
           </View>
 
           {/* Información de cantidad en carrito si aplica */}

@@ -253,12 +253,9 @@ const clearSearch = () => {
     )
   }
 
-  // Filtrar productos con stock (comentar para mostrar agotados)
 const products = (productsResponse?.message?.data || []).filter(item => {
   const stockAvailable = item.stocks?.reduce((total: number, stock: any) => total + stock.actual_qty, 0) || 0
   return stockAvailable > 0
-  // TODO: Descomentar siguiente línea para mostrar productos agotados
-  // return true
 })
 
   // Título dinámico basado en el contexto

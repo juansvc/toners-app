@@ -26,10 +26,18 @@ export function ProductSwiper() {
   const { data: productsResponse } = useQuery({
     queryKey: ['category-products', selectedCategory],
     queryFn: () => {
+      // AGREGAR LOS MISMOS FILTROS QUE USA LA BÚSQUEDA
+      const filters = { 
+        lpl: 100,  // Usar máximo permitido
+        lps: 0,
+        oby: "modified" as const,
+        obyd: "desc" as const
+      };
+      
       if (selectedCategory === 'all') {
-        return tfacturaApiService.getProducts({ lpl: 4 })
+        return tfacturaApiService.getProducts(filters)
       } else {
-        return tfacturaApiService.getProductsByCategory(selectedCategory, { lpl: 4 })
+        return tfacturaApiService.getProductsByCategory(selectedCategory, filters)
       }
     },
     enabled: !!selectedCategory
@@ -38,13 +46,19 @@ export function ProductSwiper() {
   // Preparar datos de categorías para mostrar
   const categoryItems = [
     { id: 'all', name: 'Todo' },
-    ...(categories?.slice(0, 6).map((cat, index) => ({ 
+    ...(categories?.slice(0, 20).map((cat, index) => ({ 
       id: cat.name, 
       name: cat.name 
     })) || [])
   ]
 
-  const products = productsResponse?.message?.data || []
+
+  const products = (productsResponse?.message?.data || [])
+  .filter(product => {
+    const stockAvailable = product.stocks?.reduce((total, stock) => total + stock.actual_qty, 0) || 0
+    return stockAvailable > 0
+  })
+  .slice(0, 4)
 
   const renderCategoryItem = (item: any) => (
     <TouchableOpacity
@@ -85,19 +99,19 @@ export function ProductSwiper() {
           <NewArrivalContainer
             data={products.map(product => ({
               img: product.imagenes?.[0] 
-                ? { uri: product.imagenes[0] } 
+                ? { uri: product.imagenes[0] }
                 : require('@src/assets/images/placeholder.png'),
               title: product.item_name || 'Producto',
-              subtitle: product.marca || 'Sin marca',
+              subtitle: product.marca || '',
               rating: 4.5,
               price: product.precios?.precio_a || 0,
-              underlinePrice: product.precios?.precio_d || (product.precios?.precio_a || 0) + 10,
-              id: product.name,
-              originalData: product
+              underlinePrice: (product.precios?.precio_a || 0) * 1.2,
+              name: product.name, // AGREGAR ESTA LÍNEA CLAVE
+              id: product.name,   // AGREGAR TAMBIÉN ESTA LÍNEA
             }))}
-            value="" 
-            show={false}
-            showPlus={false}
+            value={`Productos ${selectedCategory === 'all' ? '' : `- ${selectedCategory}`}`}
+            show={true}
+            showPlus={true}
           />
         </View>
       )}

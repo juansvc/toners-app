@@ -1,5 +1,5 @@
 // src/components/cartComponents/index.tsx
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { TouchableOpacity, Text, View, Alert, ActivityIndicator } from 'react-native';
 import { useValues } from '@App';
 import { Cart } from '@src/assets/icons/cart';
@@ -430,11 +430,22 @@ interface FavoriteButtonProps {
 export function FavoriteButton({ productSku, size = 24, style }: FavoriteButtonProps) {
   const { textColorStyle, linearColorStyle, bgFullStyle } = useValues();
   const { isFavorite, addToFavorites, removeFromFavorites } = useCart();
+  const [localFavorite, setLocalFavorite] = useState(isFavorite(productSku));
 
-  const isProductFavorite = isFavorite(productSku);
+  // Actualizar estado local cuando cambien los favoritos
+  useEffect(() => {
+    const currentFavorite = isFavorite(productSku);
+    setLocalFavorite(currentFavorite);
+    console.log('💖 FavoriteButton state updated:', { productSku, currentFavorite });
+  }, [isFavorite(productSku), productSku]);
 
   const handleToggleFavorite = async () => {
-    if (isProductFavorite) {
+    console.log('💖 Toggle favorite clicked:', { productSku, currentState: localFavorite });
+    
+    const newState = !localFavorite;
+    setLocalFavorite(newState);
+    
+    if (localFavorite) {
       await removeFromFavorites(productSku);
     } else {
       await addToFavorites(productSku);
@@ -443,31 +454,39 @@ export function FavoriteButton({ productSku, size = 24, style }: FavoriteButtonP
 
   return (
     <LinearGradient
-      colors={isProductFavorite 
+      colors={localFavorite 
         ? [appColors.error, '#b71c1c'] 
         : linearColorStyle
       }
       style={[
         {
-          borderRadius: windowHeight(20),
+          borderRadius: windowHeight(25),
           padding: 1,
           elevation: 1.5,
+          width: windowHeight(27),
+          height: windowHeight(27),
+          alignItems: 'center',
+          justifyContent: 'center'
         },
         style
       ]}
     >
       <TouchableOpacity
         style={{
-          backgroundColor: bgFullStyle,
+          backgroundColor: localFavorite ? '#FFE0E0' : bgFullStyle,
           borderRadius: windowHeight(20),
-          padding: windowHeight(8),
+          width: '100%',
+          height: '100%',
+          alignItems: 'center',
+          justifyContent: 'center',
         }}
         onPress={handleToggleFavorite}
       >
-        <Heart 
-          color={isProductFavorite ? appColors.error : textColorStyle} 
-          size={size}
-        />
+        <View style={{ 
+          tintColor: localFavorite ? appColors.error : textColorStyle 
+        }}>
+          <Heart />
+        </View>
       </TouchableOpacity>
     </LinearGradient>
   );

@@ -15,8 +15,9 @@ export const sliderStyles = StyleSheet.create({
     alignItems: 'center',
   },
   titleText: {
-    marginLeft: '20%',
     fontSize: fontSizes.FONT21,
+    textAlign: 'center',
+    flex: 1,
   },
   iconContainer: {
     flexDirection: 'row',

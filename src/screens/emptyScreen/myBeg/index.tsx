@@ -358,7 +358,7 @@ export function MyBeg({ navigation }: MyBegProps) {
               title={t('transData.startShopping')}
               backgroundColor={appColors.primary}
               color="white"
-              onPress={() => navigation.navigate('DrawerScreen')}
+              onPress={() => navigation.navigate('HomeScreen')}
             />
           </View>
         </View>
