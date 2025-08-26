@@ -41,9 +41,7 @@ import {
   PaymentScreen,
   ProductDetailOne,
   ProfileScreen,
-  RatingScreen,
   VoucherScreen,
-  WhishlitContainer,
 } from '@src/screens'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { tonersTheme } from './src/themes/tonersTheme';
@@ -195,7 +193,6 @@ export default function App(): JSX.Element {
                     <Stack.Screen name="ProductDetailOne" component={ProductDetailOne} />
                     <Stack.Screen name="AddtocartOne" component={AddtocartOne} />
                     <Stack.Screen name="AddToCartTwo" component={AddToCartTwo} />
-                    <Stack.Screen name="WhishlitContainer" component={WhishlitContainer} />
                     <Stack.Screen name="MyWhishList" component={MyWhishList} />
                     <Stack.Screen name="CheckoutScreen" component={CheckoutScreen} />
                     <Stack.Screen name="PaymentScreen" component={PaymentScreen} />
@@ -205,7 +202,6 @@ export default function App(): JSX.Element {
                     <Stack.Screen name="OrderStatus" component={OrderStatus} />
                     <Stack.Screen name="MyBeg" component={MyBeg} />
                     <Stack.Screen name="ProfileScreen" component={ProfileScreen} />
-                    <Stack.Screen name="RatingScreen" component={RatingScreen} />
                     <Stack.Screen name="LoaderScreen" component={LoaderScreen} />
                   </Stack.Navigator>
                 </NavigationContainer>

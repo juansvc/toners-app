@@ -145,12 +145,6 @@ const styles = StyleSheet.create({
     width: 75,
     color: appColors.titleText,
   },
-  ratingScreen: {
-    ...external.fd_row,
-    ...external.ai_center,
-    ...external.mh_10,
-    marginVertical: 3,
-  },
 })
 
 export default styles

@@ -22,11 +22,9 @@ export const pagesData = [
     innerPages: [
       { screen: 'AddtocartOne', title: 'pages.addtocartOne' },
       { screen: 'MyWhishList', title: 'pages.myWhishList' },
-      { screen: 'WhishlitContainer', title: 'pages.whishlitContainer' },
       { screen: 'PaymentScreen', title: 'pages.paymentScreen' },
       { screen: 'AddToCartTwo', title: 'pages.addToCartTwo' },
       { screen: 'CheckoutScreen', title: 'pages.checkoutScreen' },
-      { screen: 'RatingScreen', title: 'pages.ratingScreen' },
       { screen: 'VoucherScreen', title: 'pages.voucherScreen' },
       { screen: 'OrderStatus', title: 'pages.orderStatus' },
       { screen: 'ProductDetailOne', title: 'pages.productDetailOne' },

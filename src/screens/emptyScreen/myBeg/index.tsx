@@ -323,7 +323,7 @@ export function MyBeg({ navigation }: MyBegProps) {
   // Si el carrito está vacío
   if (items.length === 0) {
     return (
-      <View style={[commonStyles.commonContainer, { backgroundColor: bgFullStyle }]}>
+      <View style={[commonStyles.commonContainer, { backgroundColor: 'white' }]}>
         <View style={[styles.container]}>
           <View style={[external.ai_center, external.js_center, external.as_center]}>
             <Text style={[
@@ -331,7 +331,7 @@ export function MyBeg({ navigation }: MyBegProps) {
               external.ti_center,
               { color: textColorStyle, marginLeft: '30%' },
             ]}>
-              {t('transData.myBeg')}
+              Mi carrito
             </Text>
           </View>
 

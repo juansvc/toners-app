@@ -1,6 +1,5 @@
 export * from './brandData'
 export * from './sliderDetails'
-export * from './reviewScreen'
 export * from './keyFeatures'
 export * from './infoContainer'
 export * from './iconProduct'

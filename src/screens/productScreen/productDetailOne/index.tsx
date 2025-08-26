@@ -19,7 +19,6 @@ import { BlurView } from 'expo-blur';
 import { SliderDetails } from '@src/components/productDetail/productOne/sliderDetails'
 import { BrandData } from '@src/components/productDetail/productOne/brandData'
 import { KeyFeatures } from '@src/components/productDetail/productOne/keyFeatures'
-import { RatingScreen } from '@src/components/productDetail/productOne/reviewScreen'
 
 // 🔧 FIX: Importar componentes del carrito desde la ubicación correcta
 import { CartButton, FavoriteButton, useCart } from '@src/components/cartComponents'
@@ -412,9 +411,6 @@ const back = () => {
           
           {/* Información de marca */}
           <BrandData />
-          
-          {/* Sección de reseñas */}
-          <RatingScreen />
           
           {/* Productos relacionados */}
           <NewArrivalBigContainer 

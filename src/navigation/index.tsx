@@ -2,22 +2,16 @@ import React from 'react'
 import { NavigationContainer } from '@react-navigation/native'
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
 import {
-  OnboardingTwo,
-  LoaderScreen,
   MyWhishList,
-  WhishlitContainer,
   AddtocartOne,
   AddToCartTwo,
   ChangeAddressScreen,
   CheckoutScreen,
   ProductDetailOne,
-  RatingScreen,
   VoucherScreen,
   CategoryDetail,
-  OrderStatus,
   AddressScreen,
   PaymentScreen,
-  PageListScreen,
   ProfileScreen,
   MyBeg,
   CategoryScreen,
@@ -38,10 +32,6 @@ export function MyStack() {
 
       <RootStack.Screen name="CategoryDetail" component={CategoryDetail} />
       <RootStack.Screen name="MyWhishList" component={MyWhishList} />
-      <RootStack.Screen
-        name="WhishlitContainer"
-        component={WhishlitContainer}
-      />
       <RootStack.Screen name="PaymentScreen" component={PaymentScreen} />
       <RootStack.Screen name="AddressScreen" component={AddressScreen} />
       <RootStack.Screen name="AddtocartOne" component={AddtocartOne} />
@@ -51,9 +41,7 @@ export function MyStack() {
         component={ChangeAddressScreen}
       />
       <RootStack.Screen name="CheckoutScreen" component={CheckoutScreen} />
-      <RootStack.Screen name="ProductDetailOne" getComponent={ProductDetailOne} />
-      <RootStack.Screen name="RatingScreen" component={RatingScreen} />
-
+      <RootStack.Screen name="ProductDetailOne" component={ProductDetailOne} />
       <RootStack.Screen name="VoucherScreen" component={VoucherScreen} />
 
       <RootStack.Screen name="ProfileScreen" component={ProfileScreen} />

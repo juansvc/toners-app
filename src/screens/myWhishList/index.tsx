@@ -1,37 +1,399 @@
-import { View } from 'react-native'
-import React, { useEffect } from 'react'
-import { ErrorContainer } from '@src/commonComponents'
+// src/screens/myWhishList/index.tsx - Pantalla unificada de wishlist
+import { View, ActivityIndicator, TouchableOpacity, FlatList, Image, Text } from 'react-native'
+import React, { useState, useEffect } from 'react'
+import { ErrorContainer, FullHeader } from '@src/commonComponents'
 import images from '@src/utils/images'
 import { commonStyles } from '@src/style/commonStyle.css'
 import { useNavigation } from '@react-navigation/native'
 import { useValues } from '@App'
+import { useCart } from '@src/components/cartComponents'
+import { tfacturaApiService } from '@src/services/api'
+import { external } from '@src/style/external.css'
+import { LinearGradient } from 'expo-linear-gradient'
+import { YellowStar } from '@src/assets/icons/yellowStar'
+import { Heart } from '@src/utils/icon'
+import { windowWidth, windowHeight } from '@src/themes/appConstant'
+import { FavoriteButton } from '@src/components/cartComponents'
 
 export function MyWhishList() {
-  const navigation = useNavigation()
-  const stackNavigation = () => {
-    navigation.reset({
-      index: 0,
-      routes: [{ name: 'MyTabs' }],
-    })
-  }
-  useEffect(() => {
-    const timeoutId = setTimeout(() => {
-      navigation.navigate('WhishlitContainer')
-    }, 1000)
+  const navigation = useNavigation<any>()
+  const { favorites, removeFromFavorites } = useCart()
+  const { t, bgFullStyle, textColorStyle } = useValues()
+  
+  const [favoriteProducts, setFavoriteProducts] = useState<any[]>([])
+  const [isLoading, setIsLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [hasLoadedOnce, setHasLoadedOnce] = useState(false)
 
-    return () => clearTimeout(timeoutId)
-  }, [navigation])
-  const { t } = useValues()
+  // Función para navegar al home
+  const goToHome = () => {
+        navigation.navigate('Drawer', { screen: 'Home' })
+    
+  }
+
+  // Cargar productos favoritos desde la API
+  useEffect(() => {
+    const loadFavoriteProducts = async () => {
+      if (favorites.length === 0) {
+        console.log('📭 No favorites, showing empty state')
+        setFavoriteProducts([])
+        setIsLoading(false)
+        setHasLoadedOnce(true)
+        return
+      }
+
+      try {
+        setIsLoading(true)
+        setError(null)
+        
+        console.log('🔍 Loading favorite products:', favorites)
+        
+        // Obtener información de cada producto favorito
+        const productPromises = favorites.map(async (sku) => {
+          try {
+            const productResponse = await tfacturaApiService.getProduct(sku)
+            return productResponse.message
+          } catch (error) {
+            console.warn(`⚠️ Could not load favorite product ${sku}:`, error)
+            return null
+          }
+        })
+
+        const products = await Promise.all(productPromises)
+        const validProducts = products.filter(product => product !== null)
+        
+        console.log(`✅ Loaded ${validProducts.length} favorite products`)
+        setFavoriteProducts(validProducts)
+        
+      } catch (error) {
+        console.error('❌ Error loading favorite products:', error)
+        setError('Error al cargar productos favoritos')
+      } finally {
+        setIsLoading(false)
+        setHasLoadedOnce(true)
+      }
+    }
+
+    // Solo cargar si hay favoritos o si es la primera carga
+    if (favorites.length > 0 || !hasLoadedOnce) {
+      loadFavoriteProducts()
+    }
+  }, [favorites.length, favorites.join(',')])
+
+  // Función para limpiar todos los favoritos
+  const handleClearAllFavorites = async () => {
+    try {
+      console.log('🧹 Clearing all favorites...')
+      const promises = favorites.map(sku => removeFromFavorites(sku))
+      await Promise.all(promises)
+      
+      // Actualización inmediata del estado local
+      setFavoriteProducts([])
+      setIsLoading(false)
+      
+      console.log('🧹 All favorites cleared')
+    } catch (error) {
+      console.error('❌ Error clearing favorites:', error)
+    }
+  }
+
+  // Función para refrescar manualmente (solo si hay favoritos)
+  const handleRefresh = () => {
+    if (isLoading) {
+      console.log('⏳ Already loading, skipping refresh')
+      return
+    }
+    
+    if (favorites.length === 0) {
+      console.log('📭 No favorites to refresh')
+      return
+    }
+    
+    console.log('🔄 Manual refresh triggered')
+    // Forzar recarga completa
+    setFavoriteProducts([])
+    setHasLoadedOnce(false)
+    setError(null)
+  }
+
+  // Renderizar item de producto favorito
+  const renderFavoriteItem = ({ item, index }: { item: any; index: number }) => {
+    // Obtener imagen del producto
+    let imageSource
+    if (item.imagenes && item.imagenes.length > 0) {
+      imageSource = { uri: item.imagenes[0] }
+    } else if (item.image) {
+      imageSource = { uri: item.image }
+    } else {
+      imageSource = require('@src/assets/images/placeholder.png')
+    }
+
+    return (
+      <View style={{ 
+        paddingHorizontal: windowWidth(6), 
+        marginBottom: 15,
+        width: '48%',
+      }}>
+        <TouchableOpacity
+          onPress={() => {
+            try {
+              navigation.navigate('ProductDetailOne', { 
+                productId: item.name,
+                id: item.name
+              })
+            } catch (error) {
+              console.error('Navigation error:', error)
+            }
+          }}
+          activeOpacity={0.9}
+        >
+          <LinearGradient
+            start={{ x: 0.0, y: 0.0 }}
+            end={{ x: 0.0, y: 1.0 }}
+            colors={['#fff', '#fff']}
+            style={[
+              {
+                borderRadius: 12,
+                padding: 8,
+                elevation: 2,
+                shadowColor: '#000',
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.1,
+                shadowRadius: 4,
+                backgroundColor: bgFullStyle,
+                marginBottom: 8
+              }
+            ]}
+          >
+            {/* Imagen del producto */}
+            <View style={[
+              {
+                backgroundColor: '#f8f9fa',
+                borderRadius: 8,
+                height: 120,
+                justifyContent: 'center',
+                alignItems: 'center',
+                marginBottom: 8
+              }
+            ]}>
+              <Image 
+                style={{
+                  width: '80%',
+                  height: '80%',
+                  resizeMode: 'contain'
+                }} 
+                source={imageSource}
+                onError={(error) => {
+                  console.warn('Favorite item image load error:', error.nativeEvent.error)
+                }}
+              />
+            </View>
+            
+            {/* Información del producto */}
+            <View style={[external.ph_8, external.pv_4]}>
+              <Text 
+                style={[
+                  commonStyles.subtitleText, 
+                  { 
+                    color: textColorStyle,
+                    fontSize: 13,
+                    fontWeight: '600',
+                    marginBottom: 4
+                  }
+                ]}
+                numberOfLines={2}
+              >
+                {item.item_name || 'Product'}
+              </Text>
+              
+              <Text 
+                style={[
+                  commonStyles.subtitleText, 
+                  { 
+                    color: textColorStyle + '80',
+                    fontSize: 11,
+                    marginBottom: 6
+                  }
+                ]}
+                numberOfLines={1}
+              >
+                {item.marca || 'N/A'}
+              </Text>
+              
+              {/* Rating */}
+              <View style={[external.fd_row, external.ai_center, external.mb_6]}>
+                <YellowStar />
+                <Text style={[
+                  commonStyles.subtitleText, 
+                  { 
+                    color: textColorStyle,
+                    fontSize: 11,
+                    marginLeft: 4
+                  }
+                ]}>
+                  4.5
+                </Text>
+              </View>
+              
+              {/* Precio */}
+              <View style={[external.fd_row, external.jc_sb, external.ai_center]}>
+                <Text style={[
+                  commonStyles.subtitleText,
+                  { 
+                    color: '#1196d4',
+                    fontSize: 14,
+                    fontWeight: 'bold'
+                  }
+                ]}>
+                  ${item.precios?.precio_a?.toFixed(2) || '0.00'}
+                </Text>
+                
+                {/* Botón de favorito */}
+                <FavoriteButton 
+                  productSku={item.name}
+                  style={{ 
+                    transform: [{ scale: 0.7 }],
+                    margin: 0
+                  }}
+                />
+              </View>
+            </View>
+          </LinearGradient>
+        </TouchableOpacity>
+      </View>
+    )
+  }
+
+  // PANTALLA VACÍA - Si no hay favoritos
+  if (!isLoading && favorites.length === 0 && favoriteProducts.length === 0) {
+    return (
+      <View style={[commonStyles.commonContainer, { backgroundColor: bgFullStyle }]}>
+        <ErrorContainer
+          Buttontitle={t('transData.startShopping')}
+          img={images.box}
+          title={t('transData.whishlistEmpty')}
+          headerTitle={t('transData.myWishlist')}
+          Desc={t('transData.whishlistEmptyDesc')}
+          onPress={goToHome}
+        />
+      </View>
+    )
+  }
+
+  // PANTALLA CON PRODUCTOS - Si hay favoritos
   return (
-    <View style={[commonStyles.commonContainer]}>
-      <ErrorContainer
-        Buttontitle={t('transData.addNow')}
-        img={images.box}
-        title={t('transData.whishlistEmpty')}
-        headerTitle={t('transData.myWishlist')}
-        Desc={t('transData.whishlistEmptyDesc')}
-        onPress={stackNavigation}
-      />
+    <View style={[commonStyles.commonContainer, { backgroundColor: bgFullStyle }]}>
+      {/* Header */}
+      <View style={[external.mh_20]}>
+        <FullHeader
+          show={true}
+          title={`${t('transData.myWishlist')} (${favoriteProducts.length})`}
+          text={
+            <View style={[external.fd_row, external.ai_center]}>
+              {/* Botón de refresh - solo mostrar si hay favoritos */}
+              {favorites.length > 0 && (
+                <TouchableOpacity 
+                  onPress={handleRefresh}
+                  style={{
+                    backgroundColor: textColorStyle + '20',
+                    padding: 8,
+                    borderRadius: 20,
+                    marginRight: 8
+                  }}
+                  disabled={isLoading}
+                >
+                  <Text style={{ fontSize: 12 }}>🔄</Text>
+                </TouchableOpacity>
+              )}
+              
+              {/* Botón de limpiar todo */}
+              {favoriteProducts.length > 0 && (
+                <TouchableOpacity onPress={handleClearAllFavorites}>
+                  <Text style={[
+                    commonStyles.subtitleText,
+                    { 
+                      color: '#FF4444',
+                      fontSize: 14,
+                      fontWeight: 'bold'
+                    }
+                  ]}>
+                    {t('transData.clearAll')}
+                  </Text>
+                </TouchableOpacity>
+              )}
+            </View>
+          }
+          onpressBack={() => navigation.goBack()}
+        />
+      </View>
+
+      {/* Contenido */}
+      {isLoading ? (
+        <View style={[external.fx_1, external.jc_center, external.ai_center]}>
+          <ActivityIndicator size="large" color="#1196d4" />
+          <Text style={[
+            commonStyles.subtitleText,
+            { 
+              color: textColorStyle,
+              marginTop: 16
+            }
+          ]}>
+            Cargando favoritos...
+          </Text>
+        </View>
+      ) : error ? (
+        <View style={[external.fx_1, external.jc_center, external.ai_center, external.mh_20]}>
+          <Text style={[
+            commonStyles.titleText19,
+            { 
+              color: '#FF4444',
+              textAlign: 'center',
+              marginBottom: 16
+            }
+          ]}>
+            Error al cargar favoritos
+          </Text>
+          <Text style={[
+            commonStyles.subtitleText,
+            { 
+              color: textColorStyle,
+              textAlign: 'center',
+              marginBottom: 20
+            }
+          ]}>
+            {error}
+          </Text>
+          <TouchableOpacity
+            style={{
+              backgroundColor: '#1196d4',
+              paddingHorizontal: 20,
+              paddingVertical: 10,
+              borderRadius: 8,
+            }}
+            onPress={handleRefresh}
+          >
+            <Text style={{ color: 'white', fontWeight: 'bold' }}>
+              Reintentar
+            </Text>
+          </TouchableOpacity>
+        </View>
+      ) : (
+        <FlatList
+          data={favoriteProducts}
+          renderItem={renderFavoriteItem}
+          numColumns={2}
+          keyExtractor={(item) => item.name}
+          contentContainerStyle={[
+            external.pb_20,
+            external.pt_10
+          ]}
+          columnWrapperStyle={{
+            justifyContent: 'space-between',
+            paddingHorizontal: windowWidth(4)
+          }}
+          showsVerticalScrollIndicator={false}
+        />
+      )}
     </View>
   )
 }

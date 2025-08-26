@@ -11,7 +11,6 @@ export type RootStackParamList = {
   LoaderScreen: undefined
   DrawerScreen: undefined
   MyWhishList: undefined
-  WhishlitContainer: undefined
   PaymentScreen: undefined
   AddressScreen: undefined
   AddtocartOne: undefined
@@ -22,7 +21,6 @@ export type RootStackParamList = {
     productId: string 
     id?: string // Para compatibilidad
   }
-  RatingScreen: undefined
   VoucherScreen: undefined
   OrderStatus: undefined
   CategoryScreen: undefined

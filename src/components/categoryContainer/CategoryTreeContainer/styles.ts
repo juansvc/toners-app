@@ -6,12 +6,11 @@ export const styles = StyleSheet.create({
   container: {
     flex: 1,
     paddingHorizontal: 10,
-    paddingTop: 30,
+    paddingTop: 20,
   },
   headerText: {
     fontSize: 18,
     fontWeight: 'bold',
-    marginBottom: 15,
     textAlign: 'center',
   },
   listContainer: {
@@ -20,27 +19,26 @@ export const styles = StyleSheet.create({
   categoryContainer: {
     borderRadius: 12,
     overflow: 'hidden',
-    marginBottom: 10,
+    marginBottom: 5,
   },
   categoryContent: {
-    borderRadius: 12,
-    padding: 15,
+    padding: 10,
     minHeight: 170,
     maxHeight: 170,
-    justifyContent: 'space-between',
+    position: 'relative'
   },
   iconContainer: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    justifyContent: 'center',
-    alignItems: 'center',
-    alignSelf: 'center',
-    marginBottom: 8,
-    position: 'relative',
+    opacity: 0.6, 
+    position: 'absolute', 
+    top: 0, 
+    left: 0,
+    right: 0,
+    bottom: 0,
+    justifyContent: 'center', 
+    alignItems: 'center'
   },
   categoryIcon: {
-    fontSize: 48,
+    fontSize: 130,
     textAlign: 'center',
   },
   groupBadge: {
@@ -60,20 +58,25 @@ export const styles = StyleSheet.create({
   },
   categoryInfo: {
     flex: 1,
-    alignItems: 'center',
+    justifyContent: 'center', 
+    alignItems: 'center', 
+    height: '100%', 
+    zIndex: 1
   },
   categoryName: {
-    fontSize: 14,
+    fontSize: 18,
     fontWeight: 'bold',
     textAlign: 'center',
     marginBottom: 4,
-    lineHeight: 18,
+    lineHeight: 25,
   },
   subcategoryCount: {
     fontSize: 11,
-    opacity: 0.7,
     textAlign: 'center',
     marginBottom: 2,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    borderRadius: 8,
+    padding: 3,
   },
   productCount: {
     fontSize: 11,
