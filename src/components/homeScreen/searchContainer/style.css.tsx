@@ -19,10 +19,8 @@ const styles = StyleSheet.create({
   searchContainer: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     marginHorizontal: windowHeight(14),
-  },
-  aa: {
-    top: windowHeight(2),
   },
   filterStyle: {
     height: '50%',

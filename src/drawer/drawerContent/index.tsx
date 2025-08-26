@@ -172,14 +172,6 @@ export function DrawerContent(props: DrawerContentComponentProps) {
           <Text style={[styles.title, { color: textColorStyle }]}>
             {categoryName}
           </Text>
-          {category?.subs && category.subs.length > 0 && (
-            <Text style={[styles.subtitle, { color: textColorStyle, opacity: 0.7 }]}>
-              {category.subs.length} subcategorías
-            </Text>
-          )}
-        </View>
-        <View style={styles.chevronContainer}>
-          <Text style={{ color: textColorStyle, opacity: 0.5 }}>{'>'}</Text>
         </View>
       </TouchableOpacity>
     )
@@ -284,13 +276,13 @@ export function DrawerContent(props: DrawerContentComponentProps) {
 
 const styles = StyleSheet.create({
   containerStyle: {
-    height: windowHeight(80),
+    height: windowHeight(70),
     justifyContent: 'center',
     alignItems: 'center',
   },
   logoPng: {
     height: windowHeight(80),
-    width: windowWidth(120),
+    width: windowWidth(150),
     resizeMode: 'contain',
   },
   sectionContent: {

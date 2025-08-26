@@ -112,8 +112,7 @@ useEffect(() => {
               style={[
                 external.ph_5,
                 commonStyles.subtitleText,
-                { textAlign: textRTLStyle, color: textColorStyle },
-                styles.aa,
+                { textAlign: textRTLStyle, color: textColorStyle }
               ]}
               value={localQuery}
               onChangeText={handleTextChange}
