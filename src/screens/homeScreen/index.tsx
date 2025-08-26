@@ -31,7 +31,7 @@ export function HomeScreen() {
   return (
     <ScrollView
       contentContainerStyle={[external.Pb_80]}
-      style={[styles.container, { backgroundColor: bgFullStyle }]}
+      style={[styles.container, { backgroundColor: 'bgFullStyle' }]}
       showsVerticalScrollIndicator={false}
     >
       <HeaderContainer onPress={openDrawer} />

@@ -31,7 +31,6 @@ interface NewArrivalContainerProps {
   }>
   value: string
   show: boolean
-  showPlus: boolean
   marginTop?: number
 }
 
@@ -39,7 +38,6 @@ export function NewArrivalContainer({
   data,
   value,
   show,
-  showPlus,
   marginTop,
 }: NewArrivalContainerProps) {
   const {
@@ -93,15 +91,14 @@ export function NewArrivalContainer({
         <LinearGradient
           start={{ x: 0.0, y: 0.0 }}
           end={{ x: 0.0, y: 1.0 }}
-          colors={linearColorStyle}
+          colors={['#FFFFFF', '#FFFFFF']}
           style={[
             styles.menuItemContent,
-            { shadowColor: appColors.shadowColor },
             { flexDirection: viewRTLStyle },
           ]}
         >
           <View
-            style={[styles.imageContainer, { backgroundColor: imageContainer }]}
+            style={[styles.imageContainer]}
           >
             <Image style={styles.image} source={item.img} />
           </View>
@@ -118,12 +115,6 @@ export function NewArrivalContainer({
               >
                 {t(item.title)}
               </Text>
-              {showPlus && (
-                <TouchableOpacity style={styles.ratingContainer}>
-                  <YellowStar />
-                  <Text style={[styles.ratingText]}>{item.rating}</Text>
-                </TouchableOpacity>
-              )}
             </View>
             <Text style={[styles.subtitle, { textAlign: textRTLStyle }]}>
               {t(item.subtitle)}
@@ -135,7 +126,7 @@ export function NewArrivalContainer({
                 style={[
                   external.fd_row,
                   external.ai_center,
-                  { width: '75%' },
+                  { width: '95%' },
                   { flexDirection: viewRTLStyle },
                 ]}
               >
@@ -148,45 +139,6 @@ export function NewArrivalContainer({
                   {(currPrice * item.underlinePrice).toFixed(2)}
                 </Text>
               </View>
-              {showPlus ? (
-                <LinearGradient
-                  style={[
-                    styles.linearBorderStyle,
-                    {
-                      alignItems: isRTL ? 'center' : 'center',
-                      justifyContent: 'center',
-                    },
-                  ]}
-                  colors={['#5385FC', '#355FE9']}
-                >
-                  <Plus />
-                </LinearGradient>
-              ) : (
-                <LinearGradient
-                  start={{ x: 0.0, y: 5.0 }}
-                  end={{ x: 5.0, y: 0.0 }}
-                  colors={linearColorStyleTwo}
-                  style={[
-                    styles.showLinear,
-                    {
-                      left: isRTL ? 0 : windowHeight(150),
-                      right: isRTL ? windowHeight(160) : 0,
-                    },
-                  ]}
-                >
-                  <PlusRadial />
-                  <Text
-                    style={[
-                      commonStyles.titleText19,
-                      { fontFamily: 'semiBold' },
-                      { color: textColorStyle },
-                    ]}
-                  >
-                    1
-                  </Text>
-                  <MinusIcon />
-                </LinearGradient>
-              )}
             </View>
           </View>
         </LinearGradient>

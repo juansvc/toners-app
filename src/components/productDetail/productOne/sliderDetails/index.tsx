@@ -76,7 +76,7 @@ export function SliderDetails({ product, onBackPress }: SliderDetailsProps) {  c
             isSelected
               ? [
                   sliderStyles.sliderItemSelected,
-                  { backgroundColor: isDark ? '#1A1C22' : 'white' },
+                  { backgroundColor: '#1196d4' },
                 ]
               : [sliderStyles.sliderItemUnselected]
           }
@@ -106,7 +106,7 @@ export function SliderDetails({ product, onBackPress }: SliderDetailsProps) {  c
     <View
       style={[
         sliderStyles.container,
-        { backgroundColor: isDark ? '#1A1C22' : '#F3F5FB' },
+        { backgroundColor: 'white' },
       ]}
     >
       {/* Header */}
@@ -158,7 +158,8 @@ export function SliderDetails({ product, onBackPress }: SliderDetailsProps) {  c
           contentContainerStyle={{ 
             paddingBottom: 20,
             // IMPORTANTE: Permitir que el contenido se extienda horizontalmente
-            paddingRight: windowWidth(100) // Espacio extra para asegurar el scroll
+            paddingRight: windowWidth(100), // Espacio extra para asegurar el scroll
+            justifyContent: 'center',
           }}
           style={{
             // Asegurar que el ScrollView tenga espacio suficiente

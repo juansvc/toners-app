@@ -10,17 +10,21 @@ import { Text } from 'react-native'
 import { external } from '@src/style/external.css'
 import { useNavigation } from '@react-navigation/native'
 import { NewArrivalContainer } from '@src/components/homeScreen/homeIndex'
+import { tfacturaCategoriesService } from '@src/services/categories'
 
 
 export function ProductSwiper() {
   const [selectedCategory, setSelectedCategory] = useState('all')
   const { textColorStyle, t } = useValues()
 
-  // Obtener categorías dinámicamente
-  const { data: categories } = useQuery({
-    queryKey: ['categories'],
-    queryFn: () => tfacturaApiService.getCategories(),
-  })
+  const { data: categoryResponse, isLoading, error } = useQuery({
+      queryKey: ['categories'],
+      queryFn: () => tfacturaCategoriesService.getCategoryTree(),
+      retry: 3,
+      retryDelay: 1000,
+    });
+  
+    const categories = categoryResponse?.message || [];
 
   // Obtener productos de la categoría seleccionada
   const { data: productsResponse } = useQuery({
@@ -80,7 +84,7 @@ export function ProductSwiper() {
   )
 
   return (
-    <View style={[external.mh_20, external.mt_15]}>
+    <View style={[external.mh_20, external.mt_10]}>
       <SolidLine />
       <ScrollView 
         horizontal 
@@ -111,7 +115,6 @@ export function ProductSwiper() {
             }))}
             value={`Productos ${selectedCategory === 'all' ? '' : `- ${selectedCategory}`}`}
             show={true}
-            showPlus={true}
           />
         </View>
       )}

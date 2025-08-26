@@ -13,6 +13,7 @@ import { BottomContainer, HeadingCategory } from '@src/commonComponents'
 import { tfacturaApiService } from '@src/services/api'
 import { useQuery } from '@tanstack/react-query'
 import { useNavigation } from '@react-navigation/native'
+import { BlurView } from 'expo-blur';
 
 // Importar componentes existentes
 import { SliderDetails } from '@src/components/productDetail/productOne/sliderDetails'
@@ -297,10 +298,11 @@ const back = () => {
   }
 
   return (
-    <View style={[commonStyles.commonContainer, { backgroundColor: bgFullStyle }]}>
+    <View style={[commonStyles.commonContainer, { backgroundColor: 'bgFullStyle' }]}>
       <ScrollView 
         contentContainerStyle={[external.pb_100]}
         showsVerticalScrollIndicator={false}
+        style={{ backgroundColor: 'white' }}
       >
         {/* Slider de imágenes y controles superiores */}
         <SliderDetails 
@@ -423,28 +425,26 @@ const back = () => {
       </ScrollView>
 
       {/* Footer con botones de acción */}
-      <View style={[
-        external.ph_20, 
-        external.pv_15,
-        {
-          backgroundColor: bgFullStyle,
-          borderTopWidth: 1,
-          borderTopColor: textColorStyle + '20',
-          position: 'absolute',
-          bottom: 0,
-          left: 0,
-          right: 0,
-        }
-      ]}>
+      <BlurView
+        intensity={27} // Adjust blur intensity (0-100, higher = more blur)
+        tint="light"  // Options: 'light', 'dark', 'default'
+        style={[
+          external.ph_10,
+          {
+            position: 'absolute',
+            bottom: 0,
+            left: 0,
+            right: 0,
+            overflow: 'hidden', // Ensures blur effect doesn't spill over
+            paddingVertical: 25,
+          },
+        ]}
+      >
         {stockAvailable > 0 ? (
           <View style={[external.fd_row, external.jc_sb]}>
             {/* Botón de agregar al carrito */}
             <CartButton
               product={product}
-              style={{
-                flex: 1,
-                marginRight: 10,
-              }}
               showQuantity={true}
             />
             
@@ -456,6 +456,7 @@ const back = () => {
                 marginLeft: 10,
                 paddingVertical: 15,
                 borderRadius: 8,
+                justifyContent: 'center',
                 alignItems: 'center',
                 shadowColor: '#1196d4',
                 shadowOffset: { width: 0, height: 2 },
@@ -505,7 +506,7 @@ const back = () => {
           <TouchableOpacity
             style={[
               external.mt_12,
-              external.p_12,
+              external.p_10,
               {
                 backgroundColor: '#4CAF50',
                 borderRadius: 8,
@@ -526,7 +527,7 @@ const back = () => {
             </Text>
           </TouchableOpacity>
         )}
-      </View>
+      </BlurView>
     </View>
   )
 }

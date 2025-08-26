@@ -2,7 +2,6 @@ import { StyleSheet } from 'react-native'
 import appColors from '@src/themes/appColors'
 import { fontSizes, windowHeight, windowWidth } from '@src/themes/appConstant'
 import { external } from '@src/style/external.css'
-import appFonts from '../../../themes/appFonts'
 import { commonStyles } from '@src/style/commonStyle.css'
 const styles = StyleSheet.create({
   container: {
@@ -10,16 +9,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     padding: windowHeight(1),
     borderRadius: windowHeight(10),
-    overflow: 'hidden',
-    elevation: 1.5,
     borderWidth: windowHeight(0.6),
     borderColor: '#EDF0FF',
-    margin: 1,
+    backgroundColor: '#fff',
   },
   imageContainer: {
     height: windowHeight(70),
     width: windowWidth(108),
-    backgroundColor: '#F3F5FB',
     borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',

@@ -95,7 +95,7 @@ export function CartButton({
           }}
           onPress={handleAddToCart}
         >
-          <Cart color={isProductInCart ? appColors.textOnPrimary : textColorStyle} size={16} />
+          <Cart color={appColors.textOnPrimary} size={16} />
           {showQuantity && currentQuantity > 0 && (
             <Text style={[
               commonStyles.subtitleText,
@@ -133,7 +133,7 @@ export function CartButton({
           external.ai_center,
           external.jc_sb,
           {
-            backgroundColor: bgFullStyle,
+            backgroundColor: 'white',
             borderRadius: windowHeight(8),
             padding: windowHeight(12),
           }
@@ -162,6 +162,7 @@ export function CartButton({
             </Text>
             <Text style={[
               commonStyles.subtitleText,
+              { color: 'black' },
               { fontSize: 12 }
             ]}>
               en carrito
@@ -201,29 +202,31 @@ export function CartButton({
       ]}
     >
       <TouchableOpacity
-        style={[
-          {
-            backgroundColor: bgFullStyle,
-            borderRadius: windowHeight(35),
-            height: windowHeight(40),
-            alignItems: 'center',
-            flexDirection: 'row',
-            justifyContent: 'center',
-            paddingHorizontal: windowHeight(15),
-          }
-        ]}
+        style={{
+          backgroundColor: appColors.error,
+          borderRadius: windowHeight(35),
+          height: windowHeight(40),
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'center',
+          flex: 1,
+          paddingHorizontal: windowHeight(15),
+        }}
         onPress={handleAddToCart}
       >
-        <Cart color={textColorStyle} />
-        <Text style={[
-          commonStyles.titleText19,
-          { 
-            color: textColorStyle, 
-            marginLeft: windowHeight(8),
-          }
-        ]}>
-          Agregar al carrito
-        </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <Cart color="white" />
+          <Text style={[
+            commonStyles.titleText19,
+            { 
+              color: 'white',
+              marginLeft: windowHeight(3),
+              fontWeight: 'normal',
+            }
+          ]}>
+            Agregar al carrito
+          </Text>
+        </View>
       </TouchableOpacity>
     </LinearGradient>
   );

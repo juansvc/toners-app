@@ -3,7 +3,6 @@ import { fontSizes, windowHeight } from '@src/themes/appConstant'
 
 export const sliderStyles = StyleSheet.create({
   container: {
-    backgroundColor: '#F3F5FB',
     paddingHorizontal: 20,
     paddingTop: 20,
     borderBottomLeftRadius: 20,
@@ -49,7 +48,6 @@ export const sliderStyles = StyleSheet.create({
     marginHorizontal: windowHeight(8),
   },
   sliderItemSelected: {
-    backgroundColor: 'white',
     height: 50,
     width: 55,
     alignItems: 'center',
