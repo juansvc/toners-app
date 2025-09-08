@@ -64,7 +64,7 @@ export function TopBrandContainer({
   return (
     <View style={[external.mh_20]}>
       <View style={{ marginTop: windowHeight(15) }}>
-        <HeadingCategory value={t('transData.topBrands')} show={false} />
+        <HeadingCategory value={'Contamos con las mejores marcas'} show={false} />
       </View>
       <FlatList
         numColumns={3}

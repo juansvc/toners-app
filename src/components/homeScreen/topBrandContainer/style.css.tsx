@@ -5,7 +5,7 @@ import { external } from '@src/style/external.css'
 const styles = StyleSheet.create({
   container: {
     width: windowWidth(125),
-    height: windowHeight(32),
+    height: windowHeight(40),
     alignItems: 'center',
     ...external.mh_5,
     ...external.mt_5,
