@@ -279,10 +279,10 @@ const products = (productsResponse?.message?.data || []).filter(item => {
       
       <View style={[external.mb_20]}>
       <SearchContainer 
-  onSearch={handleSearch}
-  searchQuery={searchText}
-  editable={true}
-/>
+        onSearch={handleSearch}
+        searchQuery={searchText}
+        editable={true}
+      />
         
         {/* Mostrar subcategorías si estamos viendo una categoría padre */}
         {parentCategory && !categoryFilter && (

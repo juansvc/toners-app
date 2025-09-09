@@ -115,12 +115,10 @@ export function CategoryTreeContainer({
   };
 
   const renderCategoryItem = ({ item, index }: { item: CategoryNode; index: number }) => {
-    const isGroupCategory = item.is_group === 1;
-    const hasSubcategories = item.subs && item.subs.length > 0;
     
     return (
       <View style={{ 
-        width: windowWidth(200), 
+        width: windowWidth(142), 
         marginHorizontal: windowWidth(2),
         marginBottom: 10 
       }}>
@@ -131,7 +129,7 @@ export function CategoryTreeContainer({
           <LinearGradient
             start={{ x: 0.0, y: 0.0 }}
             end={{ x: 0.0, y: 1.0 }}
-            colors={['#fff', '#fff']}
+            colors={[bgFullStyle, bgFullStyle]}
             style={[
               styles.categoryContainer,
               { backgroundColor: bgFullStyle }
@@ -140,47 +138,24 @@ export function CategoryTreeContainer({
             <LinearGradient
               start={{ x: 0.0, y: 0.0 }}
               end={{ x: 0.0, y: 1.0 }}
-              colors={['#121212', '#121212']}
+              colors={['#fff', '#fff']}
               style={styles.categoryContent}
             >
-              {/* Icono de categoría detrás con opacidad */}
+
+              <View>
+                <Text 
+                  style={[styles.categoryName]}
+                  numberOfLines={1}
+                >
+                  {item.name}
+                </Text>
+              </View>
               <View style={styles.iconContainer}>
                 <Text style={styles.categoryIcon}>
                   {getCategoryIcon(item)}
                 </Text>
               </View>
 
-              {/* Nombre de categoría y demás info encima */}
-              <View style={styles.categoryInfo}>
-                <Text 
-                  style={[styles.categoryName, { color: 'white' }]}
-                  numberOfLines={2}
-                >
-                  {item.name}
-                </Text>
-                
-                {/* Información adicional */}
-                {hasSubcategories && (
-                  <Text style={[styles.subcategoryCount, { color: 'white' }]}>
-                    {item.subs!.length} subcategorías
-                  </Text>
-                )}
-                
-                {showProductCount && item.product_count && (
-                  <Text style={[styles.productCount, { color: 'white' }]}>
-                    {item.product_count} productos
-                  </Text>
-                )}
-                
-                {/* Indicador de grupo
-                {isGroupCategory && (
-                  <View style={styles.groupIndicator}>
-                    <Text style={[styles.groupIndicatorText, { color: textColorStyle }]}>
-                      Ver subcategorías →
-                    </Text>
-                  </View>
-                )} */}
-              </View>
             </LinearGradient>
           </LinearGradient>
         </TouchableOpacity>
@@ -233,7 +208,7 @@ export function CategoryTreeContainer({
         data={categories}
         renderItem={renderCategoryItem}
         keyExtractor={(item, index) => `category-${item.name}-${index}`}
-        numColumns={2}
+        numColumns={3}
         contentContainerStyle={styles.listContainer}
         ListEmptyComponent={renderEmptyComponent}
         showsVerticalScrollIndicator={false}

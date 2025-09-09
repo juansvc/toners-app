@@ -23,78 +23,24 @@ export const styles = StyleSheet.create({
   },
   categoryContent: {
     padding: 10,
-    minHeight: 170,
-    maxHeight: 170,
+    minHeight: 152,
+    maxHeight: 152,
     position: 'relative'
   },
   iconContainer: {
-    opacity: 0.6, 
-    position: 'absolute', 
-    top: 0, 
-    left: 0,
-    right: 0,
-    bottom: 0,
     justifyContent: 'center', 
     alignItems: 'center'
   },
   categoryIcon: {
-    fontSize: 130,
+    fontSize: 70,
     textAlign: 'center',
   },
-  groupBadge: {
-    position: 'absolute',
-    top: -5,
-    right: -5,
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    backgroundColor: '#4CAF50',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  groupBadgeText: {
-    fontSize: 10,
-    color: 'white',
-  },
-  categoryInfo: {
-    flex: 1,
-    justifyContent: 'center', 
-    alignItems: 'center', 
-    height: '100%', 
-    zIndex: 1
-  },
   categoryName: {
-    fontSize: 18,
-    fontWeight: 'bold',
+    fontSize: 15,
+    fontWeight: '600',
     textAlign: 'center',
     marginBottom: 4,
     lineHeight: 25,
-  },
-  subcategoryCount: {
-    fontSize: 11,
-    textAlign: 'center',
-    marginBottom: 2,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    borderRadius: 8,
-    padding: 3,
-  },
-  productCount: {
-    fontSize: 11,
-    opacity: 0.7,
-    textAlign: 'center',
-    marginBottom: 4,
-  },
-  groupIndicator: {
-    backgroundColor: 'rgba(0, 123, 255, 0.1)',
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 8,
-    marginTop: 4,
-  },
-  groupIndicatorText: {
-    fontSize: 10,
-    color: '#007BFF',
-    textAlign: 'center',
   },
   emptyContainer: {
     flex: 1,
