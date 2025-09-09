@@ -110,8 +110,10 @@ export function ProductSwiper() {
               rating: 4.5,
               price: product.precios?.precio_a || 0,
               underlinePrice: (product.precios?.precio_a || 0) * 1.2,
-              name: product.name, // AGREGAR ESTA LÍNEA CLAVE
-              id: product.name,   // AGREGAR TAMBIÉN ESTA LÍNEA
+              name: product.name,
+              id: product.name,
+              showCartButton: true, 
+              product: product,
             }))}
             value={`Productos ${selectedCategory === 'all' ? '' : `- ${selectedCategory}`}`}
             show={true}
