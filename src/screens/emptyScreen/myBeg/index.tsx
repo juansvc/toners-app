@@ -56,13 +56,13 @@ function CartItemComponent({
       <View style={{
         backgroundColor: bgFullStyle,
         borderRadius: windowHeight(12),
-        padding: windowHeight(15),
+        marginTop: windowHeight(10),
       }}>
         <View style={[external.fd_row]}>
           {/* Imagen del producto */}
           <View style={{
-            width: windowWidth(80),
-            height: windowHeight(80),
+            width: windowWidth(100),
+            height: windowHeight(100),
             borderRadius: windowHeight(8),
             backgroundColor: textColorStyle + '10',
             marginRight: windowHeight(12),
@@ -72,8 +72,8 @@ function CartItemComponent({
             <ExpoImage
               source={productImage ? { uri: productImage } : images.placeholder}
               style={{ 
-                width: windowWidth(70), 
-                height: windowHeight(70), 
+                width: windowWidth(100), 
+                height: windowHeight(100), 
                 borderRadius: windowHeight(8) 
               }}
               contentFit="cover"
@@ -89,120 +89,102 @@ function CartItemComponent({
               {item.product.item_name}
             </Text>
 
-            {item.product.marca && (
-              <Text style={[
-                commonStyles.subtitleText,
-                { marginBottom: windowHeight(4) }
-              ]}>
-                {item.product.marca}
-              </Text>
-            )}
+            {/* Fila con marca y controles de cantidad */}
+            <View style={[external.fd_row, external.jc_sb, external.ai_center, external.mb_8]}>
+              {/* Marca */}
+              <View style={{ flex: 1 }}>
+                {item.product.marca && (
+                  <Text style={[
+                    commonStyles.subtitleText,
+                    { marginBottom: windowHeight(4) }
+                  ]}>
+                    {item.product.marca}
+                  </Text>
+                )}
+              </View>
 
-            <Text style={[
-              commonStyles.titleText19,
-              { 
-                color: appColors.primary, 
-                fontWeight: 'bold', 
-                marginBottom: windowHeight(8) 
-              }
-            ]}>
-              ${price.toFixed(2)} c/u
-            </Text>
+              {/* Controles de cantidad */}
+              <View style={[external.fd_row, external.ai_center]}>
+                <TouchableOpacity
+                  style={{
+                    backgroundColor: appColors.error,
+                    width: windowHeight(32),
+                    height: windowHeight(32),
+                    borderRadius: windowHeight(16),
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                  }}
+                  onPress={() => onUpdateQuantity(item.quantity - 1)}
+                >
+                  <Text style={{ color: 'white', fontSize: 18, fontWeight: 'bold' }}>-</Text>
+                </TouchableOpacity>
 
-            {/* Stock disponible */}
-            <View style={{
-              backgroundColor: stockAvailable > 0 ? '#E8F5E8' : '#FFEBEE',
-              paddingHorizontal: windowHeight(8),
-              paddingVertical: windowHeight(4),
-              borderRadius: windowHeight(4),
-              alignSelf: 'flex-start',
-            }}>
+                <View style={{
+                  backgroundColor: textColorStyle + '10',
+                  paddingHorizontal: windowHeight(16),
+                  paddingVertical: windowHeight(8),
+                  borderRadius: windowHeight(6),
+                  marginHorizontal: windowHeight(2),
+                  alignItems: 'center',
+                }}>
+                  <Text style={[
+                    commonStyles.titleText19,
+                    { color: textColorStyle, fontWeight: 'bold' }
+                  ]}>
+                    {item.quantity}
+                  </Text>
+                </View>
+
+                <TouchableOpacity
+                  style={{
+                    backgroundColor: appColors.primary,
+                    width: windowHeight(32),
+                    height: windowHeight(32),
+                    borderRadius: windowHeight(16),
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    opacity: item.quantity >= stockAvailable ? 0.5 : 1,
+                  }}
+                  onPress={() => onUpdateQuantity(item.quantity + 1)}
+                  disabled={item.quantity >= stockAvailable}
+                >
+                  <Text style={{ color: 'white', fontSize: 18, fontWeight: 'bold' }}>+</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            {/* Fila con precio y total */}
+            <View style={[external.fd_row, external.ai_center, external.mt_8, { justifyContent: 'space-between', alignItems: 'flex-start' } ]}>
               <Text style={[
-                commonStyles.subtitleText,
+                commonStyles.titleText19,
                 { 
-                  color: stockAvailable > 0 ? appColors.success : appColors.error,
-                  fontSize: 12,
+                  color: appColors.primary, 
                   fontWeight: 'bold'
                 }
               ]}>
-                Stock: {stockAvailable}
+                ${price.toFixed(2)}
               </Text>
+              
+              <View style={{ justifyContent: 'flex-end', alignItems: 'flex-end' }}>
+                <Text style={[
+                  commonStyles.titleText19,
+                  { color: textColorStyle, fontWeight: 'bold' }
+                ]}>
+                  ${itemTotal.toFixed(2)}
+                </Text>
+                
+                <TouchableOpacity
+                  onPress={onRemove}
+                >
+                  <Text style={[
+                    commonStyles.subtitleText,
+                    { color: appColors.error, fontSize: 12 }
+                  ]}>
+                    Eliminar
+                  </Text>
+                </TouchableOpacity>
+              </View>
             </View>
-          </View>
-        </View>
-
-        {/* Controles de cantidad y total */}
-        <View style={[external.fd_row, external.jc_sb, external.ai_center, external.mt_15]}>
-          {/* Controles de cantidad */}
-          <View style={[external.fd_row, external.ai_center]}>
-            <TouchableOpacity
-              style={{
-                backgroundColor: appColors.error,
-                width: windowHeight(32),
-                height: windowHeight(32),
-                borderRadius: windowHeight(16),
-                justifyContent: 'center',
-                alignItems: 'center',
-              }}
-              onPress={() => onUpdateQuantity(item.quantity - 1)}
-            >
-              <Text style={{ color: 'white', fontSize: 18, fontWeight: 'bold' }}>-</Text>
-            </TouchableOpacity>
-
-            <View style={{
-              backgroundColor: textColorStyle + '10',
-              paddingHorizontal: windowHeight(16),
-              paddingVertical: windowHeight(8),
-              borderRadius: windowHeight(6),
-              marginHorizontal: windowHeight(12),
-              minWidth: windowWidth(50),
-              alignItems: 'center',
-            }}>
-              <Text style={[
-                commonStyles.titleText19,
-                { color: textColorStyle, fontWeight: 'bold' }
-              ]}>
-                {item.quantity}
-              </Text>
-            </View>
-
-            <TouchableOpacity
-              style={{
-                backgroundColor: appColors.primary,
-                width: windowHeight(32),
-                height: windowHeight(32),
-                borderRadius: windowHeight(16),
-                justifyContent: 'center',
-                alignItems: 'center',
-                opacity: item.quantity >= stockAvailable ? 0.5 : 1,
-              }}
-              onPress={() => onUpdateQuantity(item.quantity + 1)}
-              disabled={item.quantity >= stockAvailable}
-            >
-              <Text style={{ color: 'white', fontSize: 18, fontWeight: 'bold' }}>+</Text>
-            </TouchableOpacity>
-          </View>
-
-          {/* Total del item */}
-          <View style={[external.ai_end]}>
-            <Text style={[
-              commonStyles.titleText19,
-              { color: textColorStyle, fontWeight: 'bold' }
-            ]}>
-              ${itemTotal.toFixed(2)}
-            </Text>
-            
-            <TouchableOpacity
-              style={{ marginTop: windowHeight(4), padding: windowHeight(4) }}
-              onPress={onRemove}
-            >
-              <Text style={[
-                commonStyles.subtitleText,
-                { color: appColors.error, fontSize: 12 }
-              ]}>
-                Eliminar
-              </Text>
-            </TouchableOpacity>
           </View>
         </View>
       </View>
@@ -239,7 +221,13 @@ export function MyBeg({ navigation }: MyBegProps) {
   const handleRefresh = async () => {
     setIsRefreshing(true)
     try {
-      await refreshCartStock(tfacturaApiService.getProduct.bind(tfacturaApiService))
+      // Crear función wrapper que extrae el producto del response
+      const getProductFunction = async (sku: string) => {
+        const response = await tfacturaApiService.getProduct(sku)
+        return response.message // Extraer solo el producto del response
+      }
+      
+      await refreshCartStock(getProductFunction)
     } catch (error) {
       console.error('Error refreshing cart:', error)
     } finally {
