@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
 import { tfacturaApiService } from '@src/services/api'
-import { FlatList, ScrollView, TouchableOpacity, View } from 'react-native'
+import { ScrollView, TouchableOpacity, View, ActivityIndicator } from 'react-native'
 import { SolidLine } from '@src/commonComponents/solidLine'
 import { commonStyles } from '@src/style/commonStyle.css'
 import styles from './style'
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { useValues } from '@App'
 import { Text } from 'react-native'
 import { external } from '@src/style/external.css'
@@ -12,27 +12,54 @@ import { useNavigation } from '@react-navigation/native'
 import { NewArrivalContainer } from '@src/components/homeScreen/homeIndex'
 import { tfacturaCategoriesService } from '@src/services/categories'
 
-
 export function ProductSwiper() {
   const [selectedCategory, setSelectedCategory] = useState('all')
   const { textColorStyle, t } = useValues()
 
-  const { data: categoryResponse, isLoading, error } = useQuery({
-      queryKey: ['categories'],
-      queryFn: () => tfacturaCategoriesService.getCategoryTree(),
-      retry: 3,
-      retryDelay: 1000,
-    });
-  
-    const categories = categoryResponse?.message || [];
+  // Obtener productos (igual que en SearchContainer para extraer categorías)
+  const { data: productsResponse, isLoading: productsLoading } = useQuery({
+    queryKey: ['all-products-swiper'],
+    queryFn: () => {
+      const filters = { 
+        lpl: 1000, // Muchos productos para obtener todas las categorías
+        lps: 0,
+        oby: "modified" as const,
+        obyd: "desc" as const
+      };
+      return tfacturaApiService.getProducts(filters)
+    },
+    staleTime: 5 * 60 * 1000,
+  })
+
+  // Extraer categorías únicas de los productos (igual que las marcas)
+  const categoriesWithProducts = useMemo(() => {
+    if (!productsResponse?.message?.data) return []
+    
+    const allProducts = productsResponse.message.data
+    console.log('📁 Extracting categories from products:', allProducts.length)
+    
+    // Crear Set para categorías únicas
+    const uniqueCategories = new Set<string>()
+    
+    allProducts.forEach(product => {
+      if (product.item_group && product.item_group.trim()) {
+        uniqueCategories.add(product.item_group.trim())
+      }
+    })
+    
+    // Convertir a array y ordenar
+    const categoriesArray = Array.from(uniqueCategories).sort()
+    console.log('📁 Found unique categories:', categoriesArray)
+    
+    return categoriesArray
+  }, [productsResponse])
 
   // Obtener productos de la categoría seleccionada
-  const { data: productsResponse } = useQuery({
+  const { data: categoryProductsResponse } = useQuery({
     queryKey: ['category-products', selectedCategory],
     queryFn: () => {
-      // AGREGAR LOS MISMOS FILTROS QUE USA LA BÚSQUEDA
       const filters = { 
-        lpl: 100,  // Usar máximo permitido
+        lpl: 100,
         lps: 0,
         oby: "modified" as const,
         obyd: "desc" as const
@@ -47,22 +74,36 @@ export function ProductSwiper() {
     enabled: !!selectedCategory
   })
 
-  // Preparar datos de categorías para mostrar
-  const categoryItems = [
-    { id: 'all', name: 'Todo' },
-    ...(categories?.slice(0, 20).map((cat, index) => ({ 
-      id: cat.name, 
-      name: cat.name 
-    })) || [])
-  ]
+  // Preparar categorías para mostrar
+  const categoryItems = useMemo(() => {
+    const items = [{ id: 'all', name: 'Todo' }]
+    
+    if (categoriesWithProducts.length > 0) {
+      const categoryData = categoriesWithProducts
+        .slice(0, 12) // Limitar a 12 categorías
+        .map(cat => ({ 
+          id: cat, 
+          name: cat 
+        }))
+      
+      items.push(...categoryData)
+    }
+    
+    console.log('📁 Category items to display:', items)
+    return items
+  }, [categoriesWithProducts])
 
-
-  const products = (productsResponse?.message?.data || [])
-  .filter(product => {
-    const stockAvailable = product.stocks?.reduce((total, stock) => total + stock.actual_qty, 0) || 0
-    return stockAvailable > 0
-  })
-  .slice(0, 4)
+  // Productos de la categoría seleccionada
+  const products = useMemo(() => {
+    if (!categoryProductsResponse?.message?.data) return []
+    
+    return categoryProductsResponse.message.data
+      .filter(product => {
+        const stockAvailable = product.stocks?.reduce((total, stock) => total + stock.actual_qty, 0) || 0
+        return stockAvailable > 0
+      })
+      .slice(0, 4)
+  }, [categoryProductsResponse])
 
   const renderCategoryItem = (item: any) => (
     <TouchableOpacity
@@ -70,7 +111,10 @@ export function ProductSwiper() {
         styles.container,
         item.id === selectedCategory ? styles.selectedMenuItem : null,
       ]}
-      onPress={() => setSelectedCategory(item.id)}
+      onPress={() => {
+        console.log('📁 Category selected:', item.name)
+        setSelectedCategory(item.id)
+      }}
     >
       <Text
         style={[
@@ -83,23 +127,40 @@ export function ProductSwiper() {
     </TouchableOpacity>
   )
 
+  console.log('📁 ProductSwiper render - categories:', categoryItems.length, 'products:', products.length, 'loading:', productsLoading)
+
   return (
     <View style={[external.mh_20, external.mt_10]}>
       <SolidLine />
-      <ScrollView 
-        horizontal 
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: 5 }}
-      >
-        {categoryItems.map(item => (
-          <View key={item.id}>{renderCategoryItem(item)}</View>
-        ))}
-      </ScrollView>
+      
+      {/* Loading state */}
+      {productsLoading ? (
+        <View style={{ padding: 20, alignItems: 'center' }}>
+          <ActivityIndicator size="small" color="#1196d4" />
+          <Text style={[commonStyles.subtitleText, { color: textColorStyle, marginTop: 8 }]}>
+            Cargando categorías...
+          </Text>
+        </View>
+      ) : (
+        /* Scroll de categorías */
+        <ScrollView 
+          horizontal 
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ paddingHorizontal: 5, paddingVertical: 10 }}
+        >
+          {categoryItems.map(item => (
+            <View key={item.id} style={{ marginHorizontal: 4 }}>
+              {renderCategoryItem(item)}
+            </View>
+          ))}
+        </ScrollView>
+      )}
+      
       <SolidLine />
       
       {/* Mostrar productos de la categoría seleccionada */}
       {products.length > 0 && (
-        <View style={[ { marginHorizontal: -20 }]}>
+        <View style={[{ marginHorizontal: -20 }]}>
           <NewArrivalContainer
             data={products.map(product => ({
               img: product.imagenes?.[0] 
@@ -112,7 +173,7 @@ export function ProductSwiper() {
               underlinePrice: (product.precios?.precio_a || 0) * 1.2,
               name: product.name,
               id: product.name,
-              showCartButton: true, 
+              showCartButton: true,
               product: product,
             }))}
             value={`Productos ${selectedCategory === 'all' ? '' : `- ${selectedCategory}`}`}
@@ -120,6 +181,24 @@ export function ProductSwiper() {
           />
         </View>
       )}
+      
+      {/* Mensaje si no hay productos */}
+      {!productsLoading && products.length === 0 && selectedCategory !== 'all' && (
+        <View style={{ padding: 20, alignItems: 'center' }}>
+          <Text style={[commonStyles.subtitleText, { color: textColorStyle + '80' }]}>
+            No hay productos disponibles en "{selectedCategory}"
+          </Text>
+        </View>
+      )}
+      
+      {/* Debug info */}
+      {/* {__DEV__ && (
+        <View style={{ padding: 10, backgroundColor: '#f0f0f0', margin: 10 }}>
+          <Text style={{ fontSize: 10 }}>
+            Debug: {categoryItems.length} categorías, {products.length} productos, loading: {productsLoading ? 'sí' : 'no'}
+          </Text>
+        </View>
+      )} */}
     </View>
   )
 }
