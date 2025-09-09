@@ -381,36 +381,18 @@ export function MyBeg({ navigation }: MyBegProps) {
           </Text>
         </View>
 
-        <View style={[external.mh_20, external.fd_row]}>
+        <View style={[external.fd_row]}>
           <IconBackground
             value={<Heart />}
             onPress={() => navigation.navigate('MyWhishList')}
-            style={{ marginRight: windowHeight(10) }}
           />
-          
-          <TouchableOpacity
-            style={{
-              backgroundColor: textColorStyle + '20',
-              padding: windowHeight(8),
-              borderRadius: windowHeight(20),
-            }}
-            onPress={handleRefresh}
-          >
-            <Text style={{ 
-              color: appColors.primary, 
-              fontSize: 12, 
-              fontWeight: 'bold'
-            }}>
-              🔄
-            </Text>
-          </TouchableOpacity>
         </View>
       </View>
 
       {/* Header del carrito */}
       <View style={[external.mh_20, external.mt_10]}>
         <View style={[external.fd_row, external.jc_sb, external.ai_center]}>
-          <Text style={[commonStyles.titleText19, { color: textColorStyle }]}>
+          <Text style={[commonStyles.titleText19, { color: textColorStyle }, external.mh_5]}>
             Productos ({summary.totalItems})
           </Text>
           
@@ -447,7 +429,6 @@ export function MyBeg({ navigation }: MyBegProps) {
           />
         )}
         keyExtractor={(item, index) => `cart-item-${item.product.name}-${index}`}
-        contentContainerStyle={{ paddingBottom: windowHeight(120) }}
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
@@ -461,13 +442,11 @@ export function MyBeg({ navigation }: MyBegProps) {
 
       {/* Footer con resumen */}
       <View style={{
-        position: 'absolute',
+        position: 'static',
         bottom: 0,
         left: 0,
         right: 0,
-        backgroundColor: bgFullStyle,
-        borderTopWidth: 1,
-        borderTopColor: textColorStyle + '20',
+        backgroundColor: '#fff',
         paddingHorizontal: windowHeight(20),
         paddingVertical: windowHeight(15),
       }}>
@@ -494,7 +473,7 @@ export function MyBeg({ navigation }: MyBegProps) {
           <View style={{
             height: 1,
             backgroundColor: textColorStyle + '20',
-            marginVertical: windowHeight(8),
+            marginVertical: windowHeight(3),
           }} />
 
           <View style={[external.fd_row, external.jc_sb]}>
@@ -514,16 +493,16 @@ export function MyBeg({ navigation }: MyBegProps) {
         <View style={[external.fd_row, external.jc_sb]}>
           <TouchableOpacity
             style={{
-              backgroundColor: textColorStyle + '20',
+              backgroundColor: appColors.secondary,
               flex: 1,
-              marginRight: windowHeight(10),
-              paddingVertical: windowHeight(15),
+              marginRight: windowHeight(3),
+              paddingVertical: windowHeight(10),
               borderRadius: windowHeight(8),
               alignItems: 'center',
             }}
             onPress={() => navigation.navigate('CategoryScreen')}
           >
-            <Text style={[commonStyles.titleText19, { color: textColorStyle }]}>
+            <Text style={[commonStyles.titleText19, { color: 'white' }]}>
               Seguir comprando
             </Text>
           </TouchableOpacity>
@@ -532,8 +511,8 @@ export function MyBeg({ navigation }: MyBegProps) {
             style={{
               backgroundColor: isValidatingStock ? appColors.primary + '70' : appColors.primary,
               flex: 1,
-              marginLeft: windowHeight(10),
-              paddingVertical: windowHeight(15),
+              marginLeft: windowHeight(3),
+              paddingVertical: windowHeight(10),
               borderRadius: windowHeight(8),
               alignItems: 'center',
             }}

@@ -1,4 +1,5 @@
 import {
+  Alert,
   Image,
   ImageSourcePropType,
   Text,
@@ -17,6 +18,9 @@ import { useValues } from '@App'
 import appColors from '@src/themes/appColors'
 import { useNavigation } from '@react-navigation/native'
 import { HeadingCategory } from '@src/commonComponents'
+import { useCart } from '@src/services/cartService'
+import { tfacturaApiService } from '@src/services/api'
+import { Cart } from '@src/assets/icons/cart'
 
 interface NewArrivalContainerProps {
   data: Array<{
@@ -28,6 +32,8 @@ interface NewArrivalContainerProps {
     underlinePrice: number
     name?: string
     id?: string 
+    showCartButton?: boolean
+    product?: any
   }>
   value: string
   show: boolean
@@ -41,18 +47,16 @@ export function NewArrivalContainer({
   marginTop,
 }: NewArrivalContainerProps) {
   const {
-    linearColorStyle,
     textColorStyle,
     isDark,
-    imageContainer,
     textRTLStyle,
     viewRTLStyle,
     t,
-    linearColorStyleTwo,
     currSymbol,
     currPrice,
   } = useValues()
   const navigation = useNavigation<any>()
+  const { addToCart, isInCart, getItemQuantity } = useCart()
 
   const colors = isDark
     ? (['#3D3F45', '#45474B', '#2A2C32'] as const)
@@ -66,6 +70,8 @@ export function NewArrivalContainer({
     price: number
     underlinePrice: number
     name?: string
+    id?: string
+    showCartButton?: boolean
   }) => (
     <TouchableOpacity
     onPress={() => {
@@ -141,6 +147,127 @@ export function NewArrivalContainer({
               </View>
             </View>
           </View>
+          {/* Botón de agregar al carrito */}
+          {item.showCartButton && (
+            <TouchableOpacity
+              style={{
+                position: 'absolute',
+                bottom: 20,
+                right: 30,
+                backgroundColor: isInCart(item.name || item.id || '') ? '#00BCD4' : '#1196d4',
+                borderRadius: 15,
+                width: 40,
+                height: 40,
+                justifyContent: 'center',
+                alignItems: 'center',
+                shadowColor: '#000',
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.25,
+                shadowRadius: 3.84,
+                elevation: 5,
+                borderWidth: isInCart(item.name || item.id || '') ? 2 : 0,
+                borderColor: isInCart(item.name || item.id || '') ? '#ffffff' : 'transparent',
+              }}
+              onPress={async (e) => {
+                e.stopPropagation();
+                
+                const productSku = item.name || item.id;
+                if (!productSku) {
+                  Alert.alert('Error', 'Producto no válido');
+                  return;
+                }
+
+                try {
+                  // Si ya está en el carrito, mostrar cantidad
+                  if (isInCart(productSku)) {
+                    const quantity = getItemQuantity(productSku);
+                    Alert.alert(
+                      '🛒 Ya en el carrito',
+                      `Este producto ya está en tu carrito (${quantity} ${quantity === 1 ? 'unidad' : 'unidades'})`,
+                      [
+                        { text: 'OK', style: 'cancel' },
+                        { 
+                          text: 'Ver carrito', 
+                          onPress: () => navigation.navigate('MyBeg') 
+                        }
+                      ]
+                    );
+                    return;
+                  }
+
+                  // Obtener producto completo desde la API
+                  const productResponse = await tfacturaApiService.getProduct(productSku);
+                  const product = productResponse.message;
+
+                  if (!product) {
+                    Alert.alert('Error', 'No se pudo obtener la información del producto');
+                    return;
+                  }
+
+                  // Verificar stock
+                  const stockAvailable = product.stocks?.reduce((total, stock) => total + stock.actual_qty, 0) || 0;
+                  if (stockAvailable <= 0) {
+                    Alert.alert('😕 Sin stock', 'Este producto no tiene stock disponible');
+                    return;
+                  }
+
+                  // Agregar al carrito
+                  const result = await addToCart(product, 1);
+                  
+                  if (result.success) {
+                    Alert.alert(
+                      '✅ ¡Agregado al carrito!',
+                      `${product.item_name} se agregó correctamente al carrito`,
+                      [
+                        { text: 'Continuar', style: 'cancel' },
+                        { 
+                          text: 'Ver carrito', 
+                          onPress: () => navigation.navigate('MyBeg') 
+                        }
+                      ]
+                    );
+                  } else {
+                    Alert.alert('❌ Error', result.message);
+                  }
+                } catch (error) {
+                  console.error('Error agregando al carrito:', error);
+                  Alert.alert('❌ Error', 'No se pudo agregar el producto al carrito');
+                }
+              }}
+            >
+              {isInCart(item.name || item.id || '') ? (
+              <View style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}>
+                <Cart color="white"/>
+                <View style={{
+                  position: 'absolute',
+                  top: -2,
+                  right: -2,
+                  backgroundColor: '#FF4444',
+                  borderRadius: 6,
+                  width: 12,
+                  height: 12,
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }}>
+                  <Text style={{ 
+                    color: 'white', 
+                    fontSize: 8, 
+                    fontWeight: 'bold',
+                    lineHeight: 10,
+                  }}>
+                    {getItemQuantity(item.name || item.id || '')}
+                  </Text>
+                </View>
+              </View>
+            ) : (
+              <Cart color="white" />
+            )}
+            </TouchableOpacity>
+          )}
         </LinearGradient>
       </LinearGradient>
     </TouchableOpacity>

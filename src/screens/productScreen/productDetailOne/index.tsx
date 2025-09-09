@@ -299,7 +299,9 @@ const back = () => {
   return (
     <View style={[commonStyles.commonContainer, { backgroundColor: 'bgFullStyle' }]}>
       <ScrollView 
-        contentContainerStyle={[external.pb_100]}
+        contentContainerStyle={[{ 
+          paddingBottom: summary.totalItems > 0 ? 200 : 120 // Más espacio si hay carrito visible
+        }]}
         showsVerticalScrollIndicator={false}
         style={{ backgroundColor: 'white' }}
       >
@@ -375,12 +377,12 @@ const back = () => {
 
             {/* Botón de favorito */}
             <FavoriteButton 
-  productSku={product.name}
-  size={20}
-  style={{ 
-    marginLeft: 8,
-  }}
-/>
+            productSku={product.name}
+            size={20}
+            style={{ 
+              marginLeft: 8,
+            }}
+          />
           </View>
 
           {/* Información de cantidad en carrito si aplica */}
@@ -422,8 +424,9 @@ const back = () => {
 
       {/* Footer con botones de acción */}
       <BlurView
-        intensity={27} // Adjust blur intensity (0-100, higher = more blur)
-        tint="light"  // Options: 'light', 'dark', 'default'
+        intensity={27} // Más intensidad en modo oscuro
+        tint={"light"} // Dinámico según el tema
+        experimentalBlurMethod="dimezisBlurView" // Para Android
         style={[
           external.ph_10,
           {
@@ -431,8 +434,9 @@ const back = () => {
             bottom: 0,
             left: 0,
             right: 0,
-            overflow: 'hidden', // Ensures blur effect doesn't spill over
             paddingVertical: 25,
+            paddingBottom: 35, // Más espacio para el área segura
+            backgroundColor: 'rgba(255, 255, 255, 0.3)', // Fallback para Android
           },
         ]}
       >

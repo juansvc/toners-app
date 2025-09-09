@@ -208,6 +208,38 @@ class TfacturaApiService {
     try {
       const { searchTerm, priceMin, priceMax, inStock, ...filters } = searchFilters;
       
+      // Verificar si es búsqueda por marca
+      if (searchTerm && searchTerm.startsWith('marca:')) {
+        const marca = searchTerm.replace('marca:', '').trim()
+        console.log('🏷️ Searching by brand:', marca)
+        
+        const response = await this.getProducts({ ...filters, marca })
+        
+        let products = response.message.data.filter(product => {
+          const totalStock = product.stocks?.reduce((total, stock) => total + stock.actual_qty, 0) || 0;
+          return totalStock > 0;
+        });
+
+        // Aplicar filtros adicionales localmente
+        if (priceMin !== undefined || priceMax !== undefined) {
+          products = products.filter(product => {
+            const price = product.precios?.precio_a || 0;
+            return (priceMin === undefined || price >= priceMin) &&
+                  (priceMax === undefined || price <= priceMax);
+          });
+        }
+
+        console.log(`✅ Brand search found ${products.length} products`);
+        return {
+          ...response,
+          message: {
+            ...response.message,
+            data: products,
+            length: products.length
+          }
+        };
+      }
+
       // Si hay texto de búsqueda, usar la nueva API search_product
       if (searchTerm && searchTerm.trim().length >= 2) {
         console.log('🔍 Using new search_product API with:', searchTerm);
@@ -352,32 +384,50 @@ class TfacturaApiService {
     }
   }
 
-  // Obtener marcas disponibles con conteos
-  async getBrands(): Promise<BrandInfo[]> {
-    try {
-      console.log('🏷️ Fetching brands from Tfactura...');
-      const response = await this.getProducts({ lpl: 100 });
-      
-      const brandMap = new Map<string, number>();
-      
-      response.message.data.forEach(product => {
-        if (product.marca) {
-          const count = brandMap.get(product.marca) || 0;
-          brandMap.set(product.marca, count + 1);
-        }
-      });
+// Obtener marcas disponibles con conteos
+async getBrands(): Promise<BrandInfo[]> {
+  try {
+    console.log('🏷️ Fetching brands from Tfactura...');
+    
+    // CAMBIO: Obtener productos SIN filtrar por stock para ver todas las marcas
+    const response = await this.axiosInstance.get<ProductsResponse>(
+      '/tfactura_api.get_products',
+      { 
+        params: { lpl: 1000 }, // Obtener muchos productos
+        timeout: 10000
+      }
+    );
 
-      const brands = Array.from(brandMap.entries())
-        .map(([name, count]) => ({ name, count }))
-        .sort((a, b) => a.name.localeCompare(b.name));
-
-      console.log(`✅ Found ${brands.length} brands`);
-      return brands;
-    } catch (error) {
-      console.error('❌ Error fetching brands:', error);
-      return [];
+    if (!response.data || !response.data.message) {
+      throw new Error('Formato de respuesta inválido desde Tfactura');
     }
+
+    // USAR TODOS LOS PRODUCTOS (sin filtrar por stock) para obtener marcas
+    const allProducts = response.data.message.data;
+    
+    console.log('🏷️ DEBUG - Total products fetched (including no stock):', allProducts.length);
+    
+    const brandMap = new Map<string, number>();
+    
+    // Contar todas las marcas, incluidas las sin stock
+    allProducts.forEach(product => {
+      if (product.marca && product.marca.trim()) {
+        const count = brandMap.get(product.marca) || 0;
+        brandMap.set(product.marca, count + 1);
+      }
+    });
+
+    const brands = Array.from(brandMap.entries())
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+
+    console.log(`✅ Found ${brands.length} brands (including no stock):`, brands.map(b => `${b.name} (${b.count})`));
+    return brands;
+  } catch (error) {
+    console.error('❌ Error fetching brands:', error);
+    return [];
   }
+}
 
   // Obtener productos por categoría específica
   async getProductsByCategory(category: string, filters: Omit<ProductFilters, 'cat'> = {}): Promise<ProductsResponse> {
