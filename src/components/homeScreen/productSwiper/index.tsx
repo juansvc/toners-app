@@ -76,20 +76,42 @@ export function ProductSwiper() {
 
   // Preparar categorías para mostrar
   const categoryItems = useMemo(() => {
+    // FIXME: Categorias quemadas
+    const fixedCategories = [
+      'Laptops',
+      'Celulares', 
+      'Smartwatch',
+      'Tablets',
+      'Headphones',
+      'Impresoras',
+      'All in One',
+      'Desktop & Servidores',
+      'Televisores',
+      'Monitores',
+      'Proyectores',
+      'Cámaras de seguridad',
+      'Tabletas Gráficas',
+      'Auriculares & Manos Libres',
+      'Teclados',
+      'Mouse',
+      'Parlantes / Bocinas',
+      'Discos Duros Externos',
+      'Pen Drive',
+      'Routers',
+      'Extensores',
+      'Mochilas & Estuches',
+      'Sistemas de Enfriamiento',
+      'Energía & Protección'
+    ]
+
     const items = [{ id: 'all', name: 'Todo' }]
     
-    if (categoriesWithProducts.length > 0) {
-      const categoryData = categoriesWithProducts
-        .slice(0, 12) // Limitar a 12 categorías
-        .map(cat => ({ 
-          id: cat, 
-          name: cat 
-        }))
-      
-      items.push(...categoryData)
-    }
+    // Agregar categorías fijas en el orden especificado
+    fixedCategories.forEach(categoryName => {
+      items.push({ id: categoryName, name: categoryName })
+    })
     
-    console.log('📁 Category items to display:', items)
+    console.log('📁 Using fixed category order:', items)
     return items
   }, [categoriesWithProducts])
 
