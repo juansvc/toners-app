@@ -1,6 +1,6 @@
 // PRODUCT PAGE BOTTOM
 import { ScrollView, Text, TouchableOpacity, View, ActivityIndicator, Alert } from 'react-native'
-import React, { useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
 import { Heart, Plus } from '@src/utils/icon'
@@ -22,6 +22,7 @@ import { KeyFeatures } from '@src/components/productDetail/productOne/keyFeature
 
 // 🔧 FIX: Importar componentes del carrito desde la ubicación correcta
 import { CartButton, FavoriteButton, useCart } from '@src/components/cartComponents'
+import { DiferidoModal } from '@src/components/productDetail/DiferidoModal'
 
 // Crear componentes fallback simples para los que faltan
 const InfoContainer = () => {
@@ -124,6 +125,9 @@ export function ProductDetailOne({ route }: { route: any }) {
     addToFavorites,
     removeFromFavorites 
   } = useCart()
+
+  // Estado para el modal de diferido
+  const [showDiferidoModal, setShowDiferidoModal] = useState(false)
 
   // Query para obtener el producto desde la API
   const { 
@@ -334,7 +338,7 @@ const back = () => {
               )}
 
               {/* Precios */}
-              <View style={[external.fd_row, external.ai_center, external.mb_8]}>
+              <View style={[external.fd_row, external.ai_center]}>
                 <Text style={[commonStyles.titleText19, { 
                   color: '#1196d4',
                   fontWeight: 'bold',
@@ -373,6 +377,34 @@ const back = () => {
                   </Text>
                 </View>
               </View>
+
+              {/* Botón de diferido - SOLO para productos > $100  */}
+              {product?.precios?.precio_a > 100 && (
+                <TouchableOpacity
+                  style={{
+                    backgroundColor: '#FF6B35',
+                    paddingVertical: 4,
+                    borderRadius: 8,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    shadowColor: '#FF6B35',
+                    shadowOffset: { width: 0, height: 2 },
+                    shadowOpacity: 0.3,
+                    shadowRadius: 4,
+                    width: 100,
+                    marginTop: 8,
+                  }}
+                  onPress={() => setShowDiferidoModal(true)}
+                >
+                  <Text style={[commonStyles.subtitleText, { 
+                    color: 'white',
+                    fontWeight: 'bold',
+                    fontSize: 14
+                  }]}>
+                    Diferido
+                  </Text>
+                </TouchableOpacity>
+              )}
             </View>
 
             {/* Botón de favorito */}
@@ -528,6 +560,13 @@ const back = () => {
           </TouchableOpacity>
         )}
       </BlurView>
+      {/* Modal de diferido */}
+      <DiferidoModal
+        visible={showDiferidoModal}
+        onClose={() => setShowDiferidoModal(false)}
+        price={product?.precios?.precio_a || 0}
+        productName={product?.item_name || 'Producto'}
+      />
     </View>
   )
 }
