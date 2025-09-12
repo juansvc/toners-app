@@ -1,4 +1,5 @@
-export default Images = {
+const Images = {
+  // Category images
   categoryOne: require('../assets/images/categoryOne/categoryOne.png'),
   categoryTwo: require('../assets/images/categoryOne/categoryTwo.png'),
   categoryThree: require('../assets/images/categoryOne/categoryThree.png'),
@@ -56,4 +57,6 @@ export default Images = {
   smallLogoDark: require('../assets/images/onBording/smallLogoDark.png'),
   logosmall: require('../assets/images/onboarding/logosmall.png'),
   placeholder: require('../assets/images/placeholder.png'),
-}
+};
+
+export default Images;
