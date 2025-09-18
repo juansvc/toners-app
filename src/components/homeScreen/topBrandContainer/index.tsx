@@ -8,6 +8,7 @@ import { LinearGradient } from 'expo-linear-gradient'
 import { useValues } from '@App'
 import appColors from '@src/themes/appColors'
 import { HeadingCategory } from '@src/commonComponents'
+import Svg, { Defs, FeColorMatrix, Filter } from 'react-native-svg'
 
 interface TopBrandContainerProps {
   isLoading?: boolean
@@ -44,7 +45,22 @@ export function TopBrandContainer({
           style={styles.menuItemContent}
           colors={linearColorStyle}
         >
-          <View>{item.icon}</View>
+         <Svg width={100} height={60} viewBox="0 0 100 60">
+          <Defs>
+            <Filter id="plomo">
+              <FeColorMatrix
+                type="matrix"
+                values="0.5 0.5 0.5 0 0.2
+                        0.5 0.5 0.5 0 0.2
+                        0.5 0.5 0.5 0 0.2
+                        0 0 0 1 0"
+              />
+            </Filter>
+          </Defs>
+          <View style={{ width: "100%", height: "100%", filter: "url(#plomo)" }}>
+            {item.icon}
+          </View>
+        </Svg>
         </LinearGradient>
       </LinearGradient>
     </View>
