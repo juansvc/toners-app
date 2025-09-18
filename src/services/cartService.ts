@@ -254,9 +254,8 @@ class CartService {
 
     const totalItems = this.cartItems.reduce((sum, item) => sum + item.quantity, 0);
     
-    // Calcular descuentos y shipping (puedes personalizar esta lógica)
     const discount = 0; // Por ahora sin descuentos automáticos
-    const shipping = subtotal > 50 ? 0 : 5; // Envío gratis por compras > $50
+    const shipping = subtotal > 300 ? 0 : 3; // Envío gratis por compras > $300
     const total = subtotal - discount + shipping;
 
     return {

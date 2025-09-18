@@ -23,6 +23,7 @@ import { KeyFeatures } from '@src/components/productDetail/productOne/keyFeature
 // 🔧 FIX: Importar componentes del carrito desde la ubicación correcta
 import { CartButton, FavoriteButton, useCart } from '@src/components/cartComponents'
 import { DiferidoModal } from '@src/components/productDetail/DiferidoModal'
+import { navigateToCart } from '@src/utils/navigationHelper'
 
 // Crear componentes fallback simples para los que faltan
 const InfoContainer = () => {
@@ -547,7 +548,7 @@ const back = () => {
                 justifyContent: 'center'
               }
             ]}
-            onPress={() => navigation.navigate('MyBeg' as never)}
+            onPress={() => navigateToCart(navigation)}
           >
             <Cart color="white" size={20} />
             <Text style={[commonStyles.subtitleText, { 

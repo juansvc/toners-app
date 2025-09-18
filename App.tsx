@@ -37,7 +37,6 @@ import {
   MyWhishList,
   OnboardingTwo,
   OrderStatus,
-  PaymentezTestScreen,
   PaymentScreen,
   ProductDetailOne,
   ProfileScreen,
@@ -196,7 +195,6 @@ export default function App(): JSX.Element {
                     <Stack.Screen name="MyWhishList" component={MyWhishList} />
                     <Stack.Screen name="CheckoutScreen" component={CheckoutScreen} />
                     <Stack.Screen name="PaymentScreen" component={PaymentScreen} />
-                    <Stack.Screen name="PaymentezTestScreen" component={PaymentezTestScreen} />
                     <Stack.Screen name="AddressScreen" component={AddressScreen} />
                     <Stack.Screen name="VoucherScreen" component={VoucherScreen} />
                     <Stack.Screen name="OrderStatus" component={OrderStatus} />

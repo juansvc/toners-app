@@ -17,6 +17,7 @@ import { useCart, CartItem } from '@src/services/cartService'
 import { tfacturaApiService } from '@src/services/api'
 import { Cart } from '@src/assets/icons/cart'
 import { Image as ExpoImage } from 'expo-image'
+import { navigateToHome } from '@src/utils/navigationHelper'
 
 interface MyBegProps {
   navigation: {
@@ -340,7 +341,7 @@ export function MyBeg({ navigation }: MyBegProps) {
               title={t('transData.startShopping')}
               backgroundColor={appColors.primary}
               color="white"
-              onPress={() => navigation.navigate('HomeScreen')}
+              onPress={() => navigateToHome(navigation)}
             />
           </View>
         </View>
@@ -452,7 +453,7 @@ export function MyBeg({ navigation }: MyBegProps) {
               borderRadius: windowHeight(8),
               alignItems: 'center',
             }}
-            onPress={() => navigation.navigate('CategoryScreen')}
+            onPress={() => navigateToHome(navigation)}
           >
             <Text style={[commonStyles.titleText19, { color: 'white' }]}>
               Seguir comprando

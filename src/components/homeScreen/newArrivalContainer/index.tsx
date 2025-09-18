@@ -113,6 +113,7 @@ export function NewArrivalContainer({
               style={[styles.ratingContainer, { flexDirection: viewRTLStyle }]}
             >
               <Text
+                numberOfLines={4} 
                 style={[
                   styles.title,
                   { color: textColorStyle },

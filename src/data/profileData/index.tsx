@@ -18,10 +18,4 @@ export const profileData = [
     icon: <Cards />,
     screenName: 'PaymentScreen',
   },
-  {
-    id: 3,
-    title: 'Paymentez Testing',
-    icon: <Cards />,
-    screenName: 'PaymentezTestScreen',
-  },
 ]

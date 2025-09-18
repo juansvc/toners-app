@@ -8,8 +8,6 @@ import {
   CategoryScreen,
   PageListScreen,
   ProductDetailOne,
-  ProductDetailThree,
-  ProductDetailTwo,
 } from '@src/screens'
 import { DrawerContent } from '../drawerContent'
 import { MyTabs } from '@src/myTab'

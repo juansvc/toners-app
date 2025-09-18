@@ -15,7 +15,6 @@ import {
   ProfileScreen,
   MyBeg,
   CategoryScreen,
-  PaymentezTestScreen,
 } from '@src/screens'
 
 import { DrawerScreen } from '@src/drawer'
@@ -46,7 +45,6 @@ export function MyStack() {
 
       <RootStack.Screen name="ProfileScreen" component={ProfileScreen} />
       <RootStack.Screen name="MyBeg" component={MyBeg} />
-      <RootStack.Screen name="PaymentezTest" component={PaymentezTestScreen} />
     </RootStack.Navigator>
   )
 }
