@@ -46,25 +46,20 @@ function CartItemComponent({
     <LinearGradient
       colors={linearColorStyle}
       style={{
-        marginHorizontal: windowHeight(20),
-        marginBottom: windowHeight(15),
-        borderRadius: windowHeight(12),
+        marginHorizontal: windowHeight(10),
+        marginBottom: windowHeight(10),
+        borderRadius: windowHeight(8),
         elevation: 1.5,
-        padding: 1,
       }}
     >
       <View style={{
-        backgroundColor: bgFullStyle,
-        borderRadius: windowHeight(12),
-        marginTop: windowHeight(10),
+        backgroundColor: 'white',
       }}>
         <View style={[external.fd_row]}>
           {/* Imagen del producto */}
           <View style={{
             width: windowWidth(100),
             height: windowHeight(100),
-            borderRadius: windowHeight(8),
-            backgroundColor: textColorStyle + '10',
             marginRight: windowHeight(12),
             alignItems: 'center',
             justifyContent: 'center',
@@ -73,15 +68,14 @@ function CartItemComponent({
               source={productImage ? { uri: productImage } : images.placeholder}
               style={{ 
                 width: windowWidth(100), 
-                height: windowHeight(100), 
-                borderRadius: windowHeight(8) 
+                height: windowHeight(100)
               }}
               contentFit="cover"
             />
           </View>
 
           {/* Información del producto */}
-          <View style={{ flex: 1 }}>
+          <View style={{ flex: 1 ,paddingRight: windowHeight(5)}}>
             <Text style={[
               commonStyles.titleText19,
               { color: textColorStyle, marginBottom: windowHeight(4) }
@@ -90,7 +84,7 @@ function CartItemComponent({
             </Text>
 
             {/* Fila con marca y controles de cantidad */}
-            <View style={[external.fd_row, external.jc_sb, external.ai_center, external.mb_8]}>
+            <View style={[external.fd_row, external.ai_center]}>
               {/* Marca */}
               <View style={{ flex: 1 }}>
                 {item.product.marca && (
@@ -108,8 +102,8 @@ function CartItemComponent({
                 <TouchableOpacity
                   style={{
                     backgroundColor: appColors.error,
-                    width: windowHeight(32),
-                    height: windowHeight(32),
+                    width: windowHeight(27),
+                    height: windowHeight(27),
                     borderRadius: windowHeight(16),
                     justifyContent: 'center',
                     alignItems: 'center',
@@ -121,8 +115,8 @@ function CartItemComponent({
 
                 <View style={{
                   backgroundColor: textColorStyle + '10',
-                  paddingHorizontal: windowHeight(16),
-                  paddingVertical: windowHeight(8),
+                  paddingHorizontal: windowHeight(10),
+                  paddingVertical: windowHeight(2),
                   borderRadius: windowHeight(6),
                   marginHorizontal: windowHeight(2),
                   alignItems: 'center',
@@ -138,8 +132,8 @@ function CartItemComponent({
                 <TouchableOpacity
                   style={{
                     backgroundColor: appColors.primary,
-                    width: windowHeight(32),
-                    height: windowHeight(32),
+                    width: windowHeight(27),
+                    height: windowHeight(27),
                     borderRadius: windowHeight(16),
                     justifyContent: 'center',
                     alignItems: 'center',
@@ -165,7 +159,7 @@ function CartItemComponent({
                 ${price.toFixed(2)}
               </Text>
               
-              <View style={{ justifyContent: 'flex-end', alignItems: 'flex-end' }}>
+              <View>
                 <Text style={[
                   commonStyles.titleText19,
                   { color: textColorStyle, fontWeight: 'bold' }
@@ -363,7 +357,7 @@ export function MyBeg({ navigation }: MyBegProps) {
           <Text style={[
             commonStyles.titleText19,
             external.ti_center,
-            { color: textColorStyle, marginLeft: '20%' },
+            { color: textColorStyle },
           ]}>
             Mi Carrito ({summary.totalItems})
           </Text>
@@ -374,35 +368,6 @@ export function MyBeg({ navigation }: MyBegProps) {
             value={<Heart />}
             onPress={() => navigation.navigate('MyWhishList')}
           />
-        </View>
-      </View>
-
-      {/* Header del carrito */}
-      <View style={[external.mh_20, external.mt_10]}>
-        <View style={[external.fd_row, external.jc_sb, external.ai_center]}>
-          <Text style={[commonStyles.titleText19, { color: textColorStyle }, external.mh_5]}>
-            Productos ({summary.totalItems})
-          </Text>
-          
-          {items.length > 0 && (
-            <TouchableOpacity
-              style={{
-                backgroundColor: appColors.error,
-                paddingHorizontal: windowHeight(12),
-                paddingVertical: windowHeight(6),
-                borderRadius: windowHeight(6),
-              }}
-              onPress={handleClearCart}
-            >
-              <Text style={{ 
-                color: 'white', 
-                fontSize: 12, 
-                fontWeight: 'bold' 
-              }}>
-                Limpiar
-              </Text>
-            </TouchableOpacity>
-          )}
         </View>
       </View>
 
@@ -436,11 +401,12 @@ export function MyBeg({ navigation }: MyBegProps) {
         right: 0,
         backgroundColor: '#fff',
         paddingHorizontal: windowHeight(20),
-        paddingVertical: windowHeight(15),
+        paddingVertical: windowHeight(8),
       }}>
         {/* Resumen */}
-        <View style={{ marginBottom: windowHeight(15) }}>
-          <View style={[external.fd_row, external.jc_sb, { marginBottom: windowHeight(5) }]}>
+        <View style={{ marginBottom: windowHeight(10) }}>
+        <View style={[external.fd_row,{justifyContent: 'space-between', alignItems: 'center'}]}>
+          <View style={[external.fd_row]}>
             <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
               Subtotal:
             </Text>
@@ -449,22 +415,8 @@ export function MyBeg({ navigation }: MyBegProps) {
             </Text>
           </View>
 
-          <View style={[external.fd_row, external.jc_sb, { marginBottom: windowHeight(5) }]}>
-            <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
-              Envío:
-            </Text>
-            <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
-              {summary.shipping === 0 ? 'Gratis' : `$${summary.shipping.toFixed(2)}`}
-            </Text>
-          </View>
-
-          <View style={{
-            height: 1,
-            backgroundColor: textColorStyle + '20',
-            marginVertical: windowHeight(3),
-          }} />
-
-          <View style={[external.fd_row, external.jc_sb]}>
+          
+          <View style={[external.fd_row]}>
             <Text style={[commonStyles.titleText19, { color: textColorStyle }]}>
               Total:
             </Text>
@@ -477,8 +429,20 @@ export function MyBeg({ navigation }: MyBegProps) {
           </View>
         </View>
 
+          <View style={[external.fd_row]}>
+            <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
+              Envío:
+            </Text>
+            <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
+              {summary.shipping === 0 ? 'Gratis' : `$${summary.shipping.toFixed(2)}`}
+            </Text>
+          </View>
+
+
+        </View>
+
         {/* Botones */}
-        <View style={[external.fd_row, external.jc_sb]}>
+        <View style={[external.fd_row]}>
           <TouchableOpacity
             style={{
               backgroundColor: appColors.secondary,

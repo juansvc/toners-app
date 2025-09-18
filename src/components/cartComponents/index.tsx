@@ -614,7 +614,7 @@ export function CartSummaryCard({ onCheckout, style }: CartSummaryCardProps) {
           Resumen del Pedido
         </Text>
 
-        <View style={[external.fd_row, external.jc_sb, external.mb_8]}>
+        <View style={[external.fd_row, external.mb_8]}>
           <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
             Productos ({summary.totalItems}):
           </Text>
@@ -624,7 +624,7 @@ export function CartSummaryCard({ onCheckout, style }: CartSummaryCardProps) {
         </View>
 
         {summary.discount > 0 && (
-          <View style={[external.fd_row, external.jc_sb, external.mb_8]}>
+          <View style={[external.fd_row, external.mb_8]}>
             <Text style={[commonStyles.subtitleText, { color: appColors.success }]}>
               Descuentos:
             </Text>
@@ -634,7 +634,7 @@ export function CartSummaryCard({ onCheckout, style }: CartSummaryCardProps) {
           </View>
         )}
 
-        <View style={[external.fd_row, external.jc_sb, external.mb_8]}>
+        <View style={[external.fd_row, external.mb_8]}>
           <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
             Envío:
           </Text>
@@ -649,7 +649,7 @@ export function CartSummaryCard({ onCheckout, style }: CartSummaryCardProps) {
           marginVertical: windowHeight(12),
         }} />
 
-        <View style={[external.fd_row, external.jc_sb, external.mb_16]}>
+        <View style={[external.fd_row, external.mb_16]}>
           <Text style={[commonStyles.titleText19, { color: textColorStyle }]}>
             Total:
           </Text>

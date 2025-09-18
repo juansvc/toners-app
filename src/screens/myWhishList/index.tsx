@@ -236,7 +236,7 @@ export function MyWhishList() {
               </View>
               
               {/* Precio */}
-              <View style={[external.fd_row, external.jc_sb, external.ai_center]}>
+              <View style={[external.fd_row, external.ai_center]}>
                 <Text style={[
                   commonStyles.subtitleText,
                   { 

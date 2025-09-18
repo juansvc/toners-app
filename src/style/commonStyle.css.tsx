@@ -13,7 +13,6 @@ const commonStyles = StyleSheet.create({
   },
   subtitleText: {
     fontSize: fontSizes.FONT17,
-    lineHeight: windowHeight(18),
     color: '#9BA6B8',
     fontFamily: 'Regular',
   },

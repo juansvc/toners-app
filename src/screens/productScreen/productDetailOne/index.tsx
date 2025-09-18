@@ -318,7 +318,7 @@ const back = () => {
         {/* Información principal del producto */}
         <View style={[external.ph_20, external.mt_20]}>
           {/* Header con nombre, precio y favorito */}
-          <View style={[external.fd_row, external.jc_sb, external.ai_start]}>
+          <View style={[external.fd_row, external.ai_start]}>
             <View style={{ flex: 1, marginRight: 16 }}>
               <Text style={[commonStyles.titleText19, { 
                 color: textColorStyle,
@@ -473,7 +473,7 @@ const back = () => {
         ]}
       >
         {stockAvailable > 0 ? (
-          <View style={[external.fd_row, external.jc_sb]}>
+          <View style={[external.fd_row]}>
             {/* Botón de agregar al carrito */}
             <CartButton
               product={product}
