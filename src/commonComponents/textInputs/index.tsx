@@ -6,7 +6,7 @@ import {
   TextInputFocusEventData,
   View,
 } from 'react-native'
-import React, { useState, FC } from 'react'
+import React, { useState, FC, JSX } from 'react'
 import styles from './style.css'
 import { external } from '@src/style/external.css'
 import appColors from '@src/themes/appColors'
@@ -45,6 +45,7 @@ interface TextInputsProps {
   onBlur?: (e: NativeSyntheticEvent<TextInputFocusEventData>) => void
   secureTextEntry?: boolean
   onFocus?: (event: NativeSyntheticEvent<TextInputFocusEventData>) => void
+  maxLength?: number
 }
 
 export function TextInputs({
@@ -65,6 +66,7 @@ export function TextInputs({
   paddingHorizontalTwo,
   onBlur,
   onFocus,
+  maxLength,
 }: TextInputsProps) {
   const [error, setError] = useState<string>('')
   const [isFocused, setIsFocused] = useState<boolean>(false)
@@ -145,6 +147,7 @@ export function TextInputs({
               <TextInput
                 keyboardType={keyboardType}
                 secureTextEntry={secureTextEntry === 'true'}
+                maxLength={maxLength}
                 style={[
                   styles.textInput,
                   { width: typeof width === 'number' ? width : undefined },
@@ -153,6 +156,7 @@ export function TextInputs({
                 ]}
                 placeholder={placeHolder}
                 placeholderTextColor={color || appColors.subtitle}
+                value={typeof value === 'string' ? value : undefined}
                 onChangeText={text => {
                   onChangeText?.(text)
                   if (text !== false) {

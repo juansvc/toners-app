@@ -1,16 +1,20 @@
-import { Image, Text, TouchableOpacity, View } from 'react-native'
-import React, { useState } from 'react'
+import { ActivityIndicator, Alert, Image, Text, TouchableOpacity, View } from 'react-native'
+import React, { useState, useEffect } from 'react'
 import { successfullyReset } from '@src/constant'
 import { external } from '@src/style/external.css'
 import appColors from '@src/themes/appColors'
 import { commonStyles } from '@src/style/commonStyle.css'
 import { fontSizes, windowWidth } from '@src/themes/appConstant'
-import { otherPaymentMode } from '@src/data/paymentData'
 import { Cross, SendMoney } from '@src/utils/icon'
 import { styles } from './style.css'
 import images from '@src/utils/images'
 import { useValues } from '@App'
 import { LinearGradient } from 'expo-linear-gradient'
+import AsyncStorage from '@react-native-async-storage/async-storage'
+import cartService, { CartSummary } from '@src/services/cartService'
+import { orderService, CreateOrderRequest } from '@src/services/orderService'
+import { CongratulationsModal } from '@src/components/CongratulationsModal'
+import { TouchableWithoutFeedback, Keyboard } from 'react-native'
 import {
   BottomContainer,
   CommonModal,
@@ -22,6 +26,7 @@ import {
   TextInputs,
 } from '@src/commonComponents'
 import { paymentezService } from '../../services/paymentez';
+import { navigateToHome } from '@src/utils/navigationHelper'
 
 interface CheckoutScreenProps {
   navigation: {
@@ -34,9 +39,15 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
   const [isModalVisible, setModalVisible] = useState<boolean>(false)
   const [selectedItem, setSelectedItem] = useState<number | null>(null)
   const [addItem, setAddItem] = useState<boolean>(false)
+  const [savedCards, setSavedCards] = useState<any[]>([])
+  const [cartSummary, setCartSummary] = useState<CartSummary | null>(null)
+  const [loading, setLoading] = useState(false)
+  const [showCongratulations, setShowCongratulations] = useState(false)
 
   const paymentDatas = (index: number): void => {
-    setSelectedItem(index === selectedItem ? null : index)
+    if (index < savedCards.length) {
+      setSelectedItem(index === selectedItem ? null : index)
+    }
   }
 
   const closeModal = (): void => {
@@ -46,6 +57,90 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
   const closeSecondModel = (): void => {
     setAddItem(false)
   }
+
+  useEffect(() => {
+    loadSavedCards()
+    loadCartData()
+  }, [])
+  
+  const loadSavedCards = async () => {
+    try {
+      const cardsData = await AsyncStorage.getItem('@toners_saved_cards')
+      if (cardsData) {
+        setSavedCards(JSON.parse(cardsData))
+      }
+    } catch (error) {
+      console.error('Error cargando tarjetas:', error)
+    }
+  }
+  
+  const loadCartData = async () => {
+    try {
+      await cartService.initializeCart()
+      const summary = cartService.getCartSummary()
+      setCartSummary(summary)
+    } catch (error) {
+      console.error('Error cargando carrito:', error)
+    }
+  }
+
+  // Función simple para MM/AA
+  const handleExpiryChange = (text: string) => {
+    let formatted = text.replace(/\D/g, '') // Solo números
+    if (formatted.length >= 2) {
+      formatted = formatted.slice(0, 2) + '/' + formatted.slice(2, 4)
+    }
+    return formatted
+  }
+
+  // Función simple para número de tarjeta
+  const handleCardNumberChange = (text: string) => {
+    let formatted = text.replace(/\D/g, '') // Solo números
+    formatted = formatted.replace(/(\d{4})(?=\d)/g, '$1 ') // Espacio cada 4
+    return formatted.slice(0, 19) // Máximo 19 caracteres
+  }
+
+  const addNewCard = async () => {
+    try {
+      setLoading(true)
+      
+      const user = {
+        id: `toners_user_${Date.now()}`,
+        email: 'user@tonersstore.com'
+      }
+  
+      const result = await paymentezService.addCard(user, newCard)
+      
+      if (result.card?.token) {
+        const newSavedCard = {
+          token: result.card.token,
+          type: result.card.type || 'CARD',
+          number: result.card.number || newCard.number.slice(-4),
+          holder_name: newCard.holder_name
+        }
+        
+        const updatedCards = [...savedCards, newSavedCard]
+        setSavedCards(updatedCards)
+        await AsyncStorage.setItem('@toners_saved_cards', JSON.stringify(updatedCards))
+        
+        closeSecondModel()
+        Alert.alert('✅ Éxito', 'Tarjeta agregada correctamente')
+      }
+    } catch (error: any) {
+      Alert.alert('Error', error.message || 'No se pudo agregar la tarjeta')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const [newCard, setNewCard] = useState({
+    number: '',
+    holder_name: '',
+    expiry_month: 12,
+    expiry_year: 2026,
+    cvc: '',
+    expiry_display: ''
+  })
 
   const {
     bgFullStyle,
@@ -61,20 +156,118 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
     ? ['#3D3F45', '#45474B', '#2A2C32']
     : [appColors.screenBg, appColors.screenBg]
 
-  const handlePayment = async (paymentData: any) => {
-    try {
-      // Integrar Paymentez manteniendo UI existente
-      const result = await paymentezService.processPayment(paymentData);
-      
-      if (result.success) {
-        // Usar navegación existente de MidoExpo
-        navigation.navigate('OrderStatus');
+    const handlePayment = async () => {
+      // Validar que hay tarjetas guardadas
+        if (savedCards.length === 0) {
+          Alert.alert('Error', 'Agrega una tarjeta para continuar')
+          return
+        }
+
+        // Validar que hay una tarjeta seleccionada
+        if (selectedItem === null || !savedCards[selectedItem]) {
+          Alert.alert('Error', 'Selecciona una tarjeta para continuar')
+          return
+        }
+
+        // Validar que hay items en el carrito
+        if (!cartSummary || cartSummary.totalItems === 0) {
+          Alert.alert('Error', 'Tu carrito está vacío')
+          return
+        }
+    
+      try {
+        setLoading(true)
+        
+        const user = {
+          id: `toners_user_${Date.now()}`,
+          email: 'user@tonersstore.com' // Obtener del usuario real
+        }
+    
+        const paymentOrder = {
+          amount: cartSummary?.total || 0,
+          description: `Compra Toners Store - ${cartSummary?.totalItems} items`,
+          dev_reference: `TONERS_${Date.now()}`,
+        }
+    
+        let paymentResult
+        if (selectedItem !== null && savedCards[selectedItem]) {
+          // Pago con tarjeta guardada
+          paymentResult = await paymentezService.payWithToken(
+            user,
+            paymentOrder,
+            savedCards[selectedItem].token
+          )
+        } else {
+          Alert.alert('Error', 'Método de pago no válido')
+          return
+        }
+    
+        // Verificar si el pago fue exitoso
+        if (paymentResult.transaction?.status === 'success') {
+          console.log('✅ Pago exitoso, creando pedido...')
+          
+          // Crear pedido en la API después del pago exitoso
+          const orderData: CreateOrderRequest = {
+            payment_method: "TARJETA",
+            billing: {
+              first_name: "John", // Obtener datos reales del usuario
+              last_name: "Doe",
+              address_1: "969 Market",
+              city: "Loja",
+              state: "LOJA",
+              postcode: "94103",
+              email: user.email,
+              phone: "555-5555"
+            },
+            shipping: {
+              first_name: "John", // Mismos datos o diferentes si es necesario
+              last_name: "Doe",
+              address_1: "969 Market",
+              city: "Loja",
+              state: "LOJA",
+              postcode: "94103",
+              email: user.email,
+              phone: "555-5555"
+            },
+            line_items: cartSummary?.items.map(item => ({
+              product_id: item.product.item_code, // Usar el SKU del producto
+              quantity: item.quantity
+            })) || []
+          }
+    
+          const orderResult = await orderService.createOrder(orderData)
+          
+          if (orderResult.success) {
+            console.log('✅ Pedido creado exitosamente')
+            // Limpiar carrito
+            await cartService.clearCart()
+            // Mostrar modal de congratulations
+            setShowCongratulations(true)
+          } else {
+            Alert.alert('Error', 'Pago exitoso pero error creando pedido: ' + orderResult.error)
+          }
+        } else {
+          Alert.alert('Error', 'Pago fallido: ' + (paymentResult.transaction?.message || 'Error desconocido'))
+        }
+      } catch (error: any) {
+        console.error('🔴 Error en proceso de pago:', error)
+        Alert.alert('Error', error.message || 'Error procesando pago')
+      } finally {
+        setLoading(false)
       }
-    } catch (error) {
-      // Mostrar error usando componentes existentes
-      showExistingAlert('Error', 'Payment failed');
     }
-  };
+
+      // funciones para el modal
+  const handleViewOrder = () => {
+    setShowCongratulations(false)
+    navigation.navigate('OrderStatus')
+  }
+
+  const handleContinueShopping = () => {
+    setShowCongratulations(false)
+    navigateToHome(navigation)
+  }
+
   return (
     <View
       style={[commonStyles.commonContainer, { backgroundColor: bgFullStyle }]}
@@ -125,239 +318,218 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
               </TouchableOpacity>
             </View>
             <SolidLine />
-            {otherPaymentMode.map(
-              (item, index) =>
-                index < 2 && (
-                  <View key={index}>
-                    <View
-                      style={[
-                        external.fd_row,
-                        external.p_10,
-                        external.ai_center,
-                        { flexDirection: viewRTLStyle },
-                      ]}
-                    >
-                      <Image style={styles.imgGround} source={item.img} />
-                      <View style={[external.ph_10, external.fg_9]}>
-                        <Text
-                          style={[
-                            commonStyles.subtitleText,
-                            { color: textColorStyle },
-                            { textAlign: textRTLStyle },
-                          ]}
-                        >
-                          {t(item.title)}
-                        </Text>
-                        <Text
-                          style={[
-                            commonStyles.subtitleText,
-                            { textAlign: textRTLStyle },
-                          ]}
-                        >
-                          {t(item.title)}
-                        </Text>
-                      </View>
-                      <RadioButton
-                        onPress={() => {
-                          paymentDatas(index)
-                        }}
-                        checked={index === selectedItem}
-                      />
-                    </View>
-                    <DashedBorderComponent />
-                  </View>
-                ),
+            {savedCards.length > 0 ? (
+  savedCards.map((card, index) => (
+    <View key={index}>
+      <View
+        style={[
+          external.fd_row,
+          external.p_10,
+          external.ai_center,
+          { flexDirection: viewRTLStyle },
+        ]}
+      >
+        <Image 
+          style={styles.imgGround} 
+          source={card.type?.toLowerCase().includes('visa') ? images.visa : 
+                 card.type?.toLowerCase().includes('master') ? images.masterCard : 
+                 images.visa} // Default visa
+        />
+        <View style={[external.ph_10, external.fg_9]}>
+          <Text
+            style={[
+              commonStyles.subtitleText,
+              { color: textColorStyle },
+              { textAlign: textRTLStyle },
+            ]}
+          >
+            {card.type?.toUpperCase() || 'TARJETA'} •••• {card.number || '****'}
+          </Text>
+          <Text
+            style={[
+              commonStyles.subtitleText,
+              { textAlign: textRTLStyle },
+            ]}
+          >
+            {card.holder_name || 'Titular'}
+          </Text>
+        </View>
+        <RadioButton
+          onPress={() => {
+            paymentDatas(index)
+          }}
+          checked={index === selectedItem}
+        />
+      </View>
+      <DashedBorderComponent />
+    </View>
+  ))
+            ) : (
+              // Mostrar mensaje cuando no hay tarjetas
+              <View style={[external.p_20, external.ai_center]}>
+                <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
+                  No tienes tarjetas guardadas
+                </Text>
+                <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
+                  Agrega una nueva tarjeta para continuar
+                </Text>
+              </View>
             )}
           </LinearGradient>
         </LinearGradient>
-        {otherPaymentMode.map(
-          (item, index) =>
-            index >= 4 && (
-              <LinearGradient
-                key={index}
-                start={{ x: 0.0, y: 0.0 }}
-                end={{ x: 0.0, y: 1.0 }}
-                colors={colors}
-                style={[
-                  styles.otherPaymentModeText,
-                  { borderRadius: 6 },
-                  { flexDirection: viewRTLStyle },
-                ]}
-              >
-                <LinearGradient
-                  start={{ x: 0.0, y: 0.0 }}
-                  end={{ x: 0.0, y: 1.0 }}
-                  colors={linearColorStyle}
-                  style={[
-                    styles.menuItemContentTwo,
-                    { flexDirection: viewRTLStyle },
-                  ]}
-                >
-                  <Image style={styles.imgContainer} source={item.img} />
-                  <Text
-                    style={[
-                      styles.titleBooks,
-                      { color: textColorStyle },
-                      { textAlign: textRTLStyle },
-                    ]}
-                  >
-                    {t(item.title)}
-                  </Text>
-                  <RadioButton
-                    onPress={() => {
-                      paymentDatas(index)
-                    }}
-                    checked={index === selectedItem}
-                  />
-                </LinearGradient>
-              </LinearGradient>
-            ),
-        )}
       </View>
       <View style={[external.fx_1, external.js_end]}>
+      {cartSummary && cartSummary.subtotal < 300 && cartSummary.subtotal > 0 && (
+        <View style={[external.mh_20, external.mb_10, external.p_15, { 
+          backgroundColor: '#FFF3CD', 
+          borderRadius: 8,
+          borderLeftWidth: 4,
+          borderLeftColor: '#F0AD4E'
+        }]}>
+          <Text style={[commonStyles.subtitleText, { color: '#856404' }]}>
+            💡 Agrega ${(300 - cartSummary.subtotal).toFixed(2)} más para obtener envío gratis
+          </Text>
+        </View>
+      )}
+
+      {cartSummary && cartSummary.subtotal >= 300 && (
+        <View style={[external.mh_20, external.mb_10, external.p_15, { 
+          backgroundColor: '#D4F6D4', 
+          borderRadius: 8,
+          borderLeftWidth: 4,
+          borderLeftColor: appColors.primary
+        }]}>
+          <Text style={[commonStyles.subtitleText, { color: '#155724' }]}>
+            🎉 ¡Felicidades! Tienes envío gratis
+          </Text>
+        </View>
+      )}
         <BottomContainer
           leftValue={
-            <Text style={[styles.priceText, { color: textColorStyle }]}>
-              $3568.31{' '}
-              <Text style={[commonStyles.subtitleText]}>(2 items)</Text>
-            </Text>
+            <View style={{marginLeft: 20}}>
+              <Text style={[commonStyles.titleText19, { color: textColorStyle }]}>
+                Total: ${cartSummary?.total?.toFixed(2) || '0.00'}
+              </Text>
+              <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
+                {cartSummary?.totalItems || 0} items
+              </Text>
+            </View>
           }
           value={
             <TouchableOpacity
-              onPress={() => setModalVisible(true)}
+              onPress={handlePayment}
               style={[external.fd_row, external.ai_center, external.pt_4]}
+              disabled={loading}
             >
-              <SendMoney />
-              <Text style={styles.payNowText}>Pay now</Text>
+              {loading ? (
+                <>
+                  <ActivityIndicator size="small" color={appColors.screenBg} style={{ marginRight: 8 }} />
+                  <Text style={styles.payNowText}>Procesando...</Text>
+                </>
+              ) : (
+                <>
+                  <SendMoney />
+                  <Text style={styles.payNowText}>Pay now</Text>
+                </>
+              )}
             </TouchableOpacity>
           }
         />
       </View>
       <CommonModal
-        animationType={'fade'}
-        isVisible={isModalVisible}
-        closeModal={closeModal}
-        title={successfullyReset}
-        subtitle={
-          'Your order is accepted. Your items are on the way and should arrive shortly.'
-        }
-        value={
-          <View>
-            <TouchableOpacity style={[external.as_end]} onPress={closeModal}>
+      isVisible={addItem}
+      closeModal={closeSecondModel}
+      value={
+        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+        <View style={{
+          backgroundColor: 'white',
+          padding: 20,
+          borderRadius: 10,
+        }}>
+          <View style={[external.fd_row, external.ai_center, external.js_space]}>
+            <Text style={[commonStyles.titleText19, { color: textColorStyle }]}>
+              Agregar Nueva Tarjeta
+            </Text>
+            <TouchableOpacity onPress={closeSecondModel}>
               <Cross />
             </TouchableOpacity>
-            <Image
-              style={styles.imgStyle}
-              source={isDark ? images.Successfull : images.successfull}
-            />
-            <Text
-              style={[
-                commonStyles.hederH2,
-                external.ti_center,
-                { color: textColorStyle },
-              ]}
-            >
-              {'Congratualations !!'}
-            </Text>
-            <Text
-              style={[
-                commonStyles.subtitleText,
-                external.ti_center,
-                { fontSize: fontSizes.FONT19 },
-              ]}
-            >
-              {
-                'Your order is accepted. Your items are on the way and should arrive shortly.'
-              }
-            </Text>
-            <View style={[external.mt_20]}>
-              <NavigationButton
-                backgroundColor={'#4D66FF'}
-                title="View Order Status"
-                onPress={() => navigation.navigate('OrderStatus')}
-                color={appColors.screenBg}
+          </View>
+          <SolidLine />
+          
+          <TextInputs
+            title="Número de Tarjeta"
+            placeHolder="4111 1111 1111 1111"
+            keyboardType="numeric"
+            maxLength={19}
+            value={newCard.number}
+            onChangeText={(text) => {
+              const formatted = handleCardNumberChange(text)
+              setNewCard({...newCard, number: formatted})
+            }}
+          />
+          <TextInputs
+            title="Nombre del Titular"
+            placeHolder="Tu Nombre"
+            onChangeText={(text) => setNewCard({...newCard, holder_name: text})}
+          />
+          
+          <View style={[external.fd_row, external.ai_center]}>
+            <View style={{ width: '45%', marginHorizontal: 10 }}>
+              <TextInputs
+                title="CVV"
+                placeHolder="123"
+                keyboardType="numeric"
+                maxLength={4}
+                value={newCard.cvc}
+                onChangeText={(text) => setNewCard({...newCard, cvc: text.replace(/\D/g, '')})}
               />
-              <View style={[external.mt_15]}>
-                <NavigationButton
-                  backgroundColor={appColors.screenBg}
-                  title="Continue Shopping"
-                  onPress={() => navigation.navigate('Drawer')}
-                  color={textColorStyle}
-                  borderWidth={0.3}
-                />
-              </View>
+            </View>
+            <View style={{ width: '45%', marginHorizontal: 10 }}>
+              <TextInputs
+                title="MM/AA"
+                placeHolder="12/26"
+                keyboardType="numeric"
+                maxLength={5}
+                value={newCard.expiry_display}
+                onChangeText={(text) => {
+                  const formatted = handleExpiryChange(text)
+                  const [month, year] = formatted.split('/')
+                  setNewCard({
+                    ...newCard, 
+                    expiry_display: formatted,
+                    expiry_month: parseInt(month) || 12,
+                    expiry_year: parseInt(`20${year}`) || 2026
+                  })
+                }}
+              />
             </View>
           </View>
-        }
-      />
-      <CommonModal
-        animationType={'fade'}
-        isVisible={addItem}
-        closeModal={closeModal}
-        title={successfullyReset}
-        subtitle={
-          'Your order is accepted. Your items are on the way and should arrive shortly.'
-        }
-        value={
-          <View>
-            <View
-              style={[external.fd_row, external.ai_center, external.js_space]}
-            >
-              <Text
-                style={[commonStyles.titleText19, { color: textColorStyle }]}
-              >
-                Add New Card
-              </Text>
-              <TouchableOpacity onPress={closeSecondModel}>
-                <Cross />
-              </TouchableOpacity>
-            </View>
+
+          <View style={[ external.js_space, external.mt_16]}>
+            <NavigationButton
+              backgroundColor={appColors.screenBg}
+              title="Cancelar"
+              onPress={closeSecondModel}
+              gray={true}
+            />
             <SolidLine />
-            <TextInputs
-              title={'Card Number'}
-              placeHolder={'Enter card number'}
+            <NavigationButton
+              backgroundColor={appColors.primary}
+              title="Agregar"
+              color={appColors.screenBg}
+              onPress={addNewCard}
             />
-            <TextInputs
-              title={'Card Holder Name'}
-              placeHolder={'Enter card number'}
-            />
-            <View style={[external.fd_row, { width: '50%' }]}>
-              <View style={{ width: '95%' }}>
-                <TextInputs title={'CVV'} placeHolder={'Enter cvv'} />
-              </View>
-              <View style={{ width: '95%', marginHorizontal: 15 }}>
-                <TextInputs title={'Exp. Date'} placeHolder={'Enter date'} />
-              </View>
-            </View>
-            <View
-              style={[
-                external.fd_row,
-                external.ai_center,
-                external.js_space,
-                external.mt_30,
-              ]}
-            >
-              <View style={{ width: windowWidth(200) }}>
-                <NavigationButton
-                  backgroundColor={appColors.screenBg}
-                  title={'Cancel'}
-                  color={appColors.textPrimary}
-                  borderWidth={0.3}
-                  onPress={closeSecondModel}
-                />
-              </View>
-              <View style={{ width: windowWidth(200) }}>
-                <NavigationButton
-                  backgroundColor={'#4D66FF'}
-                  title={'Add'}
-                  color={appColors.screenBg}
-                  onPress={closeSecondModel}
-                />
-              </View>
-            </View>
           </View>
-        }
+        </View>
+        </TouchableWithoutFeedback>
+      }
       />
+    <CongratulationsModal
+      isVisible={showCongratulations}
+      onViewOrder={handleViewOrder}
+      onContinueShopping={handleContinueShopping}
+      orderTotal={cartSummary?.total}
+    />
     </View>
   )
 }

@@ -27,6 +27,14 @@ class CartService {
   private favorites: string[] = [];
   private listeners: Array<(cart: CartItem[]) => void> = [];
 
+  addListener(callback: () => void): void {
+    this.listeners.push(callback)
+  }
+
+  removeListener(callback: () => void): void {
+    this.listeners = this.listeners.filter(listener => listener !== callback)
+  }
+
   // Inicializar carrito desde AsyncStorage
   async initializeCart(): Promise<void> {
     try {
@@ -217,17 +225,6 @@ class CartService {
     }
   }
 
-  // Limpiar carrito completamente
-  async clearCart(): Promise<void> {
-    try {
-      this.cartItems = [];
-      await this.saveCart();
-      this.notifyListeners();
-      console.log('🧹 Cart cleared');
-    } catch (error) {
-      console.error('❌ Error clearing cart:', error);
-    }
-  }
 
   // Obtener todos los items del carrito
   getCartItems(): CartItem[] {
@@ -301,6 +298,18 @@ class CartService {
       return { success: false, message: 'Error al eliminar de favoritos' };
     }
   }
+
+  // Limpiar todo el carrito
+async clearCart(): Promise<void> {
+  try {
+    this.cartItems = []
+    await this.saveCart()
+    this.notifyListeners()
+    console.log('🗑️ Cart cleared')
+  } catch (error) {
+    console.error('❌ Error clearing cart:', error)
+  }
+}
 
   isFavorite(productSku: string): boolean {
     return this.favorites.includes(productSku);

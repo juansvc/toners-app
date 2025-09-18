@@ -1,6 +1,6 @@
-import React, { FC, useState } from 'react'
+import React, { FC, useEffect, useState } from 'react'
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
-import { View, TouchableOpacity, Image } from 'react-native'
+import { View, TouchableOpacity, Image, Text } from 'react-native'
 import {
   Category,
   CategoryLight,
@@ -29,6 +29,7 @@ import {
 import { createStackNavigator } from '@react-navigation/stack'
 import { NavigationContainer } from '@react-navigation/native'
 import { CustomDrawerNavigator } from '@src/drawer/drawerNavigator'
+import cartService from '@src/services/cartService'
 
 const HomeStack = createNativeStackNavigator()
 const AuthStack = createNativeStackNavigator()
@@ -92,6 +93,22 @@ const CustomTabBar: FC<CustomTabBarProps> = ({
 }: any) => {
   const [activeTab, setActiveTab] = useState<string>(state.routes[0].name)
 
+  const [cartSummary, setCartSummary] = useState(cartService.getCartSummary())
+
+  useEffect(() => {
+    const updateCartSummary = () => {
+      setCartSummary(cartService.getCartSummary())
+    }
+
+    // Suscribirse a cambios del carrito
+    cartService.addListener(updateCartSummary)
+
+    // Cleanup al desmontar
+    return () => {
+      cartService.removeListener(updateCartSummary)
+    }
+  }, [])
+
   const handleTabPress = (routeName: string) => {
     setActiveTab(routeName)
     navigation.navigate(routeName)
@@ -143,7 +160,33 @@ const CustomTabBar: FC<CustomTabBarProps> = ({
             onPress={onPress}
             style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}
           >
-            <View>{isFocused ? <ActiveIcon /> : <IconComponent />}</View>
+            <View>
+              {isFocused ? <ActiveIcon /> : <IconComponent />}
+              {/* AGREGAR: Indicador del carrito */}
+              {route.name === 'MyBeg' && cartSummary.totalItems > 0 && (
+                <View style={{
+                  position: 'absolute',
+                  top: -8,
+                  right: -8,
+                  backgroundColor: '#FF4444',
+                  borderRadius: 10,
+                  minWidth: 20,
+                  height: 20,
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  borderWidth: 2,
+                  borderColor: '#FFF'
+                }}>
+                  <Text style={{
+                    color: '#FFF',
+                    fontSize: 12,
+                    fontWeight: 'bold'
+                  }}>
+                    {cartSummary.totalItems > 99 ? '99+' : cartSummary.totalItems}
+                  </Text> 
+                </View>
+              )}
+              </View>
 
             {isFocused && (
               <View style={[external.ai_center]}>
