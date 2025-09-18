@@ -16,7 +16,7 @@ const styles = StyleSheet.create({
     elevation: 1.5,
     margin: 1,
     marginHorizontal: windowHeight(7.5),
-    marginVertical: windowHeight(7),
+    marginVertical: windowHeight(5),
     top: windowHeight(5),
   },
   menuItemContent: {
