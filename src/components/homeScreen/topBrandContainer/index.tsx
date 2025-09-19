@@ -36,13 +36,13 @@ export function TopBrandContainer({
         start={{ x: 0.0, y: 5.0 }}
         end={{ x: 5.0, y: 0.0 }}
         style={styles.container}
-        colors={colors}
+        colors={['transparent', 'transparent']}
       >
         <LinearGradient
           start={{ x: 0.0, y: 5.0 }}
           end={{ x: 5.0, y: 0.0 }}
           style={styles.menuItemContent}
-          colors={linearColorStyle}
+          colors={['transparent', 'transparent']}
         >
           <View>{item.icon}</View>
         </LinearGradient>

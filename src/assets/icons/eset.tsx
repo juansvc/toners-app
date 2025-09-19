@@ -2,7 +2,7 @@ import * as React from "react"
 import Svg, { Defs, FeColorMatrix, Filter, Image } from "react-native-svg"
 function Eset () {
   return (
-  <Svg width={100} height={90} viewBox="0 0 80 80">
+  <Svg width={100} height={60} viewBox="0 -5 80 60">
     <Defs>
             <Filter id="plomo">
               <FeColorMatrix

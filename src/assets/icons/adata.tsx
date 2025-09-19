@@ -2,7 +2,7 @@ import * as React from "react"
 import Svg, { Defs, FeColorMatrix, Filter, Image } from "react-native-svg"
 function Adata (){
   return (
-  <Svg width={100} height={60} viewBox="0 0 100 60">
+  <Svg width={100} height={60} viewBox="7 0 100 60">
     <Defs>
             <Filter id="plomo">
               <FeColorMatrix

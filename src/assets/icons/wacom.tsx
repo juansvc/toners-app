@@ -2,7 +2,7 @@ import * as React from "react"
 import Svg, { Image, Defs, Filter, FeColorMatrix } from "react-native-svg"
 function Wacom () {
   return (
-  <Svg width={100} height={70} viewBox="0 0 100 60">
+  <Svg width={100} height={70} viewBox="-5 0 90 60">
     <Defs>
             <Filter id="plomo">
               <FeColorMatrix
