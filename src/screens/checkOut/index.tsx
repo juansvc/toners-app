@@ -43,6 +43,9 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
   const [cartSummary, setCartSummary] = useState<CartSummary | null>(null)
   const [loading, setLoading] = useState(false)
   const [showCongratulations, setShowCongratulations] = useState(false)
+  const [paymentMethod, setPaymentMethod] = useState<'card' | 'transfer'>('card')
+  const [deliveryMethod, setDeliveryMethod] = useState<'shipping' | 'pickup'>('shipping')
+  const [showBankDetails, setShowBankDetails] = useState(false)
 
   const paymentDatas = (index: number): void => {
     if (index < savedCards.length) {
@@ -142,6 +145,62 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
     expiry_display: ''
   })
 
+  const createOrderWithTransfer = async () => {
+    try {
+      setLoading(true)
+      
+      const orderData: CreateOrderRequest = {
+        payment_method: "TRANSFERENCIA",
+        billing: {
+          first_name: "Juan",
+          last_name: "Castro",
+          address_1: "Imbabura y 18 de Noviembre",
+          city: "Loja",
+          state: "LOJA",
+          postcode: "94103",
+          email: "usuario@gmail.com",
+          phone: "555-5555"
+        },
+        shipping: deliveryMethod === 'pickup' ? {
+          first_name: "RETIRO",
+          last_name: "EN LOCAL",
+          address_1: "Tienda Toners",
+          city: "Loja",
+          state: "LOJA",
+          postcode: "94103",
+          email: "usuario@gmail.com",
+          phone: "555-5555"
+        } : {
+          first_name: "Juan",
+          last_name: "Castro",
+          address_1: "Imbabura y 18 de Noviembre",
+          city: "Loja",
+          state: "LOJA",
+          postcode: "94103",
+          email: "usuario@gmail.com",
+          phone: "555-5555"
+        },
+        line_items: cartSummary?.items.map(item => ({
+          product_id: item.product.item_code, // Usar el SKU del producto
+          quantity: item.quantity
+        })) || []
+      }
+
+      const orderResult = await orderService.createOrder(orderData)
+      
+      if (orderResult.success) {
+        await cartService.clearCart()
+        setShowCongratulations(true)
+      } else {
+        Alert.alert('Error', 'Error creando pedido: ' + orderResult.error)
+      }
+    } catch (error: any) {
+      Alert.alert('Error', error.message || 'Error procesando pedido')
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const {
     bgFullStyle,
     textColorStyle,
@@ -157,30 +216,49 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
     : [appColors.screenBg, appColors.screenBg]
 
     const handlePayment = async () => {
+
+      // Validación de transferencia
+      if (paymentMethod === 'transfer') {
+        Alert.alert(
+          '💡 Instrucciones',
+          'Realiza la transferencia a cualquiera de nuestras cuentas y envía el comprobante por WhatsApp o email. Tu pedido será procesado una vez confirmemos el pago.',
+          [
+            { text: 'Cancelar', style: 'cancel' },
+            {
+              text: 'Confirmar Pedido',
+              onPress: async () => {
+                await createOrderWithTransfer()
+              }
+            }
+          ]
+        )
+        return
+      }
+
       // Validar que hay tarjetas guardadas
-        if (savedCards.length === 0) {
-          Alert.alert('Error', 'Agrega una tarjeta para continuar')
-          return
-        }
+      if (savedCards.length === 0) {
+        Alert.alert('Error', 'Agrega una tarjeta para continuar')
+        return
+      }
 
-        // Validar que hay una tarjeta seleccionada
-        if (selectedItem === null || !savedCards[selectedItem]) {
-          Alert.alert('Error', 'Selecciona una tarjeta para continuar')
-          return
-        }
+      // Validar que hay una tarjeta seleccionada
+      if (selectedItem === null || !savedCards[selectedItem]) {
+        Alert.alert('Error', 'Selecciona una tarjeta para continuar')
+        return
+      }
 
-        // Validar que hay items en el carrito
-        if (!cartSummary || cartSummary.totalItems === 0) {
-          Alert.alert('Error', 'Tu carrito está vacío')
-          return
-        }
+      // Validar que hay items en el carrito
+      if (!cartSummary || cartSummary.totalItems === 0) {
+        Alert.alert('Error', 'Tu carrito está vacío')
+        return
+      }
     
       try {
         setLoading(true)
         
         const user = {
           id: `toners_user_${Date.now()}`,
-          email: 'user@tonersstore.com' // Obtener del usuario real
+          email: 'user@toners.ec' // Obtener del usuario real
         }
     
         const paymentOrder = {
@@ -277,106 +355,386 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
           value={t('transData.checkout')}
           onPress={() => navigation.goBack()}
         />
+        {/* Método de Pago */}
         <LinearGradient
           start={{ x: 0.0, y: 0.0 }}
           end={{ x: 0.0, y: 1.0 }}
           colors={colors}
           style={[
             styles.viewContainer,
-            { borderRadius: 6 },
+            { borderRadius: 6, marginTop: 15 },
           ]}
         >
           <LinearGradient
             start={{ x: 0.0, y: 0.0 }}
             end={{ x: 0.0, y: 1.0 }}
             colors={linearColorStyle}
-            style={[
-              styles.menuItemContent,
-            ]}
+            style={[styles.menuItemContent]}
           >
+            <Text
+              style={[
+                commonStyles.subtitleText,
+                external.mh_15,
+                external.mt_10,
+                { color: textColorStyle, fontSize: fontSizes.FONT19 },
+              ]}
+            >
+              Método de Pago
+            </Text>
+            <SolidLine />
+            
+            {/* Tarjeta */}
             <View
               style={[
                 external.fd_row,
-                external.js_space,
+                external.p_10,
+                external.ai_center,
                 { flexDirection: viewRTLStyle },
               ]}
             >
-              <Text
-                style={[
-                  commonStyles.subtitleText,
-                  external.mh_15,
-                  external.mt_10,
-                  { color: textColorStyle, fontSize: fontSizes.FONT19 },
-                ]}
-              >
-                {t('transData.creditCard')}
-              </Text>
-              <TouchableOpacity onPress={() => setAddItem(true)}>
-                <Text style={styles.addnewCard}>
-                  {t('transData.addNewCard')}
+              <View style={[styles.imgGround, { backgroundColor: '#4CAF50', justifyContent: 'center', alignItems: 'center' }]}>
+                <Text style={{ color: '#FFF', fontSize: 20, fontWeight: 'bold' }}>💳</Text>
+              </View>
+              <View style={[external.ph_10, external.fg_9]}>
+                <Text
+                  style={[
+                    commonStyles.subtitleText,
+                    { color: textColorStyle, fontWeight: 'bold' },
+                  ]}
+                >
+                  Pago con Tarjeta
                 </Text>
-              </TouchableOpacity>
-            </View>
-            <SolidLine />
-            {savedCards.length > 0 ? (
-  savedCards.map((card, index) => (
-    <View key={index}>
-      <View
-        style={[
-          external.fd_row,
-          external.p_10,
-          external.ai_center,
-          { flexDirection: viewRTLStyle },
-        ]}
-      >
-        <Image 
-          style={styles.imgGround} 
-          source={card.type?.toLowerCase().includes('visa') ? images.visa : 
-                 card.type?.toLowerCase().includes('master') ? images.masterCard : 
-                 images.visa} // Default visa
-        />
-        <View style={[external.ph_10, external.fg_9]}>
-          <Text
-            style={[
-              commonStyles.subtitleText,
-              { color: textColorStyle },
-              { textAlign: textRTLStyle },
-            ]}
-          >
-            {card.type?.toUpperCase() || 'TARJETA'} •••• {card.number || '****'}
-          </Text>
-          <Text
-            style={[
-              commonStyles.subtitleText,
-              { textAlign: textRTLStyle },
-            ]}
-          >
-            {card.holder_name || 'Titular'}
-          </Text>
-        </View>
-        <RadioButton
-          onPress={() => {
-            paymentDatas(index)
-          }}
-          checked={index === selectedItem}
-        />
-      </View>
-      <DashedBorderComponent />
-    </View>
-  ))
-            ) : (
-              // Mostrar mensaje cuando no hay tarjetas
-              <View style={[external.p_20, external.ai_center]}>
-                <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
-                  No tienes tarjetas guardadas
-                </Text>
-                <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
-                  Agrega una nueva tarjeta para continuar
+                <Text style={[commonStyles.subtitleText]}>
+                  Tarjetas de crédito/débito
                 </Text>
               </View>
-            )}
+              <RadioButton
+                onPress={() => {
+                  setPaymentMethod('card')
+                  setShowBankDetails(false)
+                }}
+                checked={paymentMethod === 'card'}
+              />
+            </View>
+            <DashedBorderComponent />
+            
+            {/* Transferencia */}
+            <View
+              style={[
+                external.fd_row,
+                external.p_10,
+                external.ai_center,
+                { flexDirection: viewRTLStyle },
+              ]}
+            >
+              <View style={[styles.imgGround, { backgroundColor: '#2196F3', justifyContent: 'center', alignItems: 'center' }]}>
+                <Text style={{ color: '#FFF', fontSize: 20, fontWeight: 'bold' }}>🏦</Text>
+              </View>
+              <View style={[external.ph_10, external.fg_9]}>
+                <Text
+                  style={[
+                    commonStyles.subtitleText,
+                    { color: textColorStyle, fontWeight: 'bold' },
+                  ]}
+                >
+                  Transferencia Bancaria
+                </Text>
+                <Text style={[commonStyles.subtitleText]}>
+                  Deposita y envía comprobante
+                </Text>
+              </View>
+              <RadioButton
+                onPress={() => {
+                  setPaymentMethod('transfer')
+                  setShowBankDetails(true)
+                }}
+                checked={paymentMethod === 'transfer'}
+              />
+            </View>
           </LinearGradient>
         </LinearGradient>
+
+        {/* Datos Bancarios - mostrar solo si selecciona transferencia */}
+        {showBankDetails && (
+          <LinearGradient
+            start={{ x: 0.0, y: 0.0 }}
+            end={{ x: 0.0, y: 1.0 }}
+            colors={colors}
+            style={[
+              styles.viewContainer,
+              { borderRadius: 6, marginTop: 15 },
+            ]}
+          >
+            <LinearGradient
+              start={{ x: 0.0, y: 0.0 }}
+              end={{ x: 0.0, y: 1.0 }}
+              colors={linearColorStyle}
+              style={[styles.menuItemContent, external.p_15]}
+            >
+              <Text
+                style={[
+                  commonStyles.titleText19,
+                  { color: textColorStyle, fontWeight: 'bold' },
+                ]}
+              >
+                📋 Nuestros Datos Bancarios
+              </Text>
+              <SolidLine />
+              
+              {/* Banco de Loja */}
+              <View style={[external.mt_10]}>
+                <Text style={[commonStyles.subtitleText, { color: appColors.primary, fontWeight: 'bold' }]}>
+                  Banco de Loja
+                </Text>
+                <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
+                  Cuenta Corriente: <Text style={{ fontWeight: 'bold' }}>2901390003</Text>
+                </Text>
+              </View>
+              
+              {/* Banco Pichincha */}
+              <View style={[external.mt_10]}>
+                <Text style={[commonStyles.subtitleText, { color: appColors.primary, fontWeight: 'bold' }]}>
+                  Banco Pichincha
+                </Text>
+                <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
+                  Cuenta Corriente: <Text style={{ fontWeight: 'bold' }}>3409402404</Text>
+                </Text>
+              </View>
+              
+              {/* Banco Internacional */}
+              <View style={[external.mt_10]}>
+                <Text style={[commonStyles.subtitleText, { color: appColors.primary, fontWeight: 'bold' }]}>
+                  Banco Internacional
+                </Text>
+                <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
+                  Cuenta Corriente: <Text style={{ fontWeight: 'bold' }}>0021006416</Text>
+                </Text>
+              </View>
+              
+              {/* Banco de Guayaquil */}
+              <View style={[external.mt_10]}>
+                <Text style={[commonStyles.subtitleText, { color: appColors.primary, fontWeight: 'bold' }]}>
+                  Banco de Guayaquil
+                </Text>
+                <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
+                  Cuenta Corriente: <Text style={{ fontWeight: 'bold' }}>8500605924</Text>
+                </Text>
+              </View>
+              
+              {/* CoopMego */}
+              <View style={[external.mt_10]}>
+                <Text style={[commonStyles.subtitleText, { color: appColors.primary, fontWeight: 'bold' }]}>
+                  CoopMego - Manuel Esteban Godoy
+                </Text>
+                <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
+                  Cuenta Ahorros: <Text style={{ fontWeight: 'bold' }}>401-01-092935</Text>
+                </Text>
+              </View>
+              
+              <View style={[external.mt_15, { backgroundColor: '#FFF3CD', padding: 12, borderRadius: 8 }]}>
+                <Text style={[commonStyles.subtitleText, { color: '#856404', fontSize: 12 }]}>
+                  💡 Realiza la transferencia y envía el comprobante por WhatsApp o email
+                </Text>
+              </View>
+            </LinearGradient>
+          </LinearGradient>
+        )}
+        {paymentMethod === 'card' && (
+          <LinearGradient
+            start={{ x: 0.0, y: 0.0 }}
+            end={{ x: 0.0, y: 1.0 }}
+            colors={colors}
+            style={[
+              styles.viewContainer,
+              { borderRadius: 6 },
+            ]}
+          >
+            <LinearGradient
+              start={{ x: 0.0, y: 0.0 }}
+              end={{ x: 0.0, y: 1.0 }}
+              colors={linearColorStyle}
+              style={[
+                styles.menuItemContent,
+              ]}
+            >
+              <View
+                style={[
+                  external.fd_row,
+                  external.js_space,
+                  { flexDirection: viewRTLStyle },
+                ]}
+              >
+                <Text
+                  style={[
+                    commonStyles.subtitleText,
+                    external.mh_15,
+                    external.mt_10,
+                    { color: textColorStyle, fontSize: fontSizes.FONT19 },
+                  ]}
+                >
+                  {t('transData.creditCard')}
+                </Text>
+                <TouchableOpacity onPress={() => setAddItem(true)}>
+                  <Text style={styles.addnewCard}>
+                    {t('transData.addNewCard')}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+              <SolidLine />
+              {savedCards.length > 0 ? (
+                savedCards.map((card, index) => (
+                  <View key={index}>
+                    <View
+                      style={[
+                        external.fd_row,
+                        external.p_10,
+                        external.ai_center,
+                        { flexDirection: viewRTLStyle },
+                      ]}
+                    >
+                      <Image 
+                        style={styles.imgGround} 
+                        source={card.type?.toLowerCase().includes('visa') ? images.visa : 
+                              card.type?.toLowerCase().includes('master') ? images.masterCard : 
+                              images.visa} // Default visa
+                      />
+                      <View style={[external.ph_10, external.fg_9]}>
+                        <Text
+                          style={[
+                            commonStyles.subtitleText,
+                            { color: textColorStyle },
+                            { textAlign: textRTLStyle },
+                          ]}
+                        >
+                          {card.type?.toUpperCase() || 'TARJETA'} •••• {card.number || '****'}
+                        </Text>
+                        <Text
+                          style={[
+                            commonStyles.subtitleText,
+                            { textAlign: textRTLStyle },
+                          ]}
+                        >
+                          {card.holder_name || 'Titular'}
+                        </Text>
+                      </View>
+                      <RadioButton
+                        onPress={() => {
+                          paymentDatas(index)
+                        }}
+                        checked={index === selectedItem}
+                      />
+                    </View>
+                    <DashedBorderComponent />
+                  </View>
+                ))
+              ) : (
+                // Mostrar mensaje cuando no hay tarjetas
+                <View style={[external.p_20, external.ai_center]}>
+                  <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
+                    No tienes tarjetas guardadas
+                  </Text>
+                  <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
+                    Agrega una nueva tarjeta para continuar
+                  </Text>
+                </View>
+              )}
+            </LinearGradient>
+          </LinearGradient>
+        )}
+
+        {/* Método de Entrega */}
+        <LinearGradient
+          start={{ x: 0.0, y: 0.0 }}
+          end={{ x: 0.0, y: 1.0 }}
+          colors={colors}
+          style={[
+            styles.viewContainer,
+            { borderRadius: 6, marginTop: 15 },
+          ]}
+        >
+          <LinearGradient
+            start={{ x: 0.0, y: 0.0 }}
+            end={{ x: 0.0, y: 1.0 }}
+            colors={linearColorStyle}
+            style={[styles.menuItemContent]}
+          >
+            <Text
+              style={[
+                commonStyles.subtitleText,
+                external.mh_15,
+                external.mt_10,
+                { color: textColorStyle, fontSize: fontSizes.FONT19 },
+              ]}
+            >
+              Método de Entrega
+            </Text>
+            <SolidLine />
+            
+            {/* Envío a domicilio */}
+            <View
+              style={[
+                external.fd_row,
+                external.p_10,
+                external.ai_center,
+                { flexDirection: viewRTLStyle },
+              ]}
+            >
+              <View style={[styles.imgGround, { backgroundColor: '#FF9800', justifyContent: 'center', alignItems: 'center' }]}>
+                <Text style={{ color: '#FFF', fontSize: 20, fontWeight: 'bold' }}>🚚</Text>
+              </View>
+              <View style={[external.ph_10, external.fg_9]}>
+                <Text
+                  style={[
+                    commonStyles.subtitleText,
+                    { color: textColorStyle, fontWeight: 'bold' },
+                  ]}
+                >
+                  Envío a Domicilio
+                </Text>
+                <Text style={[commonStyles.subtitleText]}>
+                  {cartSummary && cartSummary.shipping === 0 ? 'Gratis' : `$${cartSummary?.shipping?.toFixed(2) || '3.00'}`}
+                </Text>
+              </View>
+              <RadioButton
+                onPress={() => setDeliveryMethod('shipping')}
+                checked={deliveryMethod === 'shipping'}
+              />
+            </View>
+            <DashedBorderComponent />
+            
+            {/* Recoger en tienda */}
+            <View
+              style={[
+                external.fd_row,
+                external.p_10,
+                external.ai_center,
+                { flexDirection: viewRTLStyle },
+              ]}
+            >
+              <View style={[styles.imgGround, { backgroundColor: '#9C27B0', justifyContent: 'center', alignItems: 'center' }]}>
+                <Text style={{ color: '#FFF', fontSize: 20, fontWeight: 'bold' }}>🏪</Text>
+              </View>
+              <View style={[external.ph_10, external.fg_9]}>
+                <Text
+                  style={[
+                    commonStyles.subtitleText,
+                    { color: textColorStyle, fontWeight: 'bold' },
+                  ]}
+                >
+                  Recoger en Local
+                </Text>
+                <Text style={[commonStyles.subtitleText]}>
+                  Sin costo de envío
+                </Text>
+              </View>
+              <RadioButton
+                onPress={() => setDeliveryMethod('pickup')}
+                checked={deliveryMethod === 'pickup'}
+              />
+            </View>
+          </LinearGradient>
+        </LinearGradient>
+
       </View>
       <View style={[external.fx_1, external.js_end]}>
       {cartSummary && cartSummary.subtotal < 300 && cartSummary.subtotal > 0 && (
