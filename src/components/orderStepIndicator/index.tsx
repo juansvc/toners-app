@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { Text, View } from 'react-native'
 import { styles } from './style.css'
 import StepIndicator from 'react-native-step-indicator'
@@ -9,9 +9,24 @@ import { fontSizes, windowHeight } from '@src/themes/appConstant'
 import { useValues } from '@App'
 import { commonStyles } from '@src/style/commonStyle.css'
 
-export function OrderStepIndicator() {
-  const [currentPage, setCurrentPage] = useState(2)
-  const { t, textColorStyle, iconColorStyle, isDark } = useValues()
+export const OrderStepIndicator = ({ currentStatus = 'pending' }: { currentStatus?: string }) => {
+  const { t, textColorStyle } = useValues()
+  
+  // Mapeo de estados de la API a índices del indicador
+  const statusToStep: { [key: string]: number } = {
+    'pending': 0,          // Información recibida del pedido
+    'confirmed': 1,        // Producto recogido y en camino
+    'processing': 1,       // Producto recogido y en camino
+    'ready_to_ship': 2,    // Listo para enviar
+    'shipped': 3,          // Despachado a almacén local
+    'delivered': 4         // Paquete entregado
+  }
+  
+  const currentStep = statusToStep[currentStatus] || 0
+  
+  console.log('📍 OrderStepIndicator:', { currentStatus, currentStep })
+  console.log('🎨 StepIndicator rendering with position:', currentStep)
+
   const labels = [
     'Cart',
     'Delivery Address',
@@ -19,26 +34,32 @@ export function OrderStepIndicator() {
     'Payment Method',
     'Track',
   ]
-  const icons = [
-    <CorrectMark />,
-    <CorrectMark />,
-    <Box />,
-    <Truck color={'#9BA6B8'} colorWhite={iconColorStyle} />,
-    <ParcelDelivered />,
-  ]
+  
+  // Iconos dinámicos basados en el currentStep
+  const getIcons = () => {
+    return [
+      currentStep >= 0 ? <CorrectMark /> : <Box />,
+      currentStep >= 1 ? <CorrectMark /> : <Box />,
+      currentStep >= 2 ? <CorrectMark /> : <Box />,
+      currentStep >= 3 ? <CorrectMark /> : <Truck color={appColors.primary} />,
+      currentStep >= 4 ? <CorrectMark /> : <ParcelDelivered />,
+    ]
+  }
+  
+  const icons = getIcons()
+  
   const stepIndicatorStyles = {
     stepIndicatorSize: 52,
-    currentStepIndicatorSize: 25,
     separatorStrokeWidth: 2,
     currentStepStrokeWidth: 0.1,
     stepStrokeCurrentColor: appColors.primary,
     stepStrokeWidth: 5,
-    stepStrokeFinishedColor: appColors.bgLayout,
+    stepStrokeFinishedColor: appColors.primary,
     stepStrokeUnFinishedColor: appColors.screenBg,
     separatorFinishedColor: appColors.primary,
-    separatorUnFinishedColor: appColors.solideLine,
+    separatorUnFinishedColor: '#3F4046',
     stepIndicatorFinishedColor: appColors.primary,
-    stepIndicatorUnFinishedColor: appColors.solideLine,
+    stepIndicatorUnFinishedColor: '#fff',
     stepIndicatorCurrentColor: appColors.screenBg,
     stepIndicatorLabelFontSize: 13,
     currentStepIndicatorLabelFontSize: 13,
@@ -47,13 +68,13 @@ export function OrderStepIndicator() {
     stepIndicatorLabelUnFinishedColor: 'pink',
     labelColor: appColors.red,
   }
-  if (isDark) {
-    stepIndicatorStyles.stepStrokeFinishedColor = appColors.primary
-    stepIndicatorStyles.stepIndicatorUnFinishedColor = '#37383D'
-    stepIndicatorStyles.stepStrokeUnFinishedColor = '#37383D'
-    stepIndicatorStyles.separatorUnFinishedColor = '#3F4046'
-    stepIndicatorStyles.stepIndicatorCurrentColor = '#2F3659'
-  }
+  
+  console.log('📍 Rendering StepIndicator:', { 
+    currentStatus, 
+    currentStep, 
+    shouldShowFirstCheck: currentStep >= 0 
+  })
+  
   return (
     <View>
       <View style={[styles.container]}>
@@ -62,7 +83,7 @@ export function OrderStepIndicator() {
             customStyles={stepIndicatorStyles}
             stepCount={5}
             direction="vertical"
-            currentPosition={currentPage}
+            currentPosition={currentStep}
             labels={labels}
             renderStepIndicator={({ position }) => icons[position]}
             renderLabel={({ position }) => {

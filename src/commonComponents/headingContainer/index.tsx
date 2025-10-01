@@ -13,6 +13,7 @@ interface HeaderContainerProps {
   icon?: string | React.ReactNode
   iconTwo?: string | React.ReactNode
   onPress?: () => void
+  hideBackArrow?: boolean
 }
 
 export function HeaderContainer({
@@ -21,6 +22,7 @@ export function HeaderContainer({
   icon,
   iconTwo,
   onPress,
+  hideBackArrow,
 }: HeaderContainerProps) {
   const navigation = useNavigation()
   const { viewRTLStyle, textColorStyle, imageRTLStyle } = useValues()
@@ -31,23 +33,26 @@ export function HeaderContainer({
         external.fd_row,
         external.ai_center,
         external.pt_15,
-        { justifyContent: show ? 'space-between' : undefined },
+        { justifyContent: show ? 'space-between' : (hideBackArrow ? 'center' : undefined) },
         { flexDirection: viewRTLStyle },
       ]}
     >
-      <TouchableOpacity
-        onPress={() => navigation.goBack()}
-        style={[external.fg_half, { flexDirection: viewRTLStyle }]}
-      >
-        <View style={{ transform: [{ scale: imageRTLStyle }] }}>
-          <BackLeft />
-        </View>
-      </TouchableOpacity>
+      {!hideBackArrow && (
+        <TouchableOpacity
+          onPress={() => navigation.goBack()}
+          style={[external.fg_half, { flexDirection: viewRTLStyle }]}
+        >
+          <View style={{ transform: [{ scale: imageRTLStyle }] }}>
+            <BackLeft />
+          </View>
+        </TouchableOpacity>
+      )}
       <Text
         style={[
           commonStyles.hederH2,
-          external.as_center,
+          hideBackArrow ? {} : external.as_center,
           { color: textColorStyle },
+          hideBackArrow && { flex: 1, textAlign: 'center' }
         ]}
       >
         {value}

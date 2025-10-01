@@ -47,6 +47,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
   const [deliveryMethod, setDeliveryMethod] = useState<'shipping' | 'pickup'>('shipping')
   const [showBankDetails, setShowBankDetails] = useState(false)
   const [currentTotal, setCurrentTotal] = useState('0.00')
+  const [createdOrderData, setCreatedOrderData] = useState<any>(null)
 
   const paymentDatas = (index: number): void => {
     if (index < savedCards.length) {
@@ -196,6 +197,10 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
       const orderResult = await orderService.createOrder(orderData)
       
       if (orderResult.success) {
+        setCreatedOrderData({
+          order_id: orderResult.message?.id || orderResult.order_id,
+          status: orderResult.message?.status || 'pending'
+        })
         await cartService.clearCart()
         setShowCongratulations(true)
       } else {
@@ -340,6 +345,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
         
         if (orderResult.success) {
           console.log('✅ Pedido creado exitosamente')
+          setCreatedOrderData(orderResult)
           // Limpiar carrito
           await cartService.clearCart()
           // Mostrar modal de congratulations
@@ -361,7 +367,18 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
   // funciones para el modal
   const handleViewOrder = () => {
     setShowCongratulations(false)
-    navigation.navigate('OrderStatus')
+    // Crear una copia del carrito ANTES de navegar
+    const itemsSnapshot = JSON.parse(JSON.stringify(cartSummary?.items || []))
+    console.log('📸 Snapshot del carrito:', itemsSnapshot);
+    
+    (navigation as any).navigate('OrderStatus', {
+      orderData: createdOrderData,
+      orderId: createdOrderData?.order_id,
+      orderStatus: createdOrderData?.status || 'pending',
+      paymentMethod: paymentMethod,
+      cartItems: itemsSnapshot,
+      totalAmount: cartSummary?.subtotal || 0
+    })
   }
 
   const handleContinueShopping = () => {
