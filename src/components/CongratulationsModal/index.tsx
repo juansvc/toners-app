@@ -12,13 +12,15 @@ interface CongratulationsModalProps {
   onViewOrder: () => void
   onContinueShopping: () => void
   orderTotal?: number
+  paymentMethod: string
 }
 
 export function CongratulationsModal({ 
   isVisible, 
   onViewOrder, 
   onContinueShopping,
-  orderTotal 
+  orderTotal,
+  paymentMethod
 }: CongratulationsModalProps) {
   const { textColorStyle, bgFullStyle } = useValues()
 
@@ -45,7 +47,7 @@ export function CongratulationsModal({
             commonStyles.subtitleText, 
             { color: textColorStyle, textAlign: 'center', marginVertical: 15 }
           ]}>
-            Tu pedido ha sido procesado exitosamente
+            Tu pedido ha sido procesado exitosamente{ paymentMethod === 'transfer' && ', tu pago será procesado en un plazo de 24 horas' }
           </Text>
 
           {orderTotal && (

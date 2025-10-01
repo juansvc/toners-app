@@ -1,4 +1,4 @@
-import { ActivityIndicator, Alert, Image, Text, TouchableOpacity, View } from 'react-native'
+import { ActivityIndicator, Alert, Image, ScrollView, Text, TouchableOpacity, View } from 'react-native'
 import React, { useState, useEffect } from 'react'
 import { successfullyReset } from '@src/constant'
 import { external } from '@src/style/external.css'
@@ -46,6 +46,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
   const [paymentMethod, setPaymentMethod] = useState<'card' | 'transfer'>('card')
   const [deliveryMethod, setDeliveryMethod] = useState<'shipping' | 'pickup'>('shipping')
   const [showBankDetails, setShowBankDetails] = useState(false)
+  const [currentTotal, setCurrentTotal] = useState('0.00')
 
   const paymentDatas = (index: number): void => {
     if (index < savedCards.length) {
@@ -60,6 +61,12 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
   const closeSecondModel = (): void => {
     setAddItem(false)
   }
+
+  useEffect(() => {
+    setCurrentTotal(calculateTotal())
+  }, [deliveryMethod, cartSummary])
+
+
 
   useEffect(() => {
     loadSavedCards()
@@ -215,127 +222,143 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
     ? ['#3D3F45', '#45474B', '#2A2C32']
     : [appColors.screenBg, appColors.screenBg]
 
-    const handlePayment = async () => {
+  const calculateTotal = () => {
+    if (!cartSummary) return '0.00'
+    
+    const subtotal = cartSummary.subtotal
+    const discount = cartSummary.discount || 0
+    
+    // Si es recogida en local, no hay envío
+    let shipping = 0
+    if (deliveryMethod === 'shipping') {
+      shipping = subtotal >= 300 ? 0 : 3
+    }
+    
+    const total = subtotal - discount + shipping
+    return total.toFixed(2)
+  }
 
-      // Validación de transferencia
-      if (paymentMethod === 'transfer') {
-        Alert.alert(
-          '💡 Instrucciones',
-          'Realiza la transferencia a cualquiera de nuestras cuentas y envía el comprobante por WhatsApp o email. Tu pedido será procesado una vez confirmemos el pago.',
-          [
-            { text: 'Cancelar', style: 'cancel' },
-            {
-              text: 'Confirmar Pedido',
-              onPress: async () => {
-                await createOrderWithTransfer()
-              }
+  const handlePayment = async () => {
+
+    // Validación de transferencia
+    if (paymentMethod === 'transfer') {
+      Alert.alert(
+        '💡 Instrucciones',
+        'Realiza la transferencia a cualquiera de nuestras cuentas y envía el comprobante por WhatsApp o email. Tu pedido será procesado una vez confirmemos el pago.',
+        [
+          { text: 'Cancelar', style: 'cancel' },
+          {
+            text: 'Confirmar Pedido',
+            onPress: async () => {
+              await createOrderWithTransfer()
             }
-          ]
-        )
-        return
-      }
-
-      // Validar que hay tarjetas guardadas
-      if (savedCards.length === 0) {
-        Alert.alert('Error', 'Agrega una tarjeta para continuar')
-        return
-      }
-
-      // Validar que hay una tarjeta seleccionada
-      if (selectedItem === null || !savedCards[selectedItem]) {
-        Alert.alert('Error', 'Selecciona una tarjeta para continuar')
-        return
-      }
-
-      // Validar que hay items en el carrito
-      if (!cartSummary || cartSummary.totalItems === 0) {
-        Alert.alert('Error', 'Tu carrito está vacío')
-        return
-      }
-    
-      try {
-        setLoading(true)
-        
-        const user = {
-          id: `toners_user_${Date.now()}`,
-          email: 'user@toners.ec' // Obtener del usuario real
-        }
-    
-        const paymentOrder = {
-          amount: cartSummary?.total || 0,
-          description: `Compra Toners Store - ${cartSummary?.totalItems} items`,
-          dev_reference: `TONERS_${Date.now()}`,
-        }
-    
-        let paymentResult
-        if (selectedItem !== null && savedCards[selectedItem]) {
-          // Pago con tarjeta guardada
-          paymentResult = await paymentezService.payWithToken(
-            user,
-            paymentOrder,
-            savedCards[selectedItem].token
-          )
-        } else {
-          Alert.alert('Error', 'Método de pago no válido')
-          return
-        }
-    
-        // Verificar si el pago fue exitoso
-        if (paymentResult.transaction?.status === 'success') {
-          console.log('✅ Pago exitoso, creando pedido...')
-          
-          // Crear pedido en la API después del pago exitoso
-          const orderData: CreateOrderRequest = {
-            payment_method: "TARJETA",
-            billing: {
-              first_name: "John", // Obtener datos reales del usuario
-              last_name: "Doe",
-              address_1: "969 Market",
-              city: "Loja",
-              state: "LOJA",
-              postcode: "94103",
-              email: user.email,
-              phone: "555-5555"
-            },
-            shipping: {
-              first_name: "John", // Mismos datos o diferentes si es necesario
-              last_name: "Doe",
-              address_1: "969 Market",
-              city: "Loja",
-              state: "LOJA",
-              postcode: "94103",
-              email: user.email,
-              phone: "555-5555"
-            },
-            line_items: cartSummary?.items.map(item => ({
-              product_id: item.product.item_code, // Usar el SKU del producto
-              quantity: item.quantity
-            })) || []
           }
-    
-          const orderResult = await orderService.createOrder(orderData)
-          
-          if (orderResult.success) {
-            console.log('✅ Pedido creado exitosamente')
-            // Limpiar carrito
-            await cartService.clearCart()
-            // Mostrar modal de congratulations
-            setShowCongratulations(true)
-          } else {
-            Alert.alert('Error', 'Pago exitoso pero error creando pedido: ' + orderResult.error)
-          }
-        } else {
-          Alert.alert('Error', 'Pago fallido: ' + (paymentResult.transaction?.message || 'Error desconocido'))
-        }
-      } catch (error: any) {
-        console.error('🔴 Error en proceso de pago:', error)
-        Alert.alert('Error', error.message || 'Error procesando pago')
-      } finally {
-        setLoading(false)
-      }
+        ]
+      )
+      return
     }
 
-      // funciones para el modal
+    // Validar que hay tarjetas guardadas
+    if (savedCards.length === 0) {
+      Alert.alert('Error', 'Agrega una tarjeta para continuar')
+      return
+    }
+
+    // Validar que hay una tarjeta seleccionada
+    if (selectedItem === null || !savedCards[selectedItem]) {
+      Alert.alert('Error', 'Selecciona una tarjeta para continuar')
+      return
+    }
+
+    // Validar que hay items en el carrito
+    if (!cartSummary || cartSummary.totalItems === 0) {
+      Alert.alert('Error', 'Tu carrito está vacío')
+      return
+    }
+  
+    try {
+      setLoading(true)
+      
+      const user = {
+        id: `toners_user_${Date.now()}`,
+        email: 'user@toners.ec' // Obtener del usuario real
+      }
+  
+      const paymentOrder = {
+        amount: parseFloat(calculateTotal()),
+        description: `Compra Toners Store - ${cartSummary?.totalItems} items`,
+        dev_reference: `TONERS_${Date.now()}`,
+      }
+  
+      let paymentResult
+      if (selectedItem !== null && savedCards[selectedItem]) {
+        // Pago con tarjeta guardada
+        paymentResult = await paymentezService.payWithToken(
+          user,
+          paymentOrder,
+          savedCards[selectedItem].token
+        )
+      } else {
+        Alert.alert('Error', 'Método de pago no válido')
+        return
+      }
+  
+      // Verificar si el pago fue exitoso
+      if (paymentResult.transaction?.status === 'success') {
+        console.log('✅ Pago exitoso, creando pedido...')
+        
+        // Crear pedido en la API después del pago exitoso
+        const orderData: CreateOrderRequest = {
+          payment_method: "TARJETA",
+          billing: {
+            first_name: "John", // Obtener datos reales del usuario
+            last_name: "Doe",
+            address_1: "969 Market",
+            city: "Loja",
+            state: "LOJA",
+            postcode: "94103",
+            email: user.email,
+            phone: "555-5555"
+          },
+          shipping: {
+            first_name: "John", // Mismos datos o diferentes si es necesario
+            last_name: "Doe",
+            address_1: "969 Market",
+            city: "Loja",
+            state: "LOJA",
+            postcode: "94103",
+            email: user.email,
+            phone: "555-5555"
+          },
+          line_items: cartSummary?.items.map(item => ({
+            product_id: item.product.item_code, // Usar el SKU del producto
+            quantity: item.quantity
+          })) || []
+        }
+  
+        const orderResult = await orderService.createOrder(orderData)
+        
+        if (orderResult.success) {
+          console.log('✅ Pedido creado exitosamente')
+          // Limpiar carrito
+          await cartService.clearCart()
+          // Mostrar modal de congratulations
+          setShowCongratulations(true)
+        } else {
+          Alert.alert('Error', 'Pago exitoso pero error creando pedido: ' + orderResult.error)
+        }
+      } else {
+        Alert.alert('Error', 'Pago fallido: ' + (paymentResult.transaction?.message || 'Error desconocido'))
+      }
+    } catch (error: any) {
+      console.error('🔴 Error en proceso de pago:', error)
+      Alert.alert('Error', error.message || 'Error procesando pago')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // funciones para el modal
   const handleViewOrder = () => {
     setShowCongratulations(false)
     navigation.navigate('OrderStatus')
@@ -350,7 +373,11 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
     <View
       style={[commonStyles.commonContainer, { backgroundColor: bgFullStyle }]}
     >
-      <View style={[external.mh_20]}>
+      <ScrollView 
+        style={[external.mh_20, {flex: 1}]}
+        contentContainerStyle={{ paddingBottom: deliveryMethod === 'pickup' ? 100 : 120 }}
+        showsVerticalScrollIndicator={false}
+      >
         <HeaderContainer
           value={t('transData.checkout')}
           onPress={() => navigation.goBack()}
@@ -482,53 +509,72 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
               <SolidLine />
               
               {/* Banco de Loja */}
-              <View style={[external.mt_10]}>
-                <Text style={[commonStyles.subtitleText, { color: appColors.primary, fontWeight: 'bold' }]}>
-                  Banco de Loja
-                </Text>
-                <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
-                  Cuenta Corriente: <Text style={{ fontWeight: 'bold' }}>2901390003</Text>
-                </Text>
+              <View style={[external.mt_10, external.fd_row, external.ai_center]}>
+                <Image source={images.bancoDeLoja} style={[styles.imgGround]} resizeMode="contain" />
+                <View style={[external.ph_10, external.fg_1]}>
+                  <Text style={[commonStyles.subtitleText, { color: appColors.primary, fontWeight: 'bold' }]}>
+                    Banco de Loja
+                  </Text>
+                  <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
+                    Cuenta Corriente: <Text style={{ fontWeight: 'bold' }}>2901390003</Text>
+                  </Text>
+                </View>
               </View>
+              <DashedBorderComponent />
               
               {/* Banco Pichincha */}
-              <View style={[external.mt_10]}>
-                <Text style={[commonStyles.subtitleText, { color: appColors.primary, fontWeight: 'bold' }]}>
-                  Banco Pichincha
-                </Text>
-                <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
-                  Cuenta Corriente: <Text style={{ fontWeight: 'bold' }}>3409402404</Text>
-                </Text>
+              <View style={[external.mt_10, external.fd_row, external.ai_center]}>
+                <Image source={images.bancoPichincha} style={[styles.imgGround]} resizeMode="contain" />
+                <View style={[external.ph_10, external.fg_1]}>
+                  <Text style={[commonStyles.subtitleText, { color: appColors.primary, fontWeight: 'bold' }]}>
+                    Banco Pichincha
+                  </Text>
+                  <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
+                    Cuenta Corriente: <Text style={{ fontWeight: 'bold' }}>3409402404</Text>
+                  </Text>
+                </View>
               </View>
+              <DashedBorderComponent />
               
               {/* Banco Internacional */}
-              <View style={[external.mt_10]}>
-                <Text style={[commonStyles.subtitleText, { color: appColors.primary, fontWeight: 'bold' }]}>
-                  Banco Internacional
-                </Text>
-                <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
-                  Cuenta Corriente: <Text style={{ fontWeight: 'bold' }}>0021006416</Text>
-                </Text>
+              <View style={[external.mt_10, external.fd_row, external.ai_center]}>
+                <Image source={images.bancoInternacional} style={[styles.imgGround]} resizeMode="contain" />
+                <View style={[external.ph_10, external.fg_1]}>
+                  <Text style={[commonStyles.subtitleText, { color: appColors.primary, fontWeight: 'bold' }]}>
+                    Banco Internacional
+                  </Text>
+                  <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
+                    Cuenta Corriente: <Text style={{ fontWeight: 'bold' }}>0021006416</Text>
+                  </Text>
+                </View>
               </View>
+              <DashedBorderComponent />
               
               {/* Banco de Guayaquil */}
-              <View style={[external.mt_10]}>
-                <Text style={[commonStyles.subtitleText, { color: appColors.primary, fontWeight: 'bold' }]}>
-                  Banco de Guayaquil
-                </Text>
-                <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
-                  Cuenta Corriente: <Text style={{ fontWeight: 'bold' }}>8500605924</Text>
-                </Text>
+              <View style={[external.mt_10, external.fd_row, external.ai_center]}>
+                <Image source={images.bancoGuayaquil} style={[styles.imgGround]} resizeMode="contain" />
+                <View style={[external.ph_10, external.fg_1]}>
+                  <Text style={[commonStyles.subtitleText, { color: appColors.primary, fontWeight: 'bold' }]}>
+                    Banco de Guayaquil
+                  </Text>
+                  <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
+                    Cuenta Corriente: <Text style={{ fontWeight: 'bold' }}>8500605924</Text>
+                  </Text>
+                </View>
               </View>
+              <DashedBorderComponent />
               
               {/* CoopMego */}
-              <View style={[external.mt_10]}>
-                <Text style={[commonStyles.subtitleText, { color: appColors.primary, fontWeight: 'bold' }]}>
-                  CoopMego - Manuel Esteban Godoy
-                </Text>
-                <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
-                  Cuenta Ahorros: <Text style={{ fontWeight: 'bold' }}>401-01-092935</Text>
-                </Text>
+              <View style={[external.mt_10, external.fd_row, external.ai_center]}>
+                <Image source={images.coopMego} style={[styles.imgGround]} resizeMode="contain" />
+                <View style={[external.ph_10, external.fg_1]}>
+                  <Text style={[commonStyles.subtitleText, { color: appColors.primary, fontWeight: 'bold' }]}>
+                    CoopMego
+                  </Text>
+                  <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
+                    Cuenta Ahorros: <Text style={{ fontWeight: 'bold' }}>401-01-092935</Text>
+                  </Text>
+                </View>
               </View>
               
               <View style={[external.mt_15, { backgroundColor: '#FFF3CD', padding: 12, borderRadius: 8 }]}>
@@ -539,6 +585,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
             </LinearGradient>
           </LinearGradient>
         )}
+
         {paymentMethod === 'card' && (
           <LinearGradient
             start={{ x: 0.0, y: 0.0 }}
@@ -734,11 +781,17 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
             </View>
           </LinearGradient>
         </LinearGradient>
+      </ScrollView>
 
-      </View>
-      <View style={[external.fx_1, external.js_end]}>
-      {cartSummary && cartSummary.subtotal < 300 && cartSummary.subtotal > 0 && (
-        <View style={[external.mh_20, external.mb_10, external.p_15, { 
+      <View style={{
+        position: 'absolute',
+        bottom: 0,
+        left: 0,
+        right: 0,
+        backgroundColor: bgFullStyle,
+      }}>
+      {deliveryMethod === 'shipping' && cartSummary && cartSummary.subtotal < 300 && cartSummary.subtotal > 0 && (
+        <View style={[external.mh_20, external.p_15, { 
           backgroundColor: '#FFF3CD', 
           borderRadius: 8,
           borderLeftWidth: 4,
@@ -750,8 +803,8 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
         </View>
       )}
 
-      {cartSummary && cartSummary.subtotal >= 300 && (
-        <View style={[external.mh_20, external.mb_10, external.p_15, { 
+      {deliveryMethod === 'shipping' && cartSummary && cartSummary.subtotal >= 300 && (
+        <View style={[external.mh_20, external.p_15, { 
           backgroundColor: '#D4F6D4', 
           borderRadius: 8,
           borderLeftWidth: 4,
@@ -766,7 +819,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
           leftValue={
             <View style={{marginLeft: 20}}>
               <Text style={[commonStyles.titleText19, { color: textColorStyle }]}>
-                Total: ${cartSummary?.total?.toFixed(2) || '0.00'}
+                Total: ${currentTotal}
               </Text>
               <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
                 {cartSummary?.totalItems || 0} items
@@ -787,13 +840,14 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
               ) : (
                 <>
                   <SendMoney />
-                  <Text style={styles.payNowText}>Pay now</Text>
+                  <Text style={styles.payNowText}>Pagar ahora</Text>
                 </>
               )}
             </TouchableOpacity>
           }
         />
       </View>
+
       <CommonModal
       isVisible={addItem}
       closeModal={closeSecondModel}
@@ -886,7 +940,8 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
       isVisible={showCongratulations}
       onViewOrder={handleViewOrder}
       onContinueShopping={handleContinueShopping}
-      orderTotal={cartSummary?.total}
+      orderTotal={parseFloat(calculateTotal())}
+      paymentMethod={paymentMethod}
     />
     </View>
   )

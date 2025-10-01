@@ -1,4 +1,12 @@
 const Images = {
+
+  // Logos de bancos
+  bancoDeLoja: require('../assets/images/banks/banco_loja.png'),
+  bancoPichincha: require('../assets/images/banks/banco_pichincha.png'),
+  bancoInternacional: require('../assets/images/banks/banco_internacional.png'),
+  bancoGuayaquil: require('../assets/images/banks/banco_guayaquil.png'),
+  coopMego: require('../assets/images/banks/coop_mego.jpeg'),
+
   // Category images
   categoryOne: require('../assets/images/categoryOne/categoryOne.png'),
   categoryTwo: require('../assets/images/categoryOne/categoryTwo.png'),
