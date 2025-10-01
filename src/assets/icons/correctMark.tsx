@@ -1,19 +1,33 @@
+import appColors from '@src/themes/appColors'
 import React from 'react'
-import Svg, { Path } from 'react-native-svg'
+import Svg, { Circle, Path } from 'react-native-svg'
+import { useValues } from '@App'
 
 export function CorrectMark() {
+  const { isDark } = useValues()
+  
   return (
     <Svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="16"
-      height="11"
-      viewBox="0 0 16 11"
+      width="42"
+      height="42"
+      viewBox="0 0 24 24"
       fill="none"
     >
-      <Path
-        d="M1 5.48083L5.48083 9.96167L14.4583 1"
-        stroke="white"
+      {/* Círculo de fondo blanco/oscuro */}
+      <Circle
+        cx="12"
+        cy="12"
+        r="11"
+        fill={appColors.primary}
+        stroke={appColors.primary}
         strokeWidth="1.5"
+      />
+      
+      {/* Check mark centrado */}
+      <Path
+        d="M8 12L10.5 14.5L16 9"
+        stroke={'#FFFFFF'}
+        strokeWidth="1.7"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
