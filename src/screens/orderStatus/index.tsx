@@ -55,10 +55,10 @@ export function OrderStatus() {
       <HeaderContainer value={t('transData.orderStatus')} />
       <View style={[external.as_center, external.mt_20]}>
         <Text style={styles.expectedDataStyle}>
-          {t('transData.expectedDelivery')}
+          Fecha estimada de entrega
         </Text>
         <Text style={[styles.expectedData, { color: textColorStyle }]}>
-          {t('transData.expectedData')}
+          Miercoles 01 Diciembre
         </Text>
       </View>
       <LinearGradient
@@ -82,9 +82,6 @@ export function OrderStatus() {
           <View
             style={[styles.trackOrderView, { flexDirection: viewRTLStyle }]}
           >
-            <Text style={[commonStyles.titleText19, { color: textColorStyle }]}>
-              {t('transData.trackOrder')}
-            </Text>
             <Text
               style={[
                 commonStyles.subtitleText,
@@ -138,7 +135,6 @@ export function OrderStatus() {
               </Text>
             </View>
           </View>
-          <DashedBorderComponent />
           <OrderStepIndicator />
         </LinearGradient>
       </LinearGradient>
