@@ -4,7 +4,6 @@ import { LinearGradient } from 'expo-linear-gradient'
 import { external } from '@src/style/external.css'
 import { windowWidth } from '@src/themes/appConstant'
 import { useValues } from '@App'
-import { YellowStar } from '@src/assets/icons/yellowStar'
 import { useNavigation } from '@react-navigation/native'
 import styles from './style.css'
 
@@ -48,6 +47,13 @@ export function NewArrivalBigContainer({
 
   const color: string = isDark ? '#000' : '#F3F5FB'
 
+    console.log('📦 NewArrivalBigContainer received:', {
+    dataLength: data?.length,
+    firstItem: data?.[0],
+    hasData: !!data && data.length > 0,
+    allData: data
+  })
+
   const handleItemPress = (item: any) => {
     console.log('🔍 Item pressed from home:', {
     item: item,
@@ -69,17 +75,19 @@ export function NewArrivalBigContainer({
       })
     }
   }
-
+  
   const renderItem = ({ item, index }: { item: any; index: number }) => {
-    // Generar key único si no existe
-    const itemKey = item.key || item.id || item.name || `item-${index}`
-    
     // Normalizar datos para compatibilidad con diferentes estructuras
     const title = item.item_name || item.title || 'Product'
     const subtitle = item.marca || item.subtitle || ''
     const price = item.precios?.precio_a || item.price || 0
-    const image = item.image || item.img
-    const rating = item.rating || 4.5
+    const originalPrice = item.precios?.precio_d || (price * 1.2)
+    const hasDiscount = originalPrice > price
+    const image = item.imagenes?.[0] 
+      ? { uri: item.imagenes[0] }
+      : item.image 
+        ? (typeof item.image === 'string' ? { uri: item.image } : item.image)
+        : item.img || require('@src/assets/images/placeholder.png')
 
     return (
       <View 
@@ -108,18 +116,16 @@ export function NewArrivalBigContainer({
               colors={linearColorStyle}
               style={styles.menuItemContent}
             >
+              {/* Imagen del producto */}
               <View style={[styles.imgContainer, { backgroundColor: color }]}>
-                {/* <Image 
+                <Image 
                   style={styles.img} 
-                  source={
-                    typeof image === 'string' 
-                      ? { uri: image }
-                      : image || require('@src/assets/images/placeholder.png')
-                  }
+                  source={image}
                   resizeMode="contain"
-                /> */}
+                />
               </View>
               
+              {/* Información del producto */}
               <View style={[external.ph_10, external.pv_10]}>
                 <Text 
                   style={[styles.title, { color: textColorStyle }]}
@@ -128,25 +134,35 @@ export function NewArrivalBigContainer({
                   {title}
                 </Text>
                 
-                {subtitle && (
+                {/* {subtitle && (
                   <Text 
                     style={[styles.subtitle, { color: textColorStyle }]}
                     numberOfLines={1}
                   >
                     {subtitle}
                   </Text>
-                )}
+                )} */}
                 
-                <View style={[external.fd_row, external.ai_center, external.mt_5]}>
-                  <YellowStar />
-                  <Text style={[styles.rating, { color: textColorStyle }]}>
-                    {rating}
+                {/* Precios */}
+                <View style={[external.mt_5]}>
+                  <Text style={[styles.price, { color: '#1196d4', fontWeight: 'bold' }]}>
+                    ${price.toFixed(2)}
                   </Text>
+                  
+                  {hasDiscount && (
+                    <Text style={[
+                      styles.subtitle, 
+                      { 
+                        color: textColorStyle + '60',
+                        textDecorationLine: 'line-through',
+                        fontSize: 12,
+                        marginTop: 2
+                      }
+                    ]}>
+                      ${originalPrice.toFixed(2)}
+                    </Text>
+                  )}
                 </View>
-                
-                <Text style={[styles.price, { color: textColorStyle }]}>
-                  ${price}
-                </Text>
               </View>
             </LinearGradient>
           </LinearGradient>
@@ -183,8 +199,8 @@ export function NewArrivalBigContainer({
       // Evitar VirtualizedList warnings
       nestedScrollEnabled={false}
       removeClippedSubviews={true}
-      maxToRenderPerBatch={10}
-      windowSize={10}
+      maxToRenderPerBatch={5}
+      windowSize={5}
       // Para horizontal scrolling
       {...(horizontal && {
         pagingEnabled: false,

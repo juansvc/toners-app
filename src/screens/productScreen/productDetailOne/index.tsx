@@ -6,7 +6,6 @@ import { external } from '@src/style/external.css'
 import { Heart, Plus } from '@src/utils/icon'
 import { addtoBag, buyNow, writeYourReview } from '@src/constant'
 import styles from './style.css'
-import { newArrivalBigData } from '@src/data/homeScreenTwo'
 import { Cart } from '@src/assets/icons/cart'
 import { useValues } from '@App'
 import { BottomContainer, HeadingCategory } from '@src/commonComponents'
@@ -22,6 +21,7 @@ import { SliderDetails } from '@src/components/productDetail/productOne/sliderDe
 import { CartButton, FavoriteButton, useCart } from '@src/components/cartComponents'
 import { DiferidoModal } from '@src/components/productDetail/DiferidoModal'
 import { navigateToCart } from '@src/utils/navigationHelper'
+import { NewArrivalBigContainer } from '@src/components/homeScreenTwo/newArrivalTwoContainer'
 
 // Crear componentes fallback simples para los que faltan
 const InfoContainer = () => {
@@ -78,29 +78,6 @@ const DetailsTextContainer = ({ product }: { product?: any }) => {
 
 const IconProduct = () => <View style={[external.mt_10]} />
 
-const NewArrivalBigContainer = ({ data, style }: { data: any[], style?: any }) => {
-  const { textColorStyle } = useValues()
-  
-  if (!data || data.length === 0) {
-    return (
-      <View style={[external.mt_20, external.ai_center]}>
-        <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
-          No hay productos relacionados disponibles
-        </Text>
-      </View>
-    )
-  }
-
-  return (
-    <View style={[external.mt_20, style]}>
-      <Text style={[commonStyles.titleText19, { color: textColorStyle, marginBottom: 15 }]}>
-        Productos Relacionados
-      </Text>
-      {/* Aquí podrías implementar una lista horizontal de productos relacionados */}
-    </View>
-  )
-}
-
 // COMPONENTE PRINCIPAL ACTUALIZADO
 export function ProductDetailOne({ route }: { route: any }) {
   console.log('📱 ProductDetailOne received params:', {
@@ -148,21 +125,35 @@ export function ProductDetailOne({ route }: { route: any }) {
   const isProductInCart = isInCart(productSku)
   const isProductFavorite = isFavorite(productSku)
 
+  // Query para obtener productos relacionados
+  const { 
+    data: relatedProducts,
+    isLoading: isLoadingRelated 
+  } = useQuery({
+    queryKey: ['relatedProducts', productSku],
+    queryFn: async () => {
+      if (!product) return []
+      return tfacturaApiService.getRelatedProducts(product, 5)
+    },
+    enabled: !!product, // Solo ejecutar cuando tenemos el producto
+    staleTime: 2000 * 60 * 10, // 20 minutos
+  })
+
   // Función para regresar
-const back = () => {
-  console.log('🔙 ProductDetailOne back() function called');
-  try {
-    if (navigation.canGoBack()) {
-      console.log('🔙 Can go back - calling navigation.goBack()');
-      navigation.goBack();
-    } else {
-      console.log('🔙 Cannot go back - navigating to Home');
-      navigation.navigate('HomeScreen' as never);
+  const back = () => {
+    console.log('🔙 ProductDetailOne back() function called');
+    try {
+      if (navigation.canGoBack()) {
+        console.log('🔙 Can go back - calling navigation.goBack()');
+        navigation.goBack();
+      } else {
+        console.log('🔙 Cannot go back - navigating to Home');
+        navigation.navigate('HomeScreen' as never);
+      }
+    } catch (error) {
+      console.error('🔙 Navigation error:', error);
     }
-  } catch (error) {
-    console.error('🔙 Navigation error:', error);
   }
-}
 
   // Función para agregar al carrito
   const handleAddToCart = async () => {
@@ -439,11 +430,33 @@ const back = () => {
           <DescriptionText product={product} />
           <DetailsTextContainer product={product} />
           
+          
           {/* Productos relacionados */}
-          <NewArrivalBigContainer 
-            data={newArrivalBigData} 
-            style={[external.mt_20]}
-          />
+          {isLoadingRelated ? (
+            <View style={[external.mt_20, external.ai_center]}>
+              <ActivityIndicator size="large" color="#1196d4" />
+              <Text style={[commonStyles.subtitleText, { color: textColorStyle, marginTop: 10 }]}>
+                Cargando productos relacionados...
+              </Text>
+            </View>
+          ) : relatedProducts && relatedProducts.length > 0 ? (
+            <View style={[external.mt_20]}>
+              <Text style={[commonStyles.titleText19, { color: textColorStyle, marginBottom: 15 }]}>
+                Productos Relacionados
+              </Text>
+              <NewArrivalBigContainer 
+                data={relatedProducts}
+                horizontal={true}
+                width={220}
+              />
+            </View>
+          ) : (
+            <View style={[external.mt_20, external.ai_center, { padding: 20 }]}>
+              <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
+                No hay productos relacionados disponibles
+              </Text>
+            </View>
+          )}
         </View>
       </ScrollView>
 
