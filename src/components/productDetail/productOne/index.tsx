@@ -1,6 +1,4 @@
-export * from './brandData'
 export * from './sliderDetails'
-export * from './keyFeatures'
 export * from './infoContainer'
 export * from './iconProduct'
 export * from './detailsText'

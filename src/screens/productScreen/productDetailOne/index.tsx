@@ -17,8 +17,6 @@ import { BlurView } from 'expo-blur';
 
 // Importar componentes existentes
 import { SliderDetails } from '@src/components/productDetail/productOne/sliderDetails'
-import { BrandData } from '@src/components/productDetail/productOne/brandData'
-import { KeyFeatures } from '@src/components/productDetail/productOne/keyFeatures'
 
 // 🔧 FIX: Importar componentes del carrito desde la ubicación correcta
 import { CartButton, FavoriteButton, useCart } from '@src/components/cartComponents'
@@ -440,12 +438,6 @@ const back = () => {
           <InfoContainer />
           <DescriptionText product={product} />
           <DetailsTextContainer product={product} />
-          
-          {/* Características clave */}
-          <KeyFeatures />
-          
-          {/* Información de marca */}
-          <BrandData />
           
           {/* Productos relacionados */}
           <NewArrivalBigContainer 
