@@ -318,9 +318,17 @@ export function ProductDetailOne({ route }: { route: any }) {
                 {product.item_name}
               </Text>
               
+              {/* SKU */}
+              {product.name && (
+                <Text style={[commonStyles.subtitleText, { 
+                  color: textColorStyle + '60'
+                }]}>
+                  SKU: {product.name}
+                </Text>
+              )}
               {product.marca && (
                 <Text style={[commonStyles.subtitleText, { 
-                  color: textColorStyle + '80',
+                  color: textColorStyle + '60',
                   marginBottom: 12
                 }]}>
                   Marca: {product.marca}
@@ -347,25 +355,32 @@ export function ProductDetailOne({ route }: { route: any }) {
                 )}
               </View>
 
-              {/* Stock */}
-              <View style={[external.fd_row, external.ai_center]}>
-                <View style={{
-                  backgroundColor: stockAvailable > 0 ? '#E8F5E8' : '#FFEBEE',
-                  paddingHorizontal: 8,
-                  paddingVertical: 4,
-                  borderRadius: 4,
-                }}>
-                  <Text style={[commonStyles.subtitleText, {
-                    color: stockAvailable > 0 ? '#4CAF50' : '#F44336',
+              {/* Stock por bodega */}
+              <View style={[external.mt_5]}>
+                <Text style={[commonStyles.subtitleText, {
+                  color: stockAvailable > 0 ? '#4CAF50' : '#F44336',
+                  fontSize: 13,
+                  fontWeight: '600',
+                  marginBottom: 4
+                }]}>
+                  {stockAvailable > 0 ? '✅ En Stock' : '❌ Agotado'}
+                </Text>
+                
+                {stockAvailable > 0 && product.stocks && (
+                  <Text style={[commonStyles.subtitleText, { 
+                    color: textColorStyle + '80',
                     fontSize: 12,
-                    fontWeight: 'bold'
+                    lineHeight: 18
                   }]}>
-                    {stockAvailable > 0 
-                      ? `✅ En Stock (${stockAvailable} disponibles)`
-                      : '❌ Agotado'
-                    }
+                    {product.stocks.map((stock, index) => {
+                      const qty = typeof stock.actual_qty === 'number' 
+                        ? stock.actual_qty 
+                        : (typeof stock.actual_qty === 'string' && (stock.actual_qty as string).toLowerCase().includes('mayor') ? 'más de 20' : stock.actual_qty)
+                      
+                      return `${qty} en ${stock.warehouse}`
+                    }).join(', ')}
                   </Text>
-                </View>
+                )}
               </View>
 
               {/* Botón de diferido - SOLO para productos > $100  */}

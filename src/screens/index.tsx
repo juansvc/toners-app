@@ -1,5 +1,4 @@
 export * from './intro'
-export * from './loaderScreen'
 export * from './myWhishList'
 export * from './addtoCartTwo'
 export * from './addtocartOne'

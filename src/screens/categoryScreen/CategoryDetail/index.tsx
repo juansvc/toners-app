@@ -297,7 +297,7 @@ const products = (productsResponse?.message?.data || []).filter(item => {
         {/* <SortContainer /> */}
         
         {/* Información de filtros activos */}
-        {categoryToFilter && (
+        {(filters.cat || filters.marca || searchQuery) && (
           <View style={[
             external.mt_10,
             external.p_10,
@@ -310,10 +310,14 @@ const products = (productsResponse?.message?.data || []).filter(item => {
             }
           ]}>
             <Text style={[commonStyles.subtitleText, { color: '#1976D2' }]}>
-              📁 Filtrando por: {categoryToFilter}
+              📁 Filtrando por: {filters.cat || filters.marca || `"${searchQuery}"`}
             </Text>
             <TouchableOpacity
-              onPress={() => setFilters(prev => ({ ...prev, cat: undefined }))}
+              onPress={() => {
+                console.log('🧹 Clearing all filters')
+                setFilters(prev => ({ ...prev, cat: undefined })) // ✅ Limpiar búsqueda
+                refetch() // Refrescar productos
+              }}
               style={{
                 backgroundColor: '#1976D2',
                 paddingHorizontal: 8,

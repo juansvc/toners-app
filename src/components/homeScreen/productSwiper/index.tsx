@@ -148,6 +148,7 @@ export function ProductSwiper() {
       </Text>
     </TouchableOpacity>
   )
+  const navigation = useNavigation<any>();
 
   console.log('📁 ProductSwiper render - categories:', categoryItems.length, 'products:', products.length, 'loading:', productsLoading)
 
@@ -183,6 +184,24 @@ export function ProductSwiper() {
       {/* Mostrar productos de la categoría seleccionada */}
       {products.length > 0 && (
         <View style={[{ marginHorizontal: -20 }]}>
+          {/* Header con título y botón Ver Todos */}
+          <View style={[external.fd_row, external.js_space, external.ai_center, { paddingHorizontal: 20, marginBottom: 10 }]}>
+            <Text style={[commonStyles.titleText19, { color: textColorStyle }]}>
+              {`Productos ${selectedCategory === 'all' ? '' : `- ${selectedCategory}`}`}
+            </Text>
+            <TouchableOpacity 
+              onPress={() => {
+                navigation.navigate('CategoryDetail', {
+                  categoryFilter: selectedCategory === 'all' ? undefined : selectedCategory,
+                  categoryName: selectedCategory === 'all' ? 'Todos los productos' : selectedCategory
+                })
+              }}
+            >
+              <Text style={[commonStyles.subtitleText, { color: '#1196d4', fontSize: 14 }]}>
+                Ver todos →
+              </Text>
+            </TouchableOpacity>
+          </View>
           <NewArrivalContainer
             data={products.map(product => ({
               img: product.imagenes?.[0] 
@@ -198,8 +217,8 @@ export function ProductSwiper() {
               showCartButton: true,
               product: product,
             }))}
-            value={`Productos ${selectedCategory === 'all' ? '' : `- ${selectedCategory}`}`}
-            show={true}
+            value=""
+            show={false}
           />
         </View>
       )}

@@ -200,7 +200,6 @@ export default function App(): JSX.Element {
                     <Stack.Screen name="OrderStatus" component={OrderStatus} />
                     <Stack.Screen name="MyBeg" component={MyBeg} />
                     <Stack.Screen name="ProfileScreen" component={ProfileScreen} />
-                    <Stack.Screen name="LoaderScreen" component={LoaderScreen} />
                   </Stack.Navigator>
                 </NavigationContainer>
               </SafeAreaView>

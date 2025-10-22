@@ -129,7 +129,7 @@ export function DrawerContent(props: DrawerContentComponentProps) {
   ]
 
   const handleItemPress = (item: string | CategoryNode): void => {
-    // SOLUCIÓN: Usar props.navigation.closeDrawer()
+    // Cerrar el drawer
     try {
       props.navigation.closeDrawer()
     } catch (error) {
@@ -137,33 +137,23 @@ export function DrawerContent(props: DrawerContentComponentProps) {
     }
 
     if (typeof item === 'string') {
-      // Navegaciones estáticas
-      switch (item) {
-        default:
-          //FIXME: Es una categoría estática - navegar con filtro
-          navigation.navigate('CategoryDetail', {
-            categoryFilter: item,
-            categoryName: item
-          })
-          break
-      }
+      // Navegación para categoría estática
+      navigation.navigate('CategoryDetail', {
+        categoryFilter: item,
+        categoryName: item
+      })
     } else {
-      //FIXME: Lógica para CategoryNode (para cuando se reactive la API)
+      // Para CategoryNode
       const category = item as CategoryNode
       console.log('Drawer category selected:', category.name)
       
-      if (category.is_group === 1 && category.subs && category.subs.length > 0) {
-        // Categoría con subcategorías - ir a CategoryDetail para explorar
-        navigation.navigate('CategoryDetail', {
-          parentCategory: category.name,
-          categoryName: category.name
-        })
-      } else {
-        // Categoría final - filtrar productos directamente
-        navigation.navigate('CategoryDetail', {
-          categoryFilter: category.name
-        })
-      }
+      // SIEMPRE navegar a CategoryDetail con el filtro de categoría
+      // Esto mostrará TODOS los productos de esa categoría y sus subcategorías
+      navigation.navigate('CategoryDetail', {
+        categoryFilter: category.name,
+        categoryName: category.name,
+        parentCategory: category.is_group === 1 ? category.name : undefined
+      })
     }
   }
 
