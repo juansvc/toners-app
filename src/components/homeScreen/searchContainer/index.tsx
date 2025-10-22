@@ -11,6 +11,7 @@ import { useValues } from '@App'
 import { useNavigation } from '@react-navigation/native'
 import { useQuery } from '@tanstack/react-query'
 import { tfacturaApiService } from '@src/services/api'
+import { useSharedProducts } from '@src/hooks/useSharedProducts'
 
 interface SearchContainerProps {
   show?: boolean
@@ -44,6 +45,7 @@ export function SearchContainer({
   // Estados para el dropdown de marcas
   const [showBrandDropdown, setShowBrandDropdown] = useState(false)
   const [selectedBrand, setSelectedBrand] = useState('')
+  const { brands } = useSharedProducts()
 
   // Query para obtener productos (igual que ProductSwiper) y extraer marcas
   const { data: productsResponse } = useQuery({
@@ -51,7 +53,7 @@ export function SearchContainer({
     queryFn: () => {
       // USAR LOS MISMOS FILTROS QUE USA EL ProductSwiper
       const filters = { 
-        lpl: 100,  // Máximo permitido
+        lpl: 20,  // Máximo permitido
         lps: 0,
         oby: "modified" as const,
         obyd: "desc" as const
@@ -62,28 +64,6 @@ export function SearchContainer({
     staleTime: 30 * 60 * 1000, // Cache por 30 minutos
   })
 
-  // Extraer marcas únicas de los productos obtenidos
-  const brands = React.useMemo(() => {
-    if (!productsResponse?.message?.data) return []
-    
-    const allProducts = productsResponse.message.data
-    console.log('🏷️ Extracting brands from products:', allProducts.length)
-    
-    // Crear Set para marcas únicas
-    const uniqueBrands = new Set<string>()
-    
-    allProducts.forEach(product => {
-      if (product.marca && product.marca.trim()) {
-        uniqueBrands.add(product.marca.trim())
-      }
-    })
-    
-    // Convertir a array y ordenar
-    const brandsArray = Array.from(uniqueBrands).sort()
-    console.log('🏷️ Found unique brands:', brandsArray)
-    
-    return brandsArray
-  }, [productsResponse])
 
   const handleSearch = () => {
     try {

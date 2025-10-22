@@ -10,18 +10,20 @@ import { Text } from 'react-native'
 import { external } from '@src/style/external.css'
 import { useNavigation } from '@react-navigation/native'
 import { NewArrivalContainer } from '@src/components/homeScreen/homeIndex'
+import { NewArrivalSkeletonList } from '@src/components/common/ProductSkeleton'
 import { tfacturaCategoriesService } from '@src/services/categories'
 
 export function ProductSwiper() {
   const [selectedCategory, setSelectedCategory] = useState('all')
   const { textColorStyle, t } = useValues()
+  
 
   // Obtener productos (igual que en SearchContainer para extraer categorías)
   const { data: productsResponse, isLoading: productsLoading } = useQuery({
     queryKey: ['all-products-swiper'],
     queryFn: () => {
       const filters = { 
-        lpl: 1000, // Muchos productos para obtener todas las categorías
+        lpl: 20, // Muchos productos para obtener todas las categorías
         lps: 0,
         oby: "modified" as const,
         obyd: "desc" as const
@@ -55,11 +57,11 @@ export function ProductSwiper() {
   }, [productsResponse])
 
   // Obtener productos de la categoría seleccionada
-  const { data: categoryProductsResponse } = useQuery({
+  const { data: categoryProductsResponse, isLoading: isCategoryLoading } = useQuery({
     queryKey: ['category-products', selectedCategory],
     queryFn: () => {
       const filters = { 
-        lpl: 100,
+        lpl: 20,
         lps: 0,
         oby: "modified" as const,
         obyd: "desc" as const
@@ -155,21 +157,10 @@ export function ProductSwiper() {
   return (
     <View style={[external.mh_20, external.mt_10]}>
       <SolidLine />
-      
-      {/* Loading state */}
-      {productsLoading ? (
-        <View style={{ padding: 20, alignItems: 'center' }}>
-          <ActivityIndicator size="small" color="#1196d4" />
-          <Text style={[commonStyles.subtitleText, { color: textColorStyle, marginTop: 8 }]}>
-            Cargando categorías...
-          </Text>
-        </View>
-      ) : (
-        /* Scroll de categorías */
         <ScrollView 
           horizontal 
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ paddingHorizontal: 5, paddingVertical: 10 }}
+          contentContainerStyle={{ paddingHorizontal: 5, paddingVertical: 5 }}
         >
           {categoryItems.map(item => (
             <View key={item.id} style={{ marginHorizontal: 4 }}>
@@ -177,15 +168,19 @@ export function ProductSwiper() {
             </View>
           ))}
         </ScrollView>
-      )}
-      
       <SolidLine />
       
       {/* Mostrar productos de la categoría seleccionada */}
-      {products.length > 0 && (
+      {isCategoryLoading ? (
+        // Skeleton mientras carga
+        <View style={[{ marginHorizontal: -20 }]}>
+          <NewArrivalSkeletonList count={4} />
+        </View>
+      ) : products.length > 0 ? (
+        // Mostrar productos
         <View style={[{ marginHorizontal: -20 }]}>
           {/* Header con título y botón Ver Todos */}
-          <View style={[external.fd_row, external.js_space, external.ai_center, { paddingHorizontal: 20, marginBottom: 10 }]}>
+          <View style={[external.fd_row, external.js_space, external.ai_center, { paddingHorizontal: 20 }]}>
             <Text style={[commonStyles.titleText19, { color: textColorStyle }]}>
               {`Productos ${selectedCategory === 'all' ? '' : `- ${selectedCategory}`}`}
             </Text>
@@ -202,6 +197,7 @@ export function ProductSwiper() {
               </Text>
             </TouchableOpacity>
           </View>
+          
           <NewArrivalContainer
             data={products.map(product => ({
               img: product.imagenes?.[0] 
@@ -210,8 +206,8 @@ export function ProductSwiper() {
               title: product.item_name || 'Producto',
               subtitle: product.marca || '',
               rating: 4.5,
-              price: product.precios?.precio_a || 0,
-              underlinePrice: (product.precios?.precio_a || 0) * 1.2,
+              price: product.precios?.precio_venta || 0,
+              underlinePrice: product.precios?.precio_normal || (product.precios?.precio_venta || 0) * 1.2,
               name: product.name,
               id: product.name,
               showCartButton: true,
@@ -221,15 +217,15 @@ export function ProductSwiper() {
             show={false}
           />
         </View>
-      )}
-      
-      {/* Mensaje si no hay productos */}
-      {!productsLoading && products.length === 0 && selectedCategory !== 'all' && (
-        <View style={{ padding: 20, alignItems: 'center' }}>
-          <Text style={[commonStyles.subtitleText, { color: textColorStyle + '80' }]}>
-            No hay productos disponibles en "{selectedCategory}"
-          </Text>
-        </View>
+      ) : (
+        // Mensaje solo si no hay productos
+        selectedCategory !== 'all' && (
+          <View style={{ padding: 20, alignItems: 'center' }}>
+            <Text style={[commonStyles.subtitleText, { color: textColorStyle + '80' }]}>
+              No hay productos disponibles en "{selectedCategory}"
+            </Text>
+          </View>
+        )
       )}
       
       {/* Debug info */}

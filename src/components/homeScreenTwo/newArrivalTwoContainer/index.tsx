@@ -80,8 +80,8 @@ export function NewArrivalBigContainer({
     // Normalizar datos para compatibilidad con diferentes estructuras
     const title = item.item_name || item.title || 'Product'
     const subtitle = item.marca || item.subtitle || ''
-    const price = item.precios?.precio_a || item.price || 0
-    const originalPrice = item.precios?.precio_d || (price * 1.2)
+    const price = item.precios?.precio_venta || item.price || 0
+    const originalPrice = item.precios?.precio_normal || (price * 1.2)
     const hasDiscount = originalPrice > price
     const image = item.imagenes?.[0] 
       ? { uri: item.imagenes[0] }

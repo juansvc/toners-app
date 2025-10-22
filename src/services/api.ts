@@ -16,13 +16,11 @@ export interface Product {
   imagenes: string[];
   stocks: {
     warehouse: string;
-    actual_qty: number;
+    actual_qty: number | string; // ✅ Puede ser número o "Mayor a 20"
   }[];
   precios: {
-    precio_c: number;  // Precio Distribuidor
-    precio_b: number;  // Precio Mayorista  
-    precio_a: number;  // Precio Público
-    precio_d: number;  // Precio VIP/Especial
+    precio_venta: number;  // ✅ Precio de venta actual
+    precio_normal: number; // ✅ Precio normal (sin descuento)
   };
   description?: string;
 }
@@ -338,7 +336,7 @@ class TfacturaApiService {
       console.log('📁 Fetching categories from Tfactura...');
       
       // CAMBIO: Obtener productos SIN filtrar por stock para ver todas las categorías
-      const validatedFilters = this.validateProductFilters({ lpl: 500 });
+      const validatedFilters = this.validateProductFilters({ lpl: 50 });
       
       const response = await this.axiosInstance.get<ProductsResponse>(
         '/tfactura_api.get_products',
@@ -393,7 +391,7 @@ async getBrands(): Promise<BrandInfo[]> {
     const response = await this.axiosInstance.get<ProductsResponse>(
       '/tfactura_api.get_products',
       { 
-        params: { lpl: 1000 }, // Obtener muchos productos
+        params: { lpl: 20 }, // Obtener muchos productos
         timeout: 10000
       }
     );
@@ -480,7 +478,7 @@ async getBrands(): Promise<BrandInfo[]> {
     const validated: ProductFilters = {};
 
     if (filters.lpl !== undefined) {
-      validated.lpl = Math.min(Math.max(1, filters.lpl), 100);
+      validated.lpl = Math.min(Math.max(1, filters.lpl), 20);
     }
 
     if (filters.lps !== undefined) {

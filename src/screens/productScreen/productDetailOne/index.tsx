@@ -342,49 +342,85 @@ export function ProductDetailOne({ route }: { route: any }) {
                   fontWeight: 'bold',
                   marginRight: 12
                 }]}>
-                  ${product.precios?.precio_a?.toFixed(2) || '0.00'}
+                  ${product.precios?.precio_venta?.toFixed(2) || '0.00'}
                 </Text>
                 
-                {product.precios?.precio_d && product.precios.precio_d > product.precios.precio_a && (
+                {product.precios?.precio_normal && product.precios.precio_normal > product.precios.precio_venta && (
                   <Text style={[commonStyles.subtitleText, { 
                     color: textColorStyle + '60',
                     textDecorationLine: 'line-through'
                   }]}>
-                    ${product.precios.precio_d.toFixed(2)}
+                    ${product.precios.precio_normal?.toFixed(2) || '0.00'}
                   </Text>
                 )}
               </View>
 
               {/* Stock por bodega */}
-              <View style={[external.mt_5]}>
-                <Text style={[commonStyles.subtitleText, {
+              <View style={[external.mt_8]}>
+                {/* <Text style={[commonStyles.subtitleText, {
                   color: stockAvailable > 0 ? '#4CAF50' : '#F44336',
                   fontSize: 13,
                   fontWeight: '600',
-                  marginBottom: 4
+                  marginBottom: 8
                 }]}>
                   {stockAvailable > 0 ? '✅ En Stock' : '❌ Agotado'}
-                </Text>
+                </Text> */}
                 
                 {stockAvailable > 0 && product.stocks && (
-                  <Text style={[commonStyles.subtitleText, { 
-                    color: textColorStyle + '80',
-                    fontSize: 12,
-                    lineHeight: 18
-                  }]}>
-                    {product.stocks.map((stock, index) => {
-                      const qty = typeof stock.actual_qty === 'number' 
-                        ? stock.actual_qty 
-                        : (typeof stock.actual_qty === 'string' && (stock.actual_qty as string).toLowerCase().includes('mayor') ? 'más de 20' : stock.actual_qty)
-                      
-                      return `${qty} en ${stock.warehouse}`
-                    }).join(', ')}
-                  </Text>
+                  <View style={[external.fd_row, { flexWrap: 'wrap', gap: 8 }]}>
+                    {product.stocks
+                      .filter(stock => {
+                        // Filtrar solo bodegas con stock
+                        if (typeof stock.actual_qty === 'number') {
+                          return stock.actual_qty > 0;
+                        }
+                        if (typeof stock.actual_qty === 'string') {
+                          return stock.actual_qty.toLowerCase().includes('mayor');
+                        }
+                        return false;
+                      })
+                      .map((stock, index) => {
+                        const qty = typeof stock.actual_qty === 'number' 
+                          ? stock.actual_qty 
+                          : (stock.actual_qty.toLowerCase().includes('mayor') ? 'más de 20' : stock.actual_qty);
+                        
+                        return (
+                          <View
+                            key={index}
+                            style={{
+                              backgroundColor: '#e0eee1',
+                              paddingHorizontal: 12,
+                              paddingVertical: 8,
+                              borderRadius: 8,
+                              borderLeftWidth: 3,
+                              borderLeftColor: '#56af4c',
+                            }}
+                          >
+                            <Text style={[commonStyles.subtitleText, { 
+                              color: '#38a13c',
+                              fontSize: 11,
+                              fontWeight: '600',
+                              textTransform: 'uppercase',
+                              marginBottom: 2
+                            }]}>
+                              {stock.warehouse}
+                            </Text>
+                            <Text style={[commonStyles.subtitleText, { 
+                              color: '#38a13c',
+                              fontSize: 13,
+                              fontWeight: 'bold'
+                            }]}>
+                              {qty} {typeof stock.actual_qty === 'number' && stock.actual_qty === 1 ? 'unidad' : 'unidades'}
+                            </Text>
+                          </View>
+                        );
+                      })}
+                  </View>
                 )}
               </View>
 
               {/* Botón de diferido - SOLO para productos > $100  */}
-              {product?.precios?.precio_a > 100 && (
+              {product?.precios?.precio_venta > 100 && (
                 <TouchableOpacity
                   style={{
                     backgroundColor: '#FF6B35',
@@ -585,7 +621,7 @@ export function ProductDetailOne({ route }: { route: any }) {
       <DiferidoModal
         visible={showDiferidoModal}
         onClose={() => setShowDiferidoModal(false)}
-        price={product?.precios?.precio_a || 0}
+        price={product?.precios?.precio_venta || 0}
         productName={product?.item_name || 'Producto'}
       />
     </View>

@@ -108,7 +108,6 @@ class CartService {
   async addToCart(
     product: Product, 
     quantity: number = 1, 
-    priceType: 'precio_a' | 'precio_b' | 'precio_c' | 'precio_d' = 'precio_a'
   ): Promise<{ success: boolean; message: string; item?: CartItem }> {
     try {
       if (quantity <= 0) {
