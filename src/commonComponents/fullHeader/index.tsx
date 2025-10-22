@@ -39,26 +39,8 @@ export function FullHeader({
         <BackLeft />
       </TouchableOpacity>
       <Text style={[styles.titleText, { color: textColorStyle }]}>{title}</Text>
-      {show ? (
+      {show && (
         <View>{text}</View>
-      ) : (
-        <TouchableOpacity activeOpacity={0.9} onPress={modelPress}>
-          <LinearGradient
-            start={{ x: 0.0, y: 0.0 }}
-            end={{ x: 0.0, y: 1.0 }}
-            colors={linearColorStyleTwo}
-            style={[styles.cardContainer]}
-          >
-            <LinearGradient
-              start={{ x: 0.0, y: 0.0 }}
-              end={{ x: 0.0, y: 1.0 }}
-              colors={linearColorStyle}
-              style={[styles.menuItemContent]}
-            >
-              {value}
-            </LinearGradient>
-          </LinearGradient>
-        </TouchableOpacity>
       )}
     </View>
   )

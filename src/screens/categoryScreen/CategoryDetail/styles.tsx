@@ -37,13 +37,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     margin: 1,
   },
-  ratingContainer: {
-    ...commonStyles.titleText19,
-    ...external.pt_5,
-    ...external.mh_2,
-    color: '#FB9927',
-    bottom: windowHeight(2),
-  },
   menuItemContent: {
     borderRadius: 10,
     width: '100%',

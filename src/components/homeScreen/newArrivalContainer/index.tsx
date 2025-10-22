@@ -137,7 +137,7 @@ export function NewArrivalContainer({
                   { flexDirection: viewRTLStyle },
                 ]}
               >
-                <Text style={[styles.price, { color: textColorStyle }]}>
+                <Text style={[styles.price, { color: '#1976D2' }]}>
                   {currSymbol}
                   {(currPrice * item.price).toFixed(2)}
                 </Text>

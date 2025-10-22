@@ -16,6 +16,7 @@ import styles from './styles'
 import { tfacturaApiService, ProductFilters } from '@src/services/api'
 import { useQuery } from '@tanstack/react-query'
 import { SubcategoryList } from '@src/components/categoryContainer/CategoryTreeContainer'
+import { ProductSkeletonGrid } from '@src/components/common/ProductSkeleton'
 
 interface CategoryDetailProps {
   route: {
@@ -166,9 +167,8 @@ const clearSearch = () => {
 
     return (
       <View style={{ 
-        paddingHorizontal: windowWidth(6), 
-        marginBottom: 15,
-        width: '48%',
+        marginBottom: 7,
+        width: '46%',
       }}>
         <TouchableOpacity
           onPress={() => {
@@ -217,24 +217,33 @@ const clearSearch = () => {
                 </Text>
                 
                 <Text 
-                  style={[styles.subtitle, { color: textColorStyle }]}
+                  style={[styles.subtitle, { color: textColorStyle },  {marginVertical: 4}]}
                   numberOfLines={1}
                 >
                   {item.marca || 'N/A'}
                 </Text>
                 
-                <View style={[external.fd_row, external.ai_center, external.mt_5]}>
-                  <YellowStar />
-                  <Text style={[styles.rating, { color: textColorStyle }]}>
-                    4.5
-                  </Text>
+                <View
+                  style={[{ flexDirection: viewRTLStyle }]}
+                  >
+                  <View
+                    style={[
+                      external.fd_row,
+                      external.ai_center,
+                      { width: '95%' },
+                      { flexDirection: viewRTLStyle },
+                    ]}
+                  >
+                    <Text style={[ { marginRight: 5, color: '#1196d4', fontWeight: 'bold' }]}>
+                      ${item.precios?.precio_venta?.toFixed(2) || '0.00'}
+                    </Text>
+                    <Text style={[ { color: textColorStyle, textDecorationLine: 'line-through' }]}>
+                      ${item.precios?.precio_normal?.toFixed(2) || '0.00'}
+                    </Text>
+                  </View>
                 </View>
                 
-                <Text style={[styles.price, { color: textColorStyle }]}>
-                  ${item.precios?.precio_a?.toFixed(2) || '0.00'}
-                </Text>
-                
-                {/* Stock indicator */}
+                {/* Stock indicator
                 {item.stocks && item.stocks.length > 0 && (
                   <Text style={[{ 
                     fontSize: 10,
@@ -244,7 +253,7 @@ const clearSearch = () => {
                     {item.stocks.reduce((total: number, stock: any) => total + stock.actual_qty, 0) > 0 
                       ? 'En Stock' : 'Agotado'}
                   </Text>
-                )}
+                )} */}
               </View>
             </LinearGradient>
           </LinearGradient>
@@ -277,7 +286,7 @@ const products = (productsResponse?.message?.data || []).filter(item => {
         text={getPageTitle()}
       />
       
-      <View style={[external.mb_20]}>
+      <View style={[external.mb_5]}>
       <SearchContainer 
         onSearch={handleSearch}
         searchQuery={searchText}

@@ -5,7 +5,7 @@ import { external } from '@src/style/external.css'
 import { commonStyles } from '@src/style/commonStyle.css'
 const styles = StyleSheet.create({
   container: {
-    marginTop: windowHeight(12),
+    marginTop: windowHeight(10),
     flexDirection: 'row',
     padding: windowHeight(1),
     borderRadius: windowHeight(10),
