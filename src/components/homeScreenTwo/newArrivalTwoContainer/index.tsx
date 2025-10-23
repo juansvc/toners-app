@@ -43,6 +43,7 @@ export function NewArrivalBigContainer({
     linearColorStyle,
     linearColorStyleTwo,
     isDark,
+    viewRTLStyle,
   } = useValues()
 
   const color: string = isDark ? '#000' : '#F3F5FB'
@@ -127,34 +128,35 @@ export function NewArrivalBigContainer({
                   {title}
                 </Text>
                 
-                {/* {subtitle && (
-                  <Text 
-                    style={[styles.subtitle, { color: textColorStyle }]}
-                    numberOfLines={1}
-                  >
-                    {subtitle}
-                  </Text>
-                )} */}
-                
                 {/* Precios */}
-                <View style={[external.mt_5]}>
-                  <Text style={[styles.price, { color: '#1196d4', fontWeight: 'bold' }]}>
-                    ${price.toFixed(2)}
-                  </Text>
-                  
-                  {hasDiscount && (
-                    <Text style={[
-                      styles.subtitle, 
-                      { 
-                        color: textColorStyle + '60',
-                        textDecorationLine: 'line-through',
-                        fontSize: 12,
-                        marginTop: 2
-                      }
-                    ]}>
-                      ${originalPrice.toFixed(2)}
+                <View
+                  style={[{ flexDirection: viewRTLStyle , marginTop: 5 }]}
+                  >
+                  <View
+                    style={[
+                      external.fd_row,
+                      external.ai_center,
+                      { width: '95%' },
+                      { flexDirection: viewRTLStyle },
+                    ]}
+                  >
+                    <Text style={[{ color: '#1196d4', fontWeight: 'bold' }]}>
+                      ${price.toFixed(2)}
                     </Text>
-                  )}
+                    
+                    {hasDiscount && (
+                      <Text style={[
+                        { 
+                          color: textColorStyle + '60',
+                          textDecorationLine: 'line-through',
+                          fontSize: 12,
+                          marginLeft: 4
+                        }
+                      ]}>
+                        ${originalPrice.toFixed(2)}
+                      </Text>
+                    )}
+                  </View>
                 </View>
               </View>
             </View>

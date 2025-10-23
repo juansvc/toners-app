@@ -35,6 +35,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.2,
     shadowRadius: 4,
     backgroundColor: '#FFFFFF', // Background color for shadow visibility
+    minHeight: windowHeight(160),
   },
 })
 
