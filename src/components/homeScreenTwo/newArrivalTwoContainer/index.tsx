@@ -92,32 +92,25 @@ export function NewArrivalBigContainer({
     return (
       <View 
         style={[
-          { paddingHorizontal: windowWidth(6) },
-          horizontal && { width }
+          {paddingHorizontal: windowWidth(10)},
+          horizontal && { width: width + windowWidth(10) }
         ]}
       >
         <TouchableOpacity
           activeOpacity={0.9}
           onPress={() => handleItemPress(item)}
         >
-          <LinearGradient
-            start={{ x: 0.0, y: 0.0 }}
-            end={{ x: 0.0, y: 1.0 }}
-            colors={linearColorStyleTwo}
+          <View
             style={[
               styles.viewContainer,
-              { backgroundColor: bgFullStyle },
               horizontal && { width: width - windowWidth(12) }
             ]}
           >
-            <LinearGradient
-              start={{ x: 0.0, y: 0.0 }}
-              end={{ x: 0.0, y: 1.0 }}
-              colors={linearColorStyle}
+            <View
               style={styles.menuItemContent}
             >
               {/* Imagen del producto */}
-              <View style={[styles.imgContainer, { backgroundColor: color }]}>
+              <View style={[styles.imgContainer, { backgroundColor: "#fff" }]}>
                 <Image 
                   style={styles.img} 
                   source={image}
@@ -164,8 +157,8 @@ export function NewArrivalBigContainer({
                   )}
                 </View>
               </View>
-            </LinearGradient>
-          </LinearGradient>
+            </View>
+            </View>
         </TouchableOpacity>
       </View>
     )
