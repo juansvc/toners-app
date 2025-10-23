@@ -53,11 +53,10 @@ const LoginScreen = () => {
               index: 0,
               routes: [{ name: 'Home' }], // O 'Drawer' si es el nombre directo del stack principal
             });
-
         } catch (error: any) {
             // Handle errors from loginUser or getMe
             console.error('Login process error:', error);
-            Alert.alert('Login Error', error.message || 'An unexpected error occurred. Please try again.');
+            Alert.alert(error.toString() || 'An unexpected error occurred. Please try again.');
             setIsAuthenticated(false);
         } finally {
             // Ensure loading indicator is hidden regardless of outcome

@@ -66,23 +66,9 @@ export const loginUser = async (user: string, passwd: string): Promise<string> =
     return token; // Return the obtained token
 
   } catch (error: any) {
-    console.error('Error in loginUser service:', error.response?.data || error.message);
-    // Extract specific API error message if available
-    const apiErrorMessage = error.response?.data?._server_messages || error.response?.data?.message || error.response?.data?.exception;
-    let displayMessage = 'Login failed';
-    if (apiErrorMessage) {
-        try {
-            // Attempt to parse if the error message is a JSON string
-            const messages = JSON.parse(apiErrorMessage);
-            displayMessage = messages[0]?.message || JSON.stringify(messages);
-        } catch (e) {
-            displayMessage = String(apiErrorMessage); // Use as string if not JSON
-        }
-    } else if (error.message) {
-        displayMessage = error.message;
-    }
-    // Re-throw the error for the UI component to handle
-    throw new Error(displayMessage);
+    const apiErrorMessage = error.response?.data?._server_messages || error.response?.data?.message || error.response?.data?.exception || error.message;
+    console.error('Error in loginUser service:', apiErrorMessage.error);
+    throw new Error(apiErrorMessage.error);
   }
 };
 
