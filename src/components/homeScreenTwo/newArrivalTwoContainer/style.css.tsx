@@ -17,24 +17,25 @@ const styles = StyleSheet.create({
     width: windowWidth(140),
   },
   viewContainer: {
-    marginHorizontal: windowHeight(0),
-    marginTop: windowHeight(5),
     alignSelf: 'center',
     alignItems: 'center',
     alignContent: 'center',
-    borderRadius: 10,
-    borderColor: '#EDF0FF',
     marginBottom: windowHeight(10),
-    shadowColor: appColors.shadowColor,
-    overflow: 'hidden',
-    elevation: 2,
-    margin: 1,
+    overflow: 'visible',
   },
   menuItemContent: {
     borderRadius: 10,
     width: '100%',
-
-    shadowColor: appColors.shadowColor,
+    elevation: 5, // Further increased Android shadow
+    borderWidth: 0.5,
+    borderColor: '#efefef',
+    // Significantly enhanced iOS shadow properties
+    shadowColor: '#000',
+    shadowOffset: { width: 3, height: 5 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    backgroundColor: '#FFFFFF', // Background color for shadow visibility
+    minHeight: windowHeight(160),
   },
 })
 
