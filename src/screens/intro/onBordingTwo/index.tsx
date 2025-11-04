@@ -158,7 +158,7 @@ export function OnboardingTwo({ navigation }: OnboardingTwoProps) {
           <NavigationButton
             title="Iniciar Sesión"
             backgroundColor={appColors.primary}
-            onPress={() => navigation.navigate('Drawer')}
+            onPress={() => navigation.navigate('Login')}
             color={appColors.screenBg}
           />
           <NavigationButton

@@ -18,4 +18,11 @@ export const profileData = [
     icon: <Cards />,
     screenName: 'PaymentScreen',
   },
+  {
+    id: 99,
+    title: 'Cerrar Sesión',
+    icon: <LogOut />,
+    screenName: null,
+    isLogout: true,
+  },
 ]

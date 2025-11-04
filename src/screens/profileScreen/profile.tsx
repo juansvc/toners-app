@@ -1,22 +1,21 @@
 import {
+  Alert,
   Pressable,
   ScrollView,
   Text,
   View,
 } from 'react-native'
-import React, { useEffect } from 'react'
+import React from 'react'
 import { external } from '@src/style/external.css'
-import { commonStyles } from '@src/style/commonStyle.css'
 import { profileData } from '@src/data/profileData'
 import { RightArrow } from '@src/assets/icons/rightArrow'
 import styles from './style.css'
 import { useValues } from '@App'
 import { LinearGradient } from 'expo-linear-gradient'
 import appColors from '@src/themes/appColors'
+import { logoutUser } from '@src/services/authService'
 
 export function ProfileScreen({ navigation }: any) {
-
-
   const {
     textColorStyle,
     linearColorStyle,
@@ -26,11 +25,45 @@ export function ProfileScreen({ navigation }: any) {
     textRTLStyle,
     imageRTLStyle,
     t,
+    setIsAuthenticated,
   } = useValues()
 
   const colors: any = isDark
     ? ['#43454A', '#24262C']
     : [appColors.screenBg, appColors.screenBg]
+
+  // Función para manejar el cierre de sesión
+  const handleLogout = async () => {
+    Alert.alert(
+      "Cerrar Sesión",
+      "¿Estás seguro de que quieres cerrar sesión?", 
+      [
+        {
+          text: "Cancelar",
+          style: "cancel",
+        },
+        {
+          text: "Sí, cerrar sesión",
+          onPress: async () => {
+            console.log("Cerrando sesión...");
+            await logoutUser(); // Llama a la función para limpiar AsyncStorage
+            setIsAuthenticated(false); // Actualiza el estado global para indicar que ya no está autenticado
+            console.log("Estado de autenticación actualizado a false.");
+          },
+          style: "destructive", // Estilo para iOS
+        },
+      ],
+      { cancelable: true } // Permite cerrar la alerta tocando fuera
+    );
+  };
+
+  const handleItemPress = (item: (typeof profileData)[0]) => {
+    if (item.isLogout) {
+      handleLogout();
+    } else if (item.screenName) {
+      navigation.navigate(item.screenName);
+    }
+  };
 
   return (
     <View style={[styles.viewContainer, { backgroundColor: bgFullStyle }]}>
@@ -39,9 +72,7 @@ export function ProfileScreen({ navigation }: any) {
           {profileData.map((item, index) => (
             <Pressable
               key={index}
-              onPress={() => {
-                navigation.navigate(item.screenName)
-              }}
+              onPress={() => handleItemPress(item)}
             >
               <LinearGradient
                 start={{ x: 0.0, y: 0.0 }}
