@@ -5,7 +5,6 @@ import { Product } from './api';
 export interface CartItem {
   product: Product;
   quantity: number;
-  selectedPriceType: 'precio_a' | 'precio_b' | 'precio_c' | 'precio_d';
   addedAt: string;
   maxQuantity: number; // Stock disponible
 }
@@ -133,15 +132,11 @@ class CartService {
       const existingItemIndex = this.cartItems.findIndex(item => item.product.name === product.name);
 
       if (existingItemIndex >= 0) {
-        // Actualizar cantidad del item existente
         this.cartItems[existingItemIndex].quantity += quantity;
-        this.cartItems[existingItemIndex].selectedPriceType = priceType;
       } else {
-        // Agregar nuevo item
         const newItem: CartItem = {
           product,
           quantity,
-          selectedPriceType: priceType,
           addedAt: new Date().toISOString(),
           maxQuantity: availableStock
         };
@@ -244,7 +239,7 @@ class CartService {
   // Obtener resumen del carrito
   getCartSummary(): CartSummary {
     const subtotal = this.cartItems.reduce((sum, item) => {
-      const price = item.product.precios[item.selectedPriceType] || 0;
+      const price = item.product.precios.precio_venta || 0;
       return sum + (price * item.quantity);
     }, 0);
 
@@ -332,13 +327,13 @@ async clearCart(): Promise<void> {
 
   // Obtener el precio formateado de un item
   getFormattedPrice(item: CartItem): string {
-    const price = item.product.precios[item.selectedPriceType] || 0;
+    const price = item.product.precios.precio_venta || 0;
     return `$${price.toFixed(2)}`;
   }
 
   // Obtener el total formateado de un item
   getFormattedItemTotal(item: CartItem): string {
-    const price = item.product.precios[item.selectedPriceType] || 0;
+    const price = item.product.precios.precio_venta || 0;
     const total = price * item.quantity;
     return `$${total.toFixed(2)}`;
   }

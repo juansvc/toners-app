@@ -104,8 +104,8 @@ export function OrderStatus({ route }: { route: any }) {
             {/* LISTA DE PRODUCTOS DEL PEDIDO */}
             {cartItems && cartItems.length > 0 ? (
               cartItems.map((item: any, index: number) => {
-                const productPrice = item.product?.precios?.[item.selectedPriceType] || 
-                     parseFloat(item.product?.standard_rate) || 0
+                const productPrice = item.product?.precios?.precio_venta || 
+                  parseFloat(item.product?.standard_rate) || 0
                 const quantity = parseInt(item.quantity) || 1
                 const total = productPrice * quantity
                 
