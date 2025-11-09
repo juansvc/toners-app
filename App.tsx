@@ -46,6 +46,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { tonersTheme } from './src/themes/tonersTheme';
 import { ThemeProvider } from 'react-native-paper';
 import cartService from '@src/services/cartService';
+import { RegisterScreen } from '@src/screens/auth';
+import { OrdersScreen } from '@src/screens/orderScreen/index';
 
 const queryClient = new QueryClient();
 
@@ -198,11 +200,11 @@ function AuthNavigator() {
       screenOptions={{ headerShown: false }}
     >
       {!hasOnboarded && (
-         <AuthStack.Screen name="OnboardingTwo" component={OnboardingTwo} />
+        <AuthStack.Screen name="OnboardingTwo" component={OnboardingTwo} />
       )}
       <AuthStack.Screen name="Login" component={LoginScreen} />
-      {/* Add SignUp, ForgotPassword screens here if needed */}
-      {/* <AuthStack.Screen name="SignUp" component={SignUpScreen} /> */}
+      <AuthStack.Screen name="Register" component={RegisterScreen} />
+      {/* Add ForgotPassword screens here if needed */}
       {/* <AuthStack.Screen name="ForgotPassword" component={ForgotPasswordScreen} /> */}
     </AuthStack.Navigator>
   );
@@ -227,6 +229,7 @@ function MainNavigator() {
       <MainAppStack.Screen name="PaymentScreen" component={PaymentScreen} />
       <MainAppStack.Screen name="AddressScreen" component={AddressScreen} />
       <MainAppStack.Screen name="VoucherScreen" component={VoucherScreen} />
+      <MainAppStack.Screen name="OrdersScreen" component={OrdersScreen} />
       <MainAppStack.Screen name="OrderStatus" component={OrderStatus} />
       <MainAppStack.Screen name="MyBeg" component={MyBeg} />
       <MainAppStack.Screen name="ProfileScreen" component={ProfileScreen} />

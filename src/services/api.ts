@@ -1,4 +1,5 @@
 // src/services/api.ts - Versión mejorada con todos los parámetros de Tfactura
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios, { AxiosInstance, AxiosError } from 'axios';
 
 const BASE_URL = 'https://tonersst.tfactura.ec/api/method';
@@ -69,6 +70,41 @@ export interface ApiError {
   message: string;
   status?: number;
   code?: string;
+}
+
+export interface LineItem {
+  sku: string;
+  total_tax: string;
+  product_id: number;
+  parent_name: null;
+  price: number;
+  tax_class: string;
+  variation_id: number;
+  taxes: { id: number; total: string; subtotal: string }[];
+  id: number;
+  meta_data: any[];
+  subtotal_tax: string;
+  total: string;
+  subtotal: string;
+  image: { src: string; id: string };
+  quantity: number;
+  name: string;
+}
+
+export interface Order {
+  status: string;
+  line_items: LineItem[];
+  name: string; // ID del Pedido
+  billing: { /* ... interfaz de billing ... */ };
+  shipping: { /* ... interfaz de shipping ... */ };
+  date_created: string;
+  total: number;
+  cliente: string;
+  tipo: string;
+}
+
+export interface OrdersResponse {
+  message: Order[];
 }
 
 class TfacturaApiService {
@@ -149,27 +185,45 @@ class TfacturaApiService {
         throw new Error('Formato de respuesta inválido desde Tfactura');
       }
 
-      const allProducts = response.data.message.data;
+      // Ya no filtramos productos sin stock 
+      console.log(`✅ Successfully fetched ${response.data.message.length} products from Tfactura`);
     
-    // Filtrar productos sin stock
-    const productsWithStock = allProducts.filter(product => {
-      const stockAvailable = product.stocks?.reduce((total, stock) => total + stock.actual_qty, 0) || 0;
-      return stockAvailable > 0;
-    });
-
-    console.log(`✅ Successfully fetched ${productsWithStock.length} products with stock from Tfactura (filtered from ${allProducts.length})`);
-    
-    // Devolver con la estructura correcta
-    return {
-      ...response.data,
-      message: {
-        length: productsWithStock.length,
-        data: productsWithStock
-      }
-    };
+      // Devolver con la estructura correcta
+      return response.data;
     } catch (error) {
       console.error('❌ Error fetching products from Tfactura:', error);
       throw error instanceof Error ? error : new Error('Failed to fetch products from Tfactura');
+    }
+  }
+
+  async getOrders(): Promise<Order[]> {
+    try {
+      const token = await AsyncStorage.getItem('userToken');
+      
+      if (!token) {
+        throw new Error('No se encontró token de usuario. Inicia sesión nuevamente.');
+      }
+
+      console.log('🛒 Fetching user orders...');
+      
+      const response = await this.axiosInstance.get<OrdersResponse>(
+        '/tfactura_api.cuenta_usuario.get_pedidos',
+        {
+          headers: {
+            'tk': token,
+          },
+        }
+      );
+
+      if (!response.data || !response.data.message) {
+        throw new Error('Formato de respuesta inválido para los pedidos');
+      }
+
+      console.log(`✅ Successfully fetched ${response.data.message.length} orders`);
+      return response.data.message;
+    } catch (error) {
+      console.error('❌ Error fetching orders:', error);
+      throw error instanceof Error ? error : new Error('Failed to fetch orders');
     }
   }
 
@@ -214,15 +268,12 @@ class TfacturaApiService {
         
         const response = await this.getProducts({ ...filters, marca })
         
-        let products = response.message.data.filter(product => {
-          const totalStock = product.stocks?.reduce((total, stock) => total + stock.actual_qty, 0) || 0;
-          return totalStock > 0;
-        });
+        let products = response.message.data;
 
         // Aplicar filtros adicionales localmente
         if (priceMin !== undefined || priceMax !== undefined) {
           products = products.filter(product => {
-            const price = product.precios?.precio_a || 0;
+            const price = product.precios?.precio_venta|| 0;
             return (priceMin === undefined || price >= priceMin) &&
                   (priceMax === undefined || price <= priceMax);
           });
@@ -261,15 +312,11 @@ class TfacturaApiService {
         }
 
         let products = response.data.message.data;
-        products = products.filter(product => {
-          const totalStock = product.stocks?.reduce((total, stock) => total + stock.actual_qty, 0) || 0;
-          return totalStock > 0;
-        });
 
         // Aplicar filtros adicionales localmente
         if (priceMin !== undefined || priceMax !== undefined) {
           products = products.filter(product => {
-            const price = product.precios?.precio_a || 0;
+            const price = product.precios?.precio_venta|| 0;
             return (priceMin === undefined || price >= priceMin) &&
                   (priceMax === undefined || price <= priceMax);
           });
@@ -305,7 +352,7 @@ class TfacturaApiService {
       
       if (priceMin !== undefined || priceMax !== undefined) {
         products = products.filter(product => {
-          const price = product.precios?.precio_a || 0;
+          const price = product.precios?.precio_venta|| 0;
           return (priceMin === undefined || price >= priceMin) &&
                 (priceMax === undefined || price <= priceMax);
         });
@@ -336,7 +383,7 @@ class TfacturaApiService {
     try {
       console.log('📁 Fetching categories from Tfactura...');
       
-      // CAMBIO: Obtener productos SIN filtrar por stock para ver todas las categorías
+      // Obtener productos para ver todas las categorías
       const validatedFilters = this.validateProductFilters({ lpl: 50 });
       
       const response = await this.axiosInstance.get<ProductsResponse>(
@@ -351,30 +398,25 @@ class TfacturaApiService {
         throw new Error('Formato de respuesta inválido desde Tfactura');
       }
   
-      // USAR TODOS LOS PRODUCTOS (sin filtrar por stock) para obtener categorías
+      // USAR TODOS LOS PRODUCTOS para obtener categorías
       const allProducts = response.data.message.data;
       
       const categoryMap = new Map<string, number>();
       
-      // Contar solo productos CON STOCK por categoría
+      // Contar productos por categoría
       allProducts.forEach(product => {
         if (product.item_group) {
-          const stockAvailable = product.stocks?.reduce((total, stock) => total + stock.actual_qty, 0) || 0;
-          if (stockAvailable > 0) { // Solo contar productos con stock
-            const count = categoryMap.get(product.item_group) || 0;
-            categoryMap.set(product.item_group, count + 1);
-          }
+          const count = categoryMap.get(product.item_group) || 0;
+          categoryMap.set(product.item_group, count + 1);
         }
       });
   
-      // Solo incluir categorías que tienen al menos 1 producto con stock
       const categories = Array.from(categoryMap.entries())
-        .filter(([name, count]) => count > 0) // Filtrar categorías sin productos con stock
         .map(([name, count]) => ({ name, count }))
         .sort((a, b) => a.name.localeCompare(b.name));
   
-      console.log(`✅ Found ${categories.length} categories with stock`);
-      console.log('📁 Categories with stock:', categories.map(cat => `${cat.name} (${cat.count})`));
+      console.log(`✅ Found ${categories.length} categories`);
+      console.log('📁 Categories:', categories.map(cat => `${cat.name} (${cat.count})`));
       
       return categories;
     } catch (error) {
@@ -383,50 +425,50 @@ class TfacturaApiService {
     }
   }
 
-// Obtener marcas disponibles con conteos
-async getBrands(): Promise<BrandInfo[]> {
-  try {
-    console.log('🏷️ Fetching brands from Tfactura...');
-    
-    // CAMBIO: Obtener productos SIN filtrar por stock para ver todas las marcas
-    const response = await this.axiosInstance.get<ProductsResponse>(
-      '/tfactura_api.get_products',
-      { 
-        params: { lpl: 20 }, // Obtener muchos productos
-        timeout: 10000
-      }
-    );
+  // Obtener marcas disponibles con conteos
+  async getBrands(): Promise<BrandInfo[]> {
+    try {
+      console.log('🏷️ Fetching brands from Tfactura...');
+      
+      // Obtener productos para ver todas las marcas
+      const response = await this.axiosInstance.get<ProductsResponse>(
+        '/tfactura_api.get_products',
+        { 
+          params: { lpl: 20 }, // Obtener muchos productos
+          timeout: 10000
+        }
+      );
 
-    if (!response.data || !response.data.message) {
-      throw new Error('Formato de respuesta inválido desde Tfactura');
+      if (!response.data || !response.data.message) {
+        throw new Error('Formato de respuesta inválido desde Tfactura');
+      }
+
+      // USAR TODOS LOS PRODUCTOS para obtener marcas
+      const allProducts = response.data.message.data;
+      
+      console.log('🏷️ DEBUG - Total products fetched:', allProducts.length);
+      
+      const brandMap = new Map<string, number>();
+      
+      // Contar todas las marcas
+      allProducts.forEach(product => {
+        if (product.marca && product.marca.trim()) {
+          const count = brandMap.get(product.marca) || 0;
+          brandMap.set(product.marca, count + 1);
+        }
+      });
+
+      const brands = Array.from(brandMap.entries())
+        .map(([name, count]) => ({ name, count }))
+        .sort((a, b) => a.name.localeCompare(b.name));
+
+      console.log(`✅ Found ${brands.length} brands:`, brands.map(b => `${b.name} (${b.count})`));
+      return brands;
+    } catch (error) {
+      console.error('❌ Error fetching brands:', error);
+      return [];
     }
-
-    // USAR TODOS LOS PRODUCTOS (sin filtrar por stock) para obtener marcas
-    const allProducts = response.data.message.data;
-    
-    console.log('🏷️ DEBUG - Total products fetched (including no stock):', allProducts.length);
-    
-    const brandMap = new Map<string, number>();
-    
-    // Contar todas las marcas, incluidas las sin stock
-    allProducts.forEach(product => {
-      if (product.marca && product.marca.trim()) {
-        const count = brandMap.get(product.marca) || 0;
-        brandMap.set(product.marca, count + 1);
-      }
-    });
-
-    const brands = Array.from(brandMap.entries())
-      .map(([name, count]) => ({ name, count }))
-      .sort((a, b) => a.name.localeCompare(b.name));
-
-    console.log(`✅ Found ${brands.length} brands (including no stock):`, brands.map(b => `${b.name} (${b.count})`));
-    return brands;
-  } catch (error) {
-    console.error('❌ Error fetching brands:', error);
-    return [];
   }
-}
 
   // Obtener productos por categoría específica
   async getProductsByCategory(category: string, filters: Omit<ProductFilters, 'cat'> = {}): Promise<ProductsResponse> {
@@ -452,14 +494,14 @@ async getBrands(): Promise<BrandInfo[]> {
       const relatedProducts = new Map<string, Product>();
       
       // Agregar productos de la misma categoría
-      categoryProducts?.message.data.forEach(p => {
+      (categoryProducts?.message?.data || []).forEach(p => {
         if (p.name !== product.name) {
           relatedProducts.set(p.name, p);
         }
       });
       
       // Agregar productos de la misma marca
-      brandProducts?.message.data.forEach(p => {
+     (brandProducts?.message?.data || []).forEach(p => {
         if (p.name !== product.name) {
           relatedProducts.set(p.name, p);
         }

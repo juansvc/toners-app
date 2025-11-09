@@ -19,6 +19,12 @@ export const profileData = [
     screenName: 'PaymentScreen',
   },
   {
+    id: 3,
+    title: 'Mis Pedidos',
+    icon: <Profile />,
+    screenName: 'OrdersScreen',
+  },
+  {
     id: 99,
     title: 'Cerrar Sesión',
     icon: <LogOut />,
