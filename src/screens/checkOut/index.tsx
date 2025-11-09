@@ -189,7 +189,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
           phone: "555-5555"
         },
         line_items: cartSummary?.items.map(item => ({
-          product_id: item.product.item_code, // Usar el SKU del producto
+          product_id: item.product.name, // Usar el SKU del producto
           quantity: item.quantity
         })) || []
       }
@@ -336,7 +336,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
             phone: "555-5555"
           },
           line_items: cartSummary?.items.map(item => ({
-            product_id: item.product.item_code, // Usar el SKU del producto
+            product_id: item.product.name, // Usar el SKU del producto
             quantity: item.quantity
           })) || []
         }

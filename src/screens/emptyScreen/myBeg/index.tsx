@@ -40,7 +40,7 @@ function CartItemComponent({
   
   const stockAvailable = item.product.stocks?.reduce((total, stock) => total + stock.actual_qty, 0) || 0
   const productImage = item.product.image || item.product.imagenes?.[0] || null
-  const price = item.product.precios?.precio_a || 0
+  const price = item.product.precios?.precio_venta || 0
   const itemTotal = price * item.quantity
 
   return (
