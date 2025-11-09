@@ -138,8 +138,8 @@ export function OnboardingTwo({ navigation }: OnboardingTwoProps) {
                 color: textColorStyle,
                 fontSize: fontSizes.FONT30,
                 height: 135,
-                bottom: windowHeight(23.3),
-                marginHorizontal: windowHeight(7),
+                bottom: windowHeight(20),
+                marginHorizontal: windowHeight(2),
               },
             ]}
           >
@@ -154,17 +154,18 @@ export function OnboardingTwo({ navigation }: OnboardingTwoProps) {
         <View style={styles.container}>{renderFlipCards()}</View>
       </ImageBackground>
       <View style={styles.navigationBtnView}>
-        <View style={{ bottom: windowHeight(3.5) }}>
+        <View style={{ bottom: windowHeight(20), gap: 17 }}>
           <NavigationButton
             title="Iniciar Sesión"
             backgroundColor={appColors.primary}
             onPress={() => navigation.navigate('Login')}
             color={appColors.screenBg}
           />
+          
           <NavigationButton
             title="Registrate"
             backgroundColor={appColors.secondary}
-            onPress={() => {}}
+            onPress={() => navigation.navigate('Register')}
             color={appColors.screenBg}
           />
         </View>

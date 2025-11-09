@@ -9,8 +9,8 @@ const styles = StyleSheet.create({
   },
   card: {
     width: windowHeight(160),
-    marginVertical: windowHeight(7),
-    bottom: windowHeight(23),
+    marginVertical: windowHeight(5),
+    bottom: windowHeight(32),
   },
   face: {
     flex: 1,
@@ -47,8 +47,8 @@ const styles = StyleSheet.create({
     ...external.mh_15,
   },
   imageBg: {
-    bottom: windowHeight(70),
-    height: '73%',
+    bottom: windowHeight(80),
+    height: '72%',
   },
   navigationBtnView: {
     ...external.mh_20,

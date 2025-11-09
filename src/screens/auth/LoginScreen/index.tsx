@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { View, TextInput, Button, Text, Alert, ActivityIndicator, StyleSheet, TouchableOpacity } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useNavigation } from '@react-navigation/native';
+import { StackActions, useNavigation } from '@react-navigation/native';
 // Assuming AuthContainer is a shared layout component, otherwise use View
 import { AuthContainer } from '../../../commonComponents';
 // Import defined application colors for consistency
@@ -12,6 +12,7 @@ import { loginUser, getMe } from '../../../services/authService'; // Adjust path
 // Import styles from the separate stylesheet
 import { styles } from './styles';
 import { useValues } from '@App';
+import { BackLeft } from '@src/utils/icon';
 
 // Optional: Define specific navigation types if using TypeScript extensively
 // type NavigationProps = StackNavigationProp<AppStackParamList, 'Login'>;
@@ -47,16 +48,28 @@ const LoginScreen = () => {
             // Notify user of success
             Alert.alert('¡Bienvenido!', 'Inicio de sesión correcto.');
 
-            // Reset navigation stack to the main app screen ('Home')
-            // Prevents navigating back to the login screen
-            navigation.reset({
-              index: 0,
-              routes: [{ name: 'Home' }], // O 'Drawer' si es el nombre directo del stack principal
-            });
         } catch (error: any) {
-            // Handle errors from loginUser or getMe
-            console.error('Login process error:', error);
-            Alert.alert(error.toString() || 'An unexpected error occurred. Please try again.');
+            console.error('Login process error:', error.message);
+            
+            const normalizedMessage = error.message
+                .toLowerCase()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .trim();
+
+            if (normalizedMessage.includes('no existe usuario')) {
+                Alert.alert(
+                    '¿No tienes una cuenta?',
+                    'Este usuario no está registrado. ¿Quieres crear una cuenta?',
+                    [
+                        { text: 'Cancelar', style: 'cancel' },
+                        { text: 'Crear Cuenta', onPress: () => navigation.navigate('Register' as never) }
+                    ]
+                );
+            } else {
+                // Para errores de red ("Error de conexión...") o cualquier otro
+                Alert.alert('Error de inicio de sesión', error.message);
+            }
             setIsAuthenticated(false);
         } finally {
             // Ensure loading indicator is hidden regardless of outcome
@@ -68,6 +81,18 @@ const LoginScreen = () => {
     return (
         // Use AuthContainer or a styled View for layout
         <View style={styles.container}>
+            <TouchableOpacity
+                onPress={() => navigation.goBack()}
+                style={{
+                    position: 'absolute',
+                    top: 50,
+                    left: 20,
+                    zIndex: 10,
+                    padding: 10,
+                }}
+            >
+                <BackLeft />
+            </TouchableOpacity>
             {/* Screen Title */}
             <Text style={styles.title}>Iniciar Sesión</Text>
 

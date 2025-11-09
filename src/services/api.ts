@@ -19,6 +19,7 @@ export interface Product {
     actual_qty: number | string; // ✅ Puede ser número o "Mayor a 20"
   }[];
   precios: {
+    priceType: string;    // ✅ Tipo de precio (ej: 'Normal', 'Promocional')
     precio_venta: number;  // ✅ Precio de venta actual
     precio_normal: number; // ✅ Precio normal (sin descuento)
   };
