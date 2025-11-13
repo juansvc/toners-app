@@ -199,20 +199,24 @@ export function ProductSwiper() {
           </View>
           
           <NewArrivalContainer
-            data={products.map(product => ({
-              img: product.imagenes?.[0] 
-                ? { uri: product.imagenes[0] }
-                : require('@src/assets/images/placeholder.png'),
-              title: product.item_name || 'Producto',
-              subtitle: product.marca || '',
-              rating: 4.5,
-              price: product.precios?.precio_venta || 0,
-              underlinePrice: product.precios?.precio_normal || (product.precios?.precio_venta || 0) * 1.2,
-              name: product.name,
-              id: product.name,
-              showCartButton: true,
-              product: product,
-            }))}
+            data={products.map(product => {
+              // Revertir orden de imágenes del API
+              const imagenes = product.imagenes?.length > 0 ? [...product.imagenes].reverse() : []
+              return {
+                img: imagenes[0]
+                  ? { uri: imagenes[0] }
+                  : require('@src/assets/images/placeholder.png'),
+                title: product.item_name || 'Producto',
+                subtitle: product.marca || '',
+                rating: 4.5,
+                price: product.precios?.precio_venta || 0,
+                underlinePrice: product.precios?.precio_normal || (product.precios?.precio_venta || 0) * 1.2,
+                name: product.name,
+                id: product.name,
+                showCartButton: true,
+                product: product,
+              }
+            })}
             value=""
             show={false}
           />

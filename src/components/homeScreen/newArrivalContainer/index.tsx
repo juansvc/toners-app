@@ -72,14 +72,18 @@ export function NewArrivalContainer({
     name?: string
     id?: string
     showCartButton?: boolean
-  }) => (
+  }) => {
+    // Calcular porcentaje de descuento
+    const descuento = item.underlinePrice > item.price ? Math.round(((item.underlinePrice - item.price) / item.underlinePrice) * 100) : 0
+
+    return (
     <TouchableOpacity
     onPress={() => {
       const productId = item.name || item.id || item.title
       console.log('🚀 NewArrivalContainer navigating with:', productId)
-      navigation.navigate('ProductDetailOne', { 
+      navigation.navigate('ProductDetailOne', {
         productId: productId,
-        id: productId 
+        id: productId
       })
     }}
       activeOpacity={0.9}
@@ -107,6 +111,21 @@ export function NewArrivalContainer({
             style={[styles.imageContainer]}
           >
             <Image style={styles.image} source={item.img} />
+            {descuento > 0 && (
+              <View style={{
+                position: 'absolute',
+                top: 5,
+                left: 5,
+                backgroundColor: '#FF5252',
+                paddingHorizontal: 6,
+                paddingVertical: 2,
+                borderRadius: 4
+              }}>
+                <Text style={{ color: 'white', fontSize: 10, fontWeight: 'bold' }}>
+                  -{descuento}%
+                </Text>
+              </View>
+            )}
           </View>
           <View style={styles.textContainer}>
             <View
@@ -272,7 +291,8 @@ export function NewArrivalContainer({
         </LinearGradient>
       </LinearGradient>
     </TouchableOpacity>
-  )
+    )
+  }
 
   const { isRTL } = useValues()
 
