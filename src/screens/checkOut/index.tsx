@@ -27,6 +27,7 @@ import {
 } from '@src/commonComponents'
 import { paymentezService } from '../../services/paymentez';
 import { navigateToHome } from '@src/utils/navigationHelper'
+import { tfacturaApiService } from '@src/services/api'
 
 interface CheckoutScreenProps {
   navigation: {
@@ -73,7 +74,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
     loadSavedCards()
     loadCartData()
   }, [])
-  
+
   const loadSavedCards = async () => {
     try {
       const cardsData = await AsyncStorage.getItem('@toners_saved_cards')
@@ -84,14 +85,24 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
       console.error('Error cargando tarjetas:', error)
     }
   }
-  
+
   const loadCartData = async () => {
     try {
+      setLoading(true)
       await cartService.initializeCart()
+
+      // Refrescar stock de productos en el carrito
+      await cartService.refreshCartStock(async (sku) => {
+        const response = await tfacturaApiService.getProduct(sku)
+        return response.message
+      })
+
       const summary = cartService.getCartSummary()
       setCartSummary(summary)
     } catch (error) {
       console.error('Error cargando carrito:', error)
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -244,6 +255,41 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
   }
 
   const handlePayment = async () => {
+    // Validar stock antes de procesar el pago
+    try {
+      setLoading(true)
+
+      // Refrescar stock actualizado
+      await cartService.refreshCartStock(async (sku) => {
+        const response = await tfacturaApiService.getProduct(sku)
+        return response.message
+      })
+
+      // Validar que todos los productos tienen stock
+      const validation = await cartService.validateCartStock()
+
+      if (!validation.valid) {
+        Alert.alert(
+          '⚠️ Stock Insuficiente',
+          'Algunos productos ya no tienen stock disponible o la cantidad en tu carrito excede el stock:\n\n' +
+          validation.errors.join('\n\n'),
+          [
+            { text: 'OK', style: 'default' }
+          ]
+        )
+
+        // Recargar el carrito actualizado
+        const summary = cartService.getCartSummary()
+        setCartSummary(summary)
+        return
+      }
+
+      setLoading(false)
+    } catch (error) {
+      setLoading(false)
+      Alert.alert('Error', 'Error validando stock. Intenta nuevamente.')
+      return
+    }
 
     // Validación de transferencia
     if (paymentMethod === 'transfer') {

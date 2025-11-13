@@ -39,6 +39,7 @@ import {
   PaymentScreen,
   ProductDetailOne,
   ProfileScreen,
+  UserInfoScreen,
   VoucherScreen,
 } from '@src/screens';
 import LoginScreen from '@src/screens/auth/LoginScreen';
@@ -48,6 +49,7 @@ import { ThemeProvider } from 'react-native-paper';
 import cartService from '@src/services/cartService';
 import { RegisterScreen } from '@src/screens/auth';
 import { OrdersScreen } from '@src/screens/orderScreen/index';
+import { tfacturaApiService } from '@src/services/api';
 
 const queryClient = new QueryClient();
 
@@ -123,6 +125,18 @@ function AppProvider({ children }: AppProviderProps): JSX.Element {
       try {
         await cartService.initializeCart();
         console.log('🛒 Cart initialized successfully');
+
+        // Refrescar stock de productos en el carrito al abrir la app
+        await cartService.refreshCartStock(async (sku) => {
+          try {
+            const response = await tfacturaApiService.getProduct(sku)
+            return response.message
+          } catch (error) {
+            console.warn(`⚠️ Could not refresh stock for ${sku}`)
+            throw error
+          }
+        });
+        console.log('✅ Cart stock refreshed on app open');
       } catch (error) {
         console.error('❌ Error initializing cart:', error);
       }
@@ -233,6 +247,7 @@ function MainNavigator() {
       <MainAppStack.Screen name="OrderStatus" component={OrderStatus} />
       <MainAppStack.Screen name="MyBeg" component={MyBeg} />
       <MainAppStack.Screen name="ProfileScreen" component={ProfileScreen} />
+      <MainAppStack.Screen name="UserInfoScreen" component={UserInfoScreen} />
     </MainAppStack.Navigator>
   );
 }
