@@ -18,13 +18,15 @@ interface SearchContainerProps {
   onSearch?: (query: string) => void
   searchQuery?: string
   editable?: boolean
+  categoryFilter?: string
 }
 
-export function SearchContainer({ 
-  show = true, 
-  onSearch, 
-  searchQuery = '', 
-  editable = true 
+export function SearchContainer({
+  show = true,
+  onSearch,
+  searchQuery = '',
+  editable = true,
+  categoryFilter
 }: SearchContainerProps) {
   const {
     linearColorStyle,
@@ -45,7 +47,21 @@ export function SearchContainer({
   // Estados para el dropdown de marcas
   const [showBrandDropdown, setShowBrandDropdown] = useState(false)
   const [selectedBrand, setSelectedBrand] = useState('')
-  const { brands } = useSharedProducts()
+  const { brands: allBrands, products: allProducts } = useSharedProducts()
+
+  // Filtrar marcas por categoría si hay un filtro activo
+  const brands = React.useMemo(() => {
+    if (!categoryFilter) return allBrands
+
+    const uniqueBrands = new Set<string>()
+    allProducts.forEach(product => {
+      if (product.item_group === categoryFilter && product.marca?.trim()) {
+        uniqueBrands.add(product.marca.trim())
+      }
+    })
+
+    return Array.from(uniqueBrands).sort()
+  }, [categoryFilter, allBrands, allProducts])
 
   // Query para obtener productos (igual que ProductSwiper) y extraer marcas
   const { data: productsResponse } = useQuery({
@@ -90,16 +106,6 @@ export function SearchContainer({
 
   const handleTextChange = (text: string) => {
     setLocalQuery(text)
-    
-    // Debounce search - solo buscar después de 800ms sin escribir
-    if (onSearch && editable) {
-      clearTimeout(debounceRef.current)
-      debounceRef.current = setTimeout(() => {
-        if (text.trim().length >= 2) {
-          onSearch(text)
-        }
-      }, 800)
-    }
   }
 
   // Manejar selección de marca
