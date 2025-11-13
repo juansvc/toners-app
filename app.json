@@ -14,8 +14,12 @@
     "ios": {
       "bundleIdentifier": "com.juansvivanco.toners",
       "supportsTablet": true,
+      "buildNumber": "1",
       "runtimeVersion": {
         "policy": "appVersion"
+      },
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
@@ -24,6 +28,7 @@
         "backgroundColor": "#ffffff"
       },
       "package": "com.juansvivanco.toners",
+      "versionCode": 1,
       "runtimeVersion": "1.0.0"
     },
     "androidStatusBar": {

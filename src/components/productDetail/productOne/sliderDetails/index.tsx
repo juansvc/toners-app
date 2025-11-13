@@ -132,7 +132,7 @@ export function SliderDetails({ product, onBackPress }: SliderDetailsProps) {  c
         </TouchableOpacity>
         
         <Text style={[commonStyles.titleText19, sliderStyles.titleText, { color: textColorStyle }]}>
-          {details}
+          Detalles
         </Text>
         
         <View style={{ width: 40 }} />

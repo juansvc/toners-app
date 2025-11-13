@@ -420,7 +420,7 @@ export function ProductDetailOne({ route }: { route: any }) {
               </View>
 
               {/* Botón de diferido - SOLO para productos > $100  */}
-              {product?.precios?.precio_venta > 100 && (
+              {product?.precios?.precio_venta > 20 && (
                 <TouchableOpacity
                   style={{
                     backgroundColor: '#FF6B35',
