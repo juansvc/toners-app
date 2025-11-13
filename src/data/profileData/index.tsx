@@ -8,18 +8,24 @@ import {
 export const profileData = [
   {
     id: 1,
+    title: 'Información de Usuario',
+    icon: <Profile />,
+    screenName: 'UserInfoScreen',
+  },
+  {
+    id: 2,
     title: 'transData.manageDeliveryAddress',
     icon: <Location />,
     screenName: 'AddressScreen',
   },
   {
-    id: 2,
+    id: 3,
     title: 'transData.managePaymentMethod',
     icon: <Cards />,
     screenName: 'PaymentScreen',
   },
   {
-    id: 3,
+    id: 4,
     title: 'Mis Pedidos',
     icon: <Profile />,
     screenName: 'OrdersScreen',
