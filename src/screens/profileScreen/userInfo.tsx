@@ -2,7 +2,6 @@ import { View, Text, ScrollView, ActivityIndicator, Alert } from 'react-native'
 import React, { useEffect, useState } from 'react'
 import { external } from '@src/style/external.css'
 import { commonStyles } from '@src/style/commonStyle.css'
-import styles from './style.css'
 import { useValues } from '@App'
 import { LinearGradient } from 'expo-linear-gradient'
 import appColors from '@src/themes/appColors'
@@ -88,13 +87,11 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
             start={{ x: 0.0, y: 0.0 }}
             end={{ x: 0.0, y: 1.0 }}
             colors={colors}
-            style={[styles.container, { marginTop: 20, borderRadius: 8 }]}
           >
             <LinearGradient
               start={{ x: 0.0, y: 0.0 }}
               end={{ x: 0.0, y: 1.0 }}
               colors={linearColorStyle}
-              style={[styles.menuItemContent, { borderRadius: 8 }]}
             >
               {renderInfoRow('Nombre Completo', userInfo.name)}
               {renderInfoRow('Tipo de Documento', userInfo.type_document)}
