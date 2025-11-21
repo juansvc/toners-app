@@ -7,6 +7,7 @@ import { LinearGradient } from 'expo-linear-gradient'
 import appColors from '@src/themes/appColors'
 import { HeaderContainer, SolidLine } from '@src/commonComponents'
 import { tfacturaApiService } from '@src/services/api'
+import styles from './style.css'
 
 interface UserInfoScreenProps {
   navigation: {
@@ -20,7 +21,6 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
     linearColorStyle,
     bgFullStyle,
     isDark,
-    t,
   } = useValues()
 
   const [loading, setLoading] = useState(true)
@@ -50,7 +50,7 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
   const renderInfoRow = (label: string, value: string) => (
     <View>
       <View style={[external.p_15]}>
-        <Text style={[commonStyles.subtitleText, { color: appColors.subtitle }]}>
+        <Text style={[commonStyles.subtitleText, { color: '#9BA6B8' }]}>
           {label}
         </Text>
         <Text style={[commonStyles.titleText19, { color: textColorStyle, marginTop: 4 }]}>
@@ -87,11 +87,13 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
             start={{ x: 0.0, y: 0.0 }}
             end={{ x: 0.0, y: 1.0 }}
             colors={colors}
+            style={[styles.container, { marginTop: 20, borderRadius: 8 }]}
           >
             <LinearGradient
               start={{ x: 0.0, y: 0.0 }}
               end={{ x: 0.0, y: 1.0 }}
               colors={linearColorStyle}
+              style={[styles.menuItemContent, { borderRadius: 8 }]}
             >
               {renderInfoRow('Nombre Completo', userInfo.name)}
               {renderInfoRow('Tipo de Documento', userInfo.type_document)}
