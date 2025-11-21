@@ -22,20 +22,18 @@
         "image": "latest"
       },
       "android": {
-        "buildType": "apk",  // Para Internal Testing
-        "gradleCommand": ":app:assembleRelease"
+        "buildType": "apk"
       }
     },
     "production": {
       "autoIncrement": true,
       "channel": "production",
-      "distribution": "store",  // App Store + Play Store
+      "distribution": "store",
       "ios": {
         "image": "latest"
       },
       "android": {
-        "buildType": "app-bundle",  // .aab para Play Store
-        "gradleCommand": ":app:assembleRelease"
+        "buildType": "app-bundle"
       }
     }
   },

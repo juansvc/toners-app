@@ -148,7 +148,7 @@ export function OrdersScreen() {
     <View style={[styles.container, { backgroundColor: appColors.screenBg }]}>
       <TouchableOpacity
         onPress={() => navigation.goBack()}
-        style={{marginLeft: 16, marginTop: 32}}
+        style={{ marginLeft: 16, marginTop: 32 }}
       >
         <BackLeft />
       </TouchableOpacity>
@@ -239,8 +239,7 @@ const orderStyles = StyleSheet.create({
   },
   orderTotal: {
     fontSize: 16,
-    fontWeight: 'bold',
-    color: appColors.primaryText,
+    color: appColors.primaryColor,
   },
   expandIcon: {
     position: 'absolute',
@@ -270,7 +269,7 @@ const orderStyles = StyleSheet.create({
   },
   productName: {
     fontSize: 14,
-    fontWeight: 'bold',
+    fontWeight: '400',
     color: appColors.primaryText,
     marginBottom: 4,
   },

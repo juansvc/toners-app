@@ -36,7 +36,7 @@ export function ProfileScreen({ navigation }: any) {
   const handleLogout = async () => {
     Alert.alert(
       "Cerrar Sesión",
-      "¿Estás seguro de que quieres cerrar sesión?", 
+      "¿Estás seguro de que quieres cerrar sesión?",
       [
         {
           text: "Cancelar",
