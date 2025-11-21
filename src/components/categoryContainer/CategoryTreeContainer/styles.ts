@@ -1,12 +1,11 @@
-// src/components/categoryContainer/CategoryTreeContainer/styles.ts
 import { StyleSheet } from 'react-native';
 import { windowHeight, windowWidth } from '@src/themes/appConstant';
 
 export const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingHorizontal: 10,
-    paddingTop: 20,
+    paddingTop: 10,
+    backgroundColor: '#F5F5F5', // Light background for contrast
   },
   headerText: {
     fontSize: 18,
@@ -17,36 +16,48 @@ export const styles = StyleSheet.create({
     paddingBottom: 20,
   },
   categoryContainer: {
-    borderRadius: 12,
-    overflow: 'hidden',
-    marginBottom: 5,
+    overflow: 'visible', // Allow shadow to be seen
+    marginBottom: 15,
+    backgroundColor: '#fff',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.1,
+    shadowRadius: 3.84,
+    elevation: 5,
   },
   categoryContent: {
-    padding: 10,
-    minHeight: 152,
-    maxHeight: 152,
-    position: 'relative'
+    padding: 8, // Reduced padding
+    minHeight: 105, // Slightly reduced height
+    maxHeight: 105,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 12, // Slightly smaller radius for tighter look
   },
   iconContainer: {
-    justifyContent: 'center', 
+    justifyContent: 'center',
     alignItems: 'center'
   },
-  categoryIcon: {
-    fontSize: 70,
-    textAlign: 'center',
+  categoryImage: {
+    width: 75, // Increased from 50
+    height: 75, // Increased from 50
+    resizeMode: 'contain',
+    alignSelf: 'center',
+    marginTop: 5, // Reduced margin
   },
   categoryName: {
-    fontSize: 15,
+    fontSize: 9.5, // Slightly smaller text
     fontWeight: '600',
     textAlign: 'center',
-    marginBottom: 4,
-    lineHeight: 25,
+    color: '#333',
   },
   emptyContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 50,
+    marginTop: 40,
   },
   emptyText: {
     fontSize: 16,

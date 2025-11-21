@@ -1,6 +1,6 @@
 // PRODUCT PAGE TOP
 import React, { useState, useEffect } from 'react'
-import { Image, TouchableOpacity, Text, View, ScrollView } from 'react-native'
+import { Image, TouchableOpacity, Text, View, ScrollView, Modal } from 'react-native'
 import { commonStyles } from '@src/style/commonStyle.css'
 import { BackLeft, Heart } from '@src/utils/icon'
 import { details } from '@src/constant'
@@ -23,29 +23,30 @@ interface SliderDetailsProps {
 export function SliderDetails({ product, onBackPress }: SliderDetailsProps) {  const [selected, setSelected] = useState(0)
   // CAMBIO 1: Inicializar con la primera imagen del producto o placeholder
   const [productImage, setProductImage] = useState(images.placeholder)
+  const [fullscreenVisible, setFullscreenVisible] = useState(false)
   const { isDark, textColorStyle, iconColorStyle } = useValues()
 
 
   // CAMBIO 2: Lógica mejorada para manejar imágenes del producto
   const productImages = React.useMemo(() => {
     if (product?.imagenes?.length > 0) {
-      return product.imagenes.map((img: string, index: number) => ({ 
-        id: index, 
-        images: { uri: img } 
+      return [...product.imagenes].reverse().map((img: string, index: number) => ({
+        id: index,
+        images: { uri: img }
       }))
     }
-    
+
     if (product?.image) {
-      return [{ 
-        id: 0, 
-        images: { uri: product.image } 
+      return [{
+        id: 0,
+        images: { uri: product.image }
       }]
     }
-    
+
     // Solo usar placeholder si no hay imágenes del producto
-    return [{ 
-      id: 0, 
-      images: images.placeholder 
+    return [{
+      id: 0,
+      images: images.placeholder
     }]
   }, [product])
 
@@ -139,7 +140,11 @@ export function SliderDetails({ product, onBackPress }: SliderDetailsProps) {  c
       </View>
 
       {/* Product Image - Mostrar imagen del producto */}
-      <View style={{ height: windowHeight(200), justifyContent: 'center', alignItems: 'center' }}>
+      <TouchableOpacity
+        style={{ height: windowHeight(200), justifyContent: 'center', alignItems: 'center' }}
+        onPress={() => setFullscreenVisible(true)}
+        activeOpacity={0.8}
+      >
         <Image
           style={[sliderStyles.productImage]}
           source={productImage}
@@ -148,14 +153,14 @@ export function SliderDetails({ product, onBackPress }: SliderDetailsProps) {  c
             setProductImage(images.placeholder)
           }}
         />
-      </View>
+      </TouchableOpacity>
 
       {/* SOLUCIÓN 1: Image Slider con scroll horizontal funcional */}
       {productImages.length > 1 && (
-        <ScrollView 
-          horizontal 
+        <ScrollView
+          horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ 
+          contentContainerStyle={{
             paddingBottom: 20,
             // IMPORTANTE: Permitir que el contenido se extienda horizontalmente
             paddingRight: windowWidth(100), // Espacio extra para asegurar el scroll
@@ -170,6 +175,76 @@ export function SliderDetails({ product, onBackPress }: SliderDetailsProps) {  c
           {productImages.map((item: any, index: number) => renderItem(item, index))}
         </ScrollView>
       )}
+
+      {/* Modal de fullscreen con zoom */}
+      <Modal
+        visible={fullscreenVisible}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={() => setFullscreenVisible(false)}
+      >
+        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.95)' }}>
+          <View style={{ position: 'absolute', top: 40, right: 20, zIndex: 1000 }}>
+            <TouchableOpacity
+              onPress={() => setFullscreenVisible(false)}
+              style={{ padding: 10, backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: 20 }}
+            >
+              <Text style={{ color: 'white', fontSize: 24, fontWeight: 'bold' }}>×</Text>
+            </TouchableOpacity>
+          </View>
+
+          <ScrollView
+            contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', alignItems: 'center' }}
+            maximumZoomScale={3}
+            minimumZoomScale={1}
+            showsVerticalScrollIndicator={false}
+            showsHorizontalScrollIndicator={false}
+          >
+            <Image
+              style={{ width: windowWidth(100), height: windowHeight(80) }}
+              source={productImage}
+              resizeMode="contain"
+            />
+          </ScrollView>
+
+          {/* Carrusel en fullscreen */}
+          {productImages.length > 1 && (
+            <View style={{ position: 'absolute', bottom: 20, left: 0, right: 0 }}>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={{
+                  paddingHorizontal: 20,
+                  alignItems: 'center',
+                  justifyContent: 'center'
+                }}
+              >
+                {productImages.map((item: any, index: number) => (
+                  <TouchableOpacity
+                    key={`fullscreen-${index}`}
+                    onPress={() => {
+                      setSelected(index)
+                      setProductImage(item.images)
+                    }}
+                    style={{
+                      marginHorizontal: 5,
+                      borderWidth: index === selected ? 2 : 0,
+                      borderColor: '#1196d4',
+                      borderRadius: 8,
+                      padding: 2
+                    }}
+                  >
+                    <Image
+                      style={{ width: 60, height: 60, borderRadius: 6 }}
+                      source={item.images}
+                    />
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+            </View>
+          )}
+        </View>
+      </Modal>
     </View>
   )
 }

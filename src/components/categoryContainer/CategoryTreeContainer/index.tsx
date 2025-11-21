@@ -1,22 +1,24 @@
 // src/components/categoryContainer/CategoryTreeContainer/index.tsx
 import React, { useState, useEffect } from 'react';
-import { 
-  View, 
-  Text, 
-  TouchableOpacity, 
-  FlatList, 
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  FlatList,
   ActivityIndicator,
-  Alert 
+  Alert,
+  Image
 } from 'react-native';
+import { categoryImages } from '@src/assets/images/categorias';
 import { external } from '@src/style/external.css';
 import { commonStyles } from '@src/style/commonStyle.css';
 import { useValues } from '@App';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useNavigation } from '@react-navigation/native';
 import { useQuery } from '@tanstack/react-query';
-import { 
-  tfacturaCategoriesService, 
-  CategoryNode 
+import {
+  tfacturaCategoriesService,
+  CategoryNode
 } from '@src/services/categories';
 import { windowWidth } from '@src/themes/appConstant';
 import styles from './styles';
@@ -28,10 +30,17 @@ interface CategoryTreeContainerProps {
   parentCategory?: string;
 }
 
-export function CategoryTreeContainer({ 
+// Extend CategoryNode locally to support display properties
+interface DisplayCategoryNode extends CategoryNode {
+  displayName?: string;
+  displayImage?: any;
+  isPlaceholder?: boolean;
+}
+
+export function CategoryTreeContainer({
   onCategorySelect,
   showProductCount = true,
-  parentCategory 
+  parentCategory
 }: CategoryTreeContainerProps) {
   const { bgFullStyle, textColorStyle, linearColorStyle, linearColorStyleTwo, isDark } = useValues();
   const navigation = useNavigation<any>();
@@ -43,84 +52,211 @@ export function CategoryTreeContainer({
     retryDelay: 1000,
   });
 
-  const categories = categoryResponse?.message || [];
+  // Define the strict order of 24 categories
+  const TARGET_CATEGORIES = [
+    'Laptops',
+    'Celulares',
+    'Smartwatch',
+    'Tablets',
+    'Headphones',
+    'Impresoras',
+    'All in One',
+    'Desktop & Servidores',
+    'Televisores',
+    'Monitores',
+    'Proyectores',
+    'Cámaras de seguridad',
+    'Tabletas Gráficas',
+    'Auriculares & Manos Libres',
+    'Teclados',
+    'Mouse',
+    'Parlantes / Bocinas',
+    'Discos Duros Externos',
+    'Pen Drive',
+    'Routers',
+    'Extensores',
+    'Mochilas & Estuches',
+    'Sistemas de Enfriamiento',
+    'Energía & Protección'
+  ];
 
-  const getCategoryIcon = (category: CategoryNode): string => {
-    const iconMap: { [key: string]: string } = {
-      // Principales
-      'Zona Gaming': '🎮',
-      'Software & Utilitarios': '💻',
-      'Sistemas de Monitoreo': '📹',
-      'Puntos de Venta & Sistemas de Facturación': '🛒',
-      'Impresoras & Consumibles': '🖨️',
-      'Energía & Protección': '⚡',
-      'Electrónica, Audio & Video': '📺',
-      'Electrodomésticos': '🏠',
-      'Conectividad & Redes': '🌐',
-      'Computadoras': '💻',
-      'Celulares & Tablets': '📱',
-      'Almacenamiento': '💾',
-      'Accesorios de Computación': '⌨️',
-      
-      // Gaming
-      'Teclados Gaming': '⌨️',
-      'Mouse Gaming': '🖱️',
-      'Headset Gaming': '🎧',
-      'Monitores Gaming': '🖥️',
-      'Tarjeta Video Gaming': '🎮',
-      
-      // Audio
-      'Audio': '🔊',
-      'Parlantes / Bocinas': '🔊',
-      'Headphones': '🎧',
-      'Barras de Sonido': '📯',
-      
-      // Video
-      'Video': '📹',
-      'Cámaras': '📷',
-      'Monitores': '🖥️',
-      'Proyectores': '📽️',
-      'Drones': '🚁',
-      
-      // Computadoras
-      'Laptops': '💻',
-      'Desktop & Servidores': '🖥️',
-      'All in One': '🖥️',
-      'Mini PC': '🖨️',
-      
-      // Default
-      default: category.is_group === 1 ? '📁' : '📄'
-    };
-
-    return iconMap[category.name] || iconMap.default;
+  // Helper to flatten the category tree
+  const flattenCategories = (nodes: CategoryNode[]): CategoryNode[] => {
+    let flatList: CategoryNode[] = [];
+    nodes.forEach(node => {
+      flatList.push(node);
+      if (node.subs && node.subs.length > 0) {
+        flatList = flatList.concat(flattenCategories(node.subs));
+      }
+    });
+    return flatList;
   };
 
-  const handleCategoryPress = (category: CategoryNode) => {
+  const allCategories = flattenCategories(categoryResponse?.message || []);
+
+  const getCategoryConfig = (category: CategoryNode): { image: any, name?: string } => {
+    const configMap: { [key: string]: { image: any, name?: string } } = {
+      // 1. Laptops
+      'Laptops': { image: categoryImages.img1 },
+      'Computadoras': { image: categoryImages.img1, name: 'Laptops' },
+
+      // 2. Celulares
+      'Celulares': { image: categoryImages.img2 },
+      'Celulares & Tablets': { image: categoryImages.img2, name: 'Celulares' },
+
+      // 3. Smartwatch
+      'Smartwatch': { image: categoryImages.img3 },
+
+      // 4. Tablets
+      'Tablets': { image: categoryImages.img4 },
+
+      // 5. Headphones
+      'Headphones': { image: categoryImages.img5 },
+
+      // 6. Impresoras
+      'Impresoras': { image: categoryImages.img6 },
+      'Impresoras & Consumibles': { image: categoryImages.img6, name: 'Impresoras' },
+
+      // 7. All in One
+      'All in One': { image: categoryImages.img7 },
+
+      // 8. Desktop & Servidores
+      'Desktop & Servidores': { image: categoryImages.img8 },
+
+      // 9. Televisores
+      'Televisores': { image: categoryImages.img9 },
+      'Electrónica, Audio & Video': { image: categoryImages.img9, name: 'Televisores' },
+
+      // 10. Monitores
+      'Monitores': { image: categoryImages.img10 },
+
+      // 11. Proyectores
+      'Proyectores': { image: categoryImages.img11 },
+
+      // 12. Cámaras de seguridad
+      'Cámaras de seguridad': { image: categoryImages.img12 },
+      'Sistemas de Monitoreo': { image: categoryImages.img12, name: 'Cámaras de seguridad' },
+
+      // 13. Tabletas Gráficas
+      'Tabletas Gráficas': { image: categoryImages.img13 },
+
+      // 14. Auriculares & Manos Libres
+      'Auriculares & Manos Libres': { image: categoryImages.img14 },
+
+      // 15. Teclados
+      'Teclados': { image: categoryImages.img15 },
+      'Accesorios de Computación': { image: categoryImages.img15, name: 'Teclados' },
+
+      // 16. Mouse
+      'Mouse': { image: categoryImages.img16 },
+
+      // 17. Parlantes / Bocinas
+      'Parlantes / Bocinas': { image: categoryImages.img17 },
+      'Audio': { image: categoryImages.img17, name: 'Parlantes / Bocinas' },
+
+      // 18. Discos Duros Externos
+      'Discos Duros Externos': { image: categoryImages.img18 },
+      'Almacenamiento': { image: categoryImages.img18, name: 'Discos Duros Externos' },
+
+      // 19. Pen Drive
+      'Pen Drive': { image: categoryImages.img19 },
+
+      // 20. Routers
+      'Routers': { image: categoryImages.img20 },
+      'Conectividad & Redes': { image: categoryImages.img20, name: 'Routers' },
+
+      // 21. Extensores
+      'Extensores': { image: categoryImages.img21 },
+
+      // 22. Mochilas & Estuches
+      'Mochilas & Estuches': { image: categoryImages.img22 },
+
+      // 23. Sistemas de Enfriamiento
+      'Sistemas de Enfriamiento': { image: categoryImages.img23 },
+
+      // 24. Energía & Protección
+      'Energía & Protección': { image: categoryImages.img24 },
+
+      // Other mappings for existing categories to closest match
+      'Zona Gaming': { image: categoryImages.img15, name: 'Zona Gaming' },
+      'Puntos de Venta & Sistemas de Facturación': { image: categoryImages.img6, name: 'Puntos de Venta' },
+      'Software & Utilitarios': { image: categoryImages.img1, name: 'Software' },
+
+      // Default
+      default: { image: categoryImages.img1 }
+    };
+
+    return configMap[category.name] || configMap.default;
+  };
+
+  // Map target categories to API data or create placeholders
+  const categories = TARGET_CATEGORIES.map((targetName, index) => {
+    const config = getCategoryConfig({ name: targetName } as CategoryNode);
+
+    // Find matching category in API data
+    // Match by exact name OR by the mapped name in config
+    const apiCategory = allCategories.find(c =>
+      c.name === targetName ||
+      (config.name && c.name === config.name) ||
+      // Special case mappings from configMap reverse lookup could go here if needed
+      // For now relying on the configMap to bridge the gap
+      false
+    );
+
+    if (apiCategory) {
+      return {
+        ...apiCategory,
+        // Override name/image for display purposes if needed, but keep ID for nav
+        displayName: targetName,
+        displayImage: config.image
+      };
+    } else {
+      // Placeholder if not found in API
+      return {
+        name: targetName,
+        displayName: targetName,
+        displayImage: config.image,
+        id: `placeholder-${index}`,
+        is_group: 0, // Treat as leaf for search
+        isPlaceholder: true
+      };
+    }
+  });
+
+
+
+  const handleCategoryPress = (category: any) => {
     if (onCategorySelect) {
       onCategorySelect(category);
     } else {
-      // Si es una categoría con subcategorías, navegar para explorar
+      // If it's a placeholder or we want to force search for these specific categories
+      if (category.isPlaceholder) {
+        navigation.navigate('CategoryDetail', {
+          searchQuery: category.name,
+          searchMode: true
+        });
+        return;
+      }
+
+      // Normal navigation
       if (category.is_group === 1 && category.subs && category.subs.length > 0) {
-        navigation.navigate('CategoryDetail', { 
+        navigation.navigate('CategoryDetail', {
           categoryName: category.name,
-          parentCategory: category.name 
+          parentCategory: category.name
         });
       } else {
-        // Si es categoría final, mostrar productos
-        navigation.navigate('CategoryDetail', { 
-          categoryFilter: category.name 
+        navigation.navigate('CategoryDetail', {
+          categoryFilter: category.name
         });
       }
     }
   };
 
-  const renderCategoryItem = ({ item, index }: { item: CategoryNode; index: number }) => {
-    
+  const renderCategoryItem = ({ item, index }: { item: DisplayCategoryNode; index: number }) => {
+
     return (
-      <View style={{ 
-        width: windowWidth(142), 
-        marginHorizontal: windowWidth(2),
-        marginBottom: 10 
+      <View style={{
+        width: windowWidth(117), // Slightly wider to reduce gap
       }}>
         <TouchableOpacity
           activeOpacity={0.9}
@@ -143,17 +279,18 @@ export function CategoryTreeContainer({
             >
 
               <View>
-                <Text 
+                <Text
                   style={[styles.categoryName]}
                   numberOfLines={1}
                 >
-                  {item.name}
+                  {item.displayName || item.name}
                 </Text>
               </View>
               <View style={styles.iconContainer}>
-                <Text style={styles.categoryIcon}>
-                  {getCategoryIcon(item)}
-                </Text>
+                <Image
+                  source={item.displayImage || getCategoryConfig(item).image}
+                  style={styles.categoryImage}
+                />
               </View>
 
             </LinearGradient>
@@ -198,17 +335,13 @@ export function CategoryTreeContainer({
 
   return (
     <View style={styles.container}>
-      {parentCategory && (
-        <Text style={[styles.headerText, { color: textColorStyle }]}>
-          📁 {parentCategory}
-        </Text>
-      )}
-      
+
+
       <FlatList
         data={categories}
         renderItem={renderCategoryItem}
         keyExtractor={(item, index) => `category-${item.name}-${index}`}
-        numColumns={3}
+        numColumns={4}
         contentContainerStyle={styles.listContainer}
         ListEmptyComponent={renderEmptyComponent}
         showsVerticalScrollIndicator={false}
@@ -222,10 +355,10 @@ export function CategoryTreeContainer({
 }
 
 // Componente para mostrar subcategorías en línea
-export function SubcategoryList({ 
-  parentCategory, 
-  onSubcategorySelect 
-}: { 
+export function SubcategoryList({
+  parentCategory,
+  onSubcategorySelect
+}: {
   parentCategory: string;
   onSubcategorySelect?: (subcategory: CategoryNode) => void;
 }) {
@@ -240,15 +373,15 @@ export function SubcategoryList({
   const parentCategoryData = categoryResponse?.message?.find(
     (cat: CategoryNode) => cat.name === parentCategory
   );
-  
+
   const subcategories = parentCategoryData?.subs || [];
 
   const handleSubcategoryPress = (subcategory: CategoryNode) => {
     if (onSubcategorySelect) {
       onSubcategorySelect(subcategory);
     } else {
-      navigation.navigate('CategoryDetail', { 
-        categoryFilter: subcategory.name 
+      navigation.navigate('CategoryDetail', {
+        categoryFilter: subcategory.name
       });
     }
   };

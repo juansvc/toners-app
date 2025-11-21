@@ -591,6 +591,35 @@ class TfacturaApiService {
       };
     }
   }
+
+  // Obtener información del usuario actual
+  async getMe(): Promise<{
+    type_document: string;
+    name: string;
+    mobile: string;
+    phone: string;
+    street: string;
+    email: string;
+    tax_id: string;
+  }> {
+    try {
+      const token = await AsyncStorage.getItem('userToken')
+      if (!token) {
+        throw new Error('No hay token de autenticación')
+      }
+
+      const response = await this.axiosInstance.get('/tfactura_api.cuenta_usuario.get_me', {
+        headers: {
+          'tk': token
+        }
+      })
+
+      return response.data.message
+    } catch (error) {
+      console.error('❌ Error getting user info:', error)
+      throw error
+    }
+  }
 }
 
 export const tfacturaApiService = new TfacturaApiService();

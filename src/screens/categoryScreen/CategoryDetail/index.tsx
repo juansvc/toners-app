@@ -49,6 +49,8 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
     obyd: 'desc',
     ...(categoryToFilter && { cat: categoryToFilter })
   })
+  const [priceSort, setPriceSort] = useState<'asc' | 'desc' | null>(null)
+  const [accumulatedProducts, setAccumulatedProducts] = useState<any[]>([])
 
   const {
     bgFullStyle,
@@ -78,6 +80,26 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
     retry: 3,
     retryDelay: 1000,
   })
+
+  // Acumular productos cuando lleguen nuevos datos
+  useEffect(() => {
+    if (productsResponse?.message?.data) {
+      const newProducts = productsResponse.message.data
+      if (filters.lps === 0) {
+        // Primera página: reemplazar productos
+        setAccumulatedProducts(newProducts)
+      } else {
+        // Páginas siguientes: acumular productos
+        setAccumulatedProducts(prev => [...prev, ...newProducts])
+      }
+    }
+  }, [productsResponse])
+
+  // Resetear productos acumulados cuando cambien filtros o búsqueda
+  useEffect(() => {
+    setAccumulatedProducts([])
+    setFilters(prev => ({ ...prev, lps: 0 }))
+  }, [searchText, isSearchMode, categoryToFilter])
 
   // Handle errors
   useEffect(() => {
@@ -154,10 +176,11 @@ const clearSearch = () => {
   )
 
   const renderItem = ({ item, index }: { item: any; index: number }) => {
-    // Obtener imagen
+    // Obtener imagen (revertir orden del API)
     let imageSource
     if (item.imagenes && item.imagenes.length > 0) {
-      imageSource = { uri: item.imagenes[0] }
+      const reversedImages = [...item.imagenes].reverse()
+      imageSource = { uri: reversedImages[0] }
     } else if (item.image) {
       imageSource = { uri: item.image }
     } else {
@@ -165,15 +188,20 @@ const clearSearch = () => {
       imageSource = require('@src/assets/images/placeholder.png')
     }
 
+    // Calcular porcentaje de descuento
+    const precioNormal = item.precios?.precio_normal || 0
+    const precioVenta = item.precios?.precio_venta || 0
+    const descuento = precioNormal > precioVenta ? Math.round(((precioNormal - precioVenta) / precioNormal) * 100) : 0
+
     return (
-      <View style={{ 
+      <View style={{
         marginBottom: 7,
         width: '46%',
       }}>
         <TouchableOpacity
           onPress={() => {
             try {
-              navigation.navigate('ProductDetailOne', { 
+              navigation.navigate('ProductDetailOne', {
                 productId: item.name,
                 id: item.name
               })
@@ -198,14 +226,29 @@ const clearSearch = () => {
               style={styles.menuItemContent}
             >
               <View style={[styles.imgContainer, { backgroundColor: '#fff' }]}>
-                <Image 
-                  style={styles.img} 
+                <Image
+                  style={styles.img}
                   source={imageSource}
                   resizeMode="contain"
                   onError={(error) => {
                     console.warn('Image load error:', error.nativeEvent.error)
                   }}
                 />
+                {descuento > 0 && (
+                  <View style={{
+                    position: 'absolute',
+                    top: 5,
+                    left: 5,
+                    backgroundColor: '#FF5252',
+                    paddingHorizontal: 6,
+                    paddingVertical: 2,
+                    borderRadius: 4
+                  }}>
+                    <Text style={{ color: 'white', fontSize: 10, fontWeight: 'bold' }}>
+                      -{descuento}%
+                    </Text>
+                  </View>
+                )}
               </View>
               
               <View style={[external.ph_10, external.pv_10]}>
@@ -262,10 +305,17 @@ const clearSearch = () => {
     )
   }
 
-const products = (productsResponse?.message?.data || []).filter(item => {
-  const stockAvailable = item.stocks?.reduce((total: number, stock: any) => total + stock.actual_qty, 0) || 0
-  return stockAvailable > 0
-})
+const products = accumulatedProducts
+  .filter(item => {
+    const stockAvailable = item.stocks?.reduce((total: number, stock: any) => total + stock.actual_qty, 0) || 0
+    return stockAvailable > 0
+  })
+  .sort((a, b) => {
+    if (!priceSort) return 0
+    const priceA = a.precios?.precio_venta || 0
+    const priceB = b.precios?.precio_venta || 0
+    return priceSort === 'asc' ? priceA - priceB : priceB - priceA
+  })
 
   // Título dinámico basado en el contexto
   const getPageTitle = () => {
@@ -285,13 +335,41 @@ const products = (productsResponse?.message?.data || []).filter(item => {
         onpressBack={back}
         text={getPageTitle()}
       />
-      
+
       <View style={[external.mb_5]}>
-      <SearchContainer 
+      <SearchContainer
         onSearch={handleSearch}
         searchQuery={searchText}
         editable={true}
+        categoryFilter={categoryToFilter}
       />
+
+      {/* Filtro de ordenamiento por precio - solo en búsqueda */}
+      {(isSearchMode || categoryToFilter) && products.length > 0 && (
+        <View style={[external.mh_20, external.mt_10]}>
+          <TouchableOpacity
+            onPress={() => {
+              if (priceSort === null) setPriceSort('asc')
+              else if (priceSort === 'asc') setPriceSort('desc')
+              else setPriceSort(null)
+            }}
+            style={{
+              padding: 10,
+              backgroundColor: '#fff',
+              borderRadius: 8,
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderWidth: 1,
+              borderColor: '#e0e0e0'
+            }}
+          >
+            <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
+              Precio: {priceSort === 'asc' ? '↑ Menor a Mayor' : priceSort === 'desc' ? '↓ Mayor a Menor' : '—'}
+            </Text>
+          </TouchableOpacity>
+        </View>
+      )}
         
         {/* Mostrar subcategorías si estamos viendo una categoría padre */}
         {parentCategory && !categoryFilter && (
