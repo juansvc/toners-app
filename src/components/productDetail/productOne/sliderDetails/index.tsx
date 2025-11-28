@@ -14,17 +14,79 @@ import { windowHeight, windowWidth } from '@src/themes/appConstant'
 import { useNavigation } from '@react-navigation/native'
 import { IconBackground } from '@src/commonComponents'
 import { FavoriteButton } from '@src/components/cartComponents'
+import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler'
+import Animated, { useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated'
 
 interface SliderDetailsProps {
   product?: any
   onBackPress?: () => void
 }
 
-export function SliderDetails({ product, onBackPress }: SliderDetailsProps) {  const [selected, setSelected] = useState(0)
+export function SliderDetails({ product, onBackPress }: SliderDetailsProps) {
+  const [selected, setSelected] = useState(0)
   // CAMBIO 1: Inicializar con la primera imagen del producto o placeholder
   const [productImage, setProductImage] = useState(images.placeholder)
   const [fullscreenVisible, setFullscreenVisible] = useState(false)
   const { isDark, textColorStyle, iconColorStyle } = useValues()
+
+  // Zoom logic
+  const scale = useSharedValue(1)
+  const savedScale = useSharedValue(1)
+  const translateX = useSharedValue(0)
+  const translateY = useSharedValue(0)
+  const savedTranslateX = useSharedValue(0)
+  const savedTranslateY = useSharedValue(0)
+
+  const pinchGesture = Gesture.Pinch()
+    .onUpdate((e) => {
+      scale.value = savedScale.value * e.scale
+    })
+    .onEnd(() => {
+      if (scale.value < 1) {
+        scale.value = withTiming(1)
+        savedScale.value = 1
+        translateX.value = withTiming(0)
+        translateY.value = withTiming(0)
+        savedTranslateX.value = 0
+        savedTranslateY.value = 0
+      } else {
+        savedScale.value = scale.value
+      }
+    })
+
+  const panGesture = Gesture.Pan()
+    .averageTouches(true)
+    .onUpdate((e) => {
+      if (scale.value > 1) {
+        translateX.value = savedTranslateX.value + e.translationX
+        translateY.value = savedTranslateY.value + e.translationY
+      }
+    })
+    .onEnd(() => {
+      savedTranslateX.value = translateX.value
+      savedTranslateY.value = translateY.value
+    })
+
+  const composedGesture = Gesture.Simultaneous(pinchGesture, panGesture)
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [
+      { translateX: translateX.value },
+      { translateY: translateY.value },
+      { scale: scale.value },
+    ],
+  }))
+
+  useEffect(() => {
+    if (!fullscreenVisible) {
+      scale.value = 1
+      savedScale.value = 1
+      translateX.value = 0
+      translateY.value = 0
+      savedTranslateX.value = 0
+      savedTranslateY.value = 0
+    }
+  }, [fullscreenVisible])
 
 
   // CAMBIO 2: Lógica mejorada para manejar imágenes del producto
@@ -62,9 +124,9 @@ export function SliderDetails({ product, onBackPress }: SliderDetailsProps) {  c
 
   const renderItem = (item: any, index: number) => {
     const isSelected = index === selected
-    
+
     return (
-      <View 
+      <View
         key={`slider-${index}-${item.id}`}
         style={[sliderStyles.sliderItemContainer]}
       >
@@ -76,9 +138,9 @@ export function SliderDetails({ product, onBackPress }: SliderDetailsProps) {  c
           style={
             isSelected
               ? [
-                  sliderStyles.sliderItemSelected,
-                  { backgroundColor: '#1196d4' },
-                ]
+                sliderStyles.sliderItemSelected,
+                { backgroundColor: '#1196d4' },
+              ]
               : [sliderStyles.sliderItemUnselected]
           }
         >
@@ -112,7 +174,7 @@ export function SliderDetails({ product, onBackPress }: SliderDetailsProps) {  c
     >
       {/* Header */}
       <View style={[sliderStyles.header]}>
-        <TouchableOpacity 
+        <TouchableOpacity
           onPress={() => {
             console.log('🔙 Back button with IconBackground pressed');
             if (onBackPress) {
@@ -121,7 +183,7 @@ export function SliderDetails({ product, onBackPress }: SliderDetailsProps) {  c
           }}
           style={{ zIndex: 1000 }}
         >
-          <IconBackground 
+          <IconBackground
             value={<BackLeft />}
             onPress={() => {
               console.log('🔙 IconBackground onPress called');
@@ -131,11 +193,11 @@ export function SliderDetails({ product, onBackPress }: SliderDetailsProps) {  c
             }}
           />
         </TouchableOpacity>
-        
+
         <Text style={[commonStyles.titleText19, sliderStyles.titleText, { color: textColorStyle }]}>
           Detalles
         </Text>
-        
+
         <View style={{ width: 40 }} />
       </View>
 
@@ -193,19 +255,20 @@ export function SliderDetails({ product, onBackPress }: SliderDetailsProps) {  c
             </TouchableOpacity>
           </View>
 
-          <ScrollView
-            contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', alignItems: 'center' }}
-            maximumZoomScale={3}
-            minimumZoomScale={1}
-            showsVerticalScrollIndicator={false}
-            showsHorizontalScrollIndicator={false}
-          >
-            <Image
-              style={{ width: windowWidth(100), height: windowHeight(80) }}
-              source={productImage}
-              resizeMode="contain"
-            />
-          </ScrollView>
+          <GestureHandlerRootView style={{ flex: 1 }}>
+            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+              <GestureDetector gesture={composedGesture}>
+                <Animated.Image
+                  style={[
+                    { width: windowWidth(400), height: windowHeight(400) },
+                    animatedStyle
+                  ]}
+                  source={productImage}
+                  resizeMode="contain"
+                />
+              </GestureDetector>
+            </View>
+          </GestureHandlerRootView>
 
           {/* Carrusel en fullscreen */}
           {productImages.length > 1 && (

@@ -16,39 +16,29 @@ export const styles = StyleSheet.create({
     paddingBottom: 20,
   },
   categoryContainer: {
-    overflow: 'visible', // Allow shadow to be seen
     marginBottom: 15,
     backgroundColor: '#fff',
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 3.84,
-    elevation: 5,
   },
   categoryContent: {
-    padding: 8, // Reduced padding
-    minHeight: 105, // Slightly reduced height
+    padding: 8,
+    minHeight: 105,
     maxHeight: 105,
     justifyContent: 'center',
     alignItems: 'center',
-    borderRadius: 12, // Slightly smaller radius for tighter look
   },
   iconContainer: {
     justifyContent: 'center',
     alignItems: 'center'
   },
   categoryImage: {
-    width: 75, // Increased from 50
-    height: 75, // Increased from 50
+    width: 75,
+    height: 75,
     resizeMode: 'contain',
     alignSelf: 'center',
-    marginTop: 5, // Reduced margin
+    marginTop: 5,
   },
   categoryName: {
-    fontSize: 9.5, // Slightly smaller text
+    fontSize: 9.5,
     fontWeight: '600',
     textAlign: 'center',
     color: '#333',
