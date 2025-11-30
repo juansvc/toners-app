@@ -87,30 +87,30 @@ export function ProductDetailOne({ route }: { route: any }) {
   });
   const navigation = useNavigation()
   const { bgFullStyle, textColorStyle, iconColorStyle, viewRTLStyle } = useValues()
-  
+
   // Obtener el SKU del producto desde los parámetros de navegación
   const productSku = route?.params?.productId || route?.params?.id
 
   // Estados del carrito
-  const { 
-    addToCart, 
-    isInCart, 
-    getItemQuantity, 
+  const {
+    addToCart,
+    isInCart,
+    getItemQuantity,
     summary,
     isFavorite,
     addToFavorites,
-    removeFromFavorites 
+    removeFromFavorites
   } = useCart()
 
   // Estado para el modal de diferido
   const [showDiferidoModal, setShowDiferidoModal] = useState(false)
 
   // Query para obtener el producto desde la API
-  const { 
-    data: productResponse, 
-    isLoading, 
+  const {
+    data: productResponse,
+    isLoading,
     error,
-    refetch 
+    refetch
   } = useQuery({
     queryKey: ['product', productSku],
     queryFn: () => tfacturaApiService.getProduct(productSku),
@@ -126,9 +126,9 @@ export function ProductDetailOne({ route }: { route: any }) {
   const isProductFavorite = isFavorite(productSku)
 
   // Query para obtener productos relacionados
-  const { 
+  const {
     data: relatedProducts,
-    isLoading: isLoadingRelated 
+    isLoading: isLoadingRelated
   } = useQuery({
     queryKey: ['relatedProducts', productSku],
     queryFn: async () => {
@@ -163,15 +163,15 @@ export function ProductDetailOne({ route }: { route: any }) {
     }
 
     const result = await addToCart(product, 1)
-    
+
     if (result.success) {
       Alert.alert(
         '✅ ¡Agregado al carrito!',
         result.message,
         [
           { text: 'Seguir comprando', style: 'cancel' },
-          { 
-            text: 'Ver carrito', 
+          {
+            text: 'Ver carrito',
             onPress: () => navigation.navigate('MyBeg' as never)
           }
         ]
@@ -220,13 +220,13 @@ export function ProductDetailOne({ route }: { route: any }) {
   // Pantalla de carga
   if (isLoading) {
     return (
-      <View style={[commonStyles.commonContainer, { 
+      <View style={[commonStyles.commonContainer, {
         backgroundColor: bgFullStyle,
         justifyContent: 'center',
         alignItems: 'center'
       }]}>
         <ActivityIndicator size="large" color="#1196d4" />
-        <Text style={[commonStyles.subtitleText, { 
+        <Text style={[commonStyles.subtitleText, {
           color: textColorStyle,
           marginTop: 16
         }]}>
@@ -239,20 +239,20 @@ export function ProductDetailOne({ route }: { route: any }) {
   // Pantalla de error
   if (error || !product) {
     return (
-      <View style={[commonStyles.commonContainer, { 
+      <View style={[commonStyles.commonContainer, {
         backgroundColor: bgFullStyle,
         justifyContent: 'center',
         alignItems: 'center',
         paddingHorizontal: 20
       }]}>
-        <Text style={[commonStyles.titleText19, { 
+        <Text style={[commonStyles.titleText19, {
           color: textColorStyle,
           textAlign: 'center',
           marginBottom: 16
         }]}>
           ❌ Producto no encontrado
         </Text>
-        <Text style={[commonStyles.subtitleText, { 
+        <Text style={[commonStyles.subtitleText, {
           color: textColorStyle,
           textAlign: 'center',
           marginBottom: 24
@@ -292,16 +292,16 @@ export function ProductDetailOne({ route }: { route: any }) {
 
   return (
     <View style={[commonStyles.commonContainer, { backgroundColor: 'bgFullStyle' }]}>
-      <ScrollView 
-        contentContainerStyle={[{ 
+      <ScrollView
+        contentContainerStyle={[{
           paddingBottom: summary.totalItems > 0 ? 200 : 120 // Más espacio si hay carrito visible
         }]}
         showsVerticalScrollIndicator={false}
         style={{ backgroundColor: 'white' }}
       >
         {/* Slider de imágenes y controles superiores */}
-        <SliderDetails 
-          product={product} 
+        <SliderDetails
+          product={product}
           onBackPress={back}
         />
 
@@ -310,111 +310,63 @@ export function ProductDetailOne({ route }: { route: any }) {
           {/* Header con nombre, precio y favorito */}
           <View style={[external.fd_row, external.ai_start]}>
             <View style={{ flex: 1, marginRight: 16 }}>
-              <Text style={[commonStyles.titleText19, { 
+              <Text style={[commonStyles.titleText19, {
                 color: textColorStyle,
                 marginBottom: 8,
                 lineHeight: 24
               }]}>
                 {product.item_name}
               </Text>
-              
+
               {/* SKU */}
               {product.name && (
-                <Text style={[commonStyles.subtitleText, { 
+                <Text style={[commonStyles.subtitleText, {
                   color: textColorStyle + '60'
                 }]}>
                   SKU: {product.name}
                 </Text>
               )}
-              {product.marca && (
-                <Text style={[commonStyles.subtitleText, { 
+              {/* {product.marca && (
+                <Text style={[commonStyles.subtitleText, {
                   color: textColorStyle + '60',
                   marginBottom: 12
                 }]}>
                   Marca: {product.marca}
                 </Text>
-              )}
+              )} */}
 
               {/* Precios */}
               <View style={[external.fd_row, external.ai_center]}>
-                <Text style={[commonStyles.titleText19, { 
+                <Text style={[commonStyles.titleText19, {
                   color: '#1196d4',
                   fontWeight: 'bold',
-                  marginRight: 12
+                  marginRight: 5
                 }]}>
                   ${product.precios?.precio_venta?.toFixed(2) || '0.00'}
                 </Text>
-                
+
                 {product.precios?.precio_normal && product.precios.precio_normal > product.precios.precio_venta && (
-                  <Text style={[commonStyles.subtitleText, { 
-                    color: textColorStyle + '60',
+                  <Text style={[commonStyles.miniText, {
+                    color: '#9BA6B8',
                     textDecorationLine: 'line-through'
                   }]}>
                     ${product.precios.precio_normal?.toFixed(2) || '0.00'}
                   </Text>
                 )}
-              </View>
 
-              {/* Stock por bodega */}
-              <View style={[external.mt_8]}>
-                {/* <Text style={[commonStyles.subtitleText, {
-                  color: stockAvailable > 0 ? '#4CAF50' : '#F44336',
-                  fontSize: 13,
-                  fontWeight: '600',
-                  marginBottom: 8
-                }]}>
-                  {stockAvailable > 0 ? '✅ En Stock' : '❌ Agotado'}
-                </Text> */}
-                
-                {stockAvailable > 0 && product.stocks && (
-                  <View style={[external.fd_row, { flexWrap: 'wrap', gap: 8 }]}>
-                    {product.stocks
-                      .filter(stock => {
-                        // Filtrar solo bodegas con stock
-                        if (typeof stock.actual_qty === 'number') {
-                          return stock.actual_qty > 0;
-                        }
-                        if (typeof stock.actual_qty === 'string') {
-                          return stock.actual_qty.toLowerCase().includes('mayor');
-                        }
-                        return false;
-                      })
-                      .map((stock, index) => {
-                        const qty = typeof stock.actual_qty === 'number' 
-                          ? stock.actual_qty 
-                          : (stock.actual_qty.toLowerCase().includes('mayor') ? 'más de 20' : stock.actual_qty);
-                        
-                        return (
-                          <View
-                            key={index}
-                            style={{
-                              backgroundColor: '#e0eee1',
-                              paddingHorizontal: 12,
-                              paddingVertical: 8,
-                              borderRadius: 8,
-                              borderLeftWidth: 3,
-                              borderLeftColor: '#56af4c',
-                            }}
-                          >
-                            <Text style={[commonStyles.subtitleText, { 
-                              color: '#38a13c',
-                              fontSize: 11,
-                              fontWeight: '600',
-                              textTransform: 'uppercase',
-                              marginBottom: 2
-                            }]}>
-                              {stock.warehouse}
-                            </Text>
-                            <Text style={[commonStyles.subtitleText, { 
-                              color: '#38a13c',
-                              fontSize: 13,
-                              fontWeight: 'bold'
-                            }]}>
-                              {qty} {typeof stock.actual_qty === 'number' && stock.actual_qty === 1 ? 'unidad' : 'unidades'}
-                            </Text>
-                          </View>
-                        );
-                      })}
+
+                {/* Badge de Descuento */}
+                {product.precios?.precio_normal > product.precios?.precio_venta && (
+                  <View style={{
+                    marginLeft: 16,
+                    alignContent: 'center',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    alignSelf: 'center',
+                  }}>
+                    <Text style={{ color: '#FF5252', fontSize: 12, fontWeight: 'bold' }}>
+                      -{Math.round(((product.precios.precio_normal - product.precios.precio_venta) / product.precios.precio_normal) * 100)}% de Descuento
+                    </Text>
                   </View>
                 )}
               </View>
@@ -433,11 +385,10 @@ export function ProductDetailOne({ route }: { route: any }) {
                     shadowOpacity: 0.3,
                     shadowRadius: 4,
                     width: 100,
-                    marginTop: 8,
                   }}
                   onPress={() => setShowDiferidoModal(true)}
                 >
-                  <Text style={[commonStyles.subtitleText, { 
+                  <Text style={[commonStyles.subtitleText, {
                     color: 'white',
                     fontWeight: 'bold',
                     fontSize: 14
@@ -446,16 +397,74 @@ export function ProductDetailOne({ route }: { route: any }) {
                   </Text>
                 </TouchableOpacity>
               )}
+
+              {/* Stock por bodega */}
+              <View style={[external.mt_8]}>
+
+                {stockAvailable > 0 && product.stocks && (
+                  <View style={[external.fd_row, { flexWrap: 'wrap', gap: 8 }]}>
+                    {product.stocks
+                      .filter(stock => {
+                        // Filtrar solo bodegas con stock
+                        if (typeof stock.actual_qty === 'number') {
+                          return stock.actual_qty > 0;
+                        }
+                        if (typeof stock.actual_qty === 'string') {
+                          return stock.actual_qty.toLowerCase().includes('mayor');
+                        }
+                        return false;
+                      })
+                      .map((stock, index) => {
+                        const qty = typeof stock.actual_qty === 'number'
+                          ? stock.actual_qty
+                          : (stock.actual_qty.toLowerCase().includes('mayor') ? 'más de 20' : stock.actual_qty);
+
+                        return (
+                          <View
+                            key={index}
+                            style={{
+                              backgroundColor: '#e0eee1',
+                              paddingHorizontal: 12,
+                              paddingVertical: 8,
+                              borderRadius: 8,
+                              borderLeftWidth: 3,
+                              borderLeftColor: '#56af4c',
+                            }}
+                          >
+                            <Text style={[commonStyles.subtitleText, {
+                              color: '#38a13c',
+                              fontSize: 11,
+                              fontWeight: '600',
+                              textTransform: 'uppercase',
+                              marginBottom: 2
+                            }]}>
+                              {stock.warehouse}
+                            </Text>
+                            <Text style={[commonStyles.subtitleText, {
+                              color: '#38a13c',
+                              fontSize: 13,
+                              fontWeight: 'bold'
+                            }]}>
+                              {qty} {typeof stock.actual_qty === 'number' && stock.actual_qty === 1 ? 'unidad' : 'unidades'}
+                            </Text>
+                          </View>
+                        );
+                      })}
+                  </View>
+                )}
+              </View>
+
+
             </View>
 
             {/* Botón de favorito */}
-            <FavoriteButton 
-            productSku={product.name}
-            size={20}
-            style={{ 
-              marginLeft: 8,
-            }}
-          />
+            <FavoriteButton
+              productSku={product.name}
+              size={20}
+              style={{
+                marginLeft: 8,
+              }}
+            />
           </View>
 
           {/* Información de cantidad en carrito si aplica */}
@@ -480,8 +489,8 @@ export function ProductDetailOne({ route }: { route: any }) {
           <InfoContainer />
           <DescriptionText product={product} />
           <DetailsTextContainer product={product} />
-          
-          
+
+
           {/* Productos relacionados */}
           {isLoadingRelated ? (
             <View style={[external.mt_20, external.ai_center]}>
@@ -495,7 +504,7 @@ export function ProductDetailOne({ route }: { route: any }) {
               <Text style={[commonStyles.titleText19, { color: textColorStyle, marginBottom: 15 }]}>
                 Productos Relacionados
               </Text>
-              <NewArrivalBigContainer 
+              <NewArrivalBigContainer
                 data={relatedProducts}
                 horizontal={true}
                 width={220}
@@ -536,7 +545,7 @@ export function ProductDetailOne({ route }: { route: any }) {
               product={product}
               showQuantity={true}
             />
-            
+
             {/* Botón de comprar ahora */}
             <TouchableOpacity
               style={{
@@ -555,7 +564,7 @@ export function ProductDetailOne({ route }: { route: any }) {
               }}
               onPress={handleBuyNow}
             >
-              <Text style={[commonStyles.subtitleText, { 
+              <Text style={[commonStyles.subtitleText, {
                 color: 'white',
                 fontWeight: 'bold',
                 fontSize: 16
@@ -574,13 +583,13 @@ export function ProductDetailOne({ route }: { route: any }) {
             borderWidth: 1,
             borderColor: '#FFCDD2'
           }}>
-            <Text style={[commonStyles.subtitleText, { 
+            <Text style={[commonStyles.subtitleText, {
               color: '#D32F2F',
               fontWeight: 'bold'
             }]}>
               😔 Producto agotado
             </Text>
-            <Text style={[commonStyles.subtitleText, { 
+            <Text style={[commonStyles.subtitleText, {
               color: '#D32F2F',
               fontSize: 12,
               marginTop: 4
@@ -607,7 +616,7 @@ export function ProductDetailOne({ route }: { route: any }) {
             onPress={() => navigateToCart(navigation)}
           >
             <Cart color="white" size={20} />
-            <Text style={[commonStyles.subtitleText, { 
+            <Text style={[commonStyles.subtitleText, {
               color: 'white',
               marginLeft: 8,
               fontWeight: 'bold'

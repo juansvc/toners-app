@@ -15,7 +15,7 @@ import { useNavigation } from '@react-navigation/native'
 import { IconBackground } from '@src/commonComponents'
 import { FavoriteButton } from '@src/components/cartComponents'
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler'
-import Animated, { useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated'
+import Animated, { useSharedValue, useAnimatedStyle, withTiming, runOnJS } from 'react-native-reanimated'
 
 interface SliderDetailsProps {
   product?: any
@@ -24,7 +24,6 @@ interface SliderDetailsProps {
 
 export function SliderDetails({ product, onBackPress }: SliderDetailsProps) {
   const [selected, setSelected] = useState(0)
-  // CAMBIO 1: Inicializar con la primera imagen del producto o placeholder
   const [productImage, setProductImage] = useState(images.placeholder)
   const [fullscreenVisible, setFullscreenVisible] = useState(false)
   const { isDark, textColorStyle, iconColorStyle } = useValues()
@@ -37,6 +36,48 @@ export function SliderDetails({ product, onBackPress }: SliderDetailsProps) {
   const savedTranslateX = useSharedValue(0)
   const savedTranslateY = useSharedValue(0)
 
+  // 1. Define productImages first so it can be used in handleSwipe
+  const productImages = React.useMemo(() => {
+    if (product?.imagenes?.length > 0) {
+      return [...product.imagenes].reverse().map((img: string, index: number) => ({
+        id: index,
+        images: { uri: img }
+      }))
+    }
+
+    if (product?.image) {
+      return [{
+        id: 0,
+        images: { uri: product.image }
+      }]
+    }
+
+    return [{
+      id: 0,
+      images: images.placeholder
+    }]
+  }, [product])
+
+  // 2. Handle swipe logic
+  const handleSwipe = (direction: 'left' | 'right') => {
+    if (direction === 'left') {
+      // Next image
+      if (selected < productImages.length - 1) {
+        const nextIndex = selected + 1
+        setSelected(nextIndex)
+        setProductImage(productImages[nextIndex].images)
+      }
+    } else {
+      // Previous image
+      if (selected > 0) {
+        const prevIndex = selected - 1
+        setSelected(prevIndex)
+        setProductImage(productImages[prevIndex].images)
+      }
+    }
+  }
+
+  // 3. Gestures
   const pinchGesture = Gesture.Pinch()
     .onUpdate((e) => {
       scale.value = savedScale.value * e.scale
@@ -62,9 +103,20 @@ export function SliderDetails({ product, onBackPress }: SliderDetailsProps) {
         translateY.value = savedTranslateY.value + e.translationY
       }
     })
-    .onEnd(() => {
-      savedTranslateX.value = translateX.value
-      savedTranslateY.value = translateY.value
+    .onEnd((e) => {
+      if (scale.value > 1) {
+        savedTranslateX.value = translateX.value
+        savedTranslateY.value = translateY.value
+      } else {
+        // Handle swipe when not zoomed
+        if (Math.abs(e.translationX) > 50) {
+          if (e.translationX < 0) {
+            runOnJS(handleSwipe)('left')
+          } else {
+            runOnJS(handleSwipe)('right')
+          }
+        }
+      }
     })
 
   const composedGesture = Gesture.Simultaneous(pinchGesture, panGesture)
@@ -77,6 +129,7 @@ export function SliderDetails({ product, onBackPress }: SliderDetailsProps) {
     ],
   }))
 
+  // 4. Effects
   useEffect(() => {
     if (!fullscreenVisible) {
       scale.value = 1
@@ -88,39 +141,12 @@ export function SliderDetails({ product, onBackPress }: SliderDetailsProps) {
     }
   }, [fullscreenVisible])
 
-
-  // CAMBIO 2: Lógica mejorada para manejar imágenes del producto
-  const productImages = React.useMemo(() => {
-    if (product?.imagenes?.length > 0) {
-      return [...product.imagenes].reverse().map((img: string, index: number) => ({
-        id: index,
-        images: { uri: img }
-      }))
-    }
-
-    if (product?.image) {
-      return [{
-        id: 0,
-        images: { uri: product.image }
-      }]
-    }
-
-    // Solo usar placeholder si no hay imágenes del producto
-    return [{
-      id: 0,
-      images: images.placeholder
-    }]
-  }, [product])
-
-  // CAMBIO 3: Establecer imagen principal cuando cambie el producto
   useEffect(() => {
     if (productImages.length > 0) {
       setProductImage(productImages[0].images)
       setSelected(0)
     }
   }, [productImages])
-
-
 
   const renderItem = (item: any, index: number) => {
     const isSelected = index === selected
@@ -154,7 +180,6 @@ export function SliderDetails({ product, onBackPress }: SliderDetailsProps) {
             source={item.images}
             onError={(error) => {
               console.warn('Slider image error:', error.nativeEvent.error)
-              // Fallback a placeholder en caso de error
               if (isSelected) {
                 setProductImage(images.placeholder)
               }
@@ -217,19 +242,17 @@ export function SliderDetails({ product, onBackPress }: SliderDetailsProps) {
         />
       </TouchableOpacity>
 
-      {/* SOLUCIÓN 1: Image Slider con scroll horizontal funcional */}
+      {/* Image Slider con scroll horizontal funcional */}
       {productImages.length > 1 && (
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={{
             paddingBottom: 20,
-            // IMPORTANTE: Permitir que el contenido se extienda horizontalmente
-            paddingRight: windowWidth(100), // Espacio extra para asegurar el scroll
+            paddingRight: windowWidth(100),
             justifyContent: 'center',
           }}
           style={{
-            // Asegurar que el ScrollView tenga espacio suficiente
             flexGrow: 0,
             flexShrink: 0
           }}

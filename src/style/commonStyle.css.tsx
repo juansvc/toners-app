@@ -11,6 +11,11 @@ const commonStyles = StyleSheet.create({
     color: appColors.titleText,
     fontFamily: 'LargeButtonMedium',
   },
+  miniText: {
+    fontSize: fontSizes.FONT12,
+    color: '#9BA6B8',
+    fontFamily: 'Regular',
+  },
   subtitleText: {
     fontSize: fontSizes.FONT17,
     color: '#9BA6B8',

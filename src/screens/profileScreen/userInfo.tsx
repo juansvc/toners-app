@@ -93,7 +93,7 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
               start={{ x: 0.0, y: 0.0 }}
               end={{ x: 0.0, y: 1.0 }}
               colors={linearColorStyle}
-              style={[styles.menuItemContent, { borderRadius: 8 }]}
+              style={[styles.menuItemContent, { borderRadius: 8, alignItems: 'flex-start' }]}
             >
               {renderInfoRow('Nombre Completo', userInfo.name)}
               {renderInfoRow('Tipo de Documento', userInfo.type_document)}

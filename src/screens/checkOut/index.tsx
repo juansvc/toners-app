@@ -125,14 +125,14 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
   const addNewCard = async () => {
     try {
       setLoading(true)
-      
+
       const user = {
         id: `toners_user_${Date.now()}`,
         email: 'user@tonersstore.com'
       }
-  
+
       const result = await paymentezService.addCard(user, newCard)
-      
+
       if (result.card?.token) {
         const newSavedCard = {
           token: result.card.token,
@@ -140,11 +140,11 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
           number: result.card.number || newCard.number.slice(-4),
           holder_name: newCard.holder_name
         }
-        
+
         const updatedCards = [...savedCards, newSavedCard]
         setSavedCards(updatedCards)
         await AsyncStorage.setItem('@toners_saved_cards', JSON.stringify(updatedCards))
-        
+
         closeSecondModel()
         Alert.alert('✅ Éxito', 'Tarjeta agregada correctamente')
       }
@@ -167,7 +167,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
   const createOrderWithTransfer = async () => {
     try {
       setLoading(true)
-      
+
       const orderData: CreateOrderRequest = {
         payment_method: "TRANSFERENCIA",
         billing: {
@@ -206,11 +206,11 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
       }
 
       const orderResult = await orderService.createOrder(orderData)
-      
+
       if (orderResult.success) {
         setCreatedOrderData({
-          order_id: orderResult.message?.id || orderResult.order_id,
-          status: orderResult.message?.status || 'pending'
+          order_id: (orderResult.message as any)?.id || orderResult.order_id,
+          status: (orderResult.message as any)?.status || 'pending'
         })
         await cartService.clearCart()
         setShowCongratulations(true)
@@ -240,16 +240,16 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
 
   const calculateTotal = () => {
     if (!cartSummary) return '0.00'
-    
+
     const subtotal = cartSummary.subtotal
     const discount = cartSummary.discount || 0
-    
+
     // Si es recogida en local, no hay envío
     let shipping = 0
     if (deliveryMethod === 'shipping') {
       shipping = subtotal >= 300 ? 0 : 3
     }
-    
+
     const total = subtotal - discount + shipping
     return total.toFixed(2)
   }
@@ -326,21 +326,21 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
       Alert.alert('Error', 'Tu carrito está vacío')
       return
     }
-  
+
     try {
       setLoading(true)
-      
+
       const user = {
         id: `toners_user_${Date.now()}`,
         email: 'user@toners.ec' // Obtener del usuario real
       }
-  
+
       const paymentOrder = {
         amount: parseFloat(calculateTotal()),
         description: `Compra Toners Store - ${cartSummary?.totalItems} items`,
         dev_reference: `TONERS_${Date.now()}`,
       }
-  
+
       let paymentResult
       if (selectedItem !== null && savedCards[selectedItem]) {
         // Pago con tarjeta guardada
@@ -353,11 +353,11 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
         Alert.alert('Error', 'Método de pago no válido')
         return
       }
-  
+
       // Verificar si el pago fue exitoso
       if (paymentResult.transaction?.status === 'success') {
         console.log('✅ Pago exitoso, creando pedido...')
-        
+
         // Crear pedido en la API después del pago exitoso
         const orderData: CreateOrderRequest = {
           payment_method: "TARJETA",
@@ -386,9 +386,9 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
             quantity: item.quantity
           })) || []
         }
-  
+
         const orderResult = await orderService.createOrder(orderData)
-        
+
         if (orderResult.success) {
           console.log('✅ Pedido creado exitosamente')
           setCreatedOrderData(orderResult)
@@ -416,7 +416,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
     // Crear una copia del carrito ANTES de navegar
     const itemsSnapshot = JSON.parse(JSON.stringify(cartSummary?.items || []))
     console.log('📸 Snapshot del carrito:', itemsSnapshot);
-    
+
     (navigation as any).navigate('OrderStatus', {
       orderData: createdOrderData,
       orderId: createdOrderData?.order_id,
@@ -436,8 +436,8 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
     <View
       style={[commonStyles.commonContainer, { backgroundColor: bgFullStyle }]}
     >
-      <ScrollView 
-        style={[external.mh_20, {flex: 1}]}
+      <ScrollView
+        style={[external.mh_20, { flex: 1 }]}
         contentContainerStyle={{ paddingBottom: deliveryMethod === 'pickup' ? 100 : 120 }}
         showsVerticalScrollIndicator={false}
       >
@@ -472,7 +472,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
               Método de Pago
             </Text>
             <SolidLine />
-            
+
             {/* Tarjeta */}
             <View
               style={[
@@ -507,7 +507,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
               />
             </View>
             <DashedBorderComponent />
-            
+
             {/* Transferencia */}
             <View
               style={[
@@ -570,7 +570,24 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
                 📋 Nuestros Datos Bancarios
               </Text>
               <SolidLine />
-              
+
+              {/* Datos de la Empresa */}
+              <View style={[external.mt_10, external.ph_10]}>
+                <Text style={[commonStyles.subtitleText, { color: textColorStyle, fontWeight: 'bold', marginBottom: 4 }]}>
+                  EMPRESA TECNOLOGICA TONERS CIA. LTDA.
+                </Text>
+                <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
+                  RUC: 1191725847001
+                </Text>
+                <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
+                  E-mail: servicioalcliente@toners.ec
+                </Text>
+                <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
+                  Whatsapp: 0981057766
+                </Text>
+              </View>
+              <DashedBorderComponent />
+
               {/* Banco de Loja */}
               <View style={[external.mt_10, external.fd_row, external.ai_center]}>
                 <Image source={images.bancoDeLoja} style={[styles.imgGround]} resizeMode="contain" />
@@ -584,7 +601,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
                 </View>
               </View>
               <DashedBorderComponent />
-              
+
               {/* Banco Pichincha */}
               <View style={[external.mt_10, external.fd_row, external.ai_center]}>
                 <Image source={images.bancoPichincha} style={[styles.imgGround]} resizeMode="contain" />
@@ -598,7 +615,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
                 </View>
               </View>
               <DashedBorderComponent />
-              
+
               {/* Banco Internacional */}
               <View style={[external.mt_10, external.fd_row, external.ai_center]}>
                 <Image source={images.bancoInternacional} style={[styles.imgGround]} resizeMode="contain" />
@@ -612,7 +629,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
                 </View>
               </View>
               <DashedBorderComponent />
-              
+
               {/* Banco de Guayaquil */}
               <View style={[external.mt_10, external.fd_row, external.ai_center]}>
                 <Image source={images.bancoGuayaquil} style={[styles.imgGround]} resizeMode="contain" />
@@ -626,7 +643,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
                 </View>
               </View>
               <DashedBorderComponent />
-              
+
               {/* CoopMego */}
               <View style={[external.mt_10, external.fd_row, external.ai_center]}>
                 <Image source={images.coopMego} style={[styles.imgGround]} resizeMode="contain" />
@@ -639,7 +656,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
                   </Text>
                 </View>
               </View>
-              
+
               <View style={[external.mt_15, { backgroundColor: '#FFF3CD', padding: 12, borderRadius: 8 }]}>
                 <Text style={[commonStyles.subtitleText, { color: '#856404', fontSize: 12 }]}>
                   💡 Realiza la transferencia y envía el comprobante por WhatsApp o email
@@ -702,11 +719,11 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
                         { flexDirection: viewRTLStyle },
                       ]}
                     >
-                      <Image 
-                        style={styles.imgGround} 
-                        source={card.type?.toLowerCase().includes('visa') ? images.visa : 
-                              card.type?.toLowerCase().includes('master') ? images.masterCard : 
-                              images.visa} // Default visa
+                      <Image
+                        style={styles.imgGround}
+                        source={card.type?.toLowerCase().includes('visa') ? images.visa :
+                          card.type?.toLowerCase().includes('master') ? images.masterCard :
+                            images.visa} // Default visa
                       />
                       <View style={[external.ph_10, external.fg_9]}>
                         <Text
@@ -739,7 +756,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
                 ))
               ) : (
                 // Mostrar mensaje cuando no hay tarjetas
-                <View style={[external.p_20, external.ai_center]}>
+                <View style={[{ padding: 20 }, external.ai_center]}>
                   <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
                     No tienes tarjetas guardadas
                   </Text>
@@ -779,7 +796,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
               Método de Entrega
             </Text>
             <SolidLine />
-            
+
             {/* Envío a domicilio */}
             <View
               style={[
@@ -811,7 +828,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
               />
             </View>
             <DashedBorderComponent />
-            
+
             {/* Recoger en tienda */}
             <View
               style={[
@@ -831,7 +848,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
                     { color: textColorStyle, fontWeight: 'bold' },
                   ]}
                 >
-                  Recoger en Local
+                  Recoger en Tienda
                 </Text>
                 <Text style={[commonStyles.subtitleText]}>
                   Sin costo de envío
@@ -842,6 +859,45 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
                 checked={deliveryMethod === 'pickup'}
               />
             </View>
+
+            {/* Detalles de Recoger en Tienda */}
+            {deliveryMethod === 'pickup' && (
+              <View style={[external.mh_20, external.mb_15, {
+                backgroundColor: '#F5F5F5',
+                padding: 15,
+                borderRadius: 8,
+                borderLeftWidth: 4,
+                borderLeftColor: appColors.primary
+              }]}>
+                <Text style={[commonStyles.subtitleText, { color: '#333', fontWeight: 'bold', marginBottom: 5 }]}>
+                  📍 Dirección de la Tienda:
+                </Text>
+                <Text style={[commonStyles.subtitleText, { color: '#555', marginBottom: 10 }]}>
+                  Imbabura 15-73 y 18 de Noviembre, Loja, Ecuador
+                </Text>
+
+                <TouchableOpacity
+                  onPress={() => {
+                    // Abrir Google Maps
+                    import('react-native').then(({ Linking }) => {
+                      Linking.openURL('https://maps.app.goo.gl/DMiUmN7LZjkSZkqN9')
+                    })
+                  }}
+                  style={{
+                    backgroundColor: '#4285F4',
+                    paddingVertical: 8,
+                    paddingHorizontal: 12,
+                    borderRadius: 6,
+                    alignSelf: 'flex-start',
+                    flexDirection: 'row',
+                    alignItems: 'center'
+                  }}
+                >
+                  <Text style={{ color: 'white', fontWeight: 'bold', marginRight: 5 }}>🗺️</Text>
+                  <Text style={{ color: 'white', fontWeight: 'bold' }}>Ver Ubicación en Maps</Text>
+                </TouchableOpacity>
+              </View>
+            )}
           </LinearGradient>
         </LinearGradient>
       </ScrollView>
@@ -853,34 +909,34 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
         right: 0,
         backgroundColor: bgFullStyle,
       }}>
-      {deliveryMethod === 'shipping' && cartSummary && cartSummary.subtotal < 300 && cartSummary.subtotal > 0 && (
-        <View style={[external.mh_20, external.p_15, { 
-          backgroundColor: '#FFF3CD', 
-          borderRadius: 8,
-          borderLeftWidth: 4,
-          borderLeftColor: '#F0AD4E'
-        }]}>
-          <Text style={[commonStyles.subtitleText, { color: '#856404' }]}>
-            💡 Agrega ${(300 - cartSummary.subtotal).toFixed(2)} más para obtener envío gratis
-          </Text>
-        </View>
-      )}
+        {deliveryMethod === 'shipping' && cartSummary && cartSummary.subtotal < 300 && cartSummary.subtotal > 0 && (
+          <View style={[external.mh_20, external.p_15, {
+            backgroundColor: '#FFF3CD',
+            borderRadius: 8,
+            borderLeftWidth: 4,
+            borderLeftColor: '#F0AD4E'
+          }]}>
+            <Text style={[commonStyles.subtitleText, { color: '#856404' }]}>
+              💡 Agrega ${(300 - cartSummary.subtotal).toFixed(2)} más para obtener envío gratis
+            </Text>
+          </View>
+        )}
 
-      {deliveryMethod === 'shipping' && cartSummary && cartSummary.subtotal >= 300 && (
-        <View style={[external.mh_20, external.p_15, { 
-          backgroundColor: '#D4F6D4', 
-          borderRadius: 8,
-          borderLeftWidth: 4,
-          borderLeftColor: appColors.primary
-        }]}>
-          <Text style={[commonStyles.subtitleText, { color: '#155724' }]}>
-            🎉 ¡Felicidades! Tienes envío gratis
-          </Text>
-        </View>
-      )}
+        {deliveryMethod === 'shipping' && cartSummary && cartSummary.subtotal >= 300 && (
+          <View style={[external.mh_20, external.p_15, {
+            backgroundColor: '#D4F6D4',
+            borderRadius: 8,
+            borderLeftWidth: 4,
+            borderLeftColor: appColors.primary
+          }]}>
+            <Text style={[commonStyles.subtitleText, { color: '#155724' }]}>
+              🎉 ¡Felicidades! Tienes envío gratis
+            </Text>
+          </View>
+        )}
         <BottomContainer
           leftValue={
-            <View style={{marginLeft: 20}}>
+            <View style={{ marginLeft: 20 }}>
               <Text style={[commonStyles.titleText19, { color: textColorStyle }]}>
                 Total: ${currentTotal}
               </Text>
@@ -912,104 +968,102 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
       </View>
 
       <CommonModal
-      isVisible={addItem}
-      closeModal={closeSecondModel}
-      value={
-        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-        <View style={{
-          backgroundColor: 'white',
-          padding: 20,
-          borderRadius: 10,
-        }}>
-          <View style={[external.fd_row, external.ai_center, external.js_space]}>
-            <Text style={[commonStyles.titleText19, { color: textColorStyle }]}>
-              Agregar Nueva Tarjeta
-            </Text>
-            <TouchableOpacity onPress={closeSecondModel}>
-              <Cross />
-            </TouchableOpacity>
-          </View>
-          <SolidLine />
-          
-          <TextInputs
-            title="Número de Tarjeta"
-            placeHolder="4111 1111 1111 1111"
-            keyboardType="numeric"
-            maxLength={19}
-            value={newCard.number}
-            onChangeText={(text) => {
-              const formatted = handleCardNumberChange(text)
-              setNewCard({...newCard, number: formatted})
-            }}
-          />
-          <TextInputs
-            title="Nombre del Titular"
-            placeHolder="Tu Nombre"
-            onChangeText={(text) => setNewCard({...newCard, holder_name: text})}
-          />
-          
-          <View style={[external.fd_row, external.ai_center]}>
-            <View style={{ width: '45%', marginHorizontal: 10 }}>
+        isVisible={addItem}
+        closeModal={closeSecondModel}
+        value={
+          <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+            <View style={{
+              backgroundColor: 'white',
+              padding: 20,
+              borderRadius: 10,
+            }}>
+              <View style={[external.fd_row, external.ai_center, external.js_space]}>
+                <Text style={[commonStyles.titleText19, { color: textColorStyle }]}>
+                  Agregar Nueva Tarjeta
+                </Text>
+                <TouchableOpacity onPress={closeSecondModel}>
+                  <Cross />
+                </TouchableOpacity>
+              </View>
+              <SolidLine />
+
               <TextInputs
-                title="CVV"
-                placeHolder="123"
+                title="Número de Tarjeta"
+                placeHolder="4111 1111 1111 1111"
                 keyboardType="numeric"
-                maxLength={4}
-                value={newCard.cvc}
-                onChangeText={(text) => setNewCard({...newCard, cvc: text.replace(/\D/g, '')})}
-              />
-            </View>
-            <View style={{ width: '45%', marginHorizontal: 10 }}>
-              <TextInputs
-                title="MM/AA"
-                placeHolder="12/26"
-                keyboardType="numeric"
-                maxLength={5}
-                value={newCard.expiry_display}
+                maxLength={19}
+                value={newCard.number}
                 onChangeText={(text) => {
-                  const formatted = handleExpiryChange(text)
-                  const [month, year] = formatted.split('/')
-                  setNewCard({
-                    ...newCard, 
-                    expiry_display: formatted,
-                    expiry_month: parseInt(month) || 12,
-                    expiry_year: parseInt(`20${year}`) || 2026
-                  })
+                  const formatted = handleCardNumberChange(text)
+                  setNewCard({ ...newCard, number: formatted })
                 }}
               />
-            </View>
-          </View>
+              <TextInputs
+                title="Nombre del Titular"
+                placeHolder="Tu Nombre"
+                onChangeText={(text) => setNewCard({ ...newCard, holder_name: text })}
+              />
 
-          <View style={[ external.js_space, external.mt_16]}>
-            <NavigationButton
-              backgroundColor={appColors.screenBg}
-              title="Cancelar"
-              onPress={closeSecondModel}
-              gray={true}
-            />
-            <SolidLine />
-            <NavigationButton
-              backgroundColor={appColors.primary}
-              title="Agregar"
-              color={appColors.screenBg}
-              onPress={addNewCard}
-            />
-          </View>
-        </View>
-        </TouchableWithoutFeedback>
-      }
+              <View style={[external.fd_row, external.ai_center]}>
+                <View style={{ width: '45%', marginHorizontal: 10 }}>
+                  <TextInputs
+                    title="CVV"
+                    placeHolder="123"
+                    keyboardType="numeric"
+                    maxLength={4}
+                    value={newCard.cvc}
+                    onChangeText={(text) => setNewCard({ ...newCard, cvc: text.replace(/\D/g, '') })}
+                  />
+                </View>
+                <View style={{ width: '45%', marginHorizontal: 10 }}>
+                  <TextInputs
+                    title="MM/AA"
+                    placeHolder="12/26"
+                    keyboardType="numeric"
+                    maxLength={5}
+                    value={newCard.expiry_display}
+                    onChangeText={(text) => {
+                      const formatted = handleExpiryChange(text)
+                      const [month, year] = formatted.split('/')
+                      setNewCard({
+                        ...newCard,
+                        expiry_display: formatted,
+                        expiry_month: parseInt(month) || 12,
+                        expiry_year: parseInt(`20${year}`) || 2026
+                      })
+                    }}
+                  />
+                </View>
+              </View>
+
+              <View style={[external.js_space, external.mt_16]}>
+                <NavigationButton
+                  backgroundColor={appColors.screenBg}
+                  title="Cancelar"
+                  onPress={closeSecondModel}
+                  gray={true}
+                />
+                <SolidLine />
+                <NavigationButton
+                  backgroundColor={appColors.primary}
+                  title="Agregar"
+                  color={appColors.screenBg}
+                  onPress={addNewCard}
+                />
+              </View>
+            </View>
+          </TouchableWithoutFeedback>
+        }
       />
-    <CongratulationsModal
-      isVisible={showCongratulations}
-      onViewOrder={handleViewOrder}
-      onContinueShopping={handleContinueShopping}
-      orderTotal={parseFloat(calculateTotal())}
-      paymentMethod={paymentMethod}
-    />
+      <CongratulationsModal
+        isVisible={showCongratulations}
+        onViewOrder={handleViewOrder}
+        onContinueShopping={handleContinueShopping}
+        orderTotal={parseFloat(calculateTotal())}
+        paymentMethod={paymentMethod}
+      />
     </View>
   )
 }
-function showExistingAlert(arg0: string, arg1: string) {
-  throw new Error('Function not implemented.')
-}
+
 
