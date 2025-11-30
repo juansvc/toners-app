@@ -42,7 +42,7 @@ export function HeaderContainer({
           onPress={() => navigation.goBack()}
           style={[external.fg_half, { flexDirection: viewRTLStyle }]}
         >
-          <View style={{ transform: [{ scale: imageRTLStyle }] }}>
+          <View style={{ transform: [{ scale: imageRTLStyle }], marginLeft: 15 }}>
             <BackLeft />
           </View>
         </TouchableOpacity>

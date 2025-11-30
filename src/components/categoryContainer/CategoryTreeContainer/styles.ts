@@ -16,7 +16,7 @@ export const styles = StyleSheet.create({
     paddingBottom: 20,
   },
   categoryContainer: {
-    marginBottom: 15,
+    marginBottom: 10,
     backgroundColor: '#fff',
   },
   categoryContent: {

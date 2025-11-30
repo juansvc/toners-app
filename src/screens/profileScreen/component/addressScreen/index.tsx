@@ -225,15 +225,6 @@ export function AddressScreen() {
           >
             {item.title}
           </Text>
-          <Text
-            style={[
-              commonStyles.subtitleText,
-              { color: textColorStyle },
-              { textAlign: textRTLStyle },
-            ]}
-          >
-            {item.subtitle}
-          </Text>
         </View>
         <IconBackground
           value={<Edit />}
@@ -241,7 +232,6 @@ export function AddressScreen() {
           onPress={() => openEditModal(item)}
         />
       </View>
-      <SolidLine />
       <Text
         style={[
           styles.addressItem,
@@ -261,21 +251,6 @@ export function AddressScreen() {
         </Text>
       </View>
       <View style={[styles.defaulText, { flexDirection: viewRTLStyle }]}>
-        <CheckBox
-          onPress={() => {
-            paymentData(index)
-          }}
-          checked={index === selectedItem}
-        />
-        <Text
-          style={[
-            styles.defaulTextView,
-            { color: textColorStyle },
-            { textAlign: textRTLStyle },
-          ]}
-        >
-          Hacer como predeterminado
-        </Text>
         <TouchableOpacity onPress={() => confirmDelete(index)}>
           <Text style={styles.removeText}>Remover</Text>
         </TouchableOpacity>

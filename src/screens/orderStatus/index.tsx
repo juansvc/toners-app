@@ -33,8 +33,8 @@ export function OrderStatus({ route }: { route: any }) {
   // Obtener datos del pedido desde los parámetros de navegación
   const { orderId, orderStatus = 'pending', cartItems = [] } = route?.params || {}
 
-  console.log('📦 OrderStatus datos:', { 
-    orderId, 
+  console.log('📦 OrderStatus datos:', {
+    orderId,
     orderStatus,
     cartItemsCount: cartItems.length,
     firstItem: cartItems[0]
@@ -53,20 +53,21 @@ export function OrderStatus({ route }: { route: any }) {
       ]}
     >
       <HeaderContainer value={t('transData.orderStatus')} hideBackArrow={true} />
-      
-      <ScrollView 
+
+      <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: windowHeight(100) }}
       >
-        <View style={[external.as_center, external.mt_20]}>
+
+        {/* TODO: Fecha quemada hasta que API devuelva fecha real */}
+        {/* <View style={[external.as_center, external.mt_20]}>
           <Text style={styles.expectedDataStyle}>
             Fecha estimada de entrega
           </Text>
-          {/* TODO: Fecha quemada hasta que API devuelva fecha real */}
           <Text style={[styles.expectedData, { color: textColorStyle }]}>
             Miércoles 10 Diciembre
           </Text>
-        </View>
+        </View> */}
 
         <LinearGradient
           start={{ x: 0.0, y: 0.0 }}
@@ -104,11 +105,11 @@ export function OrderStatus({ route }: { route: any }) {
             {/* LISTA DE PRODUCTOS DEL PEDIDO */}
             {cartItems && cartItems.length > 0 ? (
               cartItems.map((item: any, index: number) => {
-                const productPrice = item.product?.precios?.precio_venta || 
+                const productPrice = item.product?.precios?.precio_venta ||
                   parseFloat(item.product?.standard_rate) || 0
                 const quantity = parseInt(item.quantity) || 1
                 const total = productPrice * quantity
-                
+
                 console.log('💰 Item precio:', {
                   sku: item.product?.item_code,
                   standard_rate: item.product?.standard_rate,
@@ -132,20 +133,20 @@ export function OrderStatus({ route }: { route: any }) {
                           { backgroundColor: isDark ? '#1A1C22' : '#F3F5FB' },
                         ]}
                       >
-                        <Image 
-                          style={styles.img} 
+                        <Image
+                          style={styles.img}
                           source={(() => {
-                            const imageUrl = 
+                            const imageUrl =
                               item.product?.imagenes?.[0] ||
                               item.product?.image
-                            
+
                             if (imageUrl) {
                               if (imageUrl.startsWith('http')) {
                                 return { uri: imageUrl }
                               }
                               return { uri: `https://tonersst.tfactura.ec${imageUrl}` }
                             }
-                            
+
                             return images.placeholder
                           })()}
                           contentFit="contain"
@@ -186,7 +187,7 @@ export function OrderStatus({ route }: { route: any }) {
                 )
               })
             ) : null}
-            
+
             <OrderStepIndicator currentStatus={orderStatus} />
           </LinearGradient>
         </LinearGradient>
