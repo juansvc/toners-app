@@ -16,7 +16,6 @@ const styles = StyleSheet.create({
     paddingTop: windowHeight(10),
   },
   viewContainer: {
-    marginTop: 15,
     borderRadius: 10,
     borderColor: appColors.solideLine,
     backgroundColor: appColors.screenBg,

@@ -28,7 +28,7 @@ export function CommonModal({
       animationType={animationType || 'slide'}
     >
       <View style={styles.container}>
-        <View style={[styles.valueBar, { backgroundColor: bgFullStyle }]}>
+        <View style={[styles.valueBar, { backgroundColor: 'white' }]}>
           <View>{value}</View>
         </View>
       </View>

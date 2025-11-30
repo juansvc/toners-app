@@ -1,6 +1,6 @@
 // App.tsx - Versión con lógica de navegación condicional
 import React, { createContext, JSX, useContext, useEffect, useState } from 'react';
-import { LogBox, View, ActivityIndicator, Text, StyleSheet } from 'react-native'; // Import StyleSheet
+import { LogBox, View, ActivityIndicator, Text, StyleSheet } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { I18nextProvider } from 'react-i18next';
 import {
@@ -41,6 +41,7 @@ import {
   ProfileScreen,
   UserInfoScreen,
   VoucherScreen,
+  ChangeAddressScreen,
 } from '@src/screens';
 import LoginScreen from '@src/screens/auth/LoginScreen';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -119,7 +120,7 @@ function AppProvider({ children }: AppProviderProps): JSX.Element {
 
     checkInitialStatus();
   }, []);
-  
+
   useEffect(() => {
     const initializeCart = async () => {
       try {
@@ -242,6 +243,7 @@ function MainNavigator() {
       <MainAppStack.Screen name="CheckoutScreen" component={CheckoutScreen} />
       <MainAppStack.Screen name="PaymentScreen" component={PaymentScreen} />
       <MainAppStack.Screen name="AddressScreen" component={AddressScreen} />
+      <MainAppStack.Screen name="ChangeAddressScreen" component={ChangeAddressScreen} />
       <MainAppStack.Screen name="VoucherScreen" component={VoucherScreen} />
       <MainAppStack.Screen name="OrdersScreen" component={OrdersScreen} />
       <MainAppStack.Screen name="OrderStatus" component={OrderStatus} />
@@ -274,7 +276,7 @@ export default function App(): JSX.Element {
               <SafeAreaView style={{ flex: 1 }}>
                 <NavigationContainer>
                   {/* Consume context within a component */}
-                  <RootNavigator /> 
+                  <RootNavigator />
                 </NavigationContainer>
               </SafeAreaView>
             </SafeAreaProvider>

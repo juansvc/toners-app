@@ -4,7 +4,8 @@ import {
   TouchableOpacity,
   View,
   SafeAreaView,
-  BackHandler,
+  Alert,
+  ScrollView,
 } from 'react-native'
 import React, { useEffect, useState } from 'react'
 import { HeaderContainer, NavigationButton } from '@src/commonComponents'
@@ -20,7 +21,6 @@ import {
 } from '@src/constant'
 import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
-import { addressData } from '@src/data/addressData'
 import appColors from '@src/themes/appColors'
 import { Cross, Edit } from '@src/utils/icon'
 import styles from './style.css'
@@ -35,28 +35,32 @@ import {
   SolidLine,
   IconBackground,
 } from '@src/commonComponents'
-import { useNavigation } from '@react-navigation/native'
+import { useNavigation, useIsFocused } from '@react-navigation/native'
+import AsyncStorage from '@react-native-async-storage/async-storage'
 
 export function AddressScreen() {
   const navigation = useNavigation<any>()
+  const isFocused = useIsFocused()
 
   const [selectedItem, setSelectedItem] = useState<number | null>(null)
   const [modalVisible, setModalVisible] = useState<boolean>(false)
   const [editModal, setEditModal] = useState<boolean>(false)
   const [checkedData, setCheckedData] = useState<boolean>(false)
-  const [addressValue, setAddressValue] = useState<string>('')
 
-  const paymentData = (index: number) => {
-    setSelectedItem(index === selectedItem ? null : index)
-  }
+  // State for addresses
+  const [savedAddresses, setSavedAddresses] = useState<any[]>([])
+  const [addressToDelete, setAddressToDelete] = useState<number | null>(null)
 
-  const closeModal = () => {
-    setModalVisible(false)
-  }
-
-  const handleAddressChange = (text: string) => {
-    setAddressValue(text)
-  }
+  // State for new/edit address
+  const [newAddress, setNewAddress] = useState({
+    id: 0,
+    title: '',
+    phoneNumber: '',
+    address: '',
+    city: '',
+    zipCode: '',
+    isDefault: false
+  })
 
   const {
     textColorStyle,
@@ -69,36 +73,142 @@ export function AddressScreen() {
     linearColorStyleTwo,
   } = useValues()
 
+  useEffect(() => {
+    if (isFocused) {
+      loadAddresses()
+    }
+  }, [isFocused])
+
+  const loadAddresses = async () => {
+    try {
+      const storedAddresses = await AsyncStorage.getItem('@toners_addresses')
+      if (storedAddresses) {
+        setSavedAddresses(JSON.parse(storedAddresses))
+      }
+    } catch (error) {
+      console.error('Error loading addresses:', error)
+    }
+  }
+
+  const saveAddress = async () => {
+    if (!newAddress.title || !newAddress.address || !newAddress.phoneNumber) {
+      Alert.alert('Error', 'Por favor completa los campos obligatorios')
+      return
+    }
+
+    try {
+      let updatedAddresses
+      if (newAddress.id) {
+        // Edit existing
+        updatedAddresses = savedAddresses.map(addr =>
+          addr.id === newAddress.id
+            ? {
+              ...addr,
+              title: newAddress.title,
+              phoneNumber: newAddress.phoneNumber,
+              address: newAddress.address, // Assuming address field stores the full street address for now
+              city: newAddress.city,
+              zipCode: newAddress.zipCode,
+              isDefault: checkedData
+            }
+            : addr
+        )
+      } else {
+        // Add new
+        const addressToAdd = {
+          id: Date.now(),
+          title: newAddress.title,
+          phoneNumber: newAddress.phoneNumber,
+          address: newAddress.address,
+          city: newAddress.city,
+          zipCode: newAddress.zipCode,
+          mo: 'Móvil',
+          isDefault: checkedData
+        }
+        updatedAddresses = [...savedAddresses, addressToAdd]
+      }
+
+      await AsyncStorage.setItem('@toners_addresses', JSON.stringify(updatedAddresses))
+      setSavedAddresses(updatedAddresses)
+      setEditModal(false)
+      resetForm()
+      Alert.alert('Éxito', 'Dirección guardada correctamente')
+    } catch (error) {
+      Alert.alert('Error', 'No se pudo guardar la dirección')
+    }
+  }
+
+  const deleteAddress = async () => {
+    if (addressToDelete === null) return
+
+    try {
+      const updatedAddresses = savedAddresses.filter((_, index) => index !== addressToDelete)
+      await AsyncStorage.setItem('@toners_addresses', JSON.stringify(updatedAddresses))
+      setSavedAddresses(updatedAddresses)
+      setModalVisible(false)
+      setAddressToDelete(null)
+    } catch (error) {
+      console.error('Error deleting address:', error)
+    }
+  }
+
+  const confirmDelete = (index: number) => {
+    setAddressToDelete(index)
+    setModalVisible(true)
+  }
+
+  const openEditModal = (item: any = null) => {
+    if (item) {
+      setNewAddress({
+        id: item.id,
+        title: item.title,
+        phoneNumber: item.phoneNumber,
+        address: item.address,
+        city: item.city || '',
+        zipCode: item.zipCode || '',
+        isDefault: item.isDefault || false
+      })
+      setCheckedData(item.isDefault || false)
+    } else {
+      resetForm()
+    }
+    setEditModal(true)
+  }
+
+  const resetForm = () => {
+    setNewAddress({
+      id: 0,
+      title: '',
+      phoneNumber: '',
+      address: '',
+      city: '',
+      zipCode: '',
+      isDefault: false
+    })
+    setCheckedData(false)
+  }
+
+  const paymentData = (index: number) => {
+    setSelectedItem(index === selectedItem ? null : index)
+  }
+
+  const closeModal = () => {
+    setModalVisible(false)
+  }
+
   const valData = () => {
     setCheckedData(!checkedData)
   }
 
   const back = () => {
-    try {
-      console.log('Checking canGoBack')
-      if (navigation.canGoBack()) {
-        console.log('Going back')
-        navigation.goBack()
-      } else {
-        console.log('Navigating to ProfileScreen')
-        navigation.navigate('ProfileScreen')
-      }
-    } catch (error) {
-      console.error('Navigation error: ', error)
-    }
+    navigation.goBack()
   }
-
-  useEffect(() => {
-    const backAction = () => {
-      back()
-      return true
-    }
-  }, [])
 
   const deleteDark = isDark ? images.deleteDarkGif : images.delete
 
   const renderItem = ({ item, index }: { item: any; index: number }) => (
     <LinearGradient
+      key={index}
       start={{ x: 0.0, y: 0.0 }}
       end={{ x: 0.0, y: 1.0 }}
       colors={linearColorStyle}
@@ -113,7 +223,7 @@ export function AddressScreen() {
               { textAlign: textRTLStyle },
             ]}
           >
-            {t(item.title)}
+            {item.title}
           </Text>
           <Text
             style={[
@@ -122,13 +232,13 @@ export function AddressScreen() {
               { textAlign: textRTLStyle },
             ]}
           >
-            {t(item.subtitle)}
+            {item.subtitle}
           </Text>
         </View>
         <IconBackground
           value={<Edit />}
           borderradius={windowHeight(4)}
-          onPress={() => setEditModal(true)}
+          onPress={() => openEditModal(item)}
         />
       </View>
       <SolidLine />
@@ -139,7 +249,7 @@ export function AddressScreen() {
           { textAlign: textRTLStyle },
         ]}
       >
-        {t(item.address)}
+        {item.address} {item.city ? `, ${item.city}` : ''} {item.zipCode ? ` ${item.zipCode}` : ''}
       </Text>
       <View style={[styles.monoText, { flexDirection: viewRTLStyle }]}>
         <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
@@ -164,10 +274,10 @@ export function AddressScreen() {
             { textAlign: textRTLStyle },
           ]}
         >
-          {t(item.defaulText)}
+          Hacer como predeterminado
         </Text>
-        <TouchableOpacity onPress={() => setModalVisible(true)}>
-          <Text style={styles.removeText}>{remove}</Text>
+        <TouchableOpacity onPress={() => confirmDelete(index)}>
+          <Text style={styles.removeText}>Remover</Text>
         </TouchableOpacity>
       </View>
     </LinearGradient>
@@ -184,9 +294,19 @@ export function AddressScreen() {
       <View
         style={[commonStyles.commonContainer, { backgroundColor: bgFullStyle }]}
       >
-        <HeaderContainer value={t('transData.manageDeliveryAddress')} />
+        <HeaderContainer value={t('transData.manageDeliveryAddress')} onPress={back} />
 
-        {addressData.map((item, index) => renderItem({ item, index }))}
+        <ScrollView showsVerticalScrollIndicator={false}>
+          {savedAddresses.length > 0 ? (
+            savedAddresses.map((item, index) => renderItem({ item, index }))
+          ) : (
+            <View style={[external.ai_center, external.mt_20]}>
+              <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
+                No tienes direcciones guardadas.
+              </Text>
+            </View>
+          )}
+        </ScrollView>
 
         <CommonModal
           isVisible={modalVisible}
@@ -204,7 +324,7 @@ export function AddressScreen() {
                   { color: textColorStyle },
                 ]}
               >
-                {t('transData.successfullyDeleted')}
+                ¿Estás seguro?
               </Text>
               <Text
                 style={[
@@ -213,15 +333,26 @@ export function AddressScreen() {
                   { fontSize: fontSizes.FONT19 },
                 ]}
               >
-                {t('transData.youronePaymentDelelted')}
+                Esta acción eliminará la dirección permanentemente.
               </Text>
-              <View style={[external.mt_20]}>
-                <NavigationButton
-                  backgroundColor={appColors.primary}
-                  title={t('transData.tryAgain')}
-                  onPress={closeModal}
-                  color={appColors.screenBg}
-                />
+              <View style={[external.mt_20, external.fd_row, external.js_space]}>
+                <View style={{ width: '45%' }}>
+                  <NavigationButton
+                    backgroundColor={appColors.screenBg}
+                    title={'Cancelar'}
+                    onPress={closeModal}
+                    color={textColorStyle}
+                    borderWidth={1}
+                  />
+                </View>
+                <View style={{ width: '45%' }}>
+                  <NavigationButton
+                    backgroundColor={appColors.primary}
+                    title={'Eliminar'}
+                    onPress={deleteAddress}
+                    color={appColors.screenBg}
+                  />
+                </View>
               </View>
             </View>
           }
@@ -236,7 +367,7 @@ export function AddressScreen() {
                 <Text
                   style={[commonStyles.titleText19, { color: textColorStyle }]}
                 >
-                  {editAddress}
+                  {newAddress.id ? 'Editar Dirección' : 'Añadir Dirección'}
                 </Text>
                 <TouchableOpacity onPress={() => setEditModal(false)}>
                   <Cross />
@@ -244,33 +375,40 @@ export function AddressScreen() {
               </View>
               <SolidLine />
               <TextInputs
-                title={title}
-                placeHolder={workAddress}
-                onChangeText={handleAddressChange}
+                title={'Titulo'}
+                placeHolder={'Titulo (e.g. Casa)'}
+                value={newAddress.title}
+                onChangeText={(text) => setNewAddress({ ...newAddress, title: text })}
               />
               <TextInputs
-                title={phoneNumber}
-                placeHolder={phoneMo}
-                onChangeText={handleAddressChange}
+                title={'Numero de telefono'}
+                placeHolder={'Numero de telefono'}
+                value={newAddress.phoneNumber}
+                onChangeText={(text) => setNewAddress({ ...newAddress, phoneNumber: text })}
+                keyboardType="phone-pad"
               />
               <TextInputs
-                title={streetAddress}
-                placeHolder={addressOne}
-                onChangeText={handleAddressChange}
+                title={'Direccion'}
+                placeHolder={'Direccion'}
+                value={newAddress.address}
+                onChangeText={(text) => setNewAddress({ ...newAddress, address: text })}
               />
               <View style={[external.fd_row, external.ai_center]}>
                 <View style={{ width: '45%', marginHorizontal: 10 }}>
                   <TextInputs
-                    title={'City'}
-                    placeHolder={'Enter city name'}
-                    onChangeText={handleAddressChange}
+                    title={'Ciudad'}
+                    placeHolder={'Ciudad'}
+                    value={newAddress.city}
+                    onChangeText={(text) => setNewAddress({ ...newAddress, city: text })}
                   />
                 </View>
                 <View style={{ width: '45%', marginHorizontal: 10 }}>
                   <TextInputs
-                    title={'ZIP Code'}
-                    placeHolder={'Enter zip code'}
-                    onChangeText={handleAddressChange}
+                    title={'Codigo postal'}
+                    placeHolder={'Codigo postal'}
+                    value={newAddress.zipCode}
+                    onChangeText={(text) => setNewAddress({ ...newAddress, zipCode: text })}
+                    keyboardType="numeric"
                   />
                 </View>
               </View>
@@ -287,7 +425,7 @@ export function AddressScreen() {
                     { color: textColorStyle, fontSize: fontSizes.FONT16 },
                   ]}
                 >
-                  {t('transData.makeasadefault')}
+                  Hacer como predeterminado
                 </Text>
               </View>
               <View
@@ -301,7 +439,7 @@ export function AddressScreen() {
                 <View style={{ width: 170 }}>
                   <NavigationButton
                     backgroundColor={isDark ? linearColorStyle : 'white'}
-                    title={'Cancel'}
+                    title={'Cancelar'}
                     color={isDark ? appColors.screenBg : appColors.titleText}
                     borderWidth={0.3}
                     onPress={() => setEditModal(false)}
@@ -311,9 +449,9 @@ export function AddressScreen() {
                 <View style={{ width: windowHeight(142) }}>
                   <NavigationButton
                     backgroundColor={appColors.primary}
-                    title={'Add'}
+                    title={'Guardar'}
                     color={appColors.screenBg}
-                    onPress={() => setEditModal(false)}
+                    onPress={saveAddress}
                   />
                 </View>
               </View>
@@ -325,11 +463,12 @@ export function AddressScreen() {
       <View style={[external.Pb_15, external.ph_20]}>
         <NavigationButton
           backgroundColor={appColors.primary}
-          title={t('transData.saveChanges')}
+          title={'+ Añadir nueva dirección'}
           color={appColors.screenBg}
-          onPress={back}
+          onPress={() => openEditModal()}
         />
       </View>
     </SafeAreaView>
   )
 }
+

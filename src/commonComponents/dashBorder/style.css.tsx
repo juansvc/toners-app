@@ -10,6 +10,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.6,
     borderColor: '#ECEEF2',
     borderStyle: 'dashed',
+
   },
 })
 

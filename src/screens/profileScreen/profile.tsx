@@ -61,7 +61,11 @@ export function ProfileScreen({ navigation }: any) {
     if (item.isLogout) {
       handleLogout();
     } else if (item.screenName) {
-      navigation.navigate(item.screenName);
+      if (item.screenName === 'ChangeAddressScreen') {
+        navigation.navigate(item.screenName, { isSelectionMode: false });
+      } else {
+        navigation.navigate(item.screenName);
+      }
     }
   };
 
