@@ -19,6 +19,7 @@ import { useValues } from '@App'
 import { LinearGradient } from 'expo-linear-gradient'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { useIsFocused } from '@react-navigation/native'
+import { useTfacturaApi } from '@src/services/api'
 
 interface ChangeAddressScreenProps {
   navigation: {
@@ -28,15 +29,18 @@ interface ChangeAddressScreenProps {
 }
 
 export function ChangeAddressScreen({ navigation, route }: any) {
+  const { updateAddress } = useTfacturaApi()
   const [selectedItem, setSelectedItem] = useState<number | null>(null)
   const [isModalVisible, setModalVisible] = useState<boolean>(false)
   const [savedAddresses, setSavedAddresses] = useState<any[]>([])
+  const [loading, setLoading] = useState(false)
   const [newAddress, setNewAddress] = useState({
     title: '',
     phoneNumber: '',
     address: '',
     city: '',
     zipCode: '',
+    email: '',
     isDefault: false
   })
   const isFocused = useIsFocused()
@@ -50,8 +54,19 @@ export function ChangeAddressScreen({ navigation, route }: any) {
   const loadAddresses = async () => {
     try {
       const storedAddresses = await AsyncStorage.getItem('@toners_addresses')
+      const selectedAddressJson = await AsyncStorage.getItem('@toners_selected_address')
+
       if (storedAddresses) {
-        setSavedAddresses(JSON.parse(storedAddresses))
+        const parsedAddresses = JSON.parse(storedAddresses)
+        setSavedAddresses(parsedAddresses)
+
+        if (selectedAddressJson) {
+          const selectedAddress = JSON.parse(selectedAddressJson)
+          const index = parsedAddresses.findIndex((addr: any) => addr.id === selectedAddress.id)
+          if (index !== -1) {
+            setSelectedItem(index)
+          }
+        }
       }
     } catch (error) {
       console.error('Error loading addresses:', error)
@@ -59,19 +74,33 @@ export function ChangeAddressScreen({ navigation, route }: any) {
   }
 
   const saveAddress = async () => {
-    if (!newAddress.title || !newAddress.address || !newAddress.phoneNumber) {
-      Alert.alert('Error', 'Por favor completa los campos obligatorios')
+    if (!newAddress.title || !newAddress.address || !newAddress.phoneNumber || !newAddress.email) {
+      Alert.alert('Error', 'Por favor completa todos los campos obligatorios')
       return
     }
 
+    setLoading(true)
     try {
+      // 1. Call API
+      await updateAddress({
+        city: newAddress.city || "EC-L-LOJA",
+        phone: newAddress.phoneNumber,
+        address_1: newAddress.address,
+        email: newAddress.email,
+        postcode: newAddress.zipCode || "110108"
+      })
+
+      // 2. Update Local Storage
       const addressToAdd = {
         id: Date.now(),
         title: newAddress.title,
         phoneNumber: newAddress.phoneNumber,
-        address: `${newAddress.address}, ${newAddress.city} ${newAddress.zipCode}`,
+        address: newAddress.address, // Store raw address for consistency
+        city: newAddress.city,
+        zipCode: newAddress.zipCode,
+        email: newAddress.email,
         mo: 'Móvil',
-        fullAddress: newAddress // Guardar objeto completo para edición futura si es necesario
+        isDefault: newAddress.isDefault
       }
 
       const updatedAddresses = [...savedAddresses, addressToAdd]
@@ -84,11 +113,14 @@ export function ChangeAddressScreen({ navigation, route }: any) {
         address: '',
         city: '',
         zipCode: '',
+        email: '',
         isDefault: false
       })
-      Alert.alert('Éxito', 'Dirección guardada correctamente')
+      Alert.alert('Éxito', 'Dirección guardada y actualizada')
     } catch (error) {
-      Alert.alert('Error', 'No se pudo guardar la dirección')
+      Alert.alert('Error', 'No se pudo guardar la dirección en el servidor, pero se guardó localmente.')
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -201,7 +233,7 @@ export function ChangeAddressScreen({ navigation, route }: any) {
                         },
                       ]}
                     >
-                      {t(item.address)}
+                      {item.address} {item.city ? `, ${item.city}` : ''} {item.zipCode ? ` ${item.zipCode}` : ''}
                     </Text>
                     <View
                       style={[
@@ -223,6 +255,28 @@ export function ChangeAddressScreen({ navigation, route }: any) {
                         {item.phoneNumber}
                       </Text>
                     </View>
+                    {item.email ? (
+                      <View
+                        style={[
+                          external.fd_row,
+                          external.ai_center,
+                          external.ph_20,
+                          { flexDirection: viewRTLStyle },
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            commonStyles.subtitleText,
+                            { color: textColorStyle },
+                          ]}
+                        >
+                          Email :
+                        </Text>
+                        <Text style={[commonStyles.subtitleText]}>
+                          {item.email}
+                        </Text>
+                      </View>
+                    ) : null}
                   </View>
                 </LinearGradient>
               </LinearGradient>
@@ -279,6 +333,13 @@ export function ChangeAddressScreen({ navigation, route }: any) {
                 placeHolder={'Titulo (e.g. Casa)'}
                 value={newAddress.title}
                 onChangeText={(text) => setNewAddress({ ...newAddress, title: text })}
+              />
+              <TextInputs
+                title={'Email'}
+                placeHolder={'Correo electrónico'}
+                value={newAddress.email}
+                onChangeText={(text) => setNewAddress({ ...newAddress, email: text })}
+                keyboardType="email-address"
               />
               <TextInputs
                 title={'Numero de telefono'}
@@ -347,9 +408,10 @@ export function ChangeAddressScreen({ navigation, route }: any) {
                 <View style={{ width: 170 }}>
                   <NavigationButton
                     backgroundColor={'#4D66FF'}
-                    title={'Guardar'}
+                    title={loading ? 'Guardando...' : 'Guardar'}
                     color={appColors.screenBg}
                     onPress={saveAddress}
+                    disabled={loading}
                   />
                 </View>
               </View>

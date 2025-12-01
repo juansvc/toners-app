@@ -15,6 +15,7 @@ interface NavigationButtonProps {
   backgroundColor?: string
   borderWidth?: number
   borderColor?: string
+  disabled?: boolean
 }
 
 export function NavigationButton({
@@ -26,6 +27,7 @@ export function NavigationButton({
   backgroundColor,
   borderWidth,
   borderColor,
+  disabled = false,
 }: NavigationButtonProps) {
   const { isDark, linearColorStyleTwo, linearColorStyle } = useValues()
   return (
@@ -34,12 +36,14 @@ export function NavigationButton({
         <TouchableOpacity
           onPress={onPress}
           activeOpacity={0.7}
+          disabled={disabled}
           style={[
             styles.linearGradient,
             {
               backgroundColor: backgroundColor,
               borderWidth: borderWidth,
               borderColor: borderColor,
+              opacity: disabled ? 0.6 : 1,
             },
           ]}
         >
@@ -70,12 +74,14 @@ export function NavigationButton({
         <TouchableOpacity
           onPress={onPress}
           activeOpacity={0.7}
+          disabled={disabled}
           style={[
             styles.linearGradient,
             {
               backgroundColor: backgroundColor,
               borderWidth: borderWidth,
               borderColor: borderColor,
+              opacity: disabled ? 0.6 : 1,
             },
           ]}
         >

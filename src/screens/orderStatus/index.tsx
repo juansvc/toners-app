@@ -75,7 +75,7 @@ export function OrderStatus({ route }: { route: any }) {
           colors={colors}
           style={[
             styles.whiteContainer,
-            { shadowColor: appColors.shadowColor, borderradius: 6 },
+            { shadowColor: appColors.shadowColor, borderRadius: 6 },
           ]}
         >
           <LinearGradient

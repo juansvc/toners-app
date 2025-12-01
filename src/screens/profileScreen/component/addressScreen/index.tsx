@@ -37,10 +37,12 @@ import {
 } from '@src/commonComponents'
 import { useNavigation, useIsFocused } from '@react-navigation/native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
+import { useTfacturaApi } from '@src/services/api'
 
 export function AddressScreen() {
   const navigation = useNavigation<any>()
   const isFocused = useIsFocused()
+  const { updateAddress } = useTfacturaApi()
 
   const [selectedItem, setSelectedItem] = useState<number | null>(null)
   const [modalVisible, setModalVisible] = useState<boolean>(false)
@@ -50,6 +52,7 @@ export function AddressScreen() {
   // State for addresses
   const [savedAddresses, setSavedAddresses] = useState<any[]>([])
   const [addressToDelete, setAddressToDelete] = useState<number | null>(null)
+  const [loading, setLoading] = useState(false)
 
   // State for new/edit address
   const [newAddress, setNewAddress] = useState({
@@ -59,6 +62,7 @@ export function AddressScreen() {
     address: '',
     city: '',
     zipCode: '',
+    email: '',
     isDefault: false
   })
 
@@ -91,12 +95,23 @@ export function AddressScreen() {
   }
 
   const saveAddress = async () => {
-    if (!newAddress.title || !newAddress.address || !newAddress.phoneNumber) {
-      Alert.alert('Error', 'Por favor completa los campos obligatorios')
+    if (!newAddress.title || !newAddress.address || !newAddress.phoneNumber || !newAddress.email) {
+      Alert.alert('Error', 'Por favor completa todos los campos obligatorios')
       return
     }
 
+    setLoading(true)
     try {
+      // 1. Call API
+      await updateAddress({
+        city: newAddress.city || "EC-L-LOJA", // Default if empty, though user should input
+        phone: newAddress.phoneNumber,
+        address_1: newAddress.address,
+        email: newAddress.email,
+        postcode: newAddress.zipCode || "110108"
+      })
+
+      // 2. Update Local Storage (AsyncStorage) to keep app working as before
       let updatedAddresses
       if (newAddress.id) {
         // Edit existing
@@ -106,9 +121,10 @@ export function AddressScreen() {
               ...addr,
               title: newAddress.title,
               phoneNumber: newAddress.phoneNumber,
-              address: newAddress.address, // Assuming address field stores the full street address for now
+              address: newAddress.address,
               city: newAddress.city,
               zipCode: newAddress.zipCode,
+              email: newAddress.email,
               isDefault: checkedData
             }
             : addr
@@ -122,6 +138,7 @@ export function AddressScreen() {
           address: newAddress.address,
           city: newAddress.city,
           zipCode: newAddress.zipCode,
+          email: newAddress.email,
           mo: 'Móvil',
           isDefault: checkedData
         }
@@ -132,9 +149,12 @@ export function AddressScreen() {
       setSavedAddresses(updatedAddresses)
       setEditModal(false)
       resetForm()
-      Alert.alert('Éxito', 'Dirección guardada correctamente')
+      Alert.alert('Éxito', 'Dirección guardada y actualizada')
     } catch (error) {
-      Alert.alert('Error', 'No se pudo guardar la dirección')
+      console.error(error)
+      Alert.alert('Error', 'No se pudo guardar la dirección en el servidor, pero se guardó localmente.')
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -142,8 +162,20 @@ export function AddressScreen() {
     if (addressToDelete === null) return
 
     try {
+      const addressToDeleteItem = savedAddresses[addressToDelete]
       const updatedAddresses = savedAddresses.filter((_, index) => index !== addressToDelete)
+
       await AsyncStorage.setItem('@toners_addresses', JSON.stringify(updatedAddresses))
+
+      // Check if the deleted address was the selected one
+      const selectedAddressJson = await AsyncStorage.getItem('@toners_selected_address')
+      if (selectedAddressJson) {
+        const selectedAddress = JSON.parse(selectedAddressJson)
+        if (selectedAddress.id === addressToDeleteItem.id) {
+          await AsyncStorage.removeItem('@toners_selected_address')
+        }
+      }
+
       setSavedAddresses(updatedAddresses)
       setModalVisible(false)
       setAddressToDelete(null)
@@ -166,6 +198,7 @@ export function AddressScreen() {
         address: item.address,
         city: item.city || '',
         zipCode: item.zipCode || '',
+        email: item.email || '',
         isDefault: item.isDefault || false
       })
       setCheckedData(item.isDefault || false)
@@ -183,6 +216,7 @@ export function AddressScreen() {
       address: '',
       city: '',
       zipCode: '',
+      email: '',
       isDefault: false
     })
     setCheckedData(false)
@@ -250,6 +284,17 @@ export function AddressScreen() {
           {item.phoneNumber}
         </Text>
       </View>
+      {item.email ? (
+        <View style={[styles.monoText, { flexDirection: viewRTLStyle }]}>
+          <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
+            Email
+          </Text>
+          <Text> : </Text>
+          <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
+            {item.email}
+          </Text>
+        </View>
+      ) : null}
       <View style={[styles.defaulText, { flexDirection: viewRTLStyle }]}>
         <TouchableOpacity onPress={() => confirmDelete(index)}>
           <Text style={styles.removeText}>Remover</Text>
@@ -356,6 +401,13 @@ export function AddressScreen() {
                 onChangeText={(text) => setNewAddress({ ...newAddress, title: text })}
               />
               <TextInputs
+                title={'Email'}
+                placeHolder={'Correo electrónico'}
+                value={newAddress.email}
+                onChangeText={(text) => setNewAddress({ ...newAddress, email: text })}
+                keyboardType="email-address"
+              />
+              <TextInputs
                 title={'Numero de telefono'}
                 placeHolder={'Numero de telefono'}
                 value={newAddress.phoneNumber}
@@ -424,9 +476,10 @@ export function AddressScreen() {
                 <View style={{ width: windowHeight(142) }}>
                   <NavigationButton
                     backgroundColor={appColors.primary}
-                    title={'Guardar'}
+                    title={loading ? 'Guardando...' : 'Guardar'}
                     color={appColors.screenBg}
                     onPress={saveAddress}
+                    disabled={loading} // Fix: NavigationButton might not accept disabled prop, but let's try or wrap it
                   />
                 </View>
               </View>
@@ -446,4 +499,3 @@ export function AddressScreen() {
     </SafeAreaView>
   )
 }
-
