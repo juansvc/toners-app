@@ -39,17 +39,17 @@ class CartService {
     try {
       const cartData = await AsyncStorage.getItem(CART_STORAGE_KEY);
       const favoritesData = await AsyncStorage.getItem(FAVORITES_STORAGE_KEY);
-      
+
       if (cartData) {
         this.cartItems = JSON.parse(cartData);
         console.log(`🛒 Cart loaded: ${this.cartItems.length} items`);
       }
-      
+
       if (favoritesData) {
         this.favorites = JSON.parse(favoritesData);
         console.log(`❤️ Favorites loaded: ${this.favorites.length} items`);
       }
-      
+
       this.notifyListeners();
     } catch (error) {
       console.error('❌ Error loading cart from storage:', error);
@@ -93,7 +93,15 @@ class CartService {
 
   // Obtener stock disponible de un producto
   private getAvailableStock(product: Product): number {
-    return product.stocks?.reduce((total, stock) => total + stock.actual_qty, 0) || 0;
+    return product.stocks?.reduce((total, stock) => {
+      if (typeof stock.actual_qty === 'number') {
+        return total + stock.actual_qty;
+      }
+      if (typeof stock.actual_qty === 'string' && stock.actual_qty.toLowerCase().includes('mayor')) {
+        return total + 20;
+      }
+      return total;
+    }, 0) || 0;
   }
 
   // Verificar si hay stock suficiente
@@ -105,8 +113,8 @@ class CartService {
 
   // Agregar producto al carrito
   async addToCart(
-    product: Product, 
-    quantity: number = 1, 
+    product: Product,
+    quantity: number = 1,
   ): Promise<{ success: boolean; message: string; item?: CartItem }> {
     try {
       if (quantity <= 0) {
@@ -121,9 +129,9 @@ class CartService {
       if (!this.hasEnoughStock(product, quantity)) {
         const currentInCart = this.getItemQuantity(product.name);
         const maxCanAdd = availableStock - currentInCart;
-        return { 
-          success: false, 
-          message: maxCanAdd > 0 
+        return {
+          success: false,
+          message: maxCanAdd > 0
             ? `Solo puedes agregar ${maxCanAdd} unidades más (stock: ${availableStock})`
             : `No hay más stock disponible (stock: ${availableStock})`
         };
@@ -148,11 +156,11 @@ class CartService {
 
       const item = this.cartItems.find(item => item.product.name === product.name);
       console.log(`✅ Added to cart: ${product.item_name} (${quantity})`);
-      
-      return { 
-        success: true, 
+
+      return {
+        success: true,
         message: `${product.item_name} agregado al carrito`,
-        item 
+        item
       };
     } catch (error) {
       console.error('❌ Error adding to cart:', error);
@@ -165,14 +173,14 @@ class CartService {
     try {
       const initialLength = this.cartItems.length;
       this.cartItems = this.cartItems.filter(item => item.product.name !== productSku);
-      
+
       if (this.cartItems.length < initialLength) {
         await this.saveCart();
         this.notifyListeners();
         console.log(`🗑️ Removed from cart: ${productSku}`);
         return { success: true, message: 'Producto eliminado del carrito' };
       }
-      
+
       return { success: false, message: 'Producto no encontrado en el carrito' };
     } catch (error) {
       console.error('❌ Error removing from cart:', error);
@@ -182,7 +190,7 @@ class CartService {
 
   // Actualizar cantidad de un producto en el carrito
   async updateQuantity(
-    productSku: string, 
+    productSku: string,
     newQuantity: number
   ): Promise<{ success: boolean; message: string }> {
     try {
@@ -199,9 +207,9 @@ class CartService {
       const availableStock = this.getAvailableStock(item.product);
 
       if (newQuantity > availableStock) {
-        return { 
-          success: false, 
-          message: `Stock insuficiente. Disponible: ${availableStock}` 
+        return {
+          success: false,
+          message: `Stock insuficiente. Disponible: ${availableStock}`
         };
       }
 
@@ -210,7 +218,7 @@ class CartService {
 
       await this.saveCart();
       this.notifyListeners();
-      
+
       console.log(`📝 Updated quantity: ${productSku} = ${newQuantity}`);
       return { success: true, message: 'Cantidad actualizada' };
     } catch (error) {
@@ -244,7 +252,7 @@ class CartService {
     }, 0);
 
     const totalItems = this.cartItems.reduce((sum, item) => sum + item.quantity, 0);
-    
+
     const discount = 0; // Por ahora sin descuentos automáticos
     const shipping = subtotal > 300 ? 0 : 3; // Envío gratis por compras > $300
     const total = subtotal - discount + shipping;
@@ -279,13 +287,13 @@ class CartService {
     try {
       const initialLength = this.favorites.length;
       this.favorites = this.favorites.filter(sku => sku !== productSku);
-      
+
       if (this.favorites.length < initialLength) {
         await this.saveFavorites();
         console.log(`💔 Removed from favorites: ${productSku}`);
         return { success: true, message: 'Eliminado de favoritos' };
       }
-      
+
       return { success: false, message: 'No estaba en favoritos' };
     } catch (error) {
       console.error('❌ Error removing from favorites:', error);
@@ -294,16 +302,16 @@ class CartService {
   }
 
   // Limpiar todo el carrito
-async clearCart(): Promise<void> {
-  try {
-    this.cartItems = []
-    await this.saveCart()
-    this.notifyListeners()
-    console.log('🗑️ Cart cleared')
-  } catch (error) {
-    console.error('❌ Error clearing cart:', error)
+  async clearCart(): Promise<void> {
+    try {
+      this.cartItems = []
+      await this.saveCart()
+      this.notifyListeners()
+      console.log('🗑️ Cart cleared')
+    } catch (error) {
+      console.error('❌ Error clearing cart:', error)
+    }
   }
-}
 
   isFavorite(productSku: string): boolean {
     return this.favorites.includes(productSku);
@@ -361,7 +369,7 @@ async clearCart(): Promise<void> {
   async refreshCartStock(getProductFunction: (sku: string) => Promise<Product>): Promise<void> {
     try {
       console.log('🔄 Refreshing cart stock...');
-      
+
       const updates = await Promise.all(
         this.cartItems.map(async (item, index) => {
           try {
@@ -377,7 +385,7 @@ async clearCart(): Promise<void> {
       updates.forEach(({ index, product }) => {
         this.cartItems[index].product = product;
         this.cartItems[index].maxQuantity = this.getAvailableStock(product);
-        
+
         // Si la cantidad en carrito excede el stock, ajustar
         const availableStock = this.getAvailableStock(product);
         if (this.cartItems[index].quantity > availableStock) {
@@ -396,7 +404,7 @@ async clearCart(): Promise<void> {
 
       await this.saveCart();
       this.notifyListeners();
-      
+
       console.log('✅ Cart stock refreshed');
     } catch (error) {
       console.error('❌ Error refreshing cart stock:', error);
@@ -414,13 +422,13 @@ export const useCart = () => {
   React.useEffect(() => {
     // Inicializar carrito
     cartService.initializeCart();
-    
+
     // Obtener estado inicial
     setCartItems(cartService.getCartItems());
-    
+
     // Suscribirse a cambios
     const unsubscribe = cartService.subscribe(setCartItems);
-    
+
     return unsubscribe;
   }, []);
 
@@ -435,13 +443,13 @@ export const useCart = () => {
     getItemQuantity: cartService.getItemQuantity.bind(cartService),
     getFormattedPrice: cartService.getFormattedPrice.bind(cartService),
     getFormattedItemTotal: cartService.getFormattedItemTotal.bind(cartService),
-    
+
     // Favoritos
     addToFavorites: cartService.addToFavorites.bind(cartService),
     removeFromFavorites: cartService.removeFromFavorites.bind(cartService),
     isFavorite: cartService.isFavorite.bind(cartService),
     favorites: cartService.getFavorites(),
-    
+
     // Utilidades
     validateCartStock: cartService.validateCartStock.bind(cartService),
     refreshCartStock: cartService.refreshCartStock.bind(cartService),

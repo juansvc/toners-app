@@ -119,15 +119,30 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
   // Función para manejar búsqueda desde SearchContainer
   const handleSearch = (query: string) => {
     console.log('🔍 Search triggered:', query);
-    setSearchText(query);
-    setIsSearchMode(true);
 
-    // Limpiar filtros de categoría al buscar
-    setFilters(prev => ({
-      ...prev,
-      cat: undefined,
-      lps: 0
-    }));
+    if (query.startsWith('marca:')) {
+      // Si es filtro de marca, mantener la categoría actual
+      const brand = query.replace('marca:', '');
+      setFilters(prev => ({
+        ...prev,
+        marca: brand,
+        lps: 0
+        // No limpiamos 'cat' para mantener el filtro de categoría
+      }));
+      setIsSearchMode(false);
+      setSearchText('');
+    } else {
+      // Si es búsqueda de texto, limpiar filtros específicos
+      setSearchText(query);
+      setIsSearchMode(true);
+
+      setFilters(prev => ({
+        ...prev,
+        cat: undefined, // Búsqueda global
+        marca: undefined,
+        lps: 0
+      }));
+    }
   };
 
   // Función para limpiar búsqueda
@@ -136,11 +151,13 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
     setSearchText('');
     setIsSearchMode(false);
 
-    // Restaurar filtros de categoría
+    // Restaurar filtros originales (solo categoría si existía)
     setFilters(prev => ({
-      ...prev,
-      ...(categoryToFilter && { cat: categoryToFilter }),
-      lps: 0
+      lpl: 20,
+      lps: 0,
+      oby: 'modified',
+      obyd: 'desc',
+      ...(categoryToFilter && { cat: categoryToFilter })
     }));
   };
 
@@ -392,7 +409,7 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
             <TouchableOpacity
               onPress={() => {
                 console.log('🧹 Clearing all filters')
-                setFilters(prev => ({ ...prev, cat: undefined })) // ✅ Limpiar búsqueda
+                clearSearch()
                 refetch() // Refrescar productos
               }}
               style={{

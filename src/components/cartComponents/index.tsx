@@ -21,12 +21,12 @@ interface CartButtonProps {
   compact?: boolean;
 }
 
-export function CartButton({ 
-  product, 
-  onPress, 
-  showQuantity = true, 
+export function CartButton({
+  product,
+  onPress,
+  showQuantity = true,
   style,
-  compact = false 
+  compact = false
 }: CartButtonProps) {
   const { textColorStyle, bgFullStyle, linearColorStyle, isDark } = useValues();
   const { addToCart, isInCart, getItemQuantity, updateQuantity } = useCart();
@@ -41,7 +41,7 @@ export function CartButton({
     }
 
     const result = await addToCart(product, 1);
-    
+
     if (result.success) {
       Alert.alert(
         '✅ Agregado al carrito',
@@ -59,7 +59,7 @@ export function CartButton({
 
   const handleQuantityChange = async (newQuantity: number) => {
     const result = await updateQuantity(product.name, newQuantity);
-    
+
     if (!result.success) {
       Alert.alert('❌ Error', result.message, [{ text: 'OK' }]);
     }
@@ -99,7 +99,7 @@ export function CartButton({
           {showQuantity && currentQuantity > 0 && (
             <Text style={[
               commonStyles.subtitleText,
-              { 
+              {
                 color: appColors.textOnPrimary,
                 marginLeft: windowHeight(4),
                 fontSize: 12,
@@ -218,7 +218,7 @@ export function CartButton({
           <Cart color="white" />
           <Text style={[
             commonStyles.titleText19,
-            { 
+            {
               color: 'white',
               marginLeft: windowHeight(3),
               fontWeight: 'normal',
@@ -265,7 +265,7 @@ export function CartIcon({ onPress, style, showBadge = true }: CartIconProps) {
         onPress={onPress}
       >
         <Cart color={iconColorStyle} size={24} />
-        
+
         {showBadge && summary.totalItems > 0 && (
           <View
             style={{
@@ -316,7 +316,11 @@ export function QuickAddToCart({ product, onSuccess, style }: QuickAddToCartProp
   const [isLoading, setIsLoading] = React.useState(false);
 
   const currentQuantity = getItemQuantity(product.name);
-  const stockAvailable = product.stocks?.reduce((total, stock) => total + stock.actual_qty, 0) || 0;
+  const stockAvailable = product.stocks?.reduce((total, stock) => {
+    if (typeof stock.actual_qty === 'number') return total + stock.actual_qty;
+    if (typeof stock.actual_qty === 'string' && stock.actual_qty.toLowerCase().includes('mayor')) return total + 20;
+    return total;
+  }, 0) || 0;
 
   const handleQuickAdd = async () => {
     if (stockAvailable <= 0) {
@@ -356,10 +360,10 @@ export function QuickAddToCart({ product, onSuccess, style }: QuickAddToCartProp
           paddingHorizontal: windowHeight(12),
           paddingVertical: windowHeight(6),
         }}>
-          <Text style={[commonStyles.subtitleText, { 
-            color: appColors.error, 
-            fontSize: 12, 
-            fontWeight: 'bold' 
+          <Text style={[commonStyles.subtitleText, {
+            color: appColors.error,
+            fontSize: 12,
+            fontWeight: 'bold'
           }]}>
             Agotado
           </Text>
@@ -370,8 +374,8 @@ export function QuickAddToCart({ product, onSuccess, style }: QuickAddToCartProp
 
   return (
     <LinearGradient
-      colors={isInCart(product.name) 
-        ? [appColors.success, '#388e3c'] 
+      colors={isInCart(product.name)
+        ? [appColors.success, '#388e3c']
         : [appColors.primary, appColors.primaryDark]
       }
       style={[
@@ -406,11 +410,11 @@ export function QuickAddToCart({ product, onSuccess, style }: QuickAddToCartProp
             {currentQuantity > 0 && (
               <Text style={[
                 commonStyles.subtitleText,
-                { 
-                  color: appColors.primary, 
-                  fontSize: 12, 
+                {
+                  color: appColors.primary,
+                  fontSize: 12,
                   fontWeight: 'bold',
-                  marginLeft: windowHeight(4) 
+                  marginLeft: windowHeight(4)
                 }
               ]}>
                 {currentQuantity}
@@ -444,10 +448,10 @@ export function FavoriteButton({ productSku, size = 24, style }: FavoriteButtonP
 
   const handleToggleFavorite = async () => {
     console.log('💖 Toggle favorite clicked:', { productSku, currentState: localFavorite });
-    
+
     const newState = !localFavorite;
     setLocalFavorite(newState);
-    
+
     if (localFavorite) {
       await removeFromFavorites(productSku);
     } else {
@@ -457,8 +461,8 @@ export function FavoriteButton({ productSku, size = 24, style }: FavoriteButtonP
 
   return (
     <LinearGradient
-      colors={localFavorite 
-        ? [appColors.error, '#b71c1c'] 
+      colors={localFavorite
+        ? [appColors.error, '#b71c1c']
         : linearColorStyle
       }
       style={[
@@ -485,8 +489,8 @@ export function FavoriteButton({ productSku, size = 24, style }: FavoriteButtonP
         }}
         onPress={handleToggleFavorite}
       >
-        <View style={{ 
-          tintColor: localFavorite ? appColors.error : textColorStyle 
+        <View style={{
+          tintColor: localFavorite ? appColors.error : textColorStyle
         }}>
           <Heart />
         </View>
@@ -531,7 +535,7 @@ export function CartFloatingButton() {
         }}
       >
         <Cart color={appColors.primary} size={20} />
-        
+
         <LinearGradient
           colors={[appColors.primary, appColors.primaryDark]}
           style={{
@@ -554,7 +558,7 @@ export function CartFloatingButton() {
             {summary.totalItems > 99 ? '99+' : summary.totalItems}
           </Text>
         </LinearGradient>
-        
+
         <Text style={[
           commonStyles.titleText19,
           {
@@ -605,7 +609,7 @@ export function CartSummaryCard({ onCheckout, style }: CartSummaryCardProps) {
       }}>
         <Text style={[
           commonStyles.titleText19,
-          { 
+          {
             color: textColorStyle,
             marginBottom: windowHeight(15),
             textAlign: 'center'
@@ -653,7 +657,7 @@ export function CartSummaryCard({ onCheckout, style }: CartSummaryCardProps) {
           <Text style={[commonStyles.titleText19, { color: textColorStyle }]}>
             Total:
           </Text>
-          <Text style={[commonStyles.titleText19, { 
+          <Text style={[commonStyles.titleText19, {
             color: appColors.primary,
             fontWeight: 'bold'
           }]}>
@@ -682,7 +686,7 @@ export function CartSummaryCard({ onCheckout, style }: CartSummaryCardProps) {
             >
               <Text style={[
                 commonStyles.titleText19,
-                { 
+                {
                   color: appColors.primary,
                   fontWeight: 'bold',
                 }

@@ -677,6 +677,32 @@ class TfacturaApiService {
       throw error
     }
   }
+  // Obtener marcas de una categoría
+  async getCategoryThree(fparent: string): Promise<string[]> {
+    try {
+      console.log('🏷️ Fetching category brands for:', fparent);
+
+      const response = await this.axiosInstance.get<{ message: { marcas: string[] }[] }>(
+        '/tfactura_api.get_category_three',
+        {
+          params: { fparent },
+          timeout: 8000
+        }
+      );
+
+      if (!response.data || !response.data.message || response.data.message.length === 0) {
+        return [];
+      }
+
+      // Extract brands from the first item in the message array
+      const brands = response.data.message[0].marcas || [];
+      console.log(`✅ Found ${brands.length} brands for category ${fparent}`);
+      return brands;
+    } catch (error) {
+      console.error(`❌ Error fetching category brands for ${fparent}:`, error);
+      return [];
+    }
+  }
 }
 
 export const tfacturaApiService = new TfacturaApiService();

@@ -78,6 +78,13 @@ const DetailsTextContainer = ({ product }: { product?: any }) => {
 
 const IconProduct = () => <View style={[external.mt_10]} />
 
+// Helper para parsear cantidad de stock
+const parseStockQty = (qty: number | string): number => {
+  if (typeof qty === 'number') return qty;
+  if (typeof qty === 'string' && qty.toLowerCase().includes('mayor')) return 20;
+  return 0;
+}
+
 // COMPONENTE PRINCIPAL ACTUALIZADO
 export function ProductDetailOne({ route }: { route: any }) {
   console.log('📱 ProductDetailOne received params:', {
@@ -120,7 +127,9 @@ export function ProductDetailOne({ route }: { route: any }) {
   })
 
   const product = productResponse?.message
-  const stockAvailable = product?.stocks?.reduce((total, stock) => total + stock.actual_qty, 0) || 0
+  // FIX: Usar helper para calcular stock total
+  const stockAvailable = product?.stocks?.reduce((total, stock) => total + parseStockQty(stock.actual_qty), 0) || 0
+
   const currentQuantity = getItemQuantity(productSku)
   const isProductInCart = isInCart(productSku)
   const isProductFavorite = isFavorite(productSku)
@@ -326,14 +335,6 @@ export function ProductDetailOne({ route }: { route: any }) {
                   SKU: {product.name}
                 </Text>
               )}
-              {/* {product.marca && (
-                <Text style={[commonStyles.subtitleText, {
-                  color: textColorStyle + '60',
-                  marginBottom: 12
-                }]}>
-                  Marca: {product.marca}
-                </Text>
-              )} */}
 
               {/* Precios */}
               <View style={[external.fd_row, external.ai_center]}>
@@ -404,20 +405,15 @@ export function ProductDetailOne({ route }: { route: any }) {
                 {stockAvailable > 0 && product.stocks && (
                   <View style={[external.fd_row, { flexWrap: 'wrap', gap: 8 }]}>
                     {product.stocks
-                      .filter(stock => {
-                        // Filtrar solo bodegas con stock
-                        if (typeof stock.actual_qty === 'number') {
-                          return stock.actual_qty > 0;
-                        }
-                        if (typeof stock.actual_qty === 'string') {
-                          return stock.actual_qty.toLowerCase().includes('mayor');
-                        }
-                        return false;
-                      })
                       .map((stock, index) => {
-                        const qty = typeof stock.actual_qty === 'number'
-                          ? stock.actual_qty
-                          : (stock.actual_qty.toLowerCase().includes('mayor') ? 'más de 20' : stock.actual_qty);
+                        const qty = parseStockQty(stock.actual_qty);
+
+                        // Si la cantidad es 0, no mostrar el badge
+                        if (qty === 0) return null;
+
+                        const displayQty = typeof stock.actual_qty === 'string' && stock.actual_qty.toLowerCase().includes('mayor')
+                          ? 'Más de 20'
+                          : stock.actual_qty;
 
                         return (
                           <View
@@ -445,7 +441,7 @@ export function ProductDetailOne({ route }: { route: any }) {
                               fontSize: 13,
                               fontWeight: 'bold'
                             }]}>
-                              {qty} {typeof stock.actual_qty === 'number' && stock.actual_qty === 1 ? 'unidad' : 'unidades'}
+                              {displayQty} {qty === 1 ? 'unidad' : 'unidades'}
                             </Text>
                           </View>
                         );

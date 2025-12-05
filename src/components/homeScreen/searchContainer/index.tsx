@@ -9,9 +9,7 @@ import appColors from '@src/themes/appColors'
 import { LinearGradient } from 'expo-linear-gradient'
 import { useValues } from '@App'
 import { useNavigation } from '@react-navigation/native'
-import { useQuery } from '@tanstack/react-query'
 import { tfacturaApiService } from '@src/services/api'
-import { useSharedProducts } from '@src/hooks/useSharedProducts'
 
 interface SearchContainerProps {
   show?: boolean
@@ -38,48 +36,29 @@ export function SearchContainer({
     iconColorStyle,
     t,
   } = useValues()
-  
+
   const navigation = useNavigation<any>()
   const [localQuery, setLocalQuery] = useState(searchQuery)
   const debounceRef = useRef<NodeJS.Timeout>()
   const textInputRef = useRef<TextInput>(null)
-  
+
   // Estados para el dropdown de marcas
   const [showBrandDropdown, setShowBrandDropdown] = useState(false)
   const [selectedBrand, setSelectedBrand] = useState('')
-  const { brands: allBrands, products: allProducts } = useSharedProducts()
+  const [categoryBrands, setCategoryBrands] = useState<string[]>([])
 
-  // Filtrar marcas por categoría si hay un filtro activo
-  const brands = React.useMemo(() => {
-    if (!categoryFilter) return allBrands
+  // Fetch brands when categoryFilter changes
+  useEffect(() => {
+    if (categoryFilter) {
+      tfacturaApiService.getCategoryThree(categoryFilter)
+        .then(brands => setCategoryBrands(brands))
+        .catch(err => console.error('Error fetching category brands:', err))
+    } else {
+      setCategoryBrands([])
+    }
+  }, [categoryFilter])
 
-    const uniqueBrands = new Set<string>()
-    allProducts.forEach(product => {
-      if (product.item_group === categoryFilter && product.marca?.trim()) {
-        uniqueBrands.add(product.marca.trim())
-      }
-    })
-
-    return Array.from(uniqueBrands).sort()
-  }, [categoryFilter, allBrands, allProducts])
-
-  // Query para obtener productos (igual que ProductSwiper) y extraer marcas
-  const { data: productsResponse } = useQuery({
-    queryKey: ['all-products-for-brands'],
-    queryFn: () => {
-      // USAR LOS MISMOS FILTROS QUE USA EL ProductSwiper
-      const filters = { 
-        lpl: 20,  // Máximo permitido
-        lps: 0,
-        oby: "modified" as const,
-        obyd: "desc" as const
-      };
-      
-      return tfacturaApiService.getProducts(filters)
-    },
-    staleTime: 30 * 60 * 1000, // Cache por 30 minutos
-  })
-
+  const brands = categoryBrands
 
   const handleSearch = () => {
     try {
@@ -112,7 +91,7 @@ export function SearchContainer({
   const handleBrandSelect = (brand: string) => {
     setSelectedBrand(brand)
     setShowBrandDropdown(false)
-    
+
     if (brand === '') {
       // Todas las marcas - limpiar búsqueda
       setLocalQuery('')
@@ -157,8 +136,8 @@ export function SearchContainer({
           style={[styles.menuItemContent, { flexDirection: viewRTLStyle }]}
         >
           {/* Contenedor del input que ocupa todo el espacio disponible */}
-          <TouchableOpacity 
-            style={[styles.searchContainer, { 
+          <TouchableOpacity
+            style={[styles.searchContainer, {
               flexDirection: viewRTLStyle,
               flex: 1, // Ocupa todo el espacio disponible
               paddingRight: 1, // Deja espacio para el filtro
@@ -174,15 +153,15 @@ export function SearchContainer({
             <View style={{ marginRight: 8 }}>
               <Search color={iconColorStyle} />
             </View>
-            
+
             <TextInput
               ref={textInputRef}
               placeholder={t('transData.search')}
               placeholderTextColor={appColors.subtitle}
               style={[
                 commonStyles.subtitleText,
-                { 
-                  textAlign: textRTLStyle, 
+                {
+                  textAlign: textRTLStyle,
                   color: textColorStyle,
                   flex: 1, // Ocupa todo el espacio disponible
                   paddingVertical: 0, // Elimina padding vertical extra
@@ -197,17 +176,17 @@ export function SearchContainer({
               numberOfLines={1}
             />
           </TouchableOpacity>
-          
+
           {/* Separador visual */}
-          <View style={[styles.filterStyle, { 
+          <View style={[styles.filterStyle, {
             backgroundColor: appColors.subtitle + '30',
             width: 1,
             marginHorizontal: 8,
           }]} />
-          
-          {/* Icono de filtro con posición fija */}
-          {show && (
-            <TouchableOpacity 
+
+          {/* Icono de filtro con posición fija - Solo mostrar si hay marcas disponibles (estamos en una categoría) */}
+          {show && brands.length > 0 && (
+            <TouchableOpacity
               style={{
                 padding: 8,
                 justifyContent: 'center',
@@ -221,7 +200,7 @@ export function SearchContainer({
           )}
         </LinearGradient>
       </LinearGradient>
-  
+
       {/* Dropdown de marcas */}
       {showBrandDropdown && (
         <View style={{
@@ -243,9 +222,9 @@ export function SearchContainer({
         }}>
           <ScrollView>
             <TouchableOpacity
-              style={{ 
-                padding: 12, 
-                borderBottomWidth: 1, 
+              style={{
+                padding: 12,
+                borderBottomWidth: 1,
                 borderBottomColor: '#eee',
                 backgroundColor: selectedBrand === '' ? '#E3F2FD' : 'transparent'
               }}
@@ -256,8 +235,8 @@ export function SearchContainer({
             {brands.map((brand, index) => (
               <TouchableOpacity
                 key={index}
-                style={{ 
-                  padding: 12, 
+                style={{
+                  padding: 12,
                   borderBottomWidth: index < brands.length - 1 ? 1 : 0,
                   borderBottomColor: '#eee',
                   backgroundColor: selectedBrand === brand ? '#E3F2FD' : 'transparent'
@@ -268,7 +247,7 @@ export function SearchContainer({
               </TouchableOpacity>
             ))}
           </ScrollView>
-          
+
           {/* Mostrar total de marcas encontradas */}
           {brands.length > 0 && (
             <View style={{
@@ -277,10 +256,10 @@ export function SearchContainer({
               borderTopColor: '#eee',
               backgroundColor: textColorStyle + '10'
             }}>
-              <Text style={{ 
-                color: textColorStyle + '80', 
-                fontSize: 11, 
-                textAlign: 'center' 
+              <Text style={{
+                color: textColorStyle + '80',
+                fontSize: 11,
+                textAlign: 'center'
               }}>
                 {brands.length} marcas disponibles
               </Text>
