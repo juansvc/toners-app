@@ -117,6 +117,22 @@ export function NewArrivalBigContainer({
                   source={image}
                   resizeMode="cover"
                 />
+                {hasDiscount && (
+                  <View style={{
+                    position: 'absolute',
+                    top: 5,
+                    left: 5,
+                    backgroundColor: '#FF5252',
+                    paddingHorizontal: 6,
+                    paddingVertical: 2,
+                    borderRadius: 4,
+                    zIndex: 1
+                  }}>
+                    <Text style={{ color: 'white', fontSize: 10, fontWeight: 'bold' }}>
+                      -{Math.round(((originalPrice - price) / originalPrice) * 100)}%
+                    </Text>
+                  </View>
+                )}
               </View>
 
               {/* Información del producto */}

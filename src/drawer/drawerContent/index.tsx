@@ -35,7 +35,7 @@ export function DrawerContent(props: DrawerContentComponentProps) {
   const { isDark, t, linearColorStyle, textColorStyle, iconColorStyle } = useValues()
   // CAMBIO CRÍTICO: Usar props.navigation en lugar de useNavigation()
   const navigation = props.navigation
-  
+
   const colors: [string, string] = isDark
     ? ['#1A1A2E', '#16213E']
     : linearColorStyle
@@ -50,10 +50,10 @@ export function DrawerContent(props: DrawerContentComponentProps) {
 
   const mainCategories = categoryResponse?.message || []
   */
- // Categorías estáticas hardcodeadas
+  // Categorías estáticas hardcodeadas
   const staticCategories = [
     'Computadoras',
-    'Celulares & Tablets', 
+    'Celulares & Tablets',
     'Impresoras & Consumibles',
     'Headphones',
     'Smartwatches',
@@ -94,7 +94,7 @@ export function DrawerContent(props: DrawerContentComponentProps) {
   // Iconos para categorías específicas
   const getCategoryIcon = (categoryName: string): JSX.Element => {
     const iconProps = { color: iconColorStyle, size: 20 }
-    
+
     const iconMap: { [key: string]: JSX.Element } = {
       //FIXME: Categorías estáticas con iconos específicos
       'Computadoras': <Text style={{ color: iconColorStyle, fontSize: 16 }}>💻</Text>,
@@ -146,7 +146,7 @@ export function DrawerContent(props: DrawerContentComponentProps) {
       // Para CategoryNode
       const category = item as CategoryNode
       console.log('Drawer category selected:', category.name)
-      
+
       // SIEMPRE navegar a CategoryDetail con el filtro de categoría
       // Esto mostrará TODOS los productos de esa categoría y sus subcategorías
       navigation.navigate('CategoryDetail', {
@@ -157,14 +157,14 @@ export function DrawerContent(props: DrawerContentComponentProps) {
     }
   }
 
-    // FIXME: Categoría estática
+  // FIXME: Categoría estática
   // const renderCategoryItem = (category: CategoryNode) => {
   const renderCategoryItem = (category: CategoryNode | string) => {
     // const categoryName = typeof category === 'object' && category?.name ? category.name : 'Categoría'
-    const categoryName = typeof category === 'string' 
-    ? category 
-    : (category?.name || 'Categoría')
-    
+    const categoryName = typeof category === 'string'
+      ? category
+      : (category?.name || 'Categoría')
+
     return (
       <TouchableOpacity
         key={`category-${categoryName}`}
@@ -234,7 +234,7 @@ export function DrawerContent(props: DrawerContentComponentProps) {
           <View key={`section-${sectionIndex}`}>
             {/* Header de sección */}
             {/* {renderSectionHeader({ section })} */}
-            
+
             {/* Items de sección */}
             <View style={styles.sectionContent}>
               {Array.isArray(section.data) && section.data.length > 0 ? (
