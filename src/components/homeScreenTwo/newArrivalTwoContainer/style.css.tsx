@@ -9,12 +9,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: windowHeight(7),
-    paddingVertical: windowHeight(14),
+    paddingVertical: windowHeight(7),
   },
   img: {
     resizeMode: 'contain',
-    height: windowHeight(72),
-    width: windowWidth(140),
+    height: windowHeight(82),
+    width: windowWidth(160),
   },
   viewContainer: {
     alignSelf: 'center',

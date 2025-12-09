@@ -48,7 +48,7 @@ export function NewArrivalBigContainer({
 
   const color: string = isDark ? '#000' : '#F3F5FB'
 
-    console.log('📦 NewArrivalBigContainer received:', {
+  console.log('📦 NewArrivalBigContainer received:', {
     dataLength: data?.length,
     firstItem: data?.[0],
     hasData: !!data && data.length > 0,
@@ -57,26 +57,26 @@ export function NewArrivalBigContainer({
 
   const handleItemPress = (item: any) => {
     console.log('🔍 Item pressed from home:', {
-    item: item,
-    productId: item.name || item.id || item.key,
-    hasName: !!item.name,
-    hasId: !!item.id,
-    hasKey: !!item.key,
-    itemKeys: Object.keys(item)
-  });
+      item: item,
+      productId: item.name || item.id || item.key,
+      hasName: !!item.name,
+      hasId: !!item.id,
+      hasKey: !!item.key,
+      itemKeys: Object.keys(item)
+    });
     if (onItemPress) {
       onItemPress(item)
     } else {
       // Navegar a ProductDetailOne con el ID correcto
       const productId = item.name || item.id || item.key
       console.log('🚀 Navigating with productId:', productId);
-      navigation.navigate('ProductDetailOne', { 
+      navigation.navigate('ProductDetailOne', {
         productId: productId.toString(),
         id: productId.toString() // Para compatibilidad
       })
     }
   }
-  
+
   const renderItem = ({ item, index }: { item: any; index: number }) => {
     // Normalizar datos para compatibilidad con diferentes estructuras
     const title = item.item_name || item.title || 'Product'
@@ -84,16 +84,16 @@ export function NewArrivalBigContainer({
     const price = item.precios?.precio_venta || item.price || 0
     const originalPrice = item.precios?.precio_normal || (price * 1.2)
     const hasDiscount = originalPrice > price
-    const image = item.imagenes?.[0] 
-      ? { uri: item.imagenes[0] }
-      : item.image 
+    const image = item.imagenes?.length > 0
+      ? { uri: item.imagenes[item.imagenes.length - 1] }
+      : item.image
         ? (typeof item.image === 'string' ? { uri: item.image } : item.image)
         : item.img || require('@src/assets/images/placeholder.png')
 
     return (
-      <View 
+      <View
         style={[
-          {paddingHorizontal: windowWidth(10)},
+          { paddingHorizontal: windowWidth(10) },
           horizontal && { width: width + windowWidth(10) }
         ]}
       >
@@ -112,26 +112,26 @@ export function NewArrivalBigContainer({
             >
               {/* Imagen del producto */}
               <View style={[styles.imgContainer, { backgroundColor: "#fff" }]}>
-                <Image 
-                  style={styles.img} 
+                <Image
+                  style={styles.img}
                   source={image}
-                  resizeMode="contain"
+                  resizeMode="cover"
                 />
               </View>
-              
+
               {/* Información del producto */}
               <View style={[external.ph_10, external.pv_10]}>
-                <Text 
+                <Text
                   style={[styles.title, { color: textColorStyle }]}
-                  numberOfLines={2}
+                  numberOfLines={3}
                 >
                   {title}
                 </Text>
-                
+
                 {/* Precios */}
                 <View
-                  style={[{ flexDirection: viewRTLStyle , marginTop: 5 }]}
-                  >
+                  style={[{ flexDirection: viewRTLStyle, marginTop: 5 }]}
+                >
                   <View
                     style={[
                       external.fd_row,
@@ -143,10 +143,10 @@ export function NewArrivalBigContainer({
                     <Text style={[{ color: '#1196d4', fontWeight: 'bold' }]}>
                       ${price.toFixed(2)}
                     </Text>
-                    
+
                     {hasDiscount && (
                       <Text style={[
-                        { 
+                        {
                           color: textColorStyle + '60',
                           textDecorationLine: 'line-through',
                           fontSize: 12,
@@ -160,7 +160,7 @@ export function NewArrivalBigContainer({
                 </View>
               </View>
             </View>
-            </View>
+          </View>
         </TouchableOpacity>
       </View>
     )
