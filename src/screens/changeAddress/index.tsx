@@ -329,33 +329,19 @@ export function ChangeAddressScreen({ navigation, route }: any) {
               </View>
               <SolidLine />
               <TextInputs
-                title={'Titulo'}
-                placeHolder={'Titulo (e.g. Casa)'}
-                value={newAddress.title}
-                onChangeText={(text) => setNewAddress({ ...newAddress, title: text })}
-              />
-              <TextInputs
-                title={'Email'}
-                placeHolder={'Correo electrónico'}
-                value={newAddress.email}
-                onChangeText={(text) => setNewAddress({ ...newAddress, email: text })}
-                keyboardType="email-address"
-              />
-              <TextInputs
-                title={'Numero de telefono'}
-                placeHolder={'Numero de telefono'}
-                value={newAddress.phoneNumber}
-                onChangeText={(text) => setNewAddress({ ...newAddress, phoneNumber: text })}
-                keyboardType="phone-pad"
-              />
-              <TextInputs
                 title={'Direccion'}
                 placeHolder={'Direccion'}
                 value={newAddress.address}
                 onChangeText={(text) => setNewAddress({ ...newAddress, address: text })}
               />
+              <TextInputs
+                title={'Referencia'}
+                placeHolder={'Referencia (e.g. Casa de dos pisos, café)'}
+                value={newAddress.title}
+                onChangeText={(text) => setNewAddress({ ...newAddress, title: text })}
+              />
               <View style={[external.fd_row, external.ai_center]}>
-                <View style={{ width: '45%', marginHorizontal: 10 }}>
+                <View style={{ width: '48%' }}>
                   <TextInputs
                     title={'Ciudad'}
                     placeHolder={'Ciudad'}
@@ -363,7 +349,7 @@ export function ChangeAddressScreen({ navigation, route }: any) {
                     onChangeText={(text) => setNewAddress({ ...newAddress, city: text })}
                   />
                 </View>
-                <View style={{ width: '45%', marginHorizontal: 10 }}>
+                <View style={{ width: '48%', marginLeft: 10 }}>
                   <TextInputs
                     title={'Codigo postal'}
                     placeHolder={'Codigo postal'}
@@ -373,6 +359,20 @@ export function ChangeAddressScreen({ navigation, route }: any) {
                   />
                 </View>
               </View>
+              <TextInputs
+                title={'Numero de telefono'}
+                placeHolder={'Numero de telefono'}
+                value={newAddress.phoneNumber}
+                onChangeText={(text) => setNewAddress({ ...newAddress, phoneNumber: text })}
+                keyboardType="phone-pad"
+              />
+              <TextInputs
+                title={'Email'}
+                placeHolder={'Correo electrónico'}
+                value={newAddress.email}
+                onChangeText={(text) => setNewAddress({ ...newAddress, email: text })}
+                keyboardType="email-address"
+              />
               <View style={[external.fd_row]}>
                 <CheckBox
                   checked={newAddress.isDefault}

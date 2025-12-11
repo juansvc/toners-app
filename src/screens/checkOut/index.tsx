@@ -269,7 +269,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
         billing: {
           first_name: userData?.cliente ? userData.cliente.split(' ')[0] : "Invitado",
           last_name: userData?.cliente ? userData.cliente.split(' ').slice(1).join(' ') : "",
-          address_1: selectedAddress?.address || "Imbabura y 18 de Noviembre",
+          address_1: selectedAddress?.address || "Sucre y Azuay esquina",
           city: selectedAddress?.city || "Loja",
           state: "LOJA",
           postcode: selectedAddress?.zipCode || "94103",
@@ -288,7 +288,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
         } : {
           first_name: userData?.cliente ? userData.cliente.split(' ')[0] : "Invitado",
           last_name: userData?.cliente ? userData.cliente.split(' ').slice(1).join(' ') : "",
-          address_1: selectedAddress?.address || "Imbabura y 18 de Noviembre",
+          address_1: selectedAddress?.address || "Sucre y Azuay esquina",
           city: selectedAddress?.city || "Loja",
           state: "LOJA",
           postcode: selectedAddress?.zipCode || "94103",
@@ -681,7 +681,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
                     📍 Dirección de la Tienda:
                   </Text>
                   <Text style={[commonStyles.subtitleText, { color: '#555', marginBottom: 10 }]}>
-                    Imbabura 15-73 y 18 de Noviembre, Loja, Ecuador
+                    Sucre y Azuay esquina, Loja, Ecuador
                   </Text>
 
                   <TouchableOpacity
@@ -843,9 +843,6 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
                   <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
                     E-mail: servicioalcliente@toners.ec
                   </Text>
-                  <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
-                    Whatsapp: 0981057766
-                  </Text>
                 </View>
 
                 {/* Banco de Loja */}
@@ -912,12 +909,52 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
                     </Text>
                   </View>
                 </View>
-
-                <View style={[external.mt_15, { backgroundColor: '#FFF3CD', padding: 12, borderRadius: 8 }]}>
-                  <Text style={[commonStyles.subtitleText, { color: '#856404', fontSize: 12 }]}>
-                    💡 Realiza la transferencia y envía el comprobante por WhatsApp o email
+                <TouchableOpacity
+                  onPress={() => Linking.openURL('https://wa.me/+593981057766')}
+                  style={[
+                    external.mt_10,
+                    external.fd_row,
+                    external.ai_center,
+                    { justifyContent: 'center' },
+                    {
+                      backgroundColor: '#25D366',
+                      paddingVertical: 10,
+                      borderRadius: 8,
+                    }
+                  ]}
+                >
+                  <Image
+                    source={require('@src/assets/images/auth/whatsapp.png')}
+                    style={{ width: 24, height: 24, marginRight: 8, tintColor: 'white' }}
+                    resizeMode="contain"
+                  />
+                  <Text style={[commonStyles.subtitleText, { color: 'white', fontWeight: 'bold' }]}>
+                    Enviar comprobante por WhatsApp
                   </Text>
-                </View>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  onPress={() => Linking.openURL('mailto:servicioalcliente@toners.ec')}
+                  style={[
+                    external.mt_5,
+                    external.mb_10,
+                    external.fd_row,
+                    external.ai_center,
+                    { justifyContent: 'center' },
+                    {
+                      backgroundColor: '#2196F3',
+                      paddingVertical: 10,
+                      borderRadius: 8,
+                    }
+                  ]}
+                >
+                  <Text style={{ fontSize: 20, marginRight: 8 }}>✉️</Text>
+                  <Text style={[commonStyles.subtitleText, { color: 'white', fontWeight: 'bold' }]}>
+                    Enviar comprobante por Email
+                  </Text>
+                </TouchableOpacity>
+
+
               </LinearGradient>
             </LinearGradient>
           )

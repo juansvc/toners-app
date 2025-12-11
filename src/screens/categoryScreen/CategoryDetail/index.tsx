@@ -1,6 +1,6 @@
 // src/screens/categoryScreen/CategoryDetail/index.tsx
 import { TouchableOpacity, View, Text, Image, FlatList, ActivityIndicator, Alert } from 'react-native'
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { FullHeader } from '@src/commonComponents'
 import { external } from '@src/style/external.css'
 import { Notification } from '@src/utils/icon'
@@ -35,6 +35,9 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
   const { categoryName, parentCategory, categoryFilter,
     searchQuery,
     searchMode } = route.params || {}
+
+  // UseRef para evitar reset innecesario en primer render
+  const isFirstRun = useRef(true)
 
   // Si tenemos categoryFilter, filtrar por esa categoría específica
   // Si tenemos parentCategory, es una navegación de categorías padre
@@ -97,8 +100,22 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
 
   // Resetear productos acumulados cuando cambien filtros o búsqueda
   useEffect(() => {
+    // Evitar ejecutar lógica de reset en el primer render (montaje)
+    // ya que el estado inicial ya es correcto y esto causaría que
+    // se limpien los productos cacheados si React Query responde rápido.
+    if (isFirstRun.current) {
+      isFirstRun.current = false
+      return
+    }
+
+    console.log('🔄 Cleaning products due to filter change')
     setAccumulatedProducts([])
-    setFilters(prev => ({ ...prev, lps: 0 }))
+    setFilters(prev => ({
+      ...prev,
+      lps: 0,
+      // Actualizar la categoría en el filtro si cambia la prop
+      ...(categoryToFilter ? { cat: categoryToFilter } : { cat: undefined })
+    }))
   }, [searchText, isSearchMode, categoryToFilter])
 
   // Handle errors
@@ -391,7 +408,8 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
         {/* <SortContainer /> */}
 
         {/* Información de filtros activos */}
-        {(filters.cat || filters.marca || searchQuery) && (
+        {/* Información de filtros activos */}
+        {(filters.marca || searchQuery || (filters.cat && filters.cat !== categoryToFilter)) && (
           <View style={[
             external.mt_10,
             external.p_10,
@@ -404,13 +422,15 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
             }
           ]}>
             <Text style={[commonStyles.subtitleText, { color: '#1976D2' }]}>
-              📁 Filtrando por: {filters.cat || filters.marca || `"${searchQuery}"`}
+              {filters.marca ? `Marca: ${filters.marca}` :
+                searchQuery ? `Buscar: "${searchQuery}"` :
+                  `Categoría: ${filters.cat}`}
             </Text>
             <TouchableOpacity
               onPress={() => {
                 console.log('🧹 Clearing all filters')
                 clearSearch()
-                refetch() // Refrescar productos
+                setTimeout(() => refetch(), 100) // Small delay to ensure state update
               }}
               style={{
                 backgroundColor: '#1976D2',

@@ -118,40 +118,34 @@ export function OrdersScreen() {
   const renderOrder = ({ item }: { item: Order }) => <OrderCollapsibleItem order={item} />;
   const navigation = useNavigation();
 
-  if (isLoading) {
-    return (
-      <View style={styles.centered}>
-        <ActivityIndicator size="large" color={appColors.primary} />
-        <Text style={commonStyles.subtitleText}>Cargando tus pedidos...</Text>
-      </View>
-    );
-  }
+  const renderContent = () => {
+    if (isLoading) {
+      return (
+        <View style={styles.centered}>
+          <ActivityIndicator size="large" color={appColors.primary} />
+          <Text style={commonStyles.subtitleText}>Cargando tus pedidos...</Text>
+        </View>
+      );
+    }
 
-  if (error) {
-    return (
-      <View style={styles.centered}>
-        <Text style={styles.errorText}>Error al cargar los pedidos.</Text>
-        <Text style={styles.errorSubtext}>{(error as Error).message}</Text>
-      </View>
-    );
-  }
+    if (error) {
+      return (
+        <View style={styles.centered}>
+          <Text style={styles.errorText}>Error al cargar los pedidos.</Text>
+          <Text style={styles.errorSubtext}>{(error as Error).message}</Text>
+        </View>
+      );
+    }
 
-  if (!orders || orders.length === 0) {
-    return (
-      <View style={styles.centered}>
-        <Text style={commonStyles.subtitleText}>No tienes pedidos aún.</Text>
-      </View>
-    );
-  }
+    if (!orders || orders.length === 0) {
+      return (
+        <View style={styles.centered}>
+          <Text style={commonStyles.subtitleText}>No tienes pedidos aún.</Text>
+        </View>
+      );
+    }
 
-  return (
-    <View style={[styles.container, { backgroundColor: appColors.screenBg }]}>
-      <TouchableOpacity
-        onPress={() => navigation.goBack()}
-        style={{ marginLeft: 16, marginTop: 32 }}
-      >
-        <BackLeft />
-      </TouchableOpacity>
+    return (
       <FlatList
         data={orders}
         renderItem={renderOrder}
@@ -160,6 +154,18 @@ export function OrdersScreen() {
         ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
         showsVerticalScrollIndicator={false}
       />
+    );
+  };
+
+  return (
+    <View style={[styles.container, { backgroundColor: appColors.screenBg }]}>
+      <TouchableOpacity
+        onPress={() => navigation.goBack()}
+        style={{ marginLeft: 16, marginTop: 32, marginBottom: 10, zIndex: 1 }}
+      >
+        <BackLeft />
+      </TouchableOpacity>
+      {renderContent()}
     </View>
   );
 }

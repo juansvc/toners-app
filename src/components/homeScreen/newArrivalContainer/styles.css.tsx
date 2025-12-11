@@ -16,14 +16,13 @@ const styles = StyleSheet.create({
   imageContainer: {
     height: windowHeight(70),
     width: windowWidth(108),
-    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },
   image: {
-    width: windowWidth(110),
-    height: windowHeight(75),
-    resizeMode: 'contain',
+    width: windowWidth(120),
+    height: windowHeight(80),
+    resizeMode: 'cover',
   },
   textContainer: {
     ...external.mh_8,
