@@ -42,6 +42,7 @@ import {
   UserInfoScreen,
   VoucherScreen,
   ChangeAddressScreen,
+  MapAddressScreen,
 } from '@src/screens';
 import LoginScreen from '@src/screens/auth/LoginScreen';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -243,6 +244,7 @@ function MainNavigator() {
       <MainAppStack.Screen name="CheckoutScreen" component={CheckoutScreen} />
       <MainAppStack.Screen name="PaymentScreen" component={PaymentScreen} />
       <MainAppStack.Screen name="AddressScreen" component={AddressScreen} />
+      <MainAppStack.Screen name="MapAddressScreen" component={MapAddressScreen} />
       <MainAppStack.Screen name="ChangeAddressScreen" component={ChangeAddressScreen} />
       <MainAppStack.Screen name="VoucherScreen" component={VoucherScreen} />
       <MainAppStack.Screen name="OrdersScreen" component={OrdersScreen} />
