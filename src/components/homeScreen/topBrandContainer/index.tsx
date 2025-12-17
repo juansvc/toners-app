@@ -1,4 +1,4 @@
-import { FlatList, View, Text, ActivityIndicator } from 'react-native'
+import { FlatList, View, Text, ActivityIndicator, TouchableOpacity } from 'react-native'
 import React from 'react'
 import { topBrandData } from '@src/data/homeScreen'
 import { external } from '@src/style/external.css'
@@ -8,6 +8,7 @@ import { LinearGradient } from 'expo-linear-gradient'
 import { useValues } from '@App'
 import appColors from '@src/themes/appColors'
 import { HeadingCategory } from '@src/commonComponents'
+import { useNavigation } from '@react-navigation/native'
 
 interface TopBrandContainerProps {
   isLoading?: boolean
@@ -17,13 +18,16 @@ export function TopBrandContainer({
   isLoading = false,
 }: TopBrandContainerProps) {
   const { linearColorStyle, isDark, isRTL, t } = useValues()
+  const navigation = useNavigation<any>()
 
   const colors = isDark
     ? (['#3F4146', '#26282D'] as const)
     : ([appColors.screenBg, appColors.screenBg] as const)
 
   const renderItem = ({ item }: any) => (
-    <View
+    <TouchableOpacity
+      activeOpacity={0.7}
+      onPress={() => navigation.navigate('CategoryDetail', { brand: item.name })}
       style={{
         marginTop: windowHeight(0),
         top: windowHeight(0),
@@ -47,7 +51,7 @@ export function TopBrandContainer({
           <View>{item.icon}</View>
         </LinearGradient>
       </LinearGradient>
-    </View>
+    </TouchableOpacity>
   )
   const renderEmpty = () => {
     return (

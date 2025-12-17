@@ -1,4 +1,4 @@
-import { ActivityIndicator, Alert, Image, ScrollView, Text, TouchableOpacity, View, Linking } from 'react-native'
+import { ActivityIndicator, Alert, Image, ScrollView, Text, TouchableOpacity, View, Linking, Platform, KeyboardAvoidingView } from 'react-native'
 import React, { useState, useEffect } from 'react'
 import { successfullyReset } from '@src/constant'
 import { external } from '@src/style/external.css'
@@ -1138,88 +1138,94 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
         isVisible={addItem}
         closeModal={closeSecondModel}
         value={
-          <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-            <View style={{
-              backgroundColor: 'white',
-              padding: 20,
-              borderRadius: 10,
-            }}>
-              <View style={[external.fd_row, external.ai_center, external.js_space]}>
-                <Text style={[commonStyles.titleText19, { color: textColorStyle }]}>
-                  Agregar Nueva Tarjeta
-                </Text>
-                <TouchableOpacity onPress={closeSecondModel}>
-                  <Cross />
-                </TouchableOpacity>
-              </View>
-              <SolidLine />
-
-              <TextInputs
-                title="Número de Tarjeta"
-                placeHolder="4111 1111 1111 1111"
-                keyboardType="numeric"
-                maxLength={19}
-                value={newCard.number}
-                onChangeText={(text) => {
-                  const formatted = handleCardNumberChange(text)
-                  setNewCard({ ...newCard, number: formatted })
-                }}
-              />
-              <TextInputs
-                title="Nombre del Titular"
-                placeHolder="Tu Nombre"
-                onChangeText={(text) => setNewCard({ ...newCard, holder_name: text })}
-              />
-
-              <View style={[external.fd_row, external.ai_center]}>
-                <View style={{ width: '45%', marginHorizontal: 10 }}>
-                  <TextInputs
-                    title="CVV"
-                    placeHolder="123"
-                    keyboardType="numeric"
-                    maxLength={4}
-                    value={newCard.cvc}
-                    onChangeText={(text) => setNewCard({ ...newCard, cvc: text.replace(/\D/g, '') })}
-                  />
+          <KeyboardAvoidingView
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            style={{ width: '100%' }}
+            keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : -200}
+          >
+            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 20 }}>
+              <View style={{
+                backgroundColor: 'white',
+                padding: 20,
+                borderRadius: 10,
+              }}>
+                <View style={[external.fd_row, external.ai_center, external.js_space]}>
+                  <Text style={[commonStyles.titleText19, { color: textColorStyle }]}>
+                    Agregar Nueva Tarjeta
+                  </Text>
+                  <TouchableOpacity onPress={closeSecondModel}>
+                    <Cross />
+                  </TouchableOpacity>
                 </View>
-                <View style={{ width: '45%', marginHorizontal: 10 }}>
-                  <TextInputs
-                    title="MM/AA"
-                    placeHolder="12/26"
-                    keyboardType="numeric"
-                    maxLength={5}
-                    value={newCard.expiry_display}
-                    onChangeText={(text) => {
-                      const formatted = handleExpiryChange(text)
-                      const [month, year] = formatted.split('/')
-                      setNewCard({
-                        ...newCard,
-                        expiry_display: formatted,
-                        expiry_month: parseInt(month) || 12,
-                        expiry_year: parseInt(`20${year}`) || 2026
-                      })
-                    }}
-                  />
-                </View>
-              </View>
-
-              <View style={[external.js_space, external.mt_16]}>
-                <NavigationButton
-                  backgroundColor={appColors.screenBg}
-                  title="Cancelar"
-                  onPress={closeSecondModel}
-                  gray={true}
-                />
                 <SolidLine />
-                <NavigationButton
-                  backgroundColor={appColors.primary}
-                  title="Agregar"
-                  color={appColors.screenBg}
-                  onPress={addNewCard}
+
+                <TextInputs
+                  title="Número de Tarjeta"
+                  placeHolder="4111 1111 1111 1111"
+                  keyboardType="numeric"
+                  maxLength={19}
+                  value={newCard.number}
+                  onChangeText={(text) => {
+                    const formatted = handleCardNumberChange(text)
+                    setNewCard({ ...newCard, number: formatted })
+                  }}
                 />
+                <TextInputs
+                  title="Nombre del Titular"
+                  placeHolder="Tu Nombre"
+                  onChangeText={(text) => setNewCard({ ...newCard, holder_name: text })}
+                />
+
+                <View style={[external.fd_row, external.ai_center]}>
+                  <View style={{ width: '45%', marginHorizontal: 10 }}>
+                    <TextInputs
+                      title="CVV"
+                      placeHolder="123"
+                      keyboardType="numeric"
+                      maxLength={4}
+                      value={newCard.cvc}
+                      onChangeText={(text) => setNewCard({ ...newCard, cvc: text.replace(/\D/g, '') })}
+                    />
+                  </View>
+                  <View style={{ width: '45%', marginHorizontal: 10 }}>
+                    <TextInputs
+                      title="MM/AA"
+                      placeHolder="12/26"
+                      keyboardType="numeric"
+                      maxLength={5}
+                      value={newCard.expiry_display}
+                      onChangeText={(text) => {
+                        const formatted = handleExpiryChange(text)
+                        const [month, year] = formatted.split('/')
+                        setNewCard({
+                          ...newCard,
+                          expiry_display: formatted,
+                          expiry_month: parseInt(month) || 12,
+                          expiry_year: parseInt(`20${year}`) || 2026
+                        })
+                      }}
+                    />
+                  </View>
+                </View>
+
+                <View style={[external.js_space, external.mt_16]}>
+                  <NavigationButton
+                    backgroundColor={appColors.screenBg}
+                    title="Cancelar"
+                    onPress={closeSecondModel}
+                    gray={true}
+                  />
+                  <SolidLine />
+                  <NavigationButton
+                    backgroundColor={appColors.primary}
+                    title="Agregar"
+                    color={appColors.screenBg}
+                    onPress={addNewCard}
+                  />
+                </View>
               </View>
-            </View>
-          </TouchableWithoutFeedback>
+            </ScrollView>
+          </KeyboardAvoidingView>
         }
       />
       <CongratulationsModal

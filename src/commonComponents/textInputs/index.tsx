@@ -26,18 +26,18 @@ interface TextInputsProps {
   icon?: JSX.Element
   icon1?: JSX.Element
   keyboardType?:
-    | 'default'
-    | 'email-address'
-    | 'numeric'
-    | 'phone-pad'
-    | 'ascii-capable'
-    | 'numbers-and-punctuation'
-    | 'url'
-    | 'number-pad'
-    | 'decimal-pad'
-    | 'twitter'
-    | 'web-search'
-    | undefined
+  | 'default'
+  | 'email-address'
+  | 'numeric'
+  | 'phone-pad'
+  | 'ascii-capable'
+  | 'numbers-and-punctuation'
+  | 'url'
+  | 'number-pad'
+  | 'decimal-pad'
+  | 'twitter'
+  | 'web-search'
+  | undefined
   fullWidth?: string | number
   fullWidthTwo?: string | number
   paddingHorizontalTwo?: number
@@ -131,6 +131,7 @@ export function TextInputs({
                 { flexDirection: viewRTLStyle },
                 { width: typeof fullWidth === 'number' ? fullWidth : '100%' },
                 { paddingHorizontal: paddingHorizontalTwo || windowHeight(8) },
+                { height: '100%' },
               ]}
             >
               {icon}

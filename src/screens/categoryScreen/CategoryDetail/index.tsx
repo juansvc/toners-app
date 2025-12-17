@@ -26,6 +26,7 @@ interface CategoryDetailProps {
       categoryFilter?: string;
       searchQuery?: string;
       searchMode?: boolean;
+      brand?: string;
     }
   }
 }
@@ -34,7 +35,7 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
   const navigation = useNavigation<any>()
   const { categoryName, parentCategory, categoryFilter,
     searchQuery,
-    searchMode } = route.params || {}
+    searchMode, brand } = route.params || {}
 
   // UseRef para evitar reset innecesario en primer render
   const isFirstRun = useRef(true)
@@ -50,7 +51,8 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
     lps: 0,
     oby: 'modified',
     obyd: 'desc',
-    ...(categoryToFilter && { cat: categoryToFilter })
+    ...(categoryToFilter && { cat: categoryToFilter }),
+    ...(brand && { marca: brand })
   })
   const [priceSort, setPriceSort] = useState<'asc' | 'desc' | null>(null)
   const [accumulatedProducts, setAccumulatedProducts] = useState<any[]>([])
@@ -346,6 +348,7 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
     if (isSearchMode && searchText) {
       return `Buscar: ${searchText}`;
     }
+    if (brand) return `Marca: ${brand}`;
     if (categoryName) return categoryName
     if (categoryFilter) return categoryFilter
     if (parentCategory) return parentCategory

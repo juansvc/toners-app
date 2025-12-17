@@ -23,6 +23,8 @@ const styles = StyleSheet.create({
   textInput: {
     paddingHorizontal: windowHeight(10),
     color: appColors.titleText,
+    flex: 1,
+    height: '100%',
   },
   withoutShow: {
     height: windowHeight(40),

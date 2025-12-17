@@ -16,49 +16,61 @@ export const topBrandData = [
   {
     id: 0,
     icon: <Epson />,
+    name: 'Epson',
   },
   {
     id: 1,
     icon: <Dell />,
+    name: 'Dell',
   },
   {
     id: 2,
     icon: <Eset />,
+    name: 'Eset',
   },
   {
     id: 3,
     icon: <Ezvis />,
+    name: 'Ezviz',
   },
   {
     id: 4,
     icon: <Jbl />,
+    name: 'JBL',
   },
   {
     id: 5,
     icon: <Logitech />,
+    name: 'Logitech',
   },
   {
     id: 6,
     icon: <Canon />,
+    name: 'Canon',
   },
   {
     id: 7,
     icon: <Tplink />,
+    name: 'TP-Link',
   },
   {
     id: 8,
     icon: <Asus />,
+    name: 'Asus',
   },
   {
     id: 9,
     icon: <Adata />,
+    name: 'Adata',
   },
   {
     id: 10,
     icon: <Amazfit />,
+    name: 'Amazfit',
   },
   {
     id: 11,
     icon: <Wacom />,
+    name: 'Wacom',
   },
 ]

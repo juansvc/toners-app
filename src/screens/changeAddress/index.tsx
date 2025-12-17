@@ -1,4 +1,4 @@
-import { Pressable, Text, TouchableOpacity, View, ScrollView, Alert } from 'react-native'
+import { Pressable, Text, TouchableOpacity, View, ScrollView, Alert, KeyboardAvoidingView, Platform } from 'react-native'
 import React, { useState, useEffect } from 'react'
 import {
   HeaderContainer,
@@ -314,108 +314,114 @@ export function ChangeAddressScreen({ navigation, route }: any) {
           isVisible={isModalVisible}
           closeModal={closeModal}
           value={
-            <View>
-              <View
-                style={[external.fd_row, external.ai_center, external.js_space]}
-              >
-                <Text
-                  style={[commonStyles.titleText19, { color: textColorStyle }]}
+            <KeyboardAvoidingView
+              behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+              style={{ width: '100%' }}
+              keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : -200}
+            >
+              <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 20 }}>
+                <View
+                  style={[external.fd_row, external.ai_center, external.js_space]}
                 >
-                  Añadir nueva dirección
-                </Text>
-                <Pressable onPress={closeModal}>
-                  <Cross />
-                </Pressable>
-              </View>
-              <SolidLine />
-              <TextInputs
-                title={'Direccion'}
-                placeHolder={'Direccion'}
-                value={newAddress.address}
-                onChangeText={(text) => setNewAddress({ ...newAddress, address: text })}
-              />
-              <TextInputs
-                title={'Referencia'}
-                placeHolder={'Referencia (e.g. Casa de dos pisos, café)'}
-                value={newAddress.title}
-                onChangeText={(text) => setNewAddress({ ...newAddress, title: text })}
-              />
-              <View style={[external.fd_row, external.ai_center]}>
-                <View style={{ width: '48%' }}>
-                  <TextInputs
-                    title={'Ciudad'}
-                    placeHolder={'Ciudad'}
-                    value={newAddress.city}
-                    onChangeText={(text) => setNewAddress({ ...newAddress, city: text })}
-                  />
+                  <Text
+                    style={[commonStyles.titleText19, { color: textColorStyle }]}
+                  >
+                    Añadir nueva dirección
+                  </Text>
+                  <Pressable onPress={closeModal}>
+                    <Cross />
+                  </Pressable>
                 </View>
-                <View style={{ width: '48%', marginLeft: 10 }}>
-                  <TextInputs
-                    title={'Codigo postal'}
-                    placeHolder={'Codigo postal'}
-                    value={newAddress.zipCode}
-                    onChangeText={(text) => setNewAddress({ ...newAddress, zipCode: text })}
-                    keyboardType="numeric"
-                  />
-                </View>
-              </View>
-              <TextInputs
-                title={'Numero de telefono'}
-                placeHolder={'Numero de telefono'}
-                value={newAddress.phoneNumber}
-                onChangeText={(text) => setNewAddress({ ...newAddress, phoneNumber: text })}
-                keyboardType="phone-pad"
-              />
-              <TextInputs
-                title={'Email'}
-                placeHolder={'Correo electrónico'}
-                value={newAddress.email}
-                onChangeText={(text) => setNewAddress({ ...newAddress, email: text })}
-                keyboardType="email-address"
-              />
-              <View style={[external.fd_row]}>
-                <CheckBox
-                  checked={newAddress.isDefault}
-                  onPress={() => setNewAddress({ ...newAddress, isDefault: !newAddress.isDefault })}
+                <SolidLine />
+                <TextInputs
+                  title={'Direccion'}
+                  placeHolder={'Direccion'}
+                  value={newAddress.address}
+                  onChangeText={(text) => setNewAddress({ ...newAddress, address: text })}
                 />
-                <Text
+                <TextInputs
+                  title={'Referencia'}
+                  placeHolder={'Referencia (e.g. Casa de dos pisos, café)'}
+                  value={newAddress.title}
+                  onChangeText={(text) => setNewAddress({ ...newAddress, title: text })}
+                />
+                <View style={[external.fd_row, external.ai_center]}>
+                  <View style={{ width: '48%' }}>
+                    <TextInputs
+                      title={'Ciudad'}
+                      placeHolder={'Ciudad'}
+                      value={newAddress.city}
+                      onChangeText={(text) => setNewAddress({ ...newAddress, city: text })}
+                    />
+                  </View>
+                  <View style={{ width: '48%', marginLeft: 10 }}>
+                    <TextInputs
+                      title={'Codigo postal'}
+                      placeHolder={'Codigo postal'}
+                      value={newAddress.zipCode}
+                      onChangeText={(text) => setNewAddress({ ...newAddress, zipCode: text })}
+                      keyboardType="numeric"
+                    />
+                  </View>
+                </View>
+                <TextInputs
+                  title={'Numero de telefono'}
+                  placeHolder={'Numero de telefono'}
+                  value={newAddress.phoneNumber}
+                  onChangeText={(text) => setNewAddress({ ...newAddress, phoneNumber: text })}
+                  keyboardType="phone-pad"
+                />
+                <TextInputs
+                  title={'Email'}
+                  placeHolder={'Correo electrónico'}
+                  value={newAddress.email}
+                  onChangeText={(text) => setNewAddress({ ...newAddress, email: text })}
+                  keyboardType="email-address"
+                />
+                <View style={[external.fd_row]}>
+                  <CheckBox
+                    checked={newAddress.isDefault}
+                    onPress={() => setNewAddress({ ...newAddress, isDefault: !newAddress.isDefault })}
+                  />
+                  <Text
+                    style={[
+                      commonStyles.subtitleText,
+                      external.ph_5,
+                      { color: textColorStyle },
+                    ]}
+                  >
+                    Hacer como predeterminado
+                  </Text>
+                </View>
+                <View
                   style={[
-                    commonStyles.subtitleText,
-                    external.ph_5,
-                    { color: textColorStyle },
+                    external.fd_row,
+                    external.ai_center,
+                    external.js_space,
+                    external.mt_30,
                   ]}
                 >
-                  Hacer como predeterminado
-                </Text>
-              </View>
-              <View
-                style={[
-                  external.fd_row,
-                  external.ai_center,
-                  external.js_space,
-                  external.mt_30,
-                ]}
-              >
-                <View style={{ width: 170 }}>
-                  <NavigationButton
-                    backgroundColor={appColors.screenBg}
-                    title={'Cancelar'}
-                    color={textColorStyle}
-                    borderWidth={0.3}
-                    onPress={closeModal}
-                  />
+                  <View style={{ width: 170 }}>
+                    <NavigationButton
+                      backgroundColor={appColors.screenBg}
+                      title={'Cancelar'}
+                      color={textColorStyle}
+                      borderWidth={0.3}
+                      onPress={closeModal}
+                    />
+                  </View>
+                  <View style={{ width: 170 }}>
+                    <NavigationButton
+                      backgroundColor={'#4D66FF'}
+                      title={loading ? 'Guardando...' : 'Guardar'}
+                      color={appColors.screenBg}
+                      onPress={saveAddress}
+                      disabled={loading}
+                    />
+                  </View>
                 </View>
-                <View style={{ width: 170 }}>
-                  <NavigationButton
-                    backgroundColor={'#4D66FF'}
-                    title={loading ? 'Guardando...' : 'Guardar'}
-                    color={appColors.screenBg}
-                    onPress={saveAddress}
-                    disabled={loading}
-                  />
-                </View>
-              </View>
-            </View>
+              </ScrollView>
+            </KeyboardAvoidingView>
           }
         />
       </View>
