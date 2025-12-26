@@ -27,6 +27,7 @@ import {
 import { paymentezService } from '../../services/paymentez';
 import { navigateToHome } from '@src/utils/navigationHelper'
 import { tfacturaApiService } from '@src/services/api'
+import { PaymentezCheckoutModal } from '@src/components/PaymentezCheckoutModal';
 
 interface CheckoutScreenProps {
   navigation: {
@@ -36,10 +37,6 @@ interface CheckoutScreenProps {
 }
 
 export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
-  const [isModalVisible, setModalVisible] = useState<boolean>(false)
-  const [selectedItem, setSelectedItem] = useState<number | null>(null)
-  const [addItem, setAddItem] = useState<boolean>(false)
-  const [savedCards, setSavedCards] = useState<any[]>([])
   const [cartSummary, setCartSummary] = useState<CartSummary | null>(null)
   const [loading, setLoading] = useState(false)
   const [showCongratulations, setShowCongratulations] = useState(false)
@@ -51,9 +48,43 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
   const [selectedAddress, setSelectedAddress] = useState<any>(null)
   const [userData, setUserData] = useState<any>(null)
 
+  // Paymentez new flow state
+  const [isPaymentezModalVisible, setPaymentezModalVisible] = useState(false);
+  const [paymentezReference, setPaymentezReference] = useState('');
+
+  const {
+    bgFullStyle,
+    textColorStyle,
+    linearColorStyle,
+    isDark,
+    t,
+    viewRTLStyle,
+    textRTLStyle,
+  } = useValues()
+
+  const colors: [string, string, ...string[]] = isDark
+    ? ['#3D3F45', '#45474B', '#2A2C32']
+    : [appColors.screenBg, appColors.screenBg]
+
   useEffect(() => {
     loadUserData()
+    loadCartData()
   }, [])
+
+  useEffect(() => {
+    loadSelectedAddress()
+  }, [])
+
+  useEffect(() => {
+    const unsubscribe = (navigation as any).addListener('focus', () => {
+      loadSelectedAddress()
+    })
+    return unsubscribe
+  }, [navigation])
+
+  useEffect(() => {
+    setCurrentTotal(calculateTotal())
+  }, [deliveryMethod, cartSummary])
 
   const loadUserData = async () => {
     try {
@@ -65,22 +96,6 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
       console.error('Error loading user data', e)
     }
   }
-
-  // Import useIsFocused dynamically or assume it's available if I add the import
-  // But I can't add import easily here without context. 
-  // I'll add the useEffect logic assuming imports are handled or I'll add them in a separate step.
-
-  useEffect(() => {
-    loadSelectedAddress()
-  }, [])
-
-  // Re-load address when screen comes into focus (requires useIsFocused or navigation listener)
-  useEffect(() => {
-    const unsubscribe = (navigation as any).addListener('focus', () => {
-      loadSelectedAddress()
-    })
-    return unsubscribe
-  }, [navigation])
 
   const loadSelectedAddress = async () => {
     try {
@@ -96,15 +111,12 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
           const exists = allAddresses.find((a: any) => a.id === selectedAddress.id);
 
           if (exists) {
-            // Update with latest data from the list (in case it was edited)
             setSelectedAddress(exists)
           } else {
-            // Address no longer exists, clear it
             await AsyncStorage.removeItem('@toners_selected_address');
             setSelectedAddress(null);
           }
         } else {
-          // No addresses saved at all
           await AsyncStorage.removeItem('@toners_selected_address');
           setSelectedAddress(null);
         }
@@ -113,42 +125,6 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
       }
     } catch (error) {
       console.log('Error loading address', error)
-    }
-  }
-
-  const paymentDatas = (index: number): void => {
-    if (index < savedCards.length) {
-      setSelectedItem(index === selectedItem ? null : index)
-    }
-  }
-
-  const closeModal = (): void => {
-    setModalVisible(false)
-  }
-
-  const closeSecondModel = (): void => {
-    setAddItem(false)
-  }
-
-  useEffect(() => {
-    setCurrentTotal(calculateTotal())
-  }, [deliveryMethod, cartSummary])
-
-
-
-  useEffect(() => {
-    loadSavedCards()
-    loadCartData()
-  }, [])
-
-  const loadSavedCards = async () => {
-    try {
-      const cardsData = await AsyncStorage.getItem('@toners_saved_cards')
-      if (cardsData) {
-        setSavedCards(JSON.parse(cardsData))
-      }
-    } catch (error) {
-      console.error('Error cargando tarjetas:', error)
     }
   }
 
@@ -171,78 +147,6 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
       setLoading(false)
     }
   }
-
-  // Función simple para MM/AA
-  const handleExpiryChange = (text: string) => {
-    let formatted = text.replace(/\D/g, '') // Solo números
-    if (formatted.length >= 2) {
-      formatted = formatted.slice(0, 2) + '/' + formatted.slice(2, 4)
-    }
-    return formatted
-  }
-
-  // Función simple para número de tarjeta
-  const handleCardNumberChange = (text: string) => {
-    let formatted = text.replace(/\D/g, '') // Solo números
-    formatted = formatted.replace(/(\d{4})(?=\d)/g, '$1 ') // Espacio cada 4
-    return formatted.slice(0, 19) // Máximo 19 caracteres
-  }
-
-  const addNewCard = async () => {
-    try {
-      setLoading(true)
-
-      const user = {
-        id: `toners_user_${Date.now()}`,
-        email: 'user@tonersstore.com'
-      }
-
-      const result = await paymentezService.addCard(user, newCard)
-
-      if (result.card?.token) {
-        const newSavedCard = {
-          token: result.card.token,
-          type: result.card.type || 'CARD',
-          number: result.card.number || newCard.number.slice(-4),
-          holder_name: newCard.holder_name
-        }
-
-        const updatedCards = [...savedCards, newSavedCard]
-        setSavedCards(updatedCards)
-        await AsyncStorage.setItem('@toners_saved_cards', JSON.stringify(updatedCards))
-
-        closeSecondModel()
-        Alert.alert('✅ Éxito', 'Tarjeta agregada correctamente')
-      }
-    } catch (error: any) {
-      Alert.alert('Error', error.message || 'No se pudo agregar la tarjeta')
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const [newCard, setNewCard] = useState({
-    number: '',
-    holder_name: '',
-    expiry_month: 12,
-    expiry_year: 2026,
-    cvc: '',
-    expiry_display: ''
-  })
-
-  const {
-    bgFullStyle,
-    textColorStyle,
-    linearColorStyle,
-    isDark,
-    t,
-    viewRTLStyle,
-    textRTLStyle,
-  } = useValues()
-
-  const colors: [string, string, ...string[]] = isDark
-    ? ['#3D3F45', '#45474B', '#2A2C32']
-    : [appColors.screenBg, appColors.screenBg]
 
   const calculateTotal = () => {
     if (!cartSummary) return '0.00'
@@ -321,7 +225,6 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
   }
 
   const handlePayment = async () => {
-    // Validar stock antes de procesar el pago
     try {
       setLoading(true)
 
@@ -343,163 +246,157 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
             { text: 'OK', style: 'default' }
           ]
         )
-
-        // Recargar el carrito actualizado
         const summary = cartService.getCartSummary()
         setCartSummary(summary)
+        setLoading(false)
         return
       }
 
-      setLoading(false)
-    } catch (error) {
-      setLoading(false)
-      Alert.alert('Error', 'Error validando stock. Intenta nuevamente.')
-      return
-    }
-
-    // Validación de transferencia
-    if (paymentMethod === 'transfer') {
-      Alert.alert(
-        '💡 Instrucciones',
-        'Realiza la transferencia a cualquiera de nuestras cuentas y envía el comprobante por WhatsApp o email. Tu pedido será procesado una vez confirmemos el pago.',
-        [
-          { text: 'Cancelar', style: 'cancel' },
-          {
-            text: 'Confirmar Pedido',
-            onPress: async () => {
-              await createOrderWithTransfer()
+      // Validación de transferencia
+      if (paymentMethod === 'transfer') {
+        Alert.alert(
+          '💡 Instrucciones',
+          'Realiza la transferencia a cualquiera de nuestras cuentas y envía el comprobante por WhatsApp o email. Tu pedido será procesado una vez confirmemos el pago.',
+          [
+            { text: 'Cancelar', style: 'cancel' },
+            {
+              text: 'Confirmar Pedido',
+              onPress: async () => {
+                await createOrderWithTransfer()
+              }
             }
-          }
-        ]
-      )
-      return
-    }
+          ]
+        )
+        // No set loading false, because createOrderWithTransfer or the navigation/logic handles it
+        // Or if user cancels, it's just 'cancel'.
+        // Wait, if user clicks 'Cancelar', default style 'cancel' closes alert.
+        setLoading(false); // Just in case user doesn't proceed.
+        return
+      }
 
-    // Validar que hay tarjetas guardadas
-    if (savedCards.length === 0) {
-      Alert.alert('Error', 'Agrega una tarjeta para continuar')
-      return
-    }
+      // Validar que hay items en el carrito
+      if (!cartSummary || cartSummary.totalItems === 0) {
+        Alert.alert('Error', 'Tu carrito está vacío')
+        setLoading(false)
+        return
+      }
 
-    // Validar que hay una tarjeta seleccionada
-    if (selectedItem === null || !savedCards[selectedItem]) {
-      Alert.alert('Error', 'Selecciona una tarjeta para continuar')
-      return
-    }
-
-    // Validar que hay items en el carrito
-    if (!cartSummary || cartSummary.totalItems === 0) {
-      Alert.alert('Error', 'Tu carrito está vacío')
-      return
-    }
-
-    try {
-      setLoading(true)
+      // --- LOGICA NUEVA CON CHECKOUT MODAL ---
+      // Preparar datos del usuario
+      const firstName = userData?.cliente ? userData.cliente.split(' ')[0] : "Cliente";
+      const lastName = userData?.cliente ? userData.cliente.split(' ').slice(1).join(' ') : "Toners";
 
       const user = {
-        id: userData?.name || `toners_user_${Date.now()}`,
-        email: userData?.email || 'user@toners.ec'
-      }
+        id: userData?.id ? String(userData.id) : `toners_guest_${Date.now()}`,
+        email: userData?.email || 'user@toners.ec',
+        first_name: firstName,
+        last_name: lastName,
+        phone: userData?.mobile || selectedAddress?.phoneNumber
+      };
 
       const paymentOrder = {
         amount: parseFloat(calculateTotal()),
         description: `Compra Toners Store - ${cartSummary?.totalItems} items`,
         dev_reference: `TONERS_${Date.now()}`,
+      };
+
+      try {
+        const reference = await paymentezService.initReference(user, paymentOrder);
+        setPaymentezReference(reference);
+        setPaymentezModalVisible(true);
+      } catch (error: any) {
+        Alert.alert('Error', 'No se pudo iniciar el pago: ' + error.message);
       }
 
-      let paymentResult
-      if (selectedItem !== null && savedCards[selectedItem]) {
-        // Pago con tarjeta guardada
-        paymentResult = await paymentezService.payWithToken(
-          user,
-          paymentOrder,
-          savedCards[selectedItem].token
-        )
-      } else {
-        Alert.alert('Error', 'Método de pago no válido')
-        return
-      }
-
-      // Verificar si el pago fue exitoso
-      if (paymentResult.transaction?.status === 'success') {
-        console.log('✅ Pago exitoso, creando pedido...')
-
-        // Crear pedido en la API después del pago exitoso
-        const orderData: CreateOrderRequest = {
-          payment_method: "TARJETA",
-          billing: {
-            first_name: userData?.cliente ? userData.cliente.split(' ')[0] : "Invitado",
-            last_name: userData?.cliente ? userData.cliente.split(' ').slice(1).join(' ') : "",
-            address_1: selectedAddress?.address || "969 Market",
-            city: selectedAddress?.city || "Loja",
-            state: "LOJA",
-            postcode: selectedAddress?.zipCode || "94103",
-            email: selectedAddress?.email || userData?.email || user.email,
-            phone: selectedAddress?.phoneNumber || userData?.mobile || "555-5555"
-          },
-          shipping: deliveryMethod === 'pickup' ? {
-            first_name: "RETIRO",
-            last_name: "EN LOCAL",
-            address_1: "Tienda Toners",
-            city: "Loja",
-            state: "LOJA",
-            postcode: "94103",
-            email: userData?.email || "usuario@gmail.com",
-            phone: userData?.mobile || "555-5555"
-          } : {
-            first_name: userData?.cliente ? userData.cliente.split(' ')[0] : "Invitado",
-            last_name: userData?.cliente ? userData.cliente.split(' ').slice(1).join(' ') : "",
-            address_1: selectedAddress?.address || "969 Market",
-            city: selectedAddress?.city || "Loja",
-            state: "LOJA",
-            postcode: selectedAddress?.zipCode || "94103",
-            email: selectedAddress?.email || userData?.email || user.email,
-            phone: selectedAddress?.phoneNumber || userData?.mobile || "555-5555"
-          },
-          line_items: cartSummary?.items.map(item => ({
-            product_id: item.product.name, // Usar el SKU del producto
-            quantity: item.quantity
-          })) || []
-        }
-
-        const orderResult = await orderService.createOrder(orderData)
-
-        if (orderResult.success) {
-          console.log('✅ Pedido creado exitosamente')
-          setCreatedOrderData(orderResult)
-          // Limpiar carrito
-          await cartService.clearCart()
-          // Mostrar modal de congratulations
-          setShowCongratulations(true)
-        } else {
-          Alert.alert('Error', 'Pago exitoso pero error creando pedido: ' + orderResult.error)
-        }
-      } else {
-        Alert.alert('Error', 'Pago fallido: ' + (paymentResult.transaction?.message || 'Error desconocido'))
-      }
-    } catch (error: any) {
-      console.error('🔴 Error en proceso de pago:', error)
-      Alert.alert('Error', error.message || 'Error procesando pago')
-    } finally {
       setLoading(false)
+    } catch (error) {
+      setLoading(false)
+      Alert.alert('Error', 'Error procesando pago. Intenta nuevamente.')
     }
   }
 
-  // funciones para el modal
+  const handlePaymentezSuccess = async (transaction: any) => {
+    console.log('✅ Pago exitoso (Checkout Response):', transaction);
+    setLoading(true);
+
+    const user = {
+      id: userData?.name || `toners_user_${Date.now()}`,
+      email: userData?.email || 'user@toners.ec'
+    }
+
+    try {
+      // Crear pedido en la API después del pago exitoso
+      const orderData: CreateOrderRequest = {
+        payment_method: "TARJETA",
+        billing: {
+          first_name: userData?.cliente ? userData.cliente.split(' ')[0] : "Invitado",
+          last_name: userData?.cliente ? userData.cliente.split(' ').slice(1).join(' ') : "",
+          address_1: selectedAddress?.address || "969 Market",
+          city: selectedAddress?.city || "Loja",
+          state: "LOJA",
+          postcode: selectedAddress?.zipCode || "94103",
+          email: selectedAddress?.email || userData?.email || user.email,
+          phone: selectedAddress?.phoneNumber || userData?.mobile || "555-5555"
+        },
+        shipping: deliveryMethod === 'pickup' ? {
+          first_name: "RETIRO",
+          last_name: "EN LOCAL",
+          address_1: "Tienda Toners",
+          city: "Loja",
+          state: "LOJA",
+          postcode: "94103",
+          email: userData?.email || "usuario@gmail.com",
+          phone: userData?.mobile || "555-5555"
+        } : {
+          first_name: userData?.cliente ? userData.cliente.split(' ')[0] : "Invitado",
+          last_name: userData?.cliente ? userData.cliente.split(' ').slice(1).join(' ') : "",
+          address_1: selectedAddress?.address || "969 Market",
+          city: selectedAddress?.city || "Loja",
+          state: "LOJA",
+          postcode: selectedAddress?.zipCode || "94103",
+          email: selectedAddress?.email || userData?.email || user.email,
+          phone: selectedAddress?.phoneNumber || userData?.mobile || "555-5555"
+        },
+        line_items: cartSummary?.items.map(item => ({
+          product_id: item.product.name, // Usar el SKU del producto
+          quantity: item.quantity
+        })) || []
+      }
+
+      const orderResult = await orderService.createOrder(orderData)
+
+      if (orderResult.success) {
+        console.log('✅ Pedido creado exitosamente')
+        setCreatedOrderData(orderResult)
+        await cartService.clearCart()
+        setShowCongratulations(true)
+      } else {
+        Alert.alert('Error', 'Pago exitoso pero error creando pedido: ' + orderResult.error)
+      }
+    } catch (error: any) {
+      Alert.alert('Error', 'Error procesando pedido tras pago exitoso: ' + error.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const handlePaymentezError = (error: any) => {
+    console.log('🔴 Pago con error:', error);
+    Alert.alert('Error en Pago', error.description || error.message || 'La transacción no fue exitosa.');
+  }
+
   const handleViewOrder = () => {
     setShowCongratulations(false)
-    // Crear una copia del carrito ANTES de navegar
     const itemsSnapshot = JSON.parse(JSON.stringify(cartSummary?.items || []))
-    console.log('📸 Snapshot del carrito:', itemsSnapshot);
 
-    (navigation as any).navigate('OrderStatus', {
-      orderData: createdOrderData,
-      orderId: createdOrderData?.order_id,
-      orderStatus: createdOrderData?.status || 'pending',
-      paymentMethod: paymentMethod,
-      cartItems: itemsSnapshot,
-      totalAmount: cartSummary?.subtotal || 0
-    })
+      (navigation as any).navigate('OrderStatus', {
+        orderData: createdOrderData,
+        orderId: createdOrderData?.order_id,
+        orderStatus: createdOrderData?.status || 'pending',
+        paymentMethod: paymentMethod,
+        cartItems: itemsSnapshot,
+        totalAmount: cartSummary?.subtotal || 0
+      })
   }
 
   const handleContinueShopping = () => {
@@ -686,7 +583,6 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
 
                   <TouchableOpacity
                     onPress={() => {
-                      // Abrir Google Maps
                       Linking.openURL('https://maps.app.goo.gl/DMiUmN7LZjkSZkqN9')
                     }}
                     style={{
@@ -706,7 +602,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
               )
             }
           </LinearGradient>
-        </LinearGradient>
+        </LinearGradient >
 
         {/* Método de Pago */}
         <LinearGradient
@@ -953,8 +849,6 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
                     Enviar comprobante por Email
                   </Text>
                 </TouchableOpacity>
-
-
               </LinearGradient>
             </LinearGradient>
           )
@@ -981,91 +875,23 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
               >
                 <View
                   style={[
-                    external.fd_row,
-                    external.js_space,
-                    { flexDirection: viewRTLStyle },
+                    external.p_15,
+                    external.ai_center
                   ]}
                 >
-                  <Text
-                    style={[
-                      commonStyles.subtitleText,
-                      external.mh_15,
-                      external.mt_10,
-                      { color: textColorStyle, fontSize: fontSizes.FONT19 },
-                    ]}
-                  >
-                    {t('transData.creditCard')}
+                  <Text style={[commonStyles.subtitleText, { color: textColorStyle, textAlign: 'center' }]}>
+                    Serás redirigido a la pasarela segura de Paymentez para completar tu pago.
                   </Text>
-                  <TouchableOpacity onPress={() => setAddItem(true)}>
-                    <Text style={styles.addnewCard}>
-                      {t('transData.addNewCard')}
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-                <SolidLine />
-                {savedCards.length > 0 ? (
-                  savedCards.map((card, index) => (
-                    <View key={index}>
-                      <View
-                        style={[
-                          external.fd_row,
-                          external.p_10,
-                          external.ai_center,
-                          { flexDirection: viewRTLStyle },
-                        ]}
-                      >
-                        <Image
-                          style={styles.imgGround}
-                          source={card.type?.toLowerCase().includes('visa') ? images.visa :
-                            card.type?.toLowerCase().includes('master') ? images.masterCard :
-                              images.visa} // Default visa
-                        />
-                        <View style={[external.ph_10, external.fg_9]}>
-                          <Text
-                            style={[
-                              commonStyles.subtitleText,
-                              { color: textColorStyle },
-                              { textAlign: textRTLStyle },
-                            ]}
-                          >
-                            {card.type?.toUpperCase() || 'TARJETA'} •••• {card.number || '****'}
-                          </Text>
-                          <Text
-                            style={[
-                              commonStyles.subtitleText,
-                              { textAlign: textRTLStyle },
-                            ]}
-                          >
-                            {card.holder_name || 'Titular'}
-                          </Text>
-                        </View>
-                        <RadioButton
-                          onPress={() => {
-                            paymentDatas(index)
-                          }}
-                          checked={index === selectedItem}
-                        />
-                      </View>
-                    </View>
-                  ))
-                ) : (
-                  // Mostrar mensaje cuando no hay tarjetas
-                  <View style={[{ padding: 20 }, external.ai_center]}>
-                    <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
-                      No tienes tarjetas guardadas
-                    </Text>
-                    <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
-                      Agrega una nueva tarjeta para continuar
-                    </Text>
+
+                  <View style={[external.fd_row, external.mt_10, { justifyContent: 'space-evenly', width: '100%' }]}>
+                    <Image source={images.visa} style={{ width: 40, height: 25, resizeMode: 'contain' }} />
+                    <Image source={images.masterCard} style={{ width: 40, height: 25, resizeMode: 'contain' }} />
                   </View>
-                )}
+                </View>
               </LinearGradient>
             </LinearGradient>
           )
         }
-
-
-
 
       </ScrollView >
 
@@ -1134,100 +960,6 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
         />
       </View>
 
-      <CommonModal
-        isVisible={addItem}
-        closeModal={closeSecondModel}
-        value={
-          <KeyboardAvoidingView
-            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-            style={{ width: '100%' }}
-            keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : -200}
-          >
-            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 20 }}>
-              <View style={{
-                backgroundColor: 'white',
-                padding: 20,
-                borderRadius: 10,
-              }}>
-                <View style={[external.fd_row, external.ai_center, external.js_space]}>
-                  <Text style={[commonStyles.titleText19, { color: textColorStyle }]}>
-                    Agregar Nueva Tarjeta
-                  </Text>
-                  <TouchableOpacity onPress={closeSecondModel}>
-                    <Cross />
-                  </TouchableOpacity>
-                </View>
-                <SolidLine />
-
-                <TextInputs
-                  title="Número de Tarjeta"
-                  placeHolder="4111 1111 1111 1111"
-                  keyboardType="numeric"
-                  maxLength={19}
-                  value={newCard.number}
-                  onChangeText={(text) => {
-                    const formatted = handleCardNumberChange(text)
-                    setNewCard({ ...newCard, number: formatted })
-                  }}
-                />
-                <TextInputs
-                  title="Nombre del Titular"
-                  placeHolder="Tu Nombre"
-                  onChangeText={(text) => setNewCard({ ...newCard, holder_name: text })}
-                />
-
-                <View style={[external.fd_row, external.ai_center]}>
-                  <View style={{ width: '45%', marginHorizontal: 10 }}>
-                    <TextInputs
-                      title="CVV"
-                      placeHolder="123"
-                      keyboardType="numeric"
-                      maxLength={4}
-                      value={newCard.cvc}
-                      onChangeText={(text) => setNewCard({ ...newCard, cvc: text.replace(/\D/g, '') })}
-                    />
-                  </View>
-                  <View style={{ width: '45%', marginHorizontal: 10 }}>
-                    <TextInputs
-                      title="MM/AA"
-                      placeHolder="12/26"
-                      keyboardType="numeric"
-                      maxLength={5}
-                      value={newCard.expiry_display}
-                      onChangeText={(text) => {
-                        const formatted = handleExpiryChange(text)
-                        const [month, year] = formatted.split('/')
-                        setNewCard({
-                          ...newCard,
-                          expiry_display: formatted,
-                          expiry_month: parseInt(month) || 12,
-                          expiry_year: parseInt(`20${year}`) || 2026
-                        })
-                      }}
-                    />
-                  </View>
-                </View>
-
-                <View style={[external.js_space, external.mt_16]}>
-                  <NavigationButton
-                    backgroundColor={appColors.screenBg}
-                    title="Cancelar"
-                    onPress={closeSecondModel}
-                    gray={true}
-                  />
-                  <SolidLine />
-                  <NavigationButton
-                    backgroundColor={appColors.primary}
-                    title="Agregar"
-                    color={appColors.screenBg}
-                    onPress={addNewCard}
-                  />
-                </View>
-              </View>
-            </ScrollView>
-          </KeyboardAvoidingView>
-        }
-      />
       <CongratulationsModal
         isVisible={showCongratulations}
         onViewOrder={handleViewOrder}
@@ -1235,8 +967,14 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
         orderTotal={parseFloat(calculateTotal())}
         paymentMethod={paymentMethod}
       />
+      <PaymentezCheckoutModal
+        visible={isPaymentezModalVisible}
+        onClose={() => setPaymentezModalVisible(false)}
+        reference={paymentezReference}
+        userEmail={userData?.email || 'user@toners.ec'}
+        onSuccess={handlePaymentezSuccess}
+        onError={handlePaymentezError}
+      />
     </View >
   )
 }
-
-

@@ -9,7 +9,7 @@ export const PAYMENTEZ_CONFIG = {
     ENV_MODE: 'stg' as const,
     BASE_URL: 'https://ccapi-stg.paymentez.com',
   },
-  
+
   // Credenciales de producción (cambiar cuando las tengas)
   PRODUCTION: {
     CLIENT_APP_CODE: 'NUVEISTG-EC-CLIENT',
@@ -25,29 +25,22 @@ export const PAYMENTEZ_CONFIG = {
     // ENV_MODE: 'prod' as const,
     // BASE_URL: 'https://ccapi.paymentez.com',
   },
-  
+
   // Configuración actual
   get CURRENT() {
     return __DEV__ ? this.STAGING : this.PRODUCTION;
   },
-  
-  // Endpoints de la API según documentación oficial
+
+  // Endpoints de la API
   ENDPOINTS: {
-    ADD_CARD: '/v2/card/add',
-    DELETE_CARD: '/v2/card/delete', 
-    LIST_CARDS: '/v2/card/list',
-    DEBIT: '/v2/transaction/debit',
-    DEBIT_WITH_TOKEN: '/v2/transaction/debit_cc',
-    AUTHORIZE: '/v2/transaction/authorize',
-    CAPTURE: '/v2/transaction/capture',
-    REFUND: '/v2/transaction/refund',
     VERIFY: '/v2/transaction/verify',
+    INIT_REFERENCE: '/v2/transaction/init_reference',
   },
-  
+
   // Configuraciones de la app para Ecuador
   APP_CONFIG: {
     CURRENCY: 'USD',
-    COUNTRY: 'ECU', 
+    COUNTRY: 'ECU',
     VAT_RATE: 0.12, // 12% IVA Ecuador
   },
 };

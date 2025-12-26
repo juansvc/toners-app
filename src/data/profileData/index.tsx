@@ -18,12 +18,7 @@ export const profileData = [
     icon: <Location />,
     screenName: 'AddressScreen',
   },
-  {
-    id: 3,
-    title: 'transData.managePaymentMethod',
-    icon: <Cards />,
-    screenName: 'PaymentScreen',
-  },
+
   {
     id: 4,
     title: 'Mis Pedidos',
