@@ -9,7 +9,7 @@ import { HeaderContainer, NavigationButton } from '@src/commonComponents'
 import appColors from '@src/themes/appColors'
 import { useValues } from '@App'
 
-export function MapAddressScreen() {
+export function MapAddressScreen({ route }: any) {
     const navigation = useNavigation<any>()
     const { t, bgFullStyle, textColorStyle } = useValues()
     const [location, setLocation] = useState<any>(null)
@@ -27,6 +27,7 @@ export function MapAddressScreen() {
         zipCode: '',
         address: ''
     })
+    const [useNominatimOnly, setUseNominatimOnly] = useState(false)
     const timeoutRef = React.useRef<NodeJS.Timeout | null>(null)
 
     useEffect(() => {
@@ -46,6 +47,58 @@ export function MapAddressScreen() {
         })()
     }, [])
 
+    const performReverseGeocoding = async (latitude: number, longitude: number) => {
+        try {
+            // Race between geocoding and timeout
+            const geocodePromise = Location.reverseGeocodeAsync({
+                latitude,
+                longitude,
+            })
+
+            const timeoutPromise = new Promise((_, reject) =>
+                setTimeout(() => reject(new Error('Geocoding timed out')), 5000)
+            )
+
+            const addressResult: any = await Promise.race([geocodePromise, timeoutPromise])
+
+            if (addressResult && addressResult.length > 0) {
+                const addr = addressResult[0]
+                console.log('📍 Google/Native Address:', addr)
+
+                const parts = []
+                // Priority: Street -> Name -> District -> Subregion -> City
+                if (addr.street) parts.push(addr.street)
+                if (addr.name && addr.name !== addr.street) parts.push(addr.name)
+
+                if (parts.length === 0) {
+                    if (addr.district) parts.push(addr.district)
+                    if (addr.subregion) parts.push(addr.subregion)
+                }
+
+                // Prepare fallback city/zip
+                const city = addr.city || addr.subregion || addr.region || ''
+                const zipCode = addr.postalCode || ''
+
+                if (parts.length === 0 && city) parts.push(city)
+
+                const addressString = parts.join(', ').trim() || 'Ubicación seleccionada'
+
+                setSelectedAddress(addressString)
+                setAddressDetails({
+                    city,
+                    zipCode,
+                    address: addressString
+                })
+                return true
+            }
+            return false
+        } catch (e) {
+            console.log('⚠️ Native geocoding failed/timed out:', e)
+            setUseNominatimOnly(true) // Switch to Nominatim for future requests
+            return false
+        }
+    }
+
     const onRegionChangeComplete = (newRegion: any) => {
         setRegion(newRegion)
         setIsGeocoding(true)
@@ -57,56 +110,42 @@ export function MapAddressScreen() {
 
         timeoutRef.current = setTimeout(async () => {
             try {
-                // Use try-catch to prevent app crash on Android NPE
-                let addressResult = await Location.reverseGeocodeAsync({
-                    latitude: newRegion.latitude,
-                    longitude: newRegion.longitude,
-                })
+                if (useNominatimOnly) {
+                    console.log('⚡ Using Nominatim directly (Native previously failed)')
+                    await fetchAddressFromNominatim(newRegion.latitude, newRegion.longitude)
+                } else {
+                    const success = await performReverseGeocoding(newRegion.latitude, newRegion.longitude)
 
-                if (addressResult.length > 0) {
-                    const addr = addressResult[0]
-                    console.log('📍 Google/Native Address:', addr)
-
-                    const parts = []
-                    if (addr.street) parts.push(addr.street)
-                    if (addr.name && addr.name !== addr.street) parts.push(addr.name)
-                    if (parts.length === 0) {
-                        if (addr.district) parts.push(addr.district)
-                        if (addr.subregion) parts.push(addr.subregion)
+                    if (!success) {
+                        console.log('⚠️ Native failed, trying Nominatim fallback...')
+                        await fetchAddressFromNominatim(newRegion.latitude, newRegion.longitude)
                     }
-
-                    const city = addr.city || addr.subregion || addr.region || ''
-                    const zipCode = addr.postalCode || ''
-                    if (parts.length === 0 && city) parts.push(city)
-
-                    const addressString = parts.join(', ').trim() || 'Ubicación seleccionada'
-
-                    setSelectedAddress(addressString)
-                    setAddressDetails({
-                        city,
-                        zipCode,
-                        address: addressString
-                    })
                 }
             } catch (e) {
-                console.log('⚠️ Native geocoding failed, trying Nominatim fallback...', e)
-                await fetchAddressFromNominatim(newRegion.latitude, newRegion.longitude)
+                console.log('❌ All geocoding failed:', e)
+                fallbackToCoords()
             } finally {
                 setIsGeocoding(false)
             }
-        }, 1000) // Debounce 1s
+        }, 500) // Debounce 500ms
     }
 
     const fetchAddressFromNominatim = async (lat: number, lon: number) => {
         try {
+            const controller = new AbortController()
+            const timeoutId = setTimeout(() => controller.abort(), 5000) // 5s timeout
+
             const response = await fetch(
                 `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=18&addressdetails=1`,
                 {
                     headers: {
-                        'User-Agent': 'TonersApp/1.0' // Nominatim requires a User-Agent
-                    }
+                        'User-Agent': 'TonersApp/1.0'
+                    },
+                    signal: controller.signal
                 }
             )
+            clearTimeout(timeoutId)
+
             const data = await response.json()
             console.log('🌍 Nominatim Address:', data)
 
@@ -116,11 +155,9 @@ export function MapAddressScreen() {
                 const house_number = addr.house_number || ''
                 const suburb = addr.suburb || addr.neighbourhood || ''
 
-                // User specifically requested state/city/postcode
                 const city = addr.city || addr.town || addr.village || addr.state || addr.county || ''
                 const postcode = addr.postcode || ''
 
-                // Construct address string
                 let addressString = ''
                 if (road) addressString += road
                 if (house_number) addressString += ` ${house_number}`
@@ -144,19 +181,20 @@ export function MapAddressScreen() {
     }
 
     const fallbackToCoords = () => {
-        setSelectedAddress('Ubicación seleccionada')
+        setSelectedAddress(`Ubicación: ${region.latitude.toFixed(4)}, ${region.longitude.toFixed(4)}`)
         setAddressDetails({
-            address: 'Ubicación seleccionada',
+            address: `Ubicación: ${region.latitude.toFixed(4)}, ${region.longitude.toFixed(4)}`,
             city: '',
             zipCode: ''
         })
     }
 
     const handleConfirm = () => {
-        // Prevent confirming while loading to avoid undefined values
         if (isGeocoding) return;
 
-        navigation.navigate('AddressScreen', {
+        const returnScreen = (route.params as any)?.returnScreen || 'AddressScreen'
+
+        navigation.navigate(returnScreen, {
             selectedLocation: {
                 address: selectedAddress || 'Ubicación seleccionada',
                 city: addressDetails.city,

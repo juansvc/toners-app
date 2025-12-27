@@ -14,12 +14,13 @@ import appColors from '@src/themes/appColors'
 import { commonStyles } from '@src/style/commonStyle.css'
 import { styles } from './style.css'
 import { fontSizes, windowHeight } from '@src/themes/appConstant'
-import { Cross } from '@src/utils/icon'
+import { Cross, Edit } from '@src/utils/icon'
 import { useValues } from '@App'
 import { LinearGradient } from 'expo-linear-gradient'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { useIsFocused } from '@react-navigation/native'
 import { useTfacturaApi } from '@src/services/api'
+import { IconBackground } from '@src/commonComponents'
 
 interface ChangeAddressScreenProps {
   navigation: {
@@ -35,6 +36,7 @@ export function ChangeAddressScreen({ navigation, route }: any) {
   const [savedAddresses, setSavedAddresses] = useState<any[]>([])
   const [loading, setLoading] = useState(false)
   const [newAddress, setNewAddress] = useState({
+    id: 0,
     title: '',
     phoneNumber: '',
     address: '',
@@ -50,6 +52,23 @@ export function ChangeAddressScreen({ navigation, route }: any) {
       loadAddresses()
     }
   }, [isFocused])
+
+  // Handle return from Map Screen
+  useEffect(() => {
+    if (isFocused && route.params?.selectedLocation) {
+      console.log('📍 Received location from map (Checkout):', route.params.selectedLocation)
+      setNewAddress(prev => ({
+        ...prev,
+        address: route.params.selectedLocation.address,
+        city: route.params.selectedLocation.city || prev.city || '',
+        zipCode: route.params.selectedLocation.zipCode || prev.zipCode || '',
+      }))
+      setModalVisible(true) // Re-open modal
+
+      // Clear params
+      navigation.setParams({ selectedLocation: undefined })
+    }
+  }, [isFocused, route.params])
 
   const loadAddresses = async () => {
     try {
@@ -91,23 +110,45 @@ export function ChangeAddressScreen({ navigation, route }: any) {
       })
 
       // 2. Update Local Storage
-      const addressToAdd = {
-        id: Date.now(),
-        title: newAddress.title,
-        phoneNumber: newAddress.phoneNumber,
-        address: newAddress.address, // Store raw address for consistency
-        city: newAddress.city,
-        zipCode: newAddress.zipCode,
-        email: newAddress.email,
-        mo: 'Móvil',
-        isDefault: newAddress.isDefault
+      let updatedAddresses
+      if (newAddress.id && newAddress.id !== 0) {
+        // Edit existing
+        updatedAddresses = savedAddresses.map(addr =>
+          addr.id === newAddress.id
+            ? {
+              ...addr,
+              title: newAddress.title,
+              phoneNumber: newAddress.phoneNumber,
+              address: newAddress.address,
+              city: newAddress.city,
+              zipCode: newAddress.zipCode,
+              email: newAddress.email,
+              isDefault: newAddress.isDefault
+            }
+            : addr
+        )
+      } else {
+        // Add new
+        const addressToAdd = {
+          id: Date.now(),
+          title: newAddress.title,
+          phoneNumber: newAddress.phoneNumber,
+          address: newAddress.address, // Store raw address for consistency
+          city: newAddress.city,
+          zipCode: newAddress.zipCode,
+          email: newAddress.email,
+          mo: 'Móvil',
+          isDefault: newAddress.isDefault
+        }
+        updatedAddresses = [...savedAddresses, addressToAdd]
       }
 
-      const updatedAddresses = [...savedAddresses, addressToAdd]
+
       await AsyncStorage.setItem('@toners_addresses', JSON.stringify(updatedAddresses))
       setSavedAddresses(updatedAddresses)
       setModalVisible(false)
       setNewAddress({
+        id: 0,
         title: '',
         phoneNumber: '',
         address: '',
@@ -126,6 +167,33 @@ export function ChangeAddressScreen({ navigation, route }: any) {
 
   const closeModal = (): void => {
     setModalVisible(false)
+  }
+
+  const openEditModal = (item: any = null) => {
+    if (item) {
+      setNewAddress({
+        id: item.id,
+        title: item.title,
+        phoneNumber: item.phoneNumber,
+        address: item.address,
+        city: item.city || '',
+        zipCode: item.zipCode || '',
+        email: item.email || '',
+        isDefault: item.isDefault || false
+      })
+    } else {
+      setNewAddress({
+        id: 0,
+        title: '',
+        phoneNumber: '',
+        address: '',
+        city: '',
+        zipCode: '',
+        email: '',
+        isDefault: false
+      })
+    }
+    setModalVisible(true)
   }
 
   const paymentData = (index: number): void => {
@@ -198,24 +266,34 @@ export function ChangeAddressScreen({ navigation, route }: any) {
                     style={[
                       external.fd_row,
                       external.ai_center,
+                      external.js_space, // Space between title and edit icon
+                      external.fg_1, // Grow to fill space
                       { flexDirection: viewRTLStyle },
                     ]}
                   >
-                    <RadioButton
-                      onPress={() => {
-                        paymentData(index)
-                      }}
-                      checked={index === selectedItem}
+                    <View style={[external.fd_row, external.ai_center]}>
+                      <RadioButton
+                        onPress={() => {
+                          paymentData(index)
+                        }}
+                        checked={index === selectedItem}
+                      />
+                      <Text
+                        style={[
+                          commonStyles.titleText19,
+                          external.ph_10,
+                          { color: textColorStyle },
+                        ]}
+                      >
+                        {t(item.title)}
+                      </Text>
+                    </View>
+
+                    <IconBackground
+                      value={<Edit />}
+                      borderradius={windowHeight(4)}
+                      onPress={() => openEditModal(item)}
                     />
-                    <Text
-                      style={[
-                        commonStyles.titleText19,
-                        external.ph_10,
-                        { color: textColorStyle },
-                      ]}
-                    >
-                      {t(item.title)}
-                    </Text>
                   </View>
                   <View style={[external.ph_10]}>
                     <Text
@@ -290,7 +368,7 @@ export function ChangeAddressScreen({ navigation, route }: any) {
           </View>
         )}
 
-        <TouchableOpacity onPress={() => setModalVisible(true)}>
+        <TouchableOpacity onPress={() => openEditModal()}>
           <Text style={[styles.textContainer, { textAlign: textRTLStyle }]}>
             + Añadir nueva dirección
           </Text>
@@ -326,13 +404,30 @@ export function ChangeAddressScreen({ navigation, route }: any) {
                   <Text
                     style={[commonStyles.titleText19, { color: textColorStyle }]}
                   >
-                    Añadir nueva dirección
+                    {newAddress.id ? 'Editar dirección' : 'Añadir nueva dirección'}
                   </Text>
                   <Pressable onPress={closeModal}>
                     <Cross />
                   </Pressable>
                 </View>
                 <SolidLine />
+
+                {/* Map Button */}
+                <View style={[external.mt_10, external.mb_10]}>
+                  <NavigationButton
+                    backgroundColor={appColors.primary}
+                    title={'📍 Seleccionar en el mapa'}
+                    color={appColors.screenBg}
+                    onPress={() => {
+                      setModalVisible(false) // Close modal temporarily
+                      navigation.navigate('MapAddressScreen', { returnScreen: 'ChangeAddressScreen' })
+                    }}
+                  />
+                  <Text style={[commonStyles.subtitleText, external.mt_5, { textAlign: 'center', fontSize: 12 }]}>
+                    O ingresa los datos manualmente:
+                  </Text>
+                </View>
+
                 <TextInputs
                   title={'Direccion'}
                   placeHolder={'Direccion'}
