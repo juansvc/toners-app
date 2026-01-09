@@ -56,7 +56,7 @@ export function CategoryTreeContainer({
   const TARGET_CATEGORIES = [
     'Laptops',
     'Celulares',
-    'Smartwatch',
+    'Smartwatches',
     'Tablets',
     'Headphones',
     'Impresoras',

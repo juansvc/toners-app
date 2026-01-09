@@ -29,7 +29,12 @@
       },
       "package": "com.juansvivanco.toners",
       "versionCode": 1,
-      "runtimeVersion": "1.0.0"
+      "runtimeVersion": "1.0.0",
+      "config": {
+        "googleMaps": {
+          "apiKey": "[API_KEY_DE_GOOGLE_MAPS_ESPERANDOING]"
+        }
+      }
     },
     "androidStatusBar": {
       "barStyle": "dark-content",

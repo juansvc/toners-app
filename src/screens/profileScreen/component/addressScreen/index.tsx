@@ -5,8 +5,6 @@ import {
   View,
   Alert,
   ScrollView,
-  KeyboardAvoidingView,
-  Platform,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import React, { useEffect, useState } from 'react'
@@ -31,12 +29,10 @@ import images from '@src/utils/images'
 import { useValues } from '@App'
 import { LinearGradient } from 'expo-linear-gradient'
 import {
-  TextInputs,
   CommonModal,
-  CheckBox,
-  SolidLine,
   IconBackground,
 } from '@src/commonComponents'
+import { AddressForm } from './AddressForm'
 import { useNavigation, useIsFocused } from '@react-navigation/native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { useTfacturaApi } from '@src/services/api'
@@ -405,133 +401,16 @@ export function AddressScreen({ route }: any) {
         <CommonModal
           isVisible={editModal}
           value={
-            <KeyboardAvoidingView
-              behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-              style={{ width: '100%' }}
-              keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : -200}
-            >
-              <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 20 }}>
-                <View
-                  style={[external.fd_row, external.ai_center, external.js_space]}
-                >
-                  <Text
-                    style={[commonStyles.titleText19, { color: textColorStyle }]}
-                  >
-                    {newAddress.id ? 'Editar Dirección' : 'Añadir Dirección'}
-                  </Text>
-                  <TouchableOpacity onPress={() => setEditModal(false)}>
-                    <Cross />
-                  </TouchableOpacity>
-                </View>
-                <SolidLine />
-
-                {/* Map Button */}
-                <View style={[external.mt_10, external.mb_10]}>
-                  <NavigationButton
-                    backgroundColor={appColors.primary}
-                    title={'📍 Seleccionar en el mapa'}
-                    color={appColors.screenBg}
-                    onPress={() => {
-                      setEditModal(false)
-                      navigation.navigate('MapAddressScreen')
-                    }}
-                  />
-                  <Text style={[commonStyles.subtitleText, external.mt_5, { textAlign: 'center', fontSize: 12 }]}>
-                    O ingresa los datos manualmente:
-                  </Text>
-                </View>
-
-                <TextInputs
-                  title={'Direccion'}
-                  placeHolder={'Direccion'}
-                  value={newAddress.address}
-                  onChangeText={(text) => setNewAddress({ ...newAddress, address: text })}
-                />
-                <TextInputs
-                  title={'Referencia'}
-                  placeHolder={'Referencia (e.g. Casa de dos pisos, café)'}
-                  value={newAddress.title}
-                  onChangeText={(text) => setNewAddress({ ...newAddress, title: text })}
-                />
-                <View style={[external.fd_row, external.ai_center]}>
-                  <View style={{ width: '48%' }}>
-                    <TextInputs
-                      title={'Ciudad'}
-                      placeHolder={'Ciudad'}
-                      value={newAddress.city}
-                      onChangeText={(text) => setNewAddress({ ...newAddress, city: text })}
-                    />
-                  </View>
-                  <View style={{ width: '48%', marginLeft: 10 }}>
-                    <TextInputs
-                      title={'Codigo postal'}
-                      placeHolder={'Codigo postal'}
-                      value={newAddress.zipCode}
-                      onChangeText={(text) => setNewAddress({ ...newAddress, zipCode: text })}
-                      keyboardType="numeric"
-                    />
-                  </View>
-                </View>
-                <TextInputs
-                  title={'Numero de telefono'}
-                  placeHolder={'Numero de telefono'}
-                  value={newAddress.phoneNumber}
-                  onChangeText={(text) => setNewAddress({ ...newAddress, phoneNumber: text })}
-                  keyboardType="phone-pad"
-                />
-                <TextInputs
-                  title={'Email'}
-                  placeHolder={'Correo electrónico'}
-                  value={newAddress.email}
-                  onChangeText={(text) => setNewAddress({ ...newAddress, email: text })}
-                  keyboardType="email-address"
-                />
-
-                <View
-                  style={[external.fd_row, external.ai_center, external.mt_3]}
-                >
-                  <CheckBox onPress={valData} checked={checkedData} />
-                  <Text
-                    style={[
-                      commonStyles.subtitleText,
-                      external.ph_5,
-                      external.fg_1,
-                      { color: textColorStyle, fontSize: fontSizes.FONT16 },
-                    ]}
-                  >
-                    Hacer como predeterminado
-                  </Text>
-                </View>
-                <View
-                  style={[
-                    external.fd_row,
-                    external.ai_center,
-                    external.js_space,
-                    external.mt_30,
-                  ]}
-                >
-                  <View style={{ width: 170 }}>
-                    <NavigationButton
-                      backgroundColor={isDark ? linearColorStyle : 'white'}
-                      title={'Cancelar'}
-                      color={isDark ? appColors.screenBg : appColors.titleText}
-                      borderWidth={0.3}
-                      onPress={() => setEditModal(false)}
-                      borderColor={linearColorStyleTwo}
-                    />
-                  </View>
-                  <View style={{ width: windowHeight(142) }}>
-                    <NavigationButton
-                      backgroundColor={appColors.primary}
-                      title={loading ? 'Guardando...' : 'Guardar'}
-                      color={appColors.screenBg}
-                      onPress={saveAddress}
-                      disabled={loading}
-                    />
-                  </View>
-                </View>
-              </ScrollView>
-            </KeyboardAvoidingView>
+            <AddressForm
+              newAddress={newAddress}
+              setNewAddress={setNewAddress}
+              setEditModal={setEditModal}
+              navigation={navigation}
+              checkedData={checkedData}
+              valData={valData}
+              loading={loading}
+              saveAddress={saveAddress}
+            />
           }
         />
       </View>
