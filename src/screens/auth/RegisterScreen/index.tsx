@@ -42,15 +42,15 @@ export function RegisterScreen() {
   // Validar cédula ecuatoriana
   const validateCedula = (cedula: string): boolean => {
     if (cedula.length !== 10) return false
-    
+
     const digits = cedula.split('').map(Number)
     const provinceCode = parseInt(cedula.substring(0, 2))
-    
+
     if (provinceCode < 1 || provinceCode > 24) return false
-    
+
     const lastDigit = digits[9]
     let sum = 0
-    
+
     for (let i = 0; i < 9; i++) {
       let value = digits[i]
       if (i % 2 === 0) {
@@ -59,7 +59,7 @@ export function RegisterScreen() {
       }
       sum += value
     }
-    
+
     const calculatedCheck = sum % 10 === 0 ? 0 : 10 - (sum % 10)
     return calculatedCheck === lastDigit
   }
@@ -155,7 +155,7 @@ export function RegisterScreen() {
           .trim();
 
         if (normalizedMessage.includes('cuenta ya existe') || normalizedMessage.includes('user already exists')) {
-          
+
           Alert.alert(
             '¡Parece que ya tienes una cuenta!',
             '¿Quieres iniciar sesión?',
@@ -178,10 +178,10 @@ export function RegisterScreen() {
       }
     } catch (error: any) {
       console.error('Error en registro:', error)
-        Alert.alert(
-          '❌ Error al crear cuenta',
-          error.message || 'Ocurrió un error inesperado. Inténtalo de nuevo.'
-        );
+      Alert.alert(
+        '❌ Error al crear cuenta',
+        error.message || 'Ocurrió un error inesperado. Inténtalo de nuevo.'
+      );
     } finally {
       setIsLoading(false)
     }
@@ -213,9 +213,9 @@ export function RegisterScreen() {
 
           {/* Campo de Cédula */}
           <TextInput
-            style={[styles.input, errors.cedula && { borderColor: '#FF6B6B', borderWidth: 2 }]}
+            style={[styles.input, errors.cedula && { borderColor: '#FF6B6B', borderWidth: 2 }, { color: '#000000' }]}
             placeholder="Número de cédula"
-            placeholderTextColor={appColors.subtext}
+            placeholderTextColor="#888"
             value={formData.cedula}
             onChangeText={(value) => handleChange('cedula', value)}
             keyboardType="numeric"
@@ -231,9 +231,9 @@ export function RegisterScreen() {
           {/* Campo de Contraseña */}
           <View style={{ position: 'relative' }}>
             <TextInput
-              style={[styles.input, errors.password && { borderColor: '#FF6B6B', borderWidth: 2 }]}
+              style={[styles.input, errors.password && { borderColor: '#FF6B6B', borderWidth: 2 }, { color: '#000000' }]}
               placeholder="Contraseña (mínimo 6 caracteres)"
-              placeholderTextColor={appColors.subtext}
+              placeholderTextColor="#888"
               value={formData.password}
               onChangeText={(value) => handleChange('password', value)}
               secureTextEntry={!showPassword}
@@ -259,9 +259,9 @@ export function RegisterScreen() {
           {/* Campo de Confirmar Contraseña */}
           <View style={{ position: 'relative' }}>
             <TextInput
-              style={[styles.input, errors.confirmPassword && { borderColor: '#FF6B6B', borderWidth: 2 }]}
+              style={[styles.input, errors.confirmPassword && { borderColor: '#FF6B6B', borderWidth: 2 }, { color: '#000000' }]}
               placeholder="Confirmar contraseña"
-              placeholderTextColor={appColors.subtext}
+              placeholderTextColor="#888"
               value={formData.confirmPassword}
               onChangeText={(value) => handleChange('confirmPassword', value)}
               secureTextEntry={!showConfirmPassword}

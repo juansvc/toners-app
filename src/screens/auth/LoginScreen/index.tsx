@@ -12,7 +12,7 @@ import { loginUser, getMe } from '../../../services/authService'; // Adjust path
 // Import styles from the separate stylesheet
 import { styles } from './styles';
 import { useValues } from '@App';
-import { BackLeft } from '@src/utils/icon';
+import { BackLeft, EyesShow, EyesHide } from '@src/utils/icon'; // Import icons
 
 // Optional: Define specific navigation types if using TypeScript extensively
 // type NavigationProps = StackNavigationProp<AppStackParamList, 'Login'>;
@@ -23,6 +23,8 @@ const LoginScreen = () => {
     const [passwd, setPasswd] = useState(''); // Stores password input
     // State variable for loading indicator
     const [loading, setLoading] = useState(false);
+    // State for password visibility
+    const [showPassword, setShowPassword] = useState(false);
     // Navigation hook
     const navigation = useNavigation();
     const { setIsAuthenticated } = useValues();
@@ -101,22 +103,30 @@ const LoginScreen = () => {
                 placeholder="Cédula o correo electrónico"
                 value={user}
                 onChangeText={setUser} // Update state on text change
-                style={styles.input}
-                placeholderTextColor={appColors.textSecondary} // Placeholder text color
+                style={[styles.input, { color: '#000000' }]}
+                placeholderTextColor="#888" // Placeholder text color
                 keyboardType="default" // Allow alphanumeric input
                 autoCapitalize="none" // Prevent automatic capitalization
                 autoCorrect={false} // Disable autocorrect
             />
 
             {/* Password Input */}
-            <TextInput
-                placeholder="Contraseña"
-                value={passwd}
-                onChangeText={setPasswd} // Update state on text change
-                secureTextEntry // Mask password characters
-                style={styles.input}
-                placeholderTextColor={appColors.textSecondary}
-            />
+            <View style={{ position: 'relative' }}>
+                <TextInput
+                    placeholder="Contraseña"
+                    value={passwd}
+                    onChangeText={setPasswd} // Update state on text change
+                    secureTextEntry={!showPassword} // Mask password characters
+                    style={[styles.input, { color: '#000000' }]}
+                    placeholderTextColor="#888"
+                />
+                <TouchableOpacity
+                    onPress={() => setShowPassword(!showPassword)}
+                    style={{ position: 'absolute', right: 15, top: 15 }}
+                >
+                    {showPassword ? <EyesShow /> : <EyesHide />}
+                </TouchableOpacity>
+            </View>
 
             {/* Conditional rendering: Show loader or login button */}
             {loading ? (
