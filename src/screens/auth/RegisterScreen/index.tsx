@@ -180,7 +180,7 @@ export function RegisterScreen() {
       console.error('Error en registro:', error)
       Alert.alert(
         '❌ Error al crear cuenta',
-        error.message || 'Ocurrió un error inesperado. Inténtalo de nuevo.'
+        'Ocurrió un error inesperado. Inténtalo de nuevo.'
       );
     } finally {
       setIsLoading(false)

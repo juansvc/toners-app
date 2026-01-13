@@ -132,7 +132,7 @@ export function OrdersScreen() {
       return (
         <View style={styles.centered}>
           <Text style={styles.errorText}>Error al cargar los pedidos.</Text>
-          <Text style={styles.errorSubtext}>{(error as Error).message}</Text>
+          {/* <Text style={styles.errorSubtext}>{(error as Error).message}</Text> */}
         </View>
       );
     }

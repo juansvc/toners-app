@@ -19,7 +19,7 @@ export function MyWhishList() {
   const navigation = useNavigation<any>()
   const { favorites, removeFromFavorites } = useCart()
   const { t, bgFullStyle, textColorStyle } = useValues()
-  
+
   const [favoriteProducts, setFavoriteProducts] = useState<any[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -27,8 +27,8 @@ export function MyWhishList() {
 
   // Función para navegar al home
   const goToHome = () => {
-        navigation.navigate('Drawer', { screen: 'Home' })
-    
+    navigation.navigate('Drawer', { screen: 'Home' })
+
   }
 
   // Cargar productos favoritos desde la API
@@ -45,9 +45,9 @@ export function MyWhishList() {
       try {
         setIsLoading(true)
         setError(null)
-        
+
         console.log('🔍 Loading favorite products:', favorites)
-        
+
         // Obtener información de cada producto favorito
         const productPromises = favorites.map(async (sku) => {
           try {
@@ -61,10 +61,10 @@ export function MyWhishList() {
 
         const products = await Promise.all(productPromises)
         const validProducts = products.filter(product => product !== null)
-        
+
         console.log(`✅ Loaded ${validProducts.length} favorite products`)
         setFavoriteProducts(validProducts)
-        
+
       } catch (error) {
         console.error('❌ Error loading favorite products:', error)
         setError('Error al cargar productos favoritos')
@@ -86,11 +86,11 @@ export function MyWhishList() {
       console.log('🧹 Clearing all favorites...')
       const promises = favorites.map(sku => removeFromFavorites(sku))
       await Promise.all(promises)
-      
+
       // Actualización inmediata del estado local
       setFavoriteProducts([])
       setIsLoading(false)
-      
+
       console.log('🧹 All favorites cleared')
     } catch (error) {
       console.error('❌ Error clearing favorites:', error)
@@ -103,12 +103,12 @@ export function MyWhishList() {
       console.log('⏳ Already loading, skipping refresh')
       return
     }
-    
+
     if (favorites.length === 0) {
       console.log('📭 No favorites to refresh')
       return
     }
-    
+
     console.log('🔄 Manual refresh triggered')
     // Forzar recarga completa
     setFavoriteProducts([])
@@ -129,15 +129,15 @@ export function MyWhishList() {
     }
 
     return (
-      <View style={{ 
-        paddingHorizontal: windowWidth(6), 
+      <View style={{
+        paddingHorizontal: windowWidth(6),
         marginBottom: 15,
         width: '48%',
       }}>
         <TouchableOpacity
           onPress={() => {
             try {
-              navigation.navigate('ProductDetailOne', { 
+              navigation.navigate('ProductDetailOne', {
                 productId: item.name,
                 id: item.name
               })
@@ -176,25 +176,25 @@ export function MyWhishList() {
                 marginBottom: 8
               }
             ]}>
-              <Image 
+              <Image
                 style={{
                   width: '80%',
                   height: '80%',
                   resizeMode: 'contain'
-                }} 
+                }}
                 source={imageSource}
                 onError={(error) => {
                   console.warn('Favorite item image load error:', error.nativeEvent.error)
                 }}
               />
             </View>
-            
+
             {/* Información del producto */}
             <View style={[external.ph_8, external.pv_4]}>
-              <Text 
+              <Text
                 style={[
-                  commonStyles.subtitleText, 
-                  { 
+                  commonStyles.subtitleText,
+                  {
                     color: textColorStyle,
                     fontSize: 13,
                     fontWeight: '600',
@@ -205,11 +205,11 @@ export function MyWhishList() {
               >
                 {item.item_name || 'Product'}
               </Text>
-              
-              <Text 
+
+              <Text
                 style={[
-                  commonStyles.subtitleText, 
-                  { 
+                  commonStyles.subtitleText,
+                  {
                     color: textColorStyle + '80',
                     fontSize: 11,
                     marginBottom: 6
@@ -219,13 +219,13 @@ export function MyWhishList() {
               >
                 {item.marca || 'N/A'}
               </Text>
-              
+
               {/* Rating */}
               <View style={[external.fd_row, external.ai_center, external.mb_6]}>
                 <YellowStar />
                 <Text style={[
-                  commonStyles.subtitleText, 
-                  { 
+                  commonStyles.subtitleText,
+                  {
                     color: textColorStyle,
                     fontSize: 11,
                     marginLeft: 4
@@ -234,12 +234,12 @@ export function MyWhishList() {
                   4.5
                 </Text>
               </View>
-              
+
               {/* Precio */}
               <View style={[external.fd_row, external.ai_center]}>
                 <Text style={[
                   commonStyles.subtitleText,
-                  { 
+                  {
                     color: '#1196d4',
                     fontSize: 14,
                     fontWeight: 'bold'
@@ -247,11 +247,11 @@ export function MyWhishList() {
                 ]}>
                   ${item.precios?.precio_a?.toFixed(2) || '0.00'}
                 </Text>
-                
+
                 {/* Botón de favorito */}
-                <FavoriteButton 
+                <FavoriteButton
                   productSku={item.name}
-                  style={{ 
+                  style={{
                     transform: [{ scale: 0.7 }],
                     margin: 0
                   }}
@@ -292,7 +292,7 @@ export function MyWhishList() {
             <View style={[external.fd_row, external.ai_center]}>
               {/* Botón de refresh - solo mostrar si hay favoritos */}
               {favorites.length > 0 && (
-                <TouchableOpacity 
+                <TouchableOpacity
                   onPress={handleRefresh}
                   style={{
                     backgroundColor: textColorStyle + '20',
@@ -305,13 +305,13 @@ export function MyWhishList() {
                   <Text style={{ fontSize: 12 }}>🔄</Text>
                 </TouchableOpacity>
               )}
-              
+
               {/* Botón de limpiar todo */}
               {favoriteProducts.length > 0 && (
                 <TouchableOpacity onPress={handleClearAllFavorites}>
                   <Text style={[
                     commonStyles.subtitleText,
-                    { 
+                    {
                       color: '#FF4444',
                       fontSize: 14,
                       fontWeight: 'bold'
@@ -333,7 +333,7 @@ export function MyWhishList() {
           <ActivityIndicator size="large" color="#1196d4" />
           <Text style={[
             commonStyles.subtitleText,
-            { 
+            {
               color: textColorStyle,
               marginTop: 16
             }
@@ -345,7 +345,7 @@ export function MyWhishList() {
         <View style={[external.fx_1, external.jc_center, external.ai_center, external.mh_20]}>
           <Text style={[
             commonStyles.titleText19,
-            { 
+            {
               color: '#FF4444',
               textAlign: 'center',
               marginBottom: 16
@@ -355,13 +355,13 @@ export function MyWhishList() {
           </Text>
           <Text style={[
             commonStyles.subtitleText,
-            { 
+            {
               color: textColorStyle,
               textAlign: 'center',
               marginBottom: 20
             }
           ]}>
-            {error}
+            {/* {error} */}
           </Text>
           <TouchableOpacity
             style={{
