@@ -168,39 +168,39 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
     try {
       setLoading(true)
 
+      const firstName = userData?.name ? userData.name.split(' ')[0] : (userData?.cliente ? userData.cliente.split(' ')[0] : (userData?.first_name || ""));
+      const lastName = userData?.name ? userData.name.split(' ').slice(1).join(' ') : (userData?.cliente ? userData.cliente.split(' ').slice(1).join(' ') : (userData?.last_name || ""));
+      const userPhone = userData?.mobile || selectedAddress?.phoneNumber || userData?.phone || "";
+      const userEmail = userData?.email || selectedAddress?.email || "";
+
+      const shippingAddress = deliveryMethod === 'pickup' ? {
+        first_name: firstName,
+        last_name: lastName,
+        address_1: "Tienda Toners",
+        city: "Loja",
+        state: "LOJA",
+        postcode: "110101",
+        email: userEmail,
+        phone: userPhone,
+        type: "RETIRO EN LOCAL"
+      } : {
+        first_name: firstName,
+        last_name: lastName,
+        address_1: selectedAddress?.address || "",
+        city: selectedAddress?.city || "Loja",
+        state: "LOJA",
+        postcode: selectedAddress?.zipCode || "110101",
+        email: userEmail,
+        phone: userPhone,
+        type: "ENVIO A DOMICILIO"
+      };
+
       const orderData: CreateOrderRequest = {
         payment_method: "TRANSFERENCIA",
-        billing: {
-          first_name: userData?.cliente ? userData.cliente.split(' ')[0] : "Invitado",
-          last_name: userData?.cliente ? userData.cliente.split(' ').slice(1).join(' ') : "",
-          address_1: selectedAddress?.address || "Sucre y Azuay esquina",
-          city: selectedAddress?.city || "Loja",
-          state: "LOJA",
-          postcode: selectedAddress?.zipCode || "94103",
-          email: selectedAddress?.email || userData?.email || "usuario@gmail.com",
-          phone: selectedAddress?.phoneNumber || userData?.mobile || "555-5555"
-        },
-        shipping: deliveryMethod === 'pickup' ? {
-          first_name: "RETIRO",
-          last_name: "EN LOCAL",
-          address_1: "Tienda Toners",
-          city: "Loja",
-          state: "LOJA",
-          postcode: "94103",
-          email: userData?.email || "usuario@gmail.com",
-          phone: userData?.mobile || "555-5555"
-        } : {
-          first_name: userData?.cliente ? userData.cliente.split(' ')[0] : "Invitado",
-          last_name: userData?.cliente ? userData.cliente.split(' ').slice(1).join(' ') : "",
-          address_1: selectedAddress?.address || "Sucre y Azuay esquina",
-          city: selectedAddress?.city || "Loja",
-          state: "LOJA",
-          postcode: selectedAddress?.zipCode || "94103",
-          email: selectedAddress?.email || userData?.email || "usuario@gmail.com",
-          phone: selectedAddress?.phoneNumber || userData?.mobile || "555-5555"
-        },
+        billing: shippingAddress,
+        shipping: shippingAddress,
         line_items: cartSummary?.items.map(item => ({
-          product_id: item.product.name, // Usar el SKU del producto
+          product_id: item.product.name,
           quantity: item.quantity
         })) || []
       }
@@ -325,40 +325,40 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
     }
 
     try {
+      const firstName = userData?.name ? userData.name.split(' ')[0] : (userData?.cliente ? userData.cliente.split(' ')[0] : (userData?.first_name || ""));
+      const lastName = userData?.name ? userData.name.split(' ').slice(1).join(' ') : (userData?.cliente ? userData.cliente.split(' ').slice(1).join(' ') : (userData?.last_name || ""));
+      const userPhone = userData?.mobile || selectedAddress?.phoneNumber || userData?.phone || user.phone || "";
+      const userEmail = userData?.email || selectedAddress?.email || user.email || "";
+
+      const shippingAddress = deliveryMethod === 'pickup' ? {
+        first_name: firstName,
+        last_name: lastName,
+        address_1: "Tienda Toners",
+        city: "Loja",
+        state: "LOJA",
+        postcode: "110101",
+        email: userEmail,
+        phone: userPhone,
+        type: "RETIRO EN LOCAL"
+      } : {
+        first_name: firstName,
+        last_name: lastName,
+        address_1: selectedAddress?.address || "",
+        city: selectedAddress?.city || "Loja",
+        state: "",
+        postcode: selectedAddress?.zipCode || "110101",
+        email: userEmail,
+        phone: userPhone,
+        type: "ENVIO A DOMICILIO"
+      };
+
       // Crear pedido en la API después del pago exitoso
       const orderData: CreateOrderRequest = {
         payment_method: "TARJETA",
-        billing: {
-          first_name: userData?.cliente ? userData.cliente.split(' ')[0] : "Invitado",
-          last_name: userData?.cliente ? userData.cliente.split(' ').slice(1).join(' ') : "",
-          address_1: selectedAddress?.address || "969 Market",
-          city: selectedAddress?.city || "Loja",
-          state: "LOJA",
-          postcode: selectedAddress?.zipCode || "94103",
-          email: selectedAddress?.email || userData?.email || user.email,
-          phone: selectedAddress?.phoneNumber || userData?.mobile || "555-5555"
-        },
-        shipping: deliveryMethod === 'pickup' ? {
-          first_name: "RETIRO",
-          last_name: "EN LOCAL",
-          address_1: "Tienda Toners",
-          city: "Loja",
-          state: "LOJA",
-          postcode: "94103",
-          email: userData?.email || "usuario@gmail.com",
-          phone: userData?.mobile || "555-5555"
-        } : {
-          first_name: userData?.cliente ? userData.cliente.split(' ')[0] : "Invitado",
-          last_name: userData?.cliente ? userData.cliente.split(' ').slice(1).join(' ') : "",
-          address_1: selectedAddress?.address || "969 Market",
-          city: selectedAddress?.city || "Loja",
-          state: "LOJA",
-          postcode: selectedAddress?.zipCode || "94103",
-          email: selectedAddress?.email || userData?.email || user.email,
-          phone: selectedAddress?.phoneNumber || userData?.mobile || "555-5555"
-        },
+        billing: shippingAddress,
+        shipping: shippingAddress,
         line_items: cartSummary?.items.map(item => ({
-          product_id: item.product.name, // Usar el SKU del producto
+          product_id: item.product.name,
           quantity: item.quantity
         })) || []
       }

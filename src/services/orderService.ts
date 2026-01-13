@@ -7,6 +7,7 @@ export interface OrderBilling {
   postcode: string
   email: string
   phone: string
+  type?: string
 }
 
 export interface OrderLineItem {
@@ -34,7 +35,7 @@ class OrderService {
   async createOrder(orderData: CreateOrderRequest): Promise<CreateOrderResponse> {
     try {
       console.log('🔵 Creando pedido en API...', orderData)
-      
+
       const response = await fetch(`${this.baseUrl}/api/method/tfactura_api.crear_pedido`, {
         method: 'POST',
         headers: {
@@ -49,7 +50,7 @@ class OrderService {
 
       const result = await response.json()
       console.log('🟢 Pedido creado:', result)
-      
+
       return {
         success: true,
         order_id: result.message?.order_id || result.order_id,
