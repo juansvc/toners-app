@@ -49,7 +49,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { tonersTheme } from './src/themes/tonersTheme';
 import { ThemeProvider } from 'react-native-paper';
 import cartService from '@src/services/cartService';
-import { RegisterScreen } from '@src/screens/auth';
+import { RegisterScreen, ForgotPasswordScreen } from '@src/screens/auth';
 import { OrdersScreen } from '@src/screens/orderScreen/index';
 import { tfacturaApiService } from '@src/services/api';
 
@@ -220,8 +220,7 @@ function AuthNavigator() {
       )}
       <AuthStack.Screen name="Login" component={LoginScreen} />
       <AuthStack.Screen name="Register" component={RegisterScreen} />
-      {/* Add ForgotPassword screens here if needed */}
-      {/* <AuthStack.Screen name="ForgotPassword" component={ForgotPasswordScreen} /> */}
+      <AuthStack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
     </AuthStack.Navigator>
   );
 }

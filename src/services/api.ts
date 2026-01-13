@@ -678,6 +678,47 @@ class TfacturaApiService {
     }
   }
   // Obtener marcas de una categoría
+  // Recuperar contraseña (envía correo con temporal)
+  async lostPassword(user: string): Promise<{ message: string }> {
+    try {
+      console.log('🔑 Requesting password reset for:', user);
+      const response = await this.axiosInstance.get<{ message: string }>(
+        '/tfactura_api.cuenta_usuario.lost_password',
+        { params: { user } }
+      );
+      return response.data;
+    } catch (error) {
+      console.error('❌ Error requesting password reset:', error);
+      throw error;
+    }
+  }
+
+  // Cambiar contraseña (usando token, o sesión iniciada)
+  async changePassword(actual: string, newpass: string, token?: string): Promise<{ message: string }> {
+    try {
+      console.log('🔐 Changing password...');
+
+      const headers: any = {};
+      if (token) {
+        headers['tk'] = token;
+      } else {
+        // Try getting from storage if not provided
+        const storedToken = await AsyncStorage.getItem('userToken');
+        if (storedToken) headers['tk'] = storedToken;
+      }
+
+      const response = await this.axiosInstance.post<{ message: string }>(
+        '/tfactura_api.cuenta_usuario.change_password',
+        { actual, newpass },
+        { headers }
+      );
+      return response.data;
+    } catch (error) {
+      console.error('❌ Error changing password:', error);
+      throw error;
+    }
+  }
+
   async getCategoryThree(fparent: string): Promise<string[]> {
     try {
       console.log('🏷️ Fetching category brands for:', fparent);
@@ -721,6 +762,8 @@ export const useTfacturaApi = () => {
     testConnection: tfacturaApiService.testConnection.bind(tfacturaApiService),
     getApiStats: tfacturaApiService.getApiStats.bind(tfacturaApiService),
     updateAddress: tfacturaApiService.updateAddress.bind(tfacturaApiService),
+    lostPassword: tfacturaApiService.lostPassword.bind(tfacturaApiService),
+    changePassword: tfacturaApiService.changePassword.bind(tfacturaApiService),
   };
 };
 

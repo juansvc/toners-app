@@ -50,7 +50,7 @@ const LoginScreen = () => {
 
         } catch (error: any) {
             console.error('Login process error:', error.message);
-            
+
             const normalizedMessage = error.message
                 .toLowerCase()
                 .normalize("NFD")
@@ -102,7 +102,7 @@ const LoginScreen = () => {
                 value={user}
                 onChangeText={setUser} // Update state on text change
                 style={styles.input}
-                placeholderTextColor={appColors.subtext} // Placeholder text color
+                placeholderTextColor={appColors.textSecondary} // Placeholder text color
                 keyboardType="default" // Allow alphanumeric input
                 autoCapitalize="none" // Prevent automatic capitalization
                 autoCorrect={false} // Disable autocorrect
@@ -115,7 +115,7 @@ const LoginScreen = () => {
                 onChangeText={setPasswd} // Update state on text change
                 secureTextEntry // Mask password characters
                 style={styles.input}
-                placeholderTextColor={appColors.subtext}
+                placeholderTextColor={appColors.textSecondary}
             />
 
             {/* Conditional rendering: Show loader or login button */}
@@ -124,7 +124,7 @@ const LoginScreen = () => {
             ) : (
                 // Custom styled button using TouchableOpacity
                 <TouchableOpacity style={styles.button} onPress={handleLogin} disabled={loading}>
-                     <Text style={styles.buttonText}>Iniciar Sesión</Text>  
+                    <Text style={styles.buttonText}>Iniciar Sesión</Text>
                 </TouchableOpacity>
 
                 // Alternative: Basic React Native Button
@@ -133,13 +133,15 @@ const LoginScreen = () => {
                 // </View>
             )}
 
-           {/* Optional links for password recovery or registration */}
-           {/* <TouchableOpacity onPress={() => navigation.navigate('ForgotPassword')}>
-                <Text style={styles.linkText}>Forgot Password?</Text>
+            {/* Optional links for password recovery or registration */}
+            {/* Forgot Password Link */}
+            <TouchableOpacity onPress={() => navigation.navigate('ForgotPassword' as never)}>
+                <Text style={styles.linkText}>¿Olvidaste tu contraseña?</Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => navigation.navigate('SignUp')}>
-                 <Text style={styles.linkText}>Don't have an account? Sign Up</Text>
-            </TouchableOpacity> */}
+
+            <TouchableOpacity onPress={() => navigation.navigate('Register' as never)}>
+                <Text style={styles.linkText}>¿No tienes una cuenta? Regístrate</Text>
+            </TouchableOpacity>
         </View>
     );
 };

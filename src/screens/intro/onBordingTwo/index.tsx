@@ -84,7 +84,7 @@ export function OnboardingTwo({ navigation }: OnboardingTwoProps) {
               flipVertical={false}
               flip={isFlipped}
               clickable={true}
-              onFlipEnd={() => {}}
+              onFlipEnd={() => { }}
               useNativeDriver={true}
             >
               <View style={styles.face}>
@@ -158,14 +158,16 @@ export function OnboardingTwo({ navigation }: OnboardingTwoProps) {
           <NavigationButton
             title="Iniciar Sesión"
             backgroundColor={appColors.primary}
-            onPress={() => navigation.navigate('Login')}
+            onPress={() => {
+              navigation.navigate('Login' as never)
+            }}
             color={appColors.screenBg}
           />
-          
+
           <NavigationButton
             title="Registrate"
             backgroundColor={appColors.secondary}
-            onPress={() => navigation.navigate('Register')}
+            onPress={() => navigation.navigate('Register' as never)}
             color={appColors.screenBg}
           />
         </View>
