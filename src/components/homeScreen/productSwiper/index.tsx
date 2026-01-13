@@ -85,7 +85,7 @@ export function ProductSwiper() {
     const fixedCategories = [
       'Laptops',
       'Celulares',
-      'Smartwatch',
+      'Smartwatches',
       'Tablets',
       'Headphones',
       'Impresoras',
