@@ -21,6 +21,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { useIsFocused } from '@react-navigation/native'
 import { useTfacturaApi } from '@src/services/api'
 import { IconBackground } from '@src/commonComponents'
+import { AddressForm } from '../profileScreen/component/addressScreen/AddressForm'
 
 interface ChangeAddressScreenProps {
   navigation: {
@@ -392,131 +393,16 @@ export function ChangeAddressScreen({ navigation, route }: any) {
           isVisible={isModalVisible}
           closeModal={closeModal}
           value={
-            <KeyboardAvoidingView
-              behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-              style={{ width: '100%' }}
-              keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : -200}
-            >
-              <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 20 }}>
-                <View
-                  style={[external.fd_row, external.ai_center, external.js_space]}
-                >
-                  <Text
-                    style={[commonStyles.titleText19, { color: textColorStyle }]}
-                  >
-                    {newAddress.id ? 'Editar dirección' : 'Añadir nueva dirección'}
-                  </Text>
-                  <Pressable onPress={closeModal}>
-                    <Cross />
-                  </Pressable>
-                </View>
-                <SolidLine />
-
-                {/* Map Button */}
-                <View style={[external.mt_10, external.mb_10]}>
-                  <NavigationButton
-                    backgroundColor={appColors.primary}
-                    title={'📍 Seleccionar en el mapa'}
-                    color={appColors.screenBg}
-                    onPress={() => {
-                      setModalVisible(false) // Close modal temporarily
-                      navigation.navigate('MapAddressScreen', { returnScreen: 'ChangeAddressScreen' })
-                    }}
-                  />
-                  <Text style={[commonStyles.subtitleText, external.mt_5, { textAlign: 'center', fontSize: 12 }]}>
-                    O ingresa los datos manualmente:
-                  </Text>
-                </View>
-
-                <TextInputs
-                  title={'Direccion'}
-                  placeHolder={'Direccion'}
-                  value={newAddress.address}
-                  onChangeText={(text) => setNewAddress({ ...newAddress, address: text })}
-                />
-                <TextInputs
-                  title={'Referencia'}
-                  placeHolder={'Referencia (e.g. Casa de dos pisos, café)'}
-                  value={newAddress.title}
-                  onChangeText={(text) => setNewAddress({ ...newAddress, title: text })}
-                />
-                <View style={[external.fd_row, external.ai_center]}>
-                  <View style={{ width: '48%' }}>
-                    <TextInputs
-                      title={'Ciudad'}
-                      placeHolder={'Ciudad'}
-                      value={newAddress.city}
-                      onChangeText={(text) => setNewAddress({ ...newAddress, city: text })}
-                    />
-                  </View>
-                  <View style={{ width: '48%', marginLeft: 10 }}>
-                    <TextInputs
-                      title={'Codigo postal'}
-                      placeHolder={'Codigo postal'}
-                      value={newAddress.zipCode}
-                      onChangeText={(text) => setNewAddress({ ...newAddress, zipCode: text })}
-                      keyboardType="numeric"
-                    />
-                  </View>
-                </View>
-                <TextInputs
-                  title={'Numero de telefono'}
-                  placeHolder={'Numero de telefono'}
-                  value={newAddress.phoneNumber}
-                  onChangeText={(text) => setNewAddress({ ...newAddress, phoneNumber: text })}
-                  keyboardType="phone-pad"
-                />
-                <TextInputs
-                  title={'Email'}
-                  placeHolder={'Correo electrónico'}
-                  value={newAddress.email}
-                  onChangeText={(text) => setNewAddress({ ...newAddress, email: text })}
-                  keyboardType="email-address"
-                />
-                <View style={[external.fd_row]}>
-                  <CheckBox
-                    checked={newAddress.isDefault}
-                    onPress={() => setNewAddress({ ...newAddress, isDefault: !newAddress.isDefault })}
-                  />
-                  <Text
-                    style={[
-                      commonStyles.subtitleText,
-                      external.ph_5,
-                      { color: textColorStyle },
-                    ]}
-                  >
-                    Hacer como predeterminado
-                  </Text>
-                </View>
-                <View
-                  style={[
-                    external.fd_row,
-                    external.ai_center,
-                    external.js_space,
-                    external.mt_30,
-                  ]}
-                >
-                  <View style={{ width: 170 }}>
-                    <NavigationButton
-                      backgroundColor={appColors.screenBg}
-                      title={'Cancelar'}
-                      color={textColorStyle}
-                      borderWidth={0.3}
-                      onPress={closeModal}
-                    />
-                  </View>
-                  <View style={{ width: 170 }}>
-                    <NavigationButton
-                      backgroundColor={'#4D66FF'}
-                      title={loading ? 'Guardando...' : 'Guardar'}
-                      color={appColors.screenBg}
-                      onPress={saveAddress}
-                      disabled={loading}
-                    />
-                  </View>
-                </View>
-              </ScrollView>
-            </KeyboardAvoidingView>
+            <AddressForm
+              newAddress={newAddress}
+              setNewAddress={setNewAddress}
+              setEditModal={setModalVisible}
+              navigation={navigation}
+              checkedData={newAddress.isDefault}
+              valData={() => setNewAddress({ ...newAddress, isDefault: !newAddress.isDefault })}
+              loading={loading}
+              saveAddress={saveAddress}
+            />
           }
         />
       </View>
