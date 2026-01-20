@@ -166,7 +166,7 @@ export class PaymentezService {
         dev_reference: order.dev_reference,
         vat: vat,
         taxable_amount: taxableAmount,
-        tax_percentage: 12,
+        tax_percentage: 15,
       },
     }
 

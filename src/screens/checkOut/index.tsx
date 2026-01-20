@@ -287,7 +287,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
       const lastName = userData?.cliente ? userData.cliente.split(' ').slice(1).join(' ') : "Toners";
 
       const user = {
-        id: userData?.id ? String(userData.id) : `toners_guest_${Date.now()}`,
+        id: userData?.id ? String(userData.id) : `toners_guest_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
         email: userData?.email || 'user@toners.ec',
         first_name: firstName,
         last_name: lastName,
@@ -297,7 +297,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
       const paymentOrder = {
         amount: parseFloat(calculateTotal()),
         description: `Compra Toners Store - ${cartSummary?.totalItems} items`,
-        dev_reference: `TONERS_${Date.now()}`,
+        dev_reference: `TONERS_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
       };
 
       try {
