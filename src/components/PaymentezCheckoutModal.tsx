@@ -1,15 +1,23 @@
-import React, { useRef, useState } from 'react';
-import { Modal, StyleSheet, View, ActivityIndicator, TouchableOpacity, Text, Platform } from 'react-native';
-import { WebView } from 'react-native-webview';
-import { PAYMENTEZ_CONFIG } from '@src/config/paymentez.config';
+import React, { useRef, useState } from 'react'
+import {
+  Modal,
+  StyleSheet,
+  View,
+  ActivityIndicator,
+  TouchableOpacity,
+  Text,
+  Platform,
+} from 'react-native'
+import { WebView } from 'react-native-webview'
+import { PAYMENTEZ_CONFIG } from '@src/config/paymentez.config'
 
 interface PaymentezCheckoutModalProps {
-  visible: boolean;
-  onClose: () => void;
-  onSuccess: (transaction: any) => void;
-  onError: (error: any) => void;
-  reference: string;
-  userEmail: string; // Used for pre-filling if supported, or just context
+  visible: boolean
+  onClose: () => void
+  onSuccess: (transaction: any) => void
+  onError: (error: any) => void
+  reference: string
+  userEmail: string // Used for pre-filling if supported, or just context
 }
 
 export const PaymentezCheckoutModal = ({
@@ -17,14 +25,13 @@ export const PaymentezCheckoutModal = ({
   onClose,
   onSuccess,
   onError,
-  reference
+  reference,
 }: PaymentezCheckoutModalProps) => {
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(true)
 
   // Configuración
-  const config = PAYMENTEZ_CONFIG.CURRENT;
-  const envMode = config.ENV_MODE; // 'stg' or 'prod'
-  // NOTE: Paymentez Checkout JS expects 'stg', 'prod', or 'local'.
+  const config = PAYMENTEZ_CONFIG.CURRENT
+  const envMode = config.ENV_MODE
 
   const generateHtml = () => {
     return `
@@ -62,7 +69,7 @@ export const PaymentezCheckoutModal = ({
       <body>
         <div id="loader" class="loader"></div>
         <div id="response" style="display:none;"></div>
-        
+
         <script>
           // Inform App that we are ready
           function sendToApp(type, data) {
@@ -73,7 +80,7 @@ export const PaymentezCheckoutModal = ({
 
           try {
             let paymentCheckout = new PaymentCheckout.modal({
-              env_mode: "${envMode}", 
+              env_mode: "${envMode}",
               onOpen: function () {
                 console.log("modal open");
                 document.getElementById('loader').style.display = 'none';
@@ -85,7 +92,7 @@ export const PaymentezCheckoutModal = ({
               onResponse: function (response) {
                 console.log("modal response", response);
                 document.getElementById("response").innerHTML = JSON.stringify(response);
-                
+
                 if (response.transaction && response.transaction.status === 'success') {
                    sendToApp('SUCCESS', response.transaction);
                 } else if (response.error) {
@@ -110,33 +117,33 @@ export const PaymentezCheckoutModal = ({
         </script>
       </body>
       </html>
-    `;
-  };
+    `
+  }
 
   const handleMessage = (event: any) => {
     try {
-      const { type, data } = JSON.parse(event.nativeEvent.data);
-      console.log('WebView Message:', type, data);
+      const { type, data } = JSON.parse(event.nativeEvent.data)
+      console.log('WebView Message:', type, data)
 
       switch (type) {
         case 'SUCCESS':
-          onSuccess(data);
-          onClose(); // Automatically close on success
-          break;
+          onSuccess(data)
+          onClose() // Automatically close on success
+          break
         case 'ERROR':
           // Optionally extract clean message
-          onError(data);
-          onClose();
-          break;
+          onError(data)
+          onClose()
+          break
         case 'CLOSED':
           // User closed the modal manually inside the webview (if there is a close button provided by Paymentez)
-          onClose();
-          break;
+          onClose()
+          break
       }
     } catch (e) {
-      console.error('Error parsing WebView message:', e);
+      console.error('Error parsing WebView message:', e)
     }
-  };
+  }
 
   return (
     <Modal
@@ -147,7 +154,6 @@ export const PaymentezCheckoutModal = ({
     >
       <View style={styles.modalContainer}>
         <View style={styles.webviewContainer}>
-
           <WebView
             originWhitelist={['*']}
             source={{ html: generateHtml() }}
@@ -155,14 +161,20 @@ export const PaymentezCheckoutModal = ({
             javaScriptEnabled={true}
             domStorageEnabled={true}
             startInLoadingState={true}
-            renderLoading={() => <ActivityIndicator size="large" color="#0000ff" style={styles.loader} />}
+            renderLoading={() => (
+              <ActivityIndicator
+                size="large"
+                color="#0000ff"
+                style={styles.loader}
+              />
+            )}
             style={{ flex: 1 }}
           />
         </View>
       </View>
     </Modal>
-  );
-};
+  )
+}
 
 const styles = StyleSheet.create({
   modalContainer: {
@@ -206,5 +218,5 @@ const styles = StyleSheet.create({
     top: '50%',
     left: '50%',
     transform: [{ translateX: -20 }, { translateY: -20 }],
-  }
-});
+  },
+})

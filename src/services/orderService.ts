@@ -20,6 +20,25 @@ export interface CreateOrderRequest {
   billing: OrderBilling
   shipping: OrderBilling
   line_items: OrderLineItem[]
+  pago_nuvei?: {
+    amount: number
+    authorization_code: string
+    carrier: string
+    carrier_code: string
+    current_status: string
+    dev_reference: string
+    id: string
+    installments: number
+    installments_type: string
+    lot_number: string
+    message: string
+    payment_date: string
+    payment_method_type: string
+    product_description: string
+    status: string
+    status_detail: number
+    trace_number: string
+  }
 }
 
 export interface CreateOrderResponse {

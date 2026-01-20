@@ -327,7 +327,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
     try {
       const firstName = userData?.name ? userData.name.split(' ')[0] : (userData?.cliente ? userData.cliente.split(' ')[0] : (userData?.first_name || ""));
       const lastName = userData?.name ? userData.name.split(' ').slice(1).join(' ') : (userData?.cliente ? userData.cliente.split(' ').slice(1).join(' ') : (userData?.last_name || ""));
-      const userPhone = userData?.mobile || selectedAddress?.phoneNumber || userData?.phone || user.phone || "";
+      const userPhone = userData?.mobile || selectedAddress?.phoneNumber || userData?.phone || "";
       const userEmail = userData?.email || selectedAddress?.email || user.email || "";
 
       const shippingAddress = deliveryMethod === 'pickup' ? {
@@ -360,7 +360,8 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
         line_items: cartSummary?.items.map(item => ({
           product_id: item.product.name,
           quantity: item.quantity
-        })) || []
+        })) || [],
+        pago_nuvei: transaction
       }
 
       const orderResult = await orderService.createOrder(orderData)
