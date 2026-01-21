@@ -2,7 +2,7 @@
 import React from 'react'
 import { View, Text } from 'react-native'
 import { external } from '@src/style/external.css'
-import { useValues } from '@App'
+import { useValues } from '@src/context/valuesContext'
 import { CategoryTreeContainer } from '../CategoryTreeContainer'
 import { useNavigation } from '@react-navigation/native'
 import { CategoryNode } from '@src/services/categories'

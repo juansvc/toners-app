@@ -1,6 +1,6 @@
 import React from 'react'
 import Svg, { G, Path } from 'react-native-svg'
-import { useValues } from '@App'
+import { useValues } from '@src/context/valuesContext'
 // import appColors from '@src/themes/appColors'
 import appColors from '@theme/appColors'
 

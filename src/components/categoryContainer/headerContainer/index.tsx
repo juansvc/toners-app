@@ -4,7 +4,7 @@ import { external } from '@src/style/external.css'
 import { commonStyles } from '@src/style/commonStyle.css'
 import { fontSizes, windowHeight } from '@src/themes/appConstant'
 import { Notification } from '@src/utils/icon'
-import { useValues } from '@App'
+import { useValues } from '@src/context/valuesContext'
 import { useNavigation } from '@react-navigation/native'
 import { IconBackground } from '@src/commonComponents'
 

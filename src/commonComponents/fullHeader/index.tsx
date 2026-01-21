@@ -2,7 +2,7 @@ import { Text, TouchableOpacity, View } from 'react-native'
 import React, { FC } from 'react'
 import { BackLeft } from '@src/utils/icon'
 import styles from './style.css'
-import { useValues } from '@App'
+import { useValues } from '@src/context/valuesContext'
 import { LinearGradient } from 'expo-linear-gradient'
 
 interface FullHeaderProps {

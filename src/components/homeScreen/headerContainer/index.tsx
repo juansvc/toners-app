@@ -6,7 +6,7 @@ import { commonStyles } from '@src/style/commonStyle.css'
 import { useNavigation } from '@react-navigation/native'
 import images from '@src/utils/images'
 import styles from './style.css'
-import { useValues } from '@App'
+import { useValues } from '@src/context/valuesContext'
 import { windowHeight } from '@src/themes/appConstant'
 import { IconBackground } from '@src/commonComponents'
 

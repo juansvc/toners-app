@@ -5,7 +5,7 @@ import { external } from '@src/style/external.css'
 import { commonStyles } from '@src/style/commonStyle.css'
 import styles from './style.css'
 import appColors from '@src/themes/appColors'
-import { useValues } from '@App'
+import { useValues } from '@src/context/valuesContext'
 
 export function SwiperProduct() {
   const { isDark } = useValues()

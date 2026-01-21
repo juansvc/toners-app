@@ -5,7 +5,7 @@ import { newArrivalSmallData } from '@src/data/homeScreen/newArrivalData'
 import { external } from '@src/style/external.css'
 import { dealData } from '@src/data/homeScreen'
 // import { justWatchedData } from '@src/data/homeScreenTwo'
-import { useValues } from '@App'
+import { useValues } from '@src/context/valuesContext'
 import { DrawerActions, useNavigation } from '@react-navigation/native'
 import { windowHeight } from '@src/themes/appConstant'
 import {

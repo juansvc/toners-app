@@ -1,6 +1,6 @@
 import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
-import { useValues } from '@App'
+import { useValues } from '@src/context/valuesContext'
 import { HeaderContainer } from '@src/commonComponents'
 import { PaymentMethods } from '@src/components/PaymentMethods'
 import { View } from 'react-native'

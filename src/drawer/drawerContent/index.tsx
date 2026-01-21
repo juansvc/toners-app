@@ -12,7 +12,7 @@ import {
   ActivityIndicator,
 } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
-import { useValues } from '@App'
+import { useValues } from '@src/context/valuesContext'
 import { windowHeight, windowWidth } from '@src/themes/appConstant'
 import {
   Category,

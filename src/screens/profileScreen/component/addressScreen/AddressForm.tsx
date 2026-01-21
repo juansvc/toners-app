@@ -13,7 +13,7 @@ import {
     SolidLine,
     NavigationButton,
 } from '@src/commonComponents'
-import { useValues } from '@App'
+import { useValues } from '@src/context/valuesContext'
 import appColors from '@src/themes/appColors'
 import { Cross } from '@src/utils/icon'
 import { commonStyles } from '@src/style/commonStyle.css'

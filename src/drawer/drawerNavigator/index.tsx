@@ -1,6 +1,6 @@
 import React from 'react'
 import { createDrawerNavigator } from '@react-navigation/drawer'
-import { useValues } from '@App'
+import { useValues } from '@src/context/valuesContext'
 import { windowHeight, windowWidth } from '@src/themes/appConstant'
 import {
   AddtocartOne,

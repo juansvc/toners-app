@@ -4,7 +4,7 @@ import { external } from '@src/style/external.css'
 import { commonStyles } from '@src/style/commonStyle.css'
 import { ThreeDot } from '../../assets/icons/threeDot'
 import styles from './style.css'
-import { useValues } from '@App'
+import { useValues } from '@src/context/valuesContext'
 import { LinearGradient } from 'expo-linear-gradient'
 import appColors from '@src/themes/appColors'
 

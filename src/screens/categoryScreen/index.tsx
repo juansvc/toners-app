@@ -2,7 +2,7 @@ import { BackHandler, View } from 'react-native'
 import React, { useEffect } from 'react'
 
 import { commonStyles } from '@src/style/commonStyle.css'
-import { useValues } from '@App'
+import { useValues } from '@src/context/valuesContext'
 import {
   ProductContainer,
 } from '@src/components/categoryContainer/index'

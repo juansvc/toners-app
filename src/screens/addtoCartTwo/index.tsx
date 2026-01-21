@@ -10,7 +10,7 @@ import { CheckOutIcon } from '@src/utils/icon'
 import { RightArrow } from '@src/assets/icons/rightArrow'
 import styles from './style.css'
 import { OrderInfoData } from '@src/data'
-import { useValues } from '@App'
+import { useValues } from '@src/context/valuesContext'
 import { LinearGradient } from 'expo-linear-gradient'
 import { useNavigation } from '@react-navigation/native'
 import {

@@ -7,7 +7,7 @@ import { Filter, Search } from '@src/utils/icon'
 import styles from './style.css'
 import appColors from '@src/themes/appColors'
 import { LinearGradient } from 'expo-linear-gradient'
-import { useValues } from '@App'
+import { useValues } from '@src/context/valuesContext'
 import { useNavigation } from '@react-navigation/native'
 import { tfacturaApiService } from '@src/services/api'
 

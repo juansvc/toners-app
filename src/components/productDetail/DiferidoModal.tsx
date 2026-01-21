@@ -8,7 +8,7 @@ import {
   ScrollView,
   StyleSheet 
 } from 'react-native';
-import { useValues } from '@App';
+import { useValues } from '@src/context/valuesContext';
 import { commonStyles } from '@src/style/commonStyle.css';
 import { external } from '@src/style/external.css';
 import { windowHeight, windowWidth } from '@src/themes/appConstant';

@@ -1,6 +1,6 @@
 import React, { FC } from 'react'
 import Svg, { Path } from 'react-native-svg'
-import { useValues } from '@App'
+import { useValues } from '@src/context/valuesContext'
 import appColors from '@src/themes/appColors'
 
 interface TruckProps {

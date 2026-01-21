@@ -6,7 +6,7 @@ import { fontSizes } from '@src/themes/appConstant'
 import { external } from '@src/style/external.css'
 import { commonStyles } from '@src/style/commonStyle.css'
 import styles from './styles.css'
-import { useValues } from '@App'
+import { useValues } from '@src/context/valuesContext'
 import { LinearGradient } from 'expo-linear-gradient'
 import { IconBackground } from '@src/commonComponents'
 

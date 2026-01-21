@@ -1,6 +1,6 @@
 import Svg, { Path } from 'react-native-svg'
 import React from 'react'
-import { useValues } from '@App'
+import { useValues } from '@src/context/valuesContext'
 
 export function Mi() {
   const { iconColorStyle } = useValues()

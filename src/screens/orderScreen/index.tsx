@@ -13,7 +13,7 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { SolidLine } from '@src/commonComponents/solidLine';
 import { commonStyles } from '@src/style/commonStyle.css';
 import { external } from '@src/style/external.css';
-import { useValues } from '@App';
+import { useValues } from '@src/context/valuesContext';
 import { tfacturaApiService, Order, LineItem } from '@src/services/api'; // Importa el servicio y las interfaces
 import appColors from '@src/themes/appColors';
 import { BackLeft } from '@src/utils/icon';

@@ -1,7 +1,7 @@
 import appColors from '@src/themes/appColors'
 import React from 'react'
 import Svg, { Circle, Path } from 'react-native-svg'
-import { useValues } from '@App'
+import { useValues } from '@src/context/valuesContext'
 
 export function CorrectMark() {
   const { isDark } = useValues()

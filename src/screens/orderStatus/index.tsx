@@ -11,7 +11,7 @@ import {
   HeaderContainer,
   NavigationButton,
 } from '@src/commonComponents'
-import { useValues } from '@App'
+import { useValues } from '@src/context/valuesContext'
 import { LinearGradient } from 'expo-linear-gradient'
 import { useNavigation } from '@react-navigation/native'
 import { windowHeight } from '@src/themes/appConstant'

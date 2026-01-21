@@ -7,7 +7,7 @@ import { external } from '@src/style/external.css'
 import { commonStyles } from '@src/style/commonStyle.css'
 import { HeaderContainer, NavigationButton } from '@src/commonComponents'
 import appColors from '@src/themes/appColors'
-import { useValues } from '@App'
+import { useValues } from '@src/context/valuesContext'
 
 export function MapAddressScreen({ route }: any) {
     const navigation = useNavigation<any>()

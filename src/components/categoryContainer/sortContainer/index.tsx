@@ -13,7 +13,7 @@ import {
   SolidLine,
 } from '@src/commonComponents'
 import { filterBy, sortBy } from '@src/constant'
-import { useValues } from '@App'
+import { useValues } from '@src/context/valuesContext'
 
 export function SortContainer() {
   const {

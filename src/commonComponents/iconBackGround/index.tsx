@@ -3,7 +3,7 @@ import React from 'react'
 import styles from './style.css'
 import { windowHeight } from '@src/themes/appConstant'
 import { LinearGradient } from 'expo-linear-gradient'
-import { useValues } from '@App'
+import { useValues } from '@src/context/valuesContext'
 
 interface IconBackgroundProps {
   onPress?: () => void

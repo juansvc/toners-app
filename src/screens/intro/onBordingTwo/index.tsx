@@ -22,7 +22,7 @@ import {
   i_Have_An_Account,
   skip,
 } from '@src/constant'
-import { useValues } from '@App'
+import { useValues } from '@src/context/valuesContext'
 
 interface OnboardingTwoProps {
   navigation: {

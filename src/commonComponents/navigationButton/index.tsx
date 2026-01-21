@@ -3,7 +3,7 @@ import React, { FC } from 'react'
 import styles from './style.css'
 import { external } from '@src/style/external.css'
 import { commonStyles } from '@src/style/commonStyle.css'
-import { useValues } from '@App'
+import { useValues } from '@src/context/valuesContext'
 import { LinearGradient } from 'expo-linear-gradient'
 
 interface NavigationButtonProps {

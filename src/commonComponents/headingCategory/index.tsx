@@ -10,7 +10,7 @@ import {
 import styles from './style.css'
 import { external } from '@src/style/external.css'
 import { useNavigation } from '@react-navigation/native'
-import { useValues } from '@App'
+import { useValues } from '@src/context/valuesContext'
 
 interface HeadingCategoryProps {
   value?: string

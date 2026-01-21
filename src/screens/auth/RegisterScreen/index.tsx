@@ -19,7 +19,7 @@ import appColors from '@src/themes/appColors'
 import { createAccount } from '@src/services/authService'
 import { BackLeft, EyesHide, EyesShow } from '@src/utils/icon'
 import { styles } from '../LoginScreen/styles'
-import { useValues } from '@App'
+import { useValues } from '@src/context/valuesContext'
 
 export function RegisterScreen() {
   const navigation = useNavigation()

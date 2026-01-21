@@ -7,7 +7,7 @@ import { CheckOutIcon } from '@src/utils/icon'
 import styles from './style.css'
 import { windowHeight } from '@src/themes/appConstant'
 import appColors from '@src/themes/appColors'
-import { useValues } from '@App'
+import { useValues } from '@src/context/valuesContext'
 import { useNavigation } from '@react-navigation/native'
 import {
   BottomContainer,

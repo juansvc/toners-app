@@ -3,7 +3,7 @@ import React from 'react'
 import { external } from '@src/style/external.css'
 import { commonStyles } from '@src/style/commonStyle.css'
 import { fontSizes } from '@src/themes/appConstant'
-import { useValues } from '@App'
+import { useValues } from '@src/context/valuesContext'
 
 export function InfoContainer() {
   const { textColorStyle, t } = useValues()

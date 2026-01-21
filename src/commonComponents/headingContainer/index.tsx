@@ -4,7 +4,7 @@ import { BackLeft } from '@src/utils/icon'
 import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
 import { useNavigation } from '@react-navigation/native'
-import { useValues } from '@App'
+import { useValues } from '@src/context/valuesContext'
 import { IconBackground } from '../iconBackGround'
 
 interface HeaderContainerProps {

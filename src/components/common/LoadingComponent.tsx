@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, ActivityIndicator, Text, StyleSheet } from 'react-native';
-import { useValues } from '@App';
+import { useValues } from '@src/context/valuesContext';
 import { commonStyles } from '@src/style/commonStyle.css';
 import { external } from '@src/style/external.css';
 

@@ -26,7 +26,7 @@ import { Cross, Edit } from '@src/utils/icon'
 import styles from './style.css'
 import { fontSizes, windowHeight } from '@src/themes/appConstant'
 import images from '@src/utils/images'
-import { useValues } from '@App'
+import { useValues } from '@src/context/valuesContext'
 import { LinearGradient } from 'expo-linear-gradient'
 import {
   CommonModal,

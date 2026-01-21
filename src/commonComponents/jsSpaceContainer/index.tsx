@@ -2,7 +2,7 @@ import { Text, View } from 'react-native'
 import React, { FC } from 'react'
 import { external } from '@src/style/external.css'
 import { commonStyles } from '@src/style/commonStyle.css'
-import { useValues } from '@App'
+import { useValues } from '@src/context/valuesContext'
 
 interface JsSpaceContainerProps {
   title: string

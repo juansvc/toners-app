@@ -11,7 +11,7 @@ import appColors from '@src/themes/appColors';
 import { loginUser, getMe } from '../../../services/authService'; // Adjust path if needed
 // Import styles from the separate stylesheet
 import { styles } from './styles';
-import { useValues } from '@App';
+import { useValues } from '@src/context/valuesContext';
 import { BackLeft, EyesShow, EyesHide } from '@src/utils/icon'; // Import icons
 
 // Optional: Define specific navigation types if using TypeScript extensively

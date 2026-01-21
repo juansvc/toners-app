@@ -3,7 +3,7 @@ import React from 'react'
 import styles from './style.css'
 import { LinearGradient } from 'expo-linear-gradient'
 import appColors from '@src/themes/appColors'
-import { useValues } from '@App'
+import { useValues } from '@src/context/valuesContext'
 
 export function LinearBoderText() {
   const { t } = useValues()

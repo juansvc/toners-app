@@ -14,7 +14,7 @@ import {
 import images from '@src/utils/images'
 import { external } from '@src/style/external.css'
 import { LinearGradient } from 'expo-linear-gradient'
-import { useValues } from '@App'
+import { useValues } from '@src/context/valuesContext'
 import { windowHeight, windowWidth } from '@src/themes/appConstant'
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
 import {

@@ -4,7 +4,7 @@ import PagerView from 'react-native-pager-view'
 import { carouselData } from '../../../data/homeScreenTwo/carouselData'
 import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
-import { useValues } from '@App'
+import { useValues } from '@src/context/valuesContext'
 import styles from './styles'
 
 export function CarouselContainer() {

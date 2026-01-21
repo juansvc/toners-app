@@ -2,7 +2,7 @@ import { TouchableOpacity, View } from 'react-native'
 import React, { FC } from 'react'
 import styles from './style.css'
 import appColors from '@src/themes/appColors'
-import { useValues } from '@App'
+import { useValues } from '@src/context/valuesContext'
 import { LinearGradient } from 'expo-linear-gradient'
 
 interface BottomContainerProps {

@@ -3,7 +3,7 @@ import { FlatList, TouchableOpacity, View, Text, Image } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { external } from '@src/style/external.css'
 import { windowWidth } from '@src/themes/appConstant'
-import { useValues } from '@App'
+import { useValues } from '@src/context/valuesContext'
 import { useNavigation } from '@react-navigation/native'
 import styles from './style.css'
 

@@ -6,7 +6,7 @@ import appColors from '@src/themes/appColors'
 import { Box, CorrectMark, ParcelDelivered, Truck } from '@src/utils/icon'
 import { trackerData } from '../../data/orderTracker'
 import { fontSizes, windowHeight } from '@src/themes/appConstant'
-import { useValues } from '@App'
+import { useValues } from '@src/context/valuesContext'
 import { commonStyles } from '@src/style/commonStyle.css'
 
 export const OrderStepIndicator = ({ currentStatus = 'pending' }: { currentStatus?: string }) => {

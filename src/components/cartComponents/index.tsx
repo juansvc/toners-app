@@ -1,7 +1,7 @@
 // src/components/cartComponents/index.tsx
 import React, { useEffect, useState } from 'react';
 import { TouchableOpacity, Text, View, Alert, ActivityIndicator } from 'react-native';
-import { useValues } from '@App';
+import { useValues } from '@src/context/valuesContext';
 import { Cart } from '@src/assets/icons/cart';
 import { Heart } from '@src/utils/icon';
 import { commonStyles } from '@src/style/commonStyle.css';

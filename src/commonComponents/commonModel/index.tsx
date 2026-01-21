@@ -1,7 +1,7 @@
 import React, { FC } from 'react'
 import { View, Modal } from 'react-native'
 import { styles } from './style.css'
-import { useValues } from '@App'
+import { useValues } from '@src/context/valuesContext'
 
 interface CommonModalProps {
   isVisible?: boolean

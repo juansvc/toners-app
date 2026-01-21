@@ -7,7 +7,7 @@ import { windowHeight } from '@src/themes/appConstant'
 import { commonStyles } from '@src/style/commonStyle.css'
 import { watch } from '../../../constant'
 import styles from './style.css'
-import { useValues } from '@App'
+import { useValues } from '@src/context/valuesContext'
 import { Apple } from '@src/assets/icons/apple'
 
 export function BannerContainer() {

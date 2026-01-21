@@ -1,6 +1,6 @@
 import Svg, { ClipPath, Defs, G, Path, Rect, SvgProps } from 'react-native-svg'
 import React, { FC } from 'react'
-import { useValues } from '@App'
+import { useValues } from '@src/context/valuesContext'
 
 interface ProductsProps extends SvgProps {
   iconColorStyle?: string

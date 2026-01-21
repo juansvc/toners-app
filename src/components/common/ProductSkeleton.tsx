@@ -4,7 +4,7 @@ import { View, Animated, StyleSheet } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { external } from '@src/style/external.css'
 import { windowWidth } from '@src/themes/appConstant'
-import { useValues } from '@App'
+import { useValues } from '@src/context/valuesContext'
 
 export function ProductCardSkeleton() {
   const { isDark } = useValues()
