@@ -20,6 +20,7 @@ import { createAccount } from '@src/services/authService'
 import { BackLeft, EyesHide, EyesShow } from '@src/utils/icon'
 import { styles } from '../LoginScreen/styles'
 import { useValues } from '@src/context/valuesContext'
+import { validateCedula, validateEmail, getUserType } from '@src/utils/validation'
 
 export function RegisterScreen() {
   const navigation = useNavigation()
@@ -39,30 +40,6 @@ export function RegisterScreen() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const { setIsAuthenticated } = useValues();
 
-  // Validar cédula ecuatoriana
-  const validateCedula = (cedula: string): boolean => {
-    if (cedula.length !== 10) return false
-
-    const digits = cedula.split('').map(Number)
-    const provinceCode = parseInt(cedula.substring(0, 2))
-
-    if (provinceCode < 1 || provinceCode > 24) return false
-
-    const lastDigit = digits[9]
-    let sum = 0
-
-    for (let i = 0; i < 9; i++) {
-      let value = digits[i]
-      if (i % 2 === 0) {
-        value *= 2
-        if (value > 9) value -= 9
-      }
-      sum += value
-    }
-
-    const calculatedCheck = sum % 10 === 0 ? 0 : 10 - (sum % 10)
-    return calculatedCheck === lastDigit
-  }
 
   // Validar contraseña
   const validatePassword = (password: string): string => {
@@ -91,9 +68,19 @@ export function RegisterScreen() {
     }
 
     if (!formData.cedula) {
-      newErrors.cedula = 'La cédula es requerida'
-    } else if (!validateCedula(formData.cedula)) {
-      newErrors.cedula = 'Cédula inválida'
+      newErrors.cedula = 'Cédula o correo es requerido'
+    } else {
+      const type = getUserType(formData.cedula);
+      if (type === 'ci') {
+        if (!validateCedula(formData.cedula)) {
+          newErrors.cedula = 'Cédula inválida'
+        }
+      } else {
+        const emailError = validateEmail(formData.cedula);
+        if (emailError) {
+          newErrors.cedula = emailError;
+        }
+      }
     }
 
     if (!formData.password) {
@@ -214,12 +201,11 @@ export function RegisterScreen() {
           {/* Campo de Cédula */}
           <TextInput
             style={[styles.input, errors.cedula && { borderColor: '#FF6B6B', borderWidth: 2 }, { color: '#000000' }]}
-            placeholder="Número de cédula"
+            placeholder="Cédula o correo electrónico"
             placeholderTextColor="#888"
             value={formData.cedula}
             onChangeText={(value) => handleChange('cedula', value)}
-            keyboardType="numeric"
-            maxLength={10}
+            keyboardType="default"
             autoCapitalize="none"
           />
           {errors.cedula ? (

@@ -1,6 +1,7 @@
 // src/services/authService.ts
 import { tfacturaApiService } from './api';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getUserType } from '../utils/validation';
 
 // ==================== INTERFACES ====================
 
@@ -72,12 +73,13 @@ export interface AuthResult {
 export const createAccount = async (user: string, passwd: string): Promise<AuthResult> => {
   try {
     console.log('👤 Creating account for user:', user);
-    
+
     const axiosInstance = tfacturaApiService['axiosInstance'];
+    const tipo = getUserType(user);
     const response = await axiosInstance.post<CreateAccountResponse>(
       '/tfactura_api.cuenta_usuario.create_account',
-      { user, passwd },
-      { 
+      { user, passwd, tipo },
+      {
         timeout: 10000,
         validateStatus: (status) => status < 500 // Aceptar 404 como respuesta válida
       }
@@ -101,7 +103,7 @@ export const createAccount = async (user: string, passwd: string): Promise<AuthR
       await AsyncStorage.setItem('userData', JSON.stringify(userData));
 
       console.log('✅ Account created successfully:', userData.name);
-      
+
       return {
         success: true,
         message: `¡Bienvenido ${userData.name}!`,
@@ -113,7 +115,7 @@ export const createAccount = async (user: string, passwd: string): Promise<AuthR
     // CASO 2: Usuario necesita validar email (200 sin token)
     if (response.status === 200 && response.data._server_messages) {
       console.log('⚠️ User needs email validation');
-      
+
       return {
         success: false,
         message: 'Por favor valida tu email para crear la cuenta',
@@ -125,7 +127,7 @@ export const createAccount = async (user: string, passwd: string): Promise<AuthR
     if (response.status === 404 || response.data.message?.error) {
       const errorMsg = response.data.message?.error || 'Cuenta ya existe';
       console.log('⚠️ Account already exists');
-      
+
       return {
         success: false,
         message: errorMsg
@@ -140,11 +142,11 @@ export const createAccount = async (user: string, passwd: string): Promise<AuthR
 
   } catch (error: any) {
     console.error('❌ Error creating account:', error);
-    
-    const errorMessage = 
-      error.response?.data?.message?.error || 
+
+    const errorMessage =
+      error.response?.data?.message?.error ||
       error.response?.data?.message ||
-      error.message || 
+      error.message ||
       'Error al crear la cuenta';
 
     return {
@@ -163,11 +165,12 @@ export const createAccount = async (user: string, passwd: string): Promise<AuthR
 export const loginUser = async (user: string, passwd: string): Promise<string> => {
   try {
     console.log('🔐 Logging in user:', user);
-    
+
     const axiosInstance = tfacturaApiService['axiosInstance'];
+    const tipo = getUserType(user);
     const response = await axiosInstance.post<LoginResponse>(
       '/tfactura_api.cuenta_usuario.login_account',
-      { user, passwd }
+      { user, passwd, tipo }
     );
 
     const token = response.data.message?.token;
@@ -183,15 +186,15 @@ export const loginUser = async (user: string, passwd: string): Promise<string> =
     return token;
 
   } catch (error: any) {
-    console.error('❌ Error in loginUser:', error); 
+    console.error('❌ Error in loginUser:', error);
 
-    let finalErrorMessage = 'Error de conexión o del servidor.'; 
+    let finalErrorMessage = 'Error de conexión o del servidor.';
 
     const messageContainer = error.message;
 
     if (typeof messageContainer === 'object' && messageContainer !== null) {
       finalErrorMessage = messageContainer.error || messageContainer.message || 'Error de red desconocido.';
-    } 
+    }
     else if (typeof messageContainer === 'string') {
       finalErrorMessage = messageContainer;
     }
@@ -234,18 +237,18 @@ export const getMe = async (): Promise<GetMeResponse['message'] | null> => {
 
   } catch (error: any) {
     console.error('❌ Error in getMe:', error.response?.data || error.message);
-    
+
     // Token inválido o expirado
     if (error.response?.status === 401 || error.response?.status === 403) {
       console.warn('Invalid/expired token. Clearing session...');
       await logoutUser();
     }
 
-    const apiErrorMessage = 
-      error.response?.data?._server_messages || 
-      error.response?.data?.message || 
+    const apiErrorMessage =
+      error.response?.data?._server_messages ||
+      error.response?.data?.message ||
       error.response?.data?.exception;
-    
+
     throw new Error(apiErrorMessage ? String(apiErrorMessage) : 'Error al obtener datos del usuario');
   }
 };

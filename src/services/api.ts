@@ -1,6 +1,7 @@
 // src/services/api.ts - Versión mejorada con todos los parámetros de Tfactura
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios, { AxiosInstance, AxiosError } from 'axios';
+import { getUserType } from '../utils/validation';
 
 const BASE_URL = 'https://tonersst.tfactura.ec/api/method';
 
@@ -681,10 +682,11 @@ class TfacturaApiService {
   // Recuperar contraseña (envía correo con temporal)
   async lostPassword(user: string): Promise<{ message: string }> {
     try {
-      console.log('🔑 Requesting password reset for:', user);
+      const tipo = getUserType(user);
+      console.log('🔑 Requesting password reset for:', user, 'Type:', tipo);
       const response = await this.axiosInstance.get<{ message: string }>(
         '/tfactura_api.cuenta_usuario.lost_password',
-        { params: { user } }
+        { params: { iduser: user, tipo } }
       );
       return response.data;
     } catch (error) {
