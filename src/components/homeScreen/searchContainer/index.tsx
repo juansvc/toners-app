@@ -39,6 +39,11 @@ export function SearchContainer({
 
   const navigation = useNavigation<any>()
   const [localQuery, setLocalQuery] = useState(searchQuery)
+
+  // Sync local query with prop
+  useEffect(() => {
+    setLocalQuery(searchQuery || '')
+  }, [searchQuery])
   const debounceRef = useRef<NodeJS.Timeout>()
   const textInputRef = useRef<TextInput>(null)
 

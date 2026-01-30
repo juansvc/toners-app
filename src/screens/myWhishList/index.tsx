@@ -6,7 +6,7 @@ import images from '@src/utils/images'
 import { commonStyles } from '@src/style/commonStyle.css'
 import { useNavigation } from '@react-navigation/native'
 import { useValues } from '@src/context/valuesContext'
-import { useCart } from '@src/components/cartComponents'
+import { useCart } from '@src/services/cartService'
 import { tfacturaApiService } from '@src/services/api'
 import { external } from '@src/style/external.css'
 import { LinearGradient } from 'expo-linear-gradient'
@@ -220,33 +220,33 @@ export function MyWhishList() {
                 {item.marca || 'N/A'}
               </Text>
 
-              {/* Rating */}
-              <View style={[external.fd_row, external.ai_center, external.mb_6]}>
-                <YellowStar />
-                <Text style={[
-                  commonStyles.subtitleText,
-                  {
-                    color: textColorStyle,
-                    fontSize: 11,
-                    marginLeft: 4
-                  }
-                ]}>
-                  4.5
-                </Text>
-              </View>
-
               {/* Precio */}
-              <View style={[external.fd_row, external.ai_center]}>
-                <Text style={[
-                  commonStyles.subtitleText,
-                  {
-                    color: '#1196d4',
-                    fontSize: 14,
-                    fontWeight: 'bold'
-                  }
-                ]}>
-                  ${item.precios?.precio_a?.toFixed(2) || '0.00'}
-                </Text>
+              <View style={[external.fd_row, external.ai_center, { justifyContent: 'space-between' }]}>
+                <View style={[external.fd_row, external.ai_center]}>
+                  <Text style={[
+                    commonStyles.subtitleText,
+                    {
+                      color: '#1196d4',
+                      fontSize: 14,
+                      fontWeight: 'bold'
+                    }
+                  ]}>
+                    ${item.precios?.precio_venta?.toFixed(2) || '0.00'}
+                  </Text>
+                  {(item.precios?.precio_normal > item.precios?.precio_venta) && (
+                    <Text style={[
+                      commonStyles.subtitleText,
+                      {
+                        color: textColorStyle + '80',
+                        fontSize: 11,
+                        textDecorationLine: 'line-through',
+                        marginLeft: 5
+                      }
+                    ]}>
+                      ${item.precios?.precio_normal?.toFixed(2) || '0.00'}
+                    </Text>
+                  )}
+                </View>
 
                 {/* Botón de favorito */}
                 <FavoriteButton

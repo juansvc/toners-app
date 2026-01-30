@@ -19,6 +19,7 @@ import { Cross } from '@src/utils/icon'
 import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
 import { fontSizes, windowHeight } from '@src/themes/appConstant'
+import { validateEmail } from '@src/utils/validation'
 
 interface AddressFormProps {
     newAddress: any
@@ -108,7 +109,11 @@ export const AddressForm: React.FC<AddressFormProps> = ({
                             title={'Ciudad'}
                             placeHolder={'Ciudad'}
                             value={newAddress.city}
-                            onChangeText={(text: string) => setNewAddress({ ...newAddress, city: text })}
+                            onChangeText={(text: string) => {
+                                const clean = text.replace(/[^a-zA-Z\s]/g, '')
+                                setNewAddress({ ...newAddress, city: clean })
+                            }}
+                            maxLength={20}
                         />
                     </View>
                     <View style={{ width: '48%', marginLeft: 10 }}>
@@ -116,8 +121,12 @@ export const AddressForm: React.FC<AddressFormProps> = ({
                             title={'Codigo postal'}
                             placeHolder={'Codigo postal'}
                             value={newAddress.zipCode}
-                            onChangeText={(text: string) => setNewAddress({ ...newAddress, zipCode: text })}
+                            onChangeText={(text: string) => {
+                                const clean = text.replace(/[^0-9]/g, '')
+                                setNewAddress({ ...newAddress, zipCode: clean })
+                            }}
                             keyboardType="numeric"
+                            maxLength={6}
                         />
                     </View>
                 </View>
@@ -125,8 +134,12 @@ export const AddressForm: React.FC<AddressFormProps> = ({
                     title={'Numero de telefono'}
                     placeHolder={'Numero de telefono'}
                     value={newAddress.phoneNumber}
-                    onChangeText={(text: string) => setNewAddress({ ...newAddress, phoneNumber: text })}
+                    onChangeText={(text: string) => {
+                        const clean = text.replace(/[^0-9]/g, '')
+                        setNewAddress({ ...newAddress, phoneNumber: clean })
+                    }}
                     keyboardType="phone-pad"
+                    maxLength={10}
                 />
                 <TextInputs
                     title={'Email'}
@@ -134,6 +147,7 @@ export const AddressForm: React.FC<AddressFormProps> = ({
                     value={newAddress.email}
                     onChangeText={(text: string) => setNewAddress({ ...newAddress, email: text })}
                     keyboardType="email-address"
+                    validation={() => validateEmail(newAddress.email) || true}
                 />
 
                 <View

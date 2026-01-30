@@ -126,7 +126,16 @@ export function ProductSwiper() {
 
     return categoryProductsResponse.message.data
       .filter(product => {
-        const stockAvailable = product.stocks?.reduce((total, stock) => total + (Number(stock.actual_qty) || 0), 0) || 0
+        const stockAvailable = product.stocks?.reduce((total, stock) => {
+          const qty = stock.actual_qty;
+          if (typeof qty === 'number') return total + qty;
+          if (typeof qty === 'string') {
+            if (qty.toLowerCase().includes('mayor')) return total + 20;
+            const parsed = parseFloat(qty);
+            return total + (isNaN(parsed) ? 0 : parsed);
+          }
+          return total;
+        }, 0) || 0
         return stockAvailable > 0
       })
     // Removed .slice(0, 4) to allow pagination

@@ -13,8 +13,8 @@ import { LinearGradient } from 'expo-linear-gradient'
 import { YellowStar } from '@src/assets/icons/yellowStar'
 import { commonStyles } from '@src/style/commonStyle.css'
 import styles from './styles'
-import { tfacturaApiService, ProductFilters } from '@src/services/api'
-import { useQuery } from '@tanstack/react-query'
+import { tfacturaApiService, ProductFilters, Product } from '@src/services/api'
+import { useInfiniteQuery } from '@tanstack/react-query'
 import { SubcategoryList } from '@src/components/categoryContainer/CategoryTreeContainer'
 import { ProductSkeletonGrid } from '@src/components/common/ProductSkeleton'
 
@@ -46,16 +46,13 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
   const [isSearchMode, setIsSearchMode] = useState(searchMode || false)
   const [searchText, setSearchText] = useState(searchQuery || '')
 
-  const [filters, setFilters] = useState<ProductFilters>({
-    lpl: 20,
-    lps: 0,
+  const [filters, setFilters] = useState<Omit<ProductFilters, 'lps' | 'lpl'>>({
     oby: 'modified',
     obyd: 'desc',
     ...(categoryToFilter && { cat: categoryToFilter }),
     ...(brand && { marca: brand })
   })
   const [priceSort, setPriceSort] = useState<'asc' | 'desc' | null>(null)
-  const [accumulatedProducts, setAccumulatedProducts] = useState<any[]>([])
 
   const {
     bgFullStyle,
@@ -68,57 +65,60 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
     t,
   } = useValues()
 
-  const { data: productsResponse, isLoading, error, refetch } = useQuery({
-    queryKey: ['products', filters, searchText, isSearchMode],
-    queryFn: () => {
-      if (isSearchMode && searchText.trim().length >= 2) {
-        // Usar búsqueda con texto
+  // Sync params when navigation updates them
+  useEffect(() => {
+    if (route.params) {
+      if (route.params.searchQuery !== undefined && route.params.searchQuery !== searchText) {
+        setSearchText(route.params.searchQuery);
+        setIsSearchMode(true);
+      }
+      // If other params need syncing, add here
+    }
+  }, [route.params]);
+
+  const {
+    data,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isLoading,
+    isError,
+    error,
+    refetch
+  } = useInfiniteQuery({
+    queryKey: ['products', filters, searchText, isSearchMode, priceSort],
+    queryFn: async ({ pageParam = 0 }) => {
+      const currentFilters = {
+        ...filters,
+        lpl: 20,
+        lps: pageParam
+      };
+
+      if (isSearchMode && searchText.trim().length >= 1) {
+        // Usar búsqueda - Nota: cambié length >= 2 a >= 1 para mejorar respuesta
         return tfacturaApiService.searchProducts({
           searchTerm: searchText,
-          ...filters
+          ...currentFilters
         });
       } else {
         // Usar listado normal
-        return tfacturaApiService.getProducts(filters);
+        return tfacturaApiService.getProducts(currentFilters);
       }
     },
-    retry: 3,
-    retryDelay: 1000,
-  })
+    getNextPageParam: (lastPage, allPages) => {
+      const currentLength = lastPage?.message?.data?.length || 0;
+      // Si recibimos menos de 20 items, asumimos que no hay más páginas
+      if (currentLength < 20) return undefined;
+      // El nuevo offset es el número total de items cargados
+      const totalItems = allPages.flatMap(p => p?.message?.data || []).length;
+      return totalItems;
+    },
+    initialPageParam: 0,
+    retry: 2,
+    staleTime: 1000 * 60 * 1, // 1 minuto de cache
+  });
 
-  // Acumular productos cuando lleguen nuevos datos
-  useEffect(() => {
-    if (productsResponse?.message?.data) {
-      const newProducts = productsResponse.message.data
-      if (filters.lps === 0) {
-        // Primera página: reemplazar productos
-        setAccumulatedProducts(newProducts)
-      } else {
-        // Páginas siguientes: acumular productos
-        setAccumulatedProducts(prev => [...prev, ...newProducts])
-      }
-    }
-  }, [productsResponse])
-
-  // Resetear productos acumulados cuando cambien filtros o búsqueda
-  useEffect(() => {
-    // Evitar ejecutar lógica de reset en el primer render (montaje)
-    // ya que el estado inicial ya es correcto y esto causaría que
-    // se limpien los productos cacheados si React Query responde rápido.
-    if (isFirstRun.current) {
-      isFirstRun.current = false
-      return
-    }
-
-    console.log('🔄 Cleaning products due to filter change')
-    setAccumulatedProducts([])
-    setFilters(prev => ({
-      ...prev,
-      lps: 0,
-      // Actualizar la categoría en el filtro si cambia la prop
-      ...(categoryToFilter ? { cat: categoryToFilter } : { cat: undefined })
-    }))
-  }, [searchText, isSearchMode, categoryToFilter])
+  const products = data?.pages.flatMap(page => page?.message?.data || []) || [];
 
   // Handle errors
   useEffect(() => {
@@ -141,11 +141,10 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
 
     if (query.startsWith('marca:')) {
       // Si es filtro de marca, mantener la categoría actual
-      const brand = query.replace('marca:', '');
+      const brandName = query.replace('marca:', '');
       setFilters(prev => ({
         ...prev,
-        marca: brand,
-        lps: 0
+        marca: brandName,
         // No limpiamos 'cat' para mantener el filtro de categoría
       }));
       setIsSearchMode(false);
@@ -157,9 +156,8 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
 
       setFilters(prev => ({
         ...prev,
-        cat: undefined, // Búsqueda global
+        cat: undefined, // Búsqueda global (opcional: quitar si se desea buscar dentro de categoría)
         marca: undefined,
-        lps: 0
       }));
     }
   };
@@ -172,8 +170,6 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
 
     // Restaurar filtros originales (solo categoría si existía)
     setFilters(prev => ({
-      lpl: 20,
-      lps: 0,
       oby: 'modified',
       obyd: 'desc',
       ...(categoryToFilter && { cat: categoryToFilter })
@@ -331,12 +327,23 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
     )
   }
 
-  const products = accumulatedProducts
-    .filter(item => {
-      const stockAvailable = item.stocks?.reduce((total: number, stock: any) => total + stock.actual_qty, 0) || 0
+  const sortedProducts = products
+    .filter((item: Product) => {
+      // Calculate total stock safely handling string values like "Mayor a 20"
+      const stockAvailable = item.stocks?.reduce((total: number, stock: any) => {
+        const qty = stock.actual_qty;
+        if (typeof qty === 'number') return total + qty;
+        if (typeof qty === 'string') {
+          // Check for "Mayor a" pattern or just parse number
+          if (qty.toLowerCase().includes('mayor')) return total + 20; // Assume at least 20
+          const parsed = parseFloat(qty);
+          return total + (isNaN(parsed) ? 0 : parsed);
+        }
+        return total;
+      }, 0) || 0
       return stockAvailable > 0
     })
-    .sort((a, b) => {
+    .sort((a: Product, b: Product) => {
       if (!priceSort) return 0
       const priceA = a.precios?.precio_venta || 0
       const priceB = b.precios?.precio_venta || 0
@@ -412,7 +419,7 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
 
         {/* Información de filtros activos */}
         {/* Información de filtros activos */}
-        {(filters.marca || searchQuery || (filters.cat && filters.cat !== categoryToFilter)) && (
+        {(filters.marca || isSearchMode || (filters.cat && filters.cat !== categoryToFilter)) && (
           <View style={[
             external.mt_10,
             external.p_10,
@@ -424,9 +431,9 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
               justifyContent: 'space-between'
             }
           ]}>
-            <Text style={[commonStyles.subtitleText, { color: '#1976D2' }]}>
+            <Text style={[commonStyles.subtitleText, { color: '#1976D2', flex: 1 }]}>
               {filters.marca ? `Marca: ${filters.marca}` :
-                searchQuery ? `Buscar: "${searchQuery}"` :
+                (isSearchMode && searchText) ? `Buscar: "${searchText}"` :
                   `Categoría: ${filters.cat}`}
             </Text>
             <TouchableOpacity
@@ -458,11 +465,11 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
         renderEmpty()
       ) : (
         <FlatList
-          data={products}
+          data={sortedProducts}
           renderItem={renderItem}
           keyExtractor={(item, index) => `product-${item.name}-${index}`}
           numColumns={2}
-          contentContainerStyle={[external.pb_80]}
+          contentContainerStyle={[external.Pb_80]}
           ListEmptyComponent={!isLoading ? renderEmpty : null}
           showsVerticalScrollIndicator={false}
           columnWrapperStyle={{
@@ -473,10 +480,11 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
           refreshing={isLoading}
           onEndReachedThreshold={0.5}
           onEndReached={() => {
-            if (products.length >= filters.lpl!) {
-              setFilters(prev => ({ ...prev, lps: (prev.lps || 0) + (prev.lpl || 20) }))
+            if (hasNextPage && !isFetchingNextPage) {
+              fetchNextPage()
             }
           }}
+          ListFooterComponent={isFetchingNextPage ? <ActivityIndicator style={{ padding: 10 }} /> : null}
           // Optimizaciones para performance
           removeClippedSubviews={true}
           maxToRenderPerBatch={10}

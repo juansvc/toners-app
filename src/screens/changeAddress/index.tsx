@@ -22,6 +22,7 @@ import { useIsFocused } from '@react-navigation/native'
 import { useTfacturaApi } from '@src/services/api'
 import { IconBackground } from '@src/commonComponents'
 import { AddressForm } from '../profileScreen/component/addressScreen/AddressForm'
+import { validateEmail } from '@src/utils/validation'
 
 interface ChangeAddressScreenProps {
   navigation: {
@@ -96,6 +97,31 @@ export function ChangeAddressScreen({ navigation, route }: any) {
   const saveAddress = async () => {
     if (!newAddress.title || !newAddress.address || !newAddress.phoneNumber || !newAddress.email) {
       Alert.alert('Error', 'Por favor completa todos los campos obligatorios')
+      return
+    }
+
+    // Validate City
+    if (!/^[a-zA-Z\s]+$/.test(newAddress.city) || newAddress.city.length > 20) {
+      Alert.alert('Error', 'La ciudad debe contener solo letras y máximo 20 caracteres')
+      return
+    }
+
+    // Validate Zip
+    if (!/^\d{6}$/.test(newAddress.zipCode)) {
+      Alert.alert('Error', 'El código postal debe tener exactamente 6 números')
+      return
+    }
+
+    // Validate Phone (exactly 10 digits)
+    if (!/^\d{10}$/.test(newAddress.phoneNumber)) {
+      Alert.alert('Error', 'El teléfono debe tener exactamente 10 números')
+      return
+    }
+
+    // Validate Email
+    const emailError = validateEmail(newAddress.email)
+    if (emailError) {
+      Alert.alert('Error', 'El correo electrónico no es válido')
       return
     }
 
