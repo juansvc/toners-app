@@ -53,12 +53,11 @@ export const AddressForm: React.FC<AddressFormProps> = ({
         <KeyboardAvoidingView
             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
             style={{ width: '100%' }}
-            // Fixed: Removed negative offset which was causing keyboard overlap issues on Android
-            keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
+            keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}
         >
             <ScrollView
                 showsVerticalScrollIndicator={false}
-                contentContainerStyle={{ paddingBottom: 20 }}
+                contentContainerStyle={{ paddingBottom: 50 }}
                 keyboardShouldPersistTaps="handled"
             >
                 <View
