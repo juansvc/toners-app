@@ -10,6 +10,8 @@ import {
   MyBegs,
   ProfileLight,
   ProfileTab,
+  HeadphoneIcon,
+  HeadphoneLight,
 } from '@src/utils/icon'
 import images from '@src/utils/images'
 import { external } from '@src/style/external.css'
@@ -25,6 +27,7 @@ import {
   OnboardingTwo,
   PageListScreen,
   ProfileScreen,
+  MaintenanceScreen,
 } from '@src/screens'
 import { createStackNavigator } from '@react-navigation/stack'
 import { NavigationContainer } from '@react-navigation/native'
@@ -183,10 +186,10 @@ const CustomTabBar: FC<CustomTabBarProps> = ({
                     fontWeight: 'bold'
                   }}>
                     {cartSummary.totalItems > 99 ? '99+' : cartSummary.totalItems}
-                  </Text> 
+                  </Text>
                 </View>
               )}
-              </View>
+            </View>
 
             {isFocused && (
               <View style={[external.ai_center]}>
@@ -254,6 +257,15 @@ export function MyTabs() {
           tabBarLabel: 'My Bag',
           tabBarIcon: () => <MyBegDis />,
           activeTabBarIcon: () => <MyBegs />,
+        }}
+      />
+      <Tab.Screen
+        name="MaintenanceScreen"
+        component={MaintenanceScreen}
+        options={{
+          tabBarLabel: 'Soporte',
+          tabBarIcon: () => <HeadphoneLight />,
+          activeTabBarIcon: () => <HeadphoneIcon />,
         }}
       />
       <Tab.Screen

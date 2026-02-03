@@ -86,7 +86,9 @@ export function AddressScreen({ route }: any) {
     try {
       const storedAddresses = await AsyncStorage.getItem('@toners_addresses')
       if (storedAddresses) {
-        setSavedAddresses(JSON.parse(storedAddresses))
+        const parsed = JSON.parse(storedAddresses)
+        const sanitized = parsed.map((a: any) => ({ ...a, isDefault: !!a.isDefault }))
+        setSavedAddresses(sanitized)
       }
     } catch (error) {
       console.error('Error loading addresses:', error)
@@ -137,11 +139,14 @@ export function AddressScreen({ route }: any) {
 
       // 2. Update Local Storage (AsyncStorage) to keep app working as before
       let updatedAddresses
-      if (newAddress.id) {
+      // Determine ID
+      const addressId = (newAddress.id && newAddress.id !== 0) ? newAddress.id : Date.now();
+
+      if (newAddress.id && newAddress.id !== 0) {
         // Edit existing
-        updatedAddresses = savedAddresses.map(addr =>
-          addr.id === newAddress.id
-            ? {
+        updatedAddresses = savedAddresses.map(addr => {
+          if (addr.id === addressId) {
+            return {
               ...addr,
               title: newAddress.title,
               phoneNumber: newAddress.phoneNumber,
@@ -151,12 +156,16 @@ export function AddressScreen({ route }: any) {
               email: newAddress.email,
               isDefault: checkedData
             }
-            : addr
-        )
+          } else {
+            // If we are setting this one as default, others must be false.
+            // If this one is NOT default, others keep their state.
+            return checkedData ? { ...addr, isDefault: false } : addr
+          }
+        })
       } else {
         // Add new
         const addressToAdd = {
-          id: Date.now(),
+          id: addressId,
           title: newAddress.title,
           phoneNumber: newAddress.phoneNumber,
           address: newAddress.address,
@@ -166,11 +175,26 @@ export function AddressScreen({ route }: any) {
           mo: 'Móvil',
           isDefault: checkedData
         }
-        updatedAddresses = [...savedAddresses, addressToAdd]
+
+        if (checkedData) {
+          const resetAddresses = savedAddresses.map(addr => ({ ...addr, isDefault: false }));
+          updatedAddresses = [...resetAddresses, addressToAdd];
+        } else {
+          updatedAddresses = [...savedAddresses, addressToAdd];
+        }
       }
 
       await AsyncStorage.setItem('@toners_addresses', JSON.stringify(updatedAddresses))
       setSavedAddresses(updatedAddresses)
+
+      // If set as default, also make it the currently selected address for checkout
+      if (checkedData) {
+        const newDefault = updatedAddresses.find(a => a.id === addressId);
+        if (newDefault) {
+          await AsyncStorage.setItem('@toners_selected_address', JSON.stringify(newDefault));
+        }
+      }
+
       setEditModal(false)
       resetForm()
       Alert.alert('Éxito', 'Dirección guardada y actualizada')
@@ -225,7 +249,8 @@ export function AddressScreen({ route }: any) {
         email: item.email || '',
         isDefault: item.isDefault || false
       })
-      setCheckedData(item.isDefault || false)
+      // Ensure we read the current explicit state, or fallback
+      setCheckedData(!!item.isDefault)
     } else {
       resetForm()
     }
@@ -295,16 +320,29 @@ export function AddressScreen({ route }: any) {
       style={styles.container}
     >
       <View style={[styles.viewContainer, { flexDirection: viewRTLStyle }]}>
-        <View style={[external.fg_1]}>
+        <View style={[external.fg_1, external.fd_row, external.ai_center]}>
           <Text
             style={[
               commonStyles.titleText19,
-              { color: textColorStyle },
+              { color: textColorStyle, flexShrink: 1 },
               { textAlign: textRTLStyle },
             ]}
+            numberOfLines={1}
           >
             {item.title}
           </Text>
+          {item.isDefault && (
+            <View style={{
+              backgroundColor: '#4D66FF',
+              paddingHorizontal: 6,
+              paddingVertical: 2,
+              borderRadius: 4,
+              marginLeft: 8,
+              flexShrink: 0
+            }}>
+              <Text style={{ color: 'white', fontSize: 10, fontWeight: 'bold' }}>Predeterminada</Text>
+            </View>
+          )}
         </View>
         <IconBackground
           value={<Edit />}

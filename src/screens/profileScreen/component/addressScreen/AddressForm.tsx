@@ -91,13 +91,13 @@ export const AddressForm: React.FC<AddressFormProps> = ({
                 </View>
 
                 <TextInputs
-                    title={'Direccion'}
+                    title={'Direccion*'}
                     placeHolder={'Direccion'}
                     value={newAddress.address}
                     onChangeText={(text: string) => setNewAddress({ ...newAddress, address: text })}
                 />
                 <TextInputs
-                    title={'Referencia'}
+                    title={'Referencia*'}
                     placeHolder={'Referencia (e.g. Casa de dos pisos, café)'}
                     value={newAddress.title}
                     onChangeText={(text: string) => setNewAddress({ ...newAddress, title: text })}
@@ -105,7 +105,7 @@ export const AddressForm: React.FC<AddressFormProps> = ({
                 <View style={[external.fd_row, external.ai_center]}>
                     <View style={{ width: '48%' }}>
                         <TextInputs
-                            title={'Ciudad'}
+                            title={'Ciudad*'}
                             placeHolder={'Ciudad'}
                             value={newAddress.city}
                             onChangeText={(text: string) => {
@@ -117,8 +117,8 @@ export const AddressForm: React.FC<AddressFormProps> = ({
                     </View>
                     <View style={{ width: '48%', marginLeft: 10 }}>
                         <TextInputs
-                            title={'Codigo postal'}
-                            placeHolder={'Codigo postal'}
+                            title={'Codigo postal*'}
+                            placeHolder={'110108'}
                             value={newAddress.zipCode}
                             onChangeText={(text: string) => {
                                 const clean = text.replace(/[^0-9]/g, '')
@@ -130,8 +130,8 @@ export const AddressForm: React.FC<AddressFormProps> = ({
                     </View>
                 </View>
                 <TextInputs
-                    title={'Numero de telefono'}
-                    placeHolder={'Numero de telefono'}
+                    title={'Numero de telefono*'}
+                    placeHolder={'0999999999'}
                     value={newAddress.phoneNumber}
                     onChangeText={(text: string) => {
                         const clean = text.replace(/[^0-9]/g, '')
@@ -141,7 +141,7 @@ export const AddressForm: React.FC<AddressFormProps> = ({
                     maxLength={10}
                 />
                 <TextInputs
-                    title={'Email'}
+                    title={'Email*'}
                     placeHolder={'Correo electrónico'}
                     value={newAddress.email}
                     onChangeText={(text: string) => setNewAddress({ ...newAddress, email: text })}

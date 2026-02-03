@@ -354,14 +354,27 @@ export function MyBeg({ navigation }: MyBegProps) {
     <View style={[commonStyles.commonContainer, { backgroundColor: bgFullStyle }]}>
       {/* Header */}
       <View style={[styles.container]}>
-        <View style={[external.ai_center, external.js_center, external.as_center]}>
+        <View style={[external.fd_row, external.ai_center, external.js_center]}>
           <Text style={[
             commonStyles.titleText19,
             external.ti_center,
             { color: textColorStyle },
           ]}>
-            Mi Carrito ({summary.totalItems})
+            Mi Carrito
           </Text>
+          <View style={{
+            backgroundColor: appColors.primary,
+            paddingHorizontal: 8,
+            paddingVertical: 2,
+            borderRadius: 12,
+            marginLeft: 8,
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}>
+            <Text style={{ color: 'white', fontSize: 12, fontWeight: 'bold' }}>
+              {summary.totalItems}
+            </Text>
+          </View>
         </View>
 
         <View style={[external.fd_row]}>

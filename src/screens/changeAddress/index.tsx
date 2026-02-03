@@ -79,13 +79,32 @@ export function ChangeAddressScreen({ navigation, route }: any) {
 
       if (storedAddresses) {
         const parsedAddresses = JSON.parse(storedAddresses)
-        setSavedAddresses(parsedAddresses)
+        // Sanitization: Ensure isDefault is boolean
+        const sanitizedAddresses = parsedAddresses.map((addr: any) => ({
+          ...addr,
+          isDefault: !!addr.isDefault
+        }))
+        setSavedAddresses(sanitizedAddresses)
 
         if (selectedAddressJson) {
           const selectedAddress = JSON.parse(selectedAddressJson)
-          const index = parsedAddresses.findIndex((addr: any) => addr.id === selectedAddress.id)
+          const index = sanitizedAddresses.findIndex((addr: any) => addr.id === selectedAddress.id)
           if (index !== -1) {
             setSelectedItem(index)
+          } else {
+            // Selected address not found in list? Try to find default
+            const defaultIndex = sanitizedAddresses.findIndex((addr: any) => addr.isDefault)
+            if (defaultIndex !== -1) {
+              setSelectedItem(defaultIndex)
+              // Optional: Sync back to storage?
+              // await AsyncStorage.setItem('@toners_selected_address', JSON.stringify(sanitizedAddresses[defaultIndex]));
+            }
+          }
+        } else {
+          // No selection stored? Try to find default
+          const defaultIndex = sanitizedAddresses.findIndex((addr: any) => addr.isDefault)
+          if (defaultIndex !== -1) {
+            setSelectedItem(defaultIndex)
           }
         }
       }
@@ -138,11 +157,14 @@ export function ChangeAddressScreen({ navigation, route }: any) {
 
       // 2. Update Local Storage
       let updatedAddresses
+      // Determine ID: use existing or generate new
+      const addressId = (newAddress.id && newAddress.id !== 0) ? newAddress.id : Date.now();
+
       if (newAddress.id && newAddress.id !== 0) {
         // Edit existing
-        updatedAddresses = savedAddresses.map(addr =>
-          addr.id === newAddress.id
-            ? {
+        updatedAddresses = savedAddresses.map(addr => {
+          if (addr.id === addressId) {
+            return {
               ...addr,
               title: newAddress.title,
               phoneNumber: newAddress.phoneNumber,
@@ -152,27 +174,43 @@ export function ChangeAddressScreen({ navigation, route }: any) {
               email: newAddress.email,
               isDefault: newAddress.isDefault
             }
-            : addr
-        )
+          } else {
+            return newAddress.isDefault ? { ...addr, isDefault: false } : addr
+          }
+        })
       } else {
         // Add new
         const addressToAdd = {
-          id: Date.now(),
+          id: addressId,
           title: newAddress.title,
           phoneNumber: newAddress.phoneNumber,
-          address: newAddress.address, // Store raw address for consistency
+          address: newAddress.address,
           city: newAddress.city,
           zipCode: newAddress.zipCode,
           email: newAddress.email,
           mo: 'Móvil',
           isDefault: newAddress.isDefault
         }
-        updatedAddresses = [...savedAddresses, addressToAdd]
-      }
 
+        if (newAddress.isDefault) {
+          const resetAddresses = savedAddresses.map(addr => ({ ...addr, isDefault: false }));
+          updatedAddresses = [...resetAddresses, addressToAdd];
+        } else {
+          updatedAddresses = [...savedAddresses, addressToAdd];
+        }
+      }
 
       await AsyncStorage.setItem('@toners_addresses', JSON.stringify(updatedAddresses))
       setSavedAddresses(updatedAddresses)
+
+      // If set as default, also make it the currently selected address for checkout
+      if (newAddress.isDefault) {
+        const newDefault = updatedAddresses.find(a => a.id === addressId);
+        if (newDefault) {
+          await AsyncStorage.setItem('@toners_selected_address', JSON.stringify(newDefault));
+        }
+      }
+
       setModalVisible(false)
       setNewAddress({
         id: 0,
@@ -298,7 +336,7 @@ export function ChangeAddressScreen({ navigation, route }: any) {
                       { flexDirection: viewRTLStyle },
                     ]}
                   >
-                    <View style={[external.fd_row, external.ai_center]}>
+                    <View style={[external.fd_row, external.ai_center, { flex: 1 }]}>
                       <RadioButton
                         onPress={() => {
                           paymentData(index)
@@ -309,11 +347,24 @@ export function ChangeAddressScreen({ navigation, route }: any) {
                         style={[
                           commonStyles.titleText19,
                           external.ph_10,
-                          { color: textColorStyle },
+                          { color: textColorStyle, flexShrink: 1 },
                         ]}
+                        numberOfLines={1}
                       >
                         {t(item.title)}
                       </Text>
+                      {item.isDefault && (
+                        <View style={{
+                          backgroundColor: '#4D66FF', // Explicit color
+                          paddingHorizontal: 6,
+                          paddingVertical: 2,
+                          borderRadius: 4,
+                          marginLeft: 8,
+                          flexShrink: 0 // Badge shouldn't shrink
+                        }}>
+                          <Text style={{ color: 'white', fontSize: 10, fontWeight: 'bold' }}>Predeterminada</Text>
+                        </View>
+                      )}
                     </View>
 
                     <IconBackground

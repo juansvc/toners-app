@@ -101,24 +101,37 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
     try {
       const addressJson = await AsyncStorage.getItem('@toners_selected_address')
       const allAddressesJson = await AsyncStorage.getItem('@toners_addresses')
+      let allAddresses: any[] = []
+
+      if (allAddressesJson) {
+        allAddresses = JSON.parse(allAddressesJson)
+      }
 
       if (addressJson) {
         const selectedAddress = JSON.parse(addressJson)
 
         // Verify if the address still exists in the saved list
-        if (allAddressesJson) {
-          const allAddresses = JSON.parse(allAddressesJson);
-          const exists = allAddresses.find((a: any) => a.id === selectedAddress.id);
+        const exists = allAddresses.find((a: any) => a.id === selectedAddress.id)
 
-          if (exists) {
-            setSelectedAddress(exists)
-          } else {
-            await AsyncStorage.removeItem('@toners_selected_address');
-            setSelectedAddress(null);
-          }
+        if (exists) {
+          setSelectedAddress(exists)
+          return // Keep the manually selected address
         } else {
-          await AsyncStorage.removeItem('@toners_selected_address');
-          setSelectedAddress(null);
+          await AsyncStorage.removeItem('@toners_selected_address')
+        }
+      }
+
+      // Fallback: If no valid selection, look for Default
+      if (allAddresses.length > 0) {
+        const defaultAddr = allAddresses.find((a: any) => a.isDefault)
+        if (defaultAddr) {
+          setSelectedAddress(defaultAddr)
+          // Auto-select key for consistency
+          await AsyncStorage.setItem('@toners_selected_address', JSON.stringify(defaultAddr))
+        } else {
+          // No default found, just select the first one? Or null?
+          // User asked for default auto-selection. If no default, maybe null is fine.
+          setSelectedAddress(null)
         }
       } else {
         setSelectedAddress(null)

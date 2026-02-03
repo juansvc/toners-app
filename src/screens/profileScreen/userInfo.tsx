@@ -95,6 +95,7 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
               colors={linearColorStyle}
               style={[styles.menuItemContent, { borderRadius: 8, alignItems: 'flex-start' }]}
             >
+              <Text style={[{ color: '#3d70c2ff', textAlign: 'center', fontSize: 12, padding: 8 }]}>*Esta información será usada para facturación</Text>
               {renderInfoRow('Nombre Completo', userInfo.name)}
               {renderInfoRow('Tipo de Documento', userInfo.type_document)}
               {renderInfoRow('Cédula/RUC', userInfo.tax_id)}
