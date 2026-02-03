@@ -52,7 +52,7 @@ export const AddressForm: React.FC<AddressFormProps> = ({
     return (
         <KeyboardAvoidingView
             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-            style={{ width: '100%' }}
+            style={{ width: '100%', maxHeight: windowHeight(600) }}
             keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}
         >
             <ScrollView
