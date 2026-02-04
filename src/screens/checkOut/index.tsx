@@ -183,35 +183,59 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
 
       const firstName = userData?.name ? userData.name.split(' ')[0] : (userData?.cliente ? userData.cliente.split(' ')[0] : (userData?.first_name || ""));
       const lastName = userData?.name ? userData.name.split(' ').slice(1).join(' ') : (userData?.cliente ? userData.cliente.split(' ').slice(1).join(' ') : (userData?.last_name || ""));
-      const userPhone = userData?.mobile || selectedAddress?.phoneNumber || userData?.phone || "";
-      const userEmail = userData?.email || selectedAddress?.email || "";
 
-      const shippingAddress = deliveryMethod === 'pickup' ? {
+      // Billing Data (User Data Priority)
+      const billingPhone = userData?.mobile || userData?.phone || selectedAddress?.phoneNumber || "";
+      const billingEmail = userData?.email || selectedAddress?.email || "";
+      const billingAddressLine = userData?.street || selectedAddress?.address || "";
+      const billingCity = "Loja"; // Default or from user if available
+
+      const billingAddress = {
+        first_name: firstName,
+        last_name: lastName,
+        address_1: billingAddressLine,
+        city: billingCity,
+        state: "LOJA",
+        postcode: "110101",
+        email: billingEmail,
+        phone: billingPhone
+      };
+
+      // Shipping Data (Selected Address Priority)
+      const shippingPhone = selectedAddress?.phoneNumber || userData?.mobile || userData?.phone || "";
+      const shippingEmail = selectedAddress?.email || userData?.email || "";
+      const shippingAddressLine = selectedAddress?.address || userData?.street || "";
+      const shippingCity = selectedAddress?.city || "Loja";
+      const shippingZip = selectedAddress?.zipCode || "110101";
+
+      const shippingAddressObj = deliveryMethod === 'pickup' ? {
         first_name: firstName,
         last_name: lastName,
         address_1: "Tienda Toners",
         city: "Loja",
         state: "LOJA",
         postcode: "110101",
-        email: userEmail,
-        phone: userPhone,
-        type: "RETIRO EN LOCAL"
+        email: shippingEmail,
+        phone: shippingPhone,
+        type: "RETIRO EN LOCAL",
+        total: 0
       } : {
         first_name: firstName,
         last_name: lastName,
-        address_1: selectedAddress?.address || "",
-        city: selectedAddress?.city || "Loja",
+        address_1: shippingAddressLine,
+        city: shippingCity,
         state: "LOJA",
-        postcode: selectedAddress?.zipCode || "110101",
-        email: userEmail,
-        phone: userPhone,
-        type: "ENVIO A DOMICILIO"
+        postcode: shippingZip,
+        email: shippingEmail,
+        phone: shippingPhone,
+        type: "ENVIO A DOMICILIO",
+        total: (cartSummary?.subtotal || 0) >= 300 ? 0 : 3
       };
 
       const orderData: CreateOrderRequest = {
         payment_method: "TRANSFERENCIA",
-        billing: shippingAddress,
-        shipping: shippingAddress,
+        billing: billingAddress,
+        shipping: shippingAddressObj,
         line_items: cartSummary?.items.map(item => ({
           product_id: item.product.name,
           quantity: item.quantity
@@ -340,36 +364,60 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
     try {
       const firstName = userData?.name ? userData.name.split(' ')[0] : (userData?.cliente ? userData.cliente.split(' ')[0] : (userData?.first_name || ""));
       const lastName = userData?.name ? userData.name.split(' ').slice(1).join(' ') : (userData?.cliente ? userData.cliente.split(' ').slice(1).join(' ') : (userData?.last_name || ""));
-      const userPhone = userData?.mobile || selectedAddress?.phoneNumber || userData?.phone || "";
-      const userEmail = userData?.email || selectedAddress?.email || user.email || "";
 
-      const shippingAddress = deliveryMethod === 'pickup' ? {
+      // Billing Data (User Data Logic)
+      const billingPhone = userData?.mobile || userData?.phone || selectedAddress?.phoneNumber || "";
+      const billingEmail = userData?.email || selectedAddress?.email || user.email || "";
+      const billingAddressLine = userData?.street || selectedAddress?.address || "";
+      const billingCity = "Loja";
+
+      const billingAddress = {
+        first_name: firstName,
+        last_name: lastName,
+        address_1: billingAddressLine,
+        city: billingCity,
+        state: "LOJA",
+        postcode: "110101",
+        email: billingEmail,
+        phone: billingPhone
+      };
+
+      // Shipping Data (Selected Priority)
+      const shippingPhone = selectedAddress?.phoneNumber || userData?.mobile || userData?.phone || "";
+      const shippingEmail = selectedAddress?.email || userData?.email || user.email || "";
+      const shippingAddressLine = selectedAddress?.address || userData?.street || "";
+      const shippingCity = selectedAddress?.city || "Loja";
+      const shippingZip = selectedAddress?.zipCode || "110101";
+
+      const shippingAddressObj = deliveryMethod === 'pickup' ? {
         first_name: firstName,
         last_name: lastName,
         address_1: "Tienda Toners",
         city: "Loja",
         state: "LOJA",
         postcode: "110101",
-        email: userEmail,
-        phone: userPhone,
-        type: "RETIRO EN LOCAL"
+        email: shippingEmail,
+        phone: shippingPhone,
+        type: "RETIRO EN LOCAL",
+        total: 0
       } : {
         first_name: firstName,
         last_name: lastName,
-        address_1: selectedAddress?.address || "",
-        city: selectedAddress?.city || "Loja",
-        state: "",
-        postcode: selectedAddress?.zipCode || "110101",
-        email: userEmail,
-        phone: userPhone,
-        type: "ENVIO A DOMICILIO"
+        address_1: shippingAddressLine,
+        city: shippingCity,
+        state: "LOJA",
+        postcode: shippingZip,
+        email: shippingEmail,
+        phone: shippingPhone,
+        type: "ENVIO A DOMICILIO",
+        total: (cartSummary?.subtotal || 0) >= 300 ? 0 : 3
       };
 
       // Crear pedido en la API después del pago exitoso
       const orderData: CreateOrderRequest = {
         payment_method: "TARJETA",
-        billing: shippingAddress,
-        shipping: shippingAddress,
+        billing: billingAddress,
+        shipping: shippingAddressObj,
         line_items: cartSummary?.items.map(item => ({
           product_id: item.product.name,
           quantity: item.quantity
@@ -480,7 +528,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
                   Envío a Domicilio
                 </Text>
                 <Text style={[commonStyles.subtitleText]}>
-                  {cartSummary && cartSummary.shipping === 0 ? 'Gratis' : `$${cartSummary?.shipping?.toFixed(2) || '3.00'}`}
+                  {cartSummary && cartSummary.subtotal >= 300 ? 'Gratis' : '$3.00'}
                 </Text>
               </View>
               <RadioButton

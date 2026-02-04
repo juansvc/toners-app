@@ -678,6 +678,43 @@ class TfacturaApiService {
       throw error
     }
   }
+
+  // Actualizar información del usuario
+  async updateMe(userData: {
+    type_document?: string;
+    name?: string;
+    mobile?: string;
+    phone?: string;
+    street?: string;
+    email?: string;
+    tax_id?: string;
+  }): Promise<any> {
+    try {
+      const token = await AsyncStorage.getItem('userToken');
+      if (!token) {
+        throw new Error('No hay token de autenticación');
+      }
+
+      console.log('📤 Updating user info:', userData);
+
+      // Using POST to update_me endpoint as requested
+      const response = await this.axiosInstance.post(
+        '/tfactura_api.cuenta_usuario.update_me',
+        userData,
+        {
+          headers: {
+            'tk': token
+          }
+        }
+      );
+
+      console.log('✅ User info updated:', response.data);
+      return response.data;
+    } catch (error) {
+      console.error('❌ Error updating user info:', error);
+      throw error;
+    }
+  }
   // Obtener marcas de una categoría
   // Recuperar contraseña (envía correo con temporal)
   async lostPassword(user: string): Promise<{ message: string }> {
@@ -766,6 +803,8 @@ export const useTfacturaApi = () => {
     updateAddress: tfacturaApiService.updateAddress.bind(tfacturaApiService),
     lostPassword: tfacturaApiService.lostPassword.bind(tfacturaApiService),
     changePassword: tfacturaApiService.changePassword.bind(tfacturaApiService),
+    updateMe: tfacturaApiService.updateMe.bind(tfacturaApiService),
+    getMe: tfacturaApiService.getMe.bind(tfacturaApiService),
   };
 };
 

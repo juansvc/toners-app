@@ -46,6 +46,7 @@ interface TextInputsProps {
   secureTextEntry?: boolean
   onFocus?: (event: NativeSyntheticEvent<TextInputFocusEventData>) => void
   maxLength?: number
+  editable?: boolean
 }
 
 export function TextInputs({
@@ -67,6 +68,7 @@ export function TextInputs({
   onBlur,
   onFocus,
   maxLength,
+  editable = true,
 }: TextInputsProps) {
   const [error, setError] = useState<string>('')
   const [isFocused, setIsFocused] = useState<boolean>(false)
@@ -146,8 +148,9 @@ export function TextInputs({
                 {icon1}
               </Pressable>
               <TextInput
+                editable={editable}
                 keyboardType={keyboardType}
-                secureTextEntry={secureTextEntry === 'true'}
+                secureTextEntry={secureTextEntry}
                 maxLength={maxLength}
                 style={[
                   styles.textInput,
