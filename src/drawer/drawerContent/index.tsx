@@ -157,8 +157,10 @@ export function DrawerContent(props: DrawerContentComponentProps) {
     }
 
     // Navegación para categoría estática
+    const categoryFilter =
+      item === 'Accesorios de Computación' ? 'accesorios-de-computacion' : item
     navigation.navigate('CategoryDetail', {
-      categoryFilter: item,
+      categoryFilter: categoryFilter,
       categoryName: item,
     })
   }
@@ -226,7 +228,7 @@ const styles = StyleSheet.create({
   },
   logoPng: {
     height: windowHeight(60),
-    width: windowWidth(140),
+    width: windowWidth(170),
     resizeMode: 'contain',
   },
   sectionContent: {
@@ -235,8 +237,8 @@ const styles = StyleSheet.create({
   item: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: windowHeight(10),
-    paddingHorizontal: windowWidth(15),
+    paddingVertical: windowHeight(8.5),
+    paddingHorizontal: windowWidth(3),
     marginHorizontal: windowWidth(5),
     marginVertical: windowHeight(1),
     borderRadius: 8,
@@ -245,13 +247,13 @@ const styles = StyleSheet.create({
     width: windowWidth(30),
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: windowWidth(15),
+    marginRight: windowWidth(6),
   },
   textContainer: {
     flex: 1,
   },
   title: {
-    fontSize: 14,
+    fontSize: 14.2,
     fontWeight: '500',
   },
 })
