@@ -26,6 +26,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native'
+import { Feather } from '@expo/vector-icons'
 import styles from './style.css'
 
 interface MyBegProps {
@@ -203,7 +204,7 @@ function CartItemComponent({
                 ${price.toFixed(2)}
               </Text>
 
-              <View>
+              <View style={[external.fd_row, external.ai_center]}>
                 <Text
                   style={[
                     commonStyles.titleText19,
@@ -213,15 +214,11 @@ function CartItemComponent({
                   ${itemTotal.toFixed(2)}
                 </Text>
 
-                <TouchableOpacity onPress={onRemove}>
-                  <Text
-                    style={[
-                      commonStyles.subtitleText,
-                      { color: appColors.error, fontSize: 12 },
-                    ]}
-                  >
-                    Eliminar
-                  </Text>
+                <TouchableOpacity
+                  onPress={onRemove}
+                  style={{ marginLeft: windowHeight(8) }}
+                >
+                  <Feather name="trash-2" size={20} color={appColors.error} />
                 </TouchableOpacity>
               </View>
             </View>
@@ -474,14 +471,14 @@ export function MyBeg({ navigation }: MyBegProps) {
         }}
       >
         {/* Resumen */}
-        <View style={{ marginBottom: windowHeight(10) }}>
+        <View style={{ marginBottom: windowHeight(8) }}>
           <View
             style={[
               external.fd_row,
               { justifyContent: 'space-between', alignItems: 'center' },
             ]}
           >
-            <View style={[external.fd_row]}>
+            {/* <View style={[external.fd_row]}>
               <Text
                 style={[commonStyles.subtitleText, { color: textColorStyle }]}
               >
@@ -492,7 +489,7 @@ export function MyBeg({ navigation }: MyBegProps) {
               >
                 ${summary.subtotal.toFixed(2)}
               </Text>
-            </View>
+            </View> */}
 
             <View style={[external.fd_row]}>
               <Text
@@ -509,12 +506,13 @@ export function MyBeg({ navigation }: MyBegProps) {
                   },
                 ]}
               >
-                ${summary.total.toFixed(2)}
+                {/* ${summary.total.toFixed(2)} */}
+                ${summary.subtotal.toFixed(2)}
               </Text>
             </View>
           </View>
 
-          <View style={[external.fd_row]}>
+          {/* <View style={[external.fd_row]}>
             <Text
               style={[commonStyles.subtitleText, { color: textColorStyle }]}
             >
@@ -525,9 +523,9 @@ export function MyBeg({ navigation }: MyBegProps) {
             >
               {summary.shipping === 0
                 ? 'Gratis'
-                : `$${summary.shipping.toFixed(2)}`}
+                : `$${summary.shipping.toFixed(2)} (mayor a $300 envío gratis)`}
             </Text>
-          </View>
+          </View> */}
         </View>
 
         {/* Botones */}

@@ -253,29 +253,29 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
       const shippingAddressObj =
         deliveryMethod === 'pickup'
           ? {
-              first_name: firstName,
-              last_name: lastName,
-              address_1: 'Tienda Toners',
-              city: 'Loja',
-              state: 'LOJA',
-              postcode: '110101',
-              email: shippingEmail,
-              phone: shippingPhone,
-              type: 'RETIRO EN LOCAL',
-              total: 0,
-            }
+            first_name: firstName,
+            last_name: lastName,
+            address_1: 'Tienda Toners',
+            city: 'Loja',
+            state: 'LOJA',
+            postcode: '110101',
+            email: shippingEmail,
+            phone: shippingPhone,
+            type: 'RETIRO EN LOCAL',
+            total: 0,
+          }
           : {
-              first_name: firstName,
-              last_name: lastName,
-              address_1: shippingAddressLine,
-              city: shippingCity,
-              state: 'LOJA',
-              postcode: shippingZip,
-              email: shippingEmail,
-              phone: shippingPhone,
-              type: 'ENVIO A DOMICILIO',
-              total: (cartSummary?.subtotal || 0) >= 300 ? 0 : 3,
-            }
+            first_name: firstName,
+            last_name: lastName,
+            address_1: shippingAddressLine,
+            city: shippingCity,
+            state: 'LOJA',
+            postcode: shippingZip,
+            email: shippingEmail,
+            phone: shippingPhone,
+            type: 'ENVIO A DOMICILIO',
+            total: (cartSummary?.subtotal || 0) >= 300 ? 0 : 3,
+          }
 
       const orderData: CreateOrderRequest = {
         payment_method: 'TRANSFERENCIA',
@@ -324,7 +324,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
         Alert.alert(
           '⚠️ Stock Insuficiente',
           'Algunos productos ya no tienen stock disponible o la cantidad en tu carrito excede el stock:\n\n' +
-            validation.errors.join('\n\n'),
+          validation.errors.join('\n\n'),
           [{ text: 'OK', style: 'default' }],
         )
         const summary = cartService.getCartSummary()
@@ -465,29 +465,29 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
       const shippingAddressObj =
         deliveryMethod === 'pickup'
           ? {
-              first_name: firstName,
-              last_name: lastName,
-              address_1: 'Tienda Toners',
-              city: 'Loja',
-              state: 'LOJA',
-              postcode: '110101',
-              email: shippingEmail,
-              phone: shippingPhone,
-              type: 'RETIRO EN LOCAL',
-              total: 0,
-            }
+            first_name: firstName,
+            last_name: lastName,
+            address_1: 'Tienda Toners',
+            city: 'Loja',
+            state: 'LOJA',
+            postcode: '110101',
+            email: shippingEmail,
+            phone: shippingPhone,
+            type: 'RETIRO EN LOCAL',
+            total: 0,
+          }
           : {
-              first_name: firstName,
-              last_name: lastName,
-              address_1: shippingAddressLine,
-              city: shippingCity,
-              state: 'LOJA',
-              postcode: shippingZip,
-              email: shippingEmail,
-              phone: shippingPhone,
-              type: 'ENVIO A DOMICILIO',
-              total: (cartSummary?.subtotal || 0) >= 300 ? 0 : 3,
-            }
+            first_name: firstName,
+            last_name: lastName,
+            address_1: shippingAddressLine,
+            city: shippingCity,
+            state: 'LOJA',
+            postcode: shippingZip,
+            email: shippingEmail,
+            phone: shippingPhone,
+            type: 'ENVIO A DOMICILIO',
+            total: (cartSummary?.subtotal || 0) >= 300 ? 0 : 3,
+          }
 
       // Crear pedido en la API después del pago exitoso
       const orderData: CreateOrderRequest = {
@@ -537,14 +537,14 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
     setShowCongratulations(false)
     const itemsSnapshot = JSON.parse(JSON.stringify(cartSummary?.items || []))
 
-    ;(navigation as any).navigate('OrderStatus', {
-      orderData: createdOrderData,
-      orderId: createdOrderData?.order_id,
-      orderStatus: createdOrderData?.status || 'pending',
-      paymentMethod: paymentMethod,
-      cartItems: itemsSnapshot,
-      totalAmount: cartSummary?.subtotal || 0,
-    })
+      ; (navigation as any).navigate('OrderStatus', {
+        orderData: createdOrderData,
+        orderId: createdOrderData?.order_id,
+        orderStatus: createdOrderData?.status || 'pending',
+        paymentMethod: paymentMethod,
+        cartItems: itemsSnapshot,
+        totalAmount: cartSummary?.subtotal || 0,
+      })
   }
 
   const handleContinueShopping = () => {
@@ -633,7 +633,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
                 <Text style={[commonStyles.subtitleText]}>
                   {cartSummary && cartSummary.subtotal >= 300
                     ? 'Gratis'
-                    : '$3.00'}
+                    : '+ $3.00'}
                 </Text>
               </View>
               <RadioButton
