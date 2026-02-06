@@ -15,6 +15,8 @@ export interface CategoryNode {
   description?: string
   product_count?: number
   level?: number
+  iconFamily?: string // Added for Expo Icon support from API
+  iconName?: string   // Added for Expo Icon support from API
 }
 
 export interface CategoryTreeResponse {
@@ -153,6 +155,8 @@ class TfacturaCategoriesService {
       description: rawCategory.description,
       image: rawCategory.image,
       icon: rawCategory.icon || rawCategory.icono,
+      iconFamily: rawCategory.iconFamily, // Map from API
+      iconName: rawCategory.iconName,     // Map from API
       children: [],
     }
 

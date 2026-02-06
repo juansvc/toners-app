@@ -9,6 +9,7 @@ import {
 import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
 import { windowHeight, windowWidth } from '@src/themes/appConstant'
+import appColors from '@src/themes/appColors'
 import { useQuery } from '@tanstack/react-query'
 import React, { useState } from 'react'
 import {
@@ -21,6 +22,15 @@ import {
   ScrollView,
 } from 'react-native'
 import { CategoryAccordion } from './CategoryAccordion'
+import {
+  MaterialCommunityIcons,
+  Ionicons,
+  FontAwesome5,
+  MaterialIcons,
+  Feather,
+  Entypo,
+  AntDesign
+} from '@expo/vector-icons'
 
 interface CategoryTreeContainerProps {
   onCategorySelect?: (category: CategoryNode) => void
@@ -33,6 +43,9 @@ export function CategoryTreeContainer({
   const { isDark, iconColorStyle, textColorStyle } = useValues()
   const navigation = useNavigation<any>()
 
+  // State for single expanded category
+  const [expandedCategoryId, setExpandedCategoryId] = useState<string | null>(null)
+
   // Use the same query logic as we had in the drawer
   const {
     data: categoryResponse,
@@ -44,6 +57,12 @@ export function CategoryTreeContainer({
     // Cache for 10 min
     staleTime: 10 * 60 * 1000,
   })
+
+  const toggleExpand = (categoryId: string) => {
+    // If the clicked category is already expanded, collapse it (set null).
+    // Otherwise, expand it (set categoryId).
+    setExpandedCategoryId(prev => (prev === categoryId ? null : categoryId))
+  }
 
   const mainCategories: CategoryNode[] =
     categoryResponse?.message && Array.isArray(categoryResponse.message)
@@ -65,6 +84,32 @@ export function CategoryTreeContainer({
       categoryName: item.name,
       parentCategory: item.parent,
     })
+  }
+
+  // Helper to render dynamic icon from API or Fallback Map
+  const getCategoryIcon = (category: CategoryNode, expanded: boolean) => {
+    const size = 22
+    // Use the specific bottom tab blue color #4D66FF when expanded
+    const color = expanded ? '#4D66FF' : iconColorStyle
+
+    // 1. Priority: API provided Icon Family & Name
+    if (category.iconFamily && category.iconName) {
+      const Family = {
+        MaterialCommunityIcons,
+        Ionicons,
+        FontAwesome5,
+        MaterialIcons,
+        Feather,
+        Entypo,
+        AntDesign
+      }[category.iconFamily]
+
+      if (Family) {
+        return <Family name={category.iconName as any} size={size} color={color} />
+      }
+    }
+
+    return null
   }
 
   if (error) {
@@ -98,6 +143,9 @@ export function CategoryTreeContainer({
             key={`tree-cat-${index}-${category.name}`}
             category={category}
             onPress={handleItemPress}
+            isExpanded={expandedCategoryId === category.id}
+            onToggle={() => toggleExpand(category.id!)}
+            renderApiIcon={getCategoryIcon} // Pass the new icon renderer
           />
         ))
       ) : (

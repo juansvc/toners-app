@@ -92,39 +92,38 @@ export function ProductSwiper() {
 
   // Preparar categorías para mostrar
   const categoryItems = useMemo(() => {
-    // FIXME: Categorias quemadas
     const fixedCategories = [
-      'Laptops',
-      'Celulares',
-      'Smartwatches',
-      'Tablets',
-      'Headphones',
-      'Impresoras',
-      'All in One',
-      'Desktop & Servidores',
-      'Televisores',
-      'Monitores',
-      'Proyectores',
-      'Cámaras de seguridad',
-      'Tabletas Gráficas',
-      'Auriculares & Manos Libres',
-      'Teclados',
-      'Mouse',
-      'Parlantes / Bocinas',
-      'Discos Duros Externos',
-      'Pen Drive',
-      'Routers',
-      'Extensores',
-      'Mochilas & Estuches',
-      'Sistemas de Enfriamiento',
-      'Energía & Protección',
+      { name: 'Laptops', apiValue: 'Laptops' },
+      { name: 'Celulares', apiValue: 'Celulares' },
+      { name: 'Smartwatch', apiValue: 'Smartwatches' },
+      { name: 'Tablets', apiValue: 'Tablets' },
+      { name: 'Headphones', apiValue: 'Headphones' },
+      { name: 'Impresoras', apiValue: 'Impresoras de Sistema Continuo' },
+      { name: 'All in One', apiValue: 'All in One' },
+      { name: 'Desktop & Servidores', apiValue: 'Desktop & Servidores' },
+      { name: 'Televisores', apiValue: 'Televisores' },
+      { name: 'Monitores', apiValue: 'Monitores' },
+      { name: 'Proyectores', apiValue: 'Proyectores' },
+      { name: 'Cámaras de Seguridad', apiValue: 'Cámaras de Seguridad' },
+      { name: 'Tabletas Gráficas', apiValue: 'Tabletas Gráficas' },
+      { name: 'Audifonos & Manos Libres', apiValue: 'Audifonos & Manos Libres' },
+      { name: 'Teclados', apiValue: 'Teclados' },
+      { name: 'Mouse', apiValue: 'Mouse' },
+      { name: 'Parlantes / Bocinas', apiValue: 'Parlantes / Bocinas' },
+      { name: 'Discos Duros Externos', apiValue: 'Discos Duros Externos' },
+      { name: 'Pen Drive', apiValue: 'Pen Drive' },
+      { name: 'Routers', apiValue: 'Routers' },
+      { name: 'Extensores', apiValue: 'Extensores' },
+      { name: 'Mochilas & Estuches', apiValue: 'Mochilas & Estuches' },
+      { name: 'Sistemas de Enfriamiento', apiValue: 'Ventiladores & Sistemas de Enfriamiento' },
+      { name: 'Energía & Protección', apiValue: 'Energía & Protección' },
     ]
 
     const items = [{ id: 'all', name: 'Todo' }]
 
     // Agregar categorías fijas en el orden especificado
-    fixedCategories.forEach(categoryName => {
-      items.push({ id: categoryName, name: categoryName })
+    fixedCategories.forEach(cat => {
+      items.push({ id: cat.apiValue, name: cat.name })
     })
 
     console.log('📁 Using fixed category order:', items)

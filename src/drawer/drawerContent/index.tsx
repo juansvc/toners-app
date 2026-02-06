@@ -16,6 +16,7 @@ import {
   ProfileTab,
 } from '@src/utils/icon'
 import images from '@src/utils/images'
+import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { LinearGradient } from 'expo-linear-gradient'
 import { type JSX, useEffect } from 'react'
 import {
@@ -58,9 +59,8 @@ export function DrawerContent(props: DrawerContentComponentProps) {
     'Puntos de Venta & Sistemas de Facturación',
     'Software & Utilitarios',
     'Electrónica, Audio & Video',
-    'Computación',
+    'Accesorios de Computación',
     'Conectividad & Redes',
-    'Almacén',
   ]
 
   const mainCategories = staticCategories
@@ -130,13 +130,12 @@ export function DrawerContent(props: DrawerContentComponentProps) {
       'Electrónica, Audio & Video': (
         <Text style={{ color: iconColorStyle, fontSize: 16 }}>📺</Text>
       ),
-      Computación: (
+      'Accesorios de Computación': (
         <Text style={{ color: iconColorStyle, fontSize: 16 }}>🖥️</Text>
       ),
       'Conectividad & Redes': (
         <Text style={{ color: iconColorStyle, fontSize: 16 }}>🌐</Text>
       ),
-      Almacén: <Text style={{ color: iconColorStyle, fontSize: 16 }}>📦</Text>,
     }
 
     return iconMap[categoryName] || <Category {...iconProps} />
