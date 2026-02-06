@@ -7,20 +7,8 @@ const Images = {
   bancoGuayaquil: require('../assets/images/banks/banco_guayaquil.png'),
   coopMego: require('../assets/images/banks/coop_mego.jpeg'),
 
-  // Category images
-  categoryOne: require('../assets/images/categoryOne/categoryOne.png'),
-  categoryTwo: require('../assets/images/categoryOne/categoryTwo.png'),
-  categoryThree: require('../assets/images/categoryOne/categoryThree.png'),
-  categoryFour: require('../assets/images/categoryOne/categoryFour.png'),
-  categoryFive: require('../assets/images/categoryOne/categoryFive.png'),
-  categoyrSix: require('../assets/images/categoryOne/categoyrSix.png'),
-  categorySeaven: require('../assets/images/categoryOne/categorySeaven.png'),
-  categoryEight: require('../assets/images/categoryOne/categoryEight.png'),
-  categoryNine: require('../assets/images/categoryOne/categoryNine.png'),
-  categoryTen: require('../assets/images/categoryOne/categoryTen.png'),
-  categoryEleven: require('../assets/images/categoryOne/categoryEleven.png'),
-  categoryTwelve: require('../assets/images/categoryOne/categoryTwelve.png'),
-  cameraLow: require('../assets/images/categoryOne/cameraLow.png'),
+  // Category images - Removed as requested
+  // categoryOne to categoryTwelve removed
   successfull: require('../assets/images/signUp/successFull.gif'),
   loaderGIF: require('../assets/images/signUp/loaderGIF.gif'),
   loaderBg: require('../assets/images/signUp/loaderBg.png'),

@@ -86,9 +86,9 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
   };
 
   const handleSave = async () => {
-    // 1. Validate fields
-    if (!editData.name || !editData.email || !editData.phone || !editData.mobile || !editData.street) {
-      Alert.alert('Error', 'Por favor completa todos los campos requeridos');
+    // 1. Validate fields (no empty or whitespace only)
+    if (!editData.name.trim() || !editData.email.trim() || !editData.phone.trim() || !editData.mobile.trim() || !editData.street.trim()) {
+      Alert.alert('Error', 'Por favor completa todos los campos requeridos y asegúrate de no dejar espacios vacíos.');
       return;
     }
 

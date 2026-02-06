@@ -3,12 +3,18 @@ import axios, { AxiosInstance } from 'axios';
 const BASE_URL = 'https://tonersst.tfactura.ec/api/method';
 
 export interface CategoryNode {
+  id?: string;
   name: string;
   is_group: number; // 1 = tiene subcategorías, 0 = categoría final
   parent_item_group?: string;
-  subs?: CategoryNode[];
+  parent?: string;
+  subs?: CategoryNode[]; // Deprecated, use children
+  children?: CategoryNode[];
   icon?: string;
+  image?: string;
+  description?: string;
   product_count?: number;
+  level?: number;
 }
 
 export interface CategoryTreeResponse {
@@ -23,7 +29,7 @@ class TfacturaCategoriesService {
     this.axiosInstance = axios.create({
       baseURL: BASE_URL,
       timeout: 15000,
-      headers: { 
+      headers: {
         'Content-Type': 'application/json',
         'Accept': 'application/json'
       },
@@ -60,7 +66,7 @@ class TfacturaCategoriesService {
   async getCategoryTree(fparent?: string): Promise<CategoryTreeResponse> {
     try {
       console.log('🌳 Fetching category tree...', fparent ? `with parent: ${fparent}` : 'full tree');
-      
+
       const params: any = {};
       if (fparent) {
         params.fparent = fparent;
@@ -87,10 +93,10 @@ class TfacturaCategoriesService {
   processRawCategories(rawData: any): CategoryNode[] {
     try {
       console.log('🔄 Processing raw categories:', typeof rawData, Array.isArray(rawData));
-      
+
       // La respuesta puede venir en diferentes formatos, vamos a manejar varios casos
       let categories: any[] = [];
-      
+
       if (Array.isArray(rawData)) {
         categories = rawData;
       } else if (rawData.message && Array.isArray(rawData.message)) {
@@ -114,27 +120,29 @@ class TfacturaCategoriesService {
   // Normalizar un nodo de categoría
   private normalizeCategoryNode(rawCategory: any, index: number): CategoryNode {
     // Intentar extraer datos de diferentes posibles estructuras
-    const name = rawCategory.name || 
-                rawCategory.category_name || 
-                rawCategory.item_group || 
-                rawCategory.title ||
-                `Category ${index + 1}`;
+    const name = rawCategory.name ||
+      rawCategory.category_name ||
+      rawCategory.item_group ||
+      rawCategory.title ||
+      `Category ${index + 1}`;
 
     const node: CategoryNode = {
       id: rawCategory.id || rawCategory.name || `cat_${index}`,
       name: name,
-      parent: rawCategory.parent || rawCategory.parent_category,
+      parent: rawCategory.parent || rawCategory.parent_category || rawCategory.parent_item_group,
+      is_group: rawCategory.is_group ?? 0,
       level: rawCategory.level || 0,
       product_count: rawCategory.product_count || rawCategory.count || 0,
       description: rawCategory.description,
       image: rawCategory.image,
-      icon: rawCategory.icon,
+      icon: rawCategory.icon || rawCategory.icono,
       children: []
     };
 
-    // Si tiene hijos, procesarlos recursivamente
-    if (rawCategory.children && Array.isArray(rawCategory.children)) {
-      node.children = rawCategory.children.map((child: any, childIndex: number) => 
+    // Si tiene hijos (subs o children), procesarlos recursivamente
+    const childrenData = rawCategory.subs || rawCategory.children;
+    if (childrenData && Array.isArray(childrenData)) {
+      node.children = childrenData.map((child: any, childIndex: number) =>
         this.normalizeCategoryNode(child, childIndex)
       );
     }
@@ -194,7 +202,7 @@ class TfacturaCategoriesService {
     const findPath = (cats: CategoryNode[], currentPath: CategoryNode[]): boolean => {
       for (const category of cats) {
         const newPath = [...currentPath, category];
-        
+
         if (category.id === targetCategoryId) {
           path.push(...newPath);
           return true;

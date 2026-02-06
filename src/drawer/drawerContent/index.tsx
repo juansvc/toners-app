@@ -27,9 +27,8 @@ import { commonStyles } from '@src/style/commonStyle.css'
 import appColors from '@src/themes/appColors'
 import images from '@src/utils/images'
 import { DrawerContentComponentProps } from '@react-navigation/drawer'
-import { useQuery } from '@tanstack/react-query'
-import { tfacturaCategoriesService, CategoryNode } from '@src/services/categories'
 import { JSX, useEffect } from 'react'
+import { CategoryNode } from '@src/services/categories'
 
 export function DrawerContent(props: DrawerContentComponentProps) {
   const { isDark, t, linearColorStyle, textColorStyle, iconColorStyle } = useValues()
@@ -40,16 +39,6 @@ export function DrawerContent(props: DrawerContentComponentProps) {
     ? ['#1A1A2E', '#16213E']
     : linearColorStyle
 
-  //FIXME: Obtener categorías principales de Tfactura - COMENTADO TEMPORALMENTE
-  /* 
-  const { data: categoryResponse, isLoading: categoriesLoading } = useQuery({
-    queryKey: ['drawer-categories'],
-    queryFn: () => tfacturaCategoriesService.getCategoryTree(),
-    staleTime: 10 * 60 * 1000, // Cache por 10 minutos
-  })
-
-  const mainCategories = categoryResponse?.message || []
-  */
   // Categorías estáticas hardcodeadas
   const staticCategories = [
     'Computadoras',
@@ -73,8 +62,6 @@ export function DrawerContent(props: DrawerContentComponentProps) {
   ]
 
   const mainCategories = staticCategories
-  const categoriesLoading = false
-  //FIXME: Obtener categorías principales de Tfactura - COMENTADO TEMPORALMENTE
 
   useEffect(() => {
     const backAction = () => {
@@ -96,7 +83,6 @@ export function DrawerContent(props: DrawerContentComponentProps) {
     const iconProps = { color: iconColorStyle, size: 20 }
 
     const iconMap: { [key: string]: JSX.Element } = {
-      //FIXME: Categorías estáticas con iconos específicos
       'Computadoras': <Text style={{ color: iconColorStyle, fontSize: 16 }}>💻</Text>,
       'Celulares & Tablets': <Text style={{ color: iconColorStyle, fontSize: 16 }}>📱</Text>,
       'Impresoras & Consumibles': <Text style={{ color: iconColorStyle, fontSize: 16 }}>🖨️</Text>,
@@ -115,20 +101,19 @@ export function DrawerContent(props: DrawerContentComponentProps) {
       'Computación': <Text style={{ color: iconColorStyle, fontSize: 16 }}>🖥️</Text>,
       'Conectividad & Redes': <Text style={{ color: iconColorStyle, fontSize: 16 }}>🌐</Text>,
       'Almacén': <Text style={{ color: iconColorStyle, fontSize: 16 }}>📦</Text>,
-      //FIXME: Categorías estáticas con iconos específicos
     }
 
     return iconMap[categoryName] || <Category {...iconProps} />
   }
 
-  // Datos del drawer reorganizados
-  const DATA: { icon?: JSX.Element; title?: string; data: string[] | CategoryNode[] }[] = [
+  // Datos del drawer
+  const DATA: { icon?: JSX.Element; title?: string; data: string[] }[] = [
     {
-      data: mainCategories, // Categorías dinámicas de Tfactura
+      data: mainCategories,
     },
   ]
 
-  const handleItemPress = (item: string | CategoryNode): void => {
+  const handleItemPress = (item: string): void => {
     // Cerrar el drawer
     try {
       props.navigation.closeDrawer()
@@ -136,79 +121,31 @@ export function DrawerContent(props: DrawerContentComponentProps) {
       console.error('Error closing drawer:', error)
     }
 
-    if (typeof item === 'string') {
-      // Navegación para categoría estática
-      navigation.navigate('CategoryDetail', {
-        categoryFilter: item,
-        categoryName: item
-      })
-    } else {
-      // Para CategoryNode
-      const category = item as CategoryNode
-      console.log('Drawer category selected:', category.name)
-
-      // SIEMPRE navegar a CategoryDetail con el filtro de categoría
-      // Esto mostrará TODOS los productos de esa categoría y sus subcategorías
-      navigation.navigate('CategoryDetail', {
-        categoryFilter: category.name,
-        categoryName: category.name,
-        parentCategory: category.is_group === 1 ? category.name : undefined
-      })
-    }
+    // Navegación para categoría estática
+    navigation.navigate('CategoryDetail', {
+      categoryFilter: item,
+      categoryName: item
+    })
   }
 
-  // FIXME: Categoría estática
-  // const renderCategoryItem = (category: CategoryNode) => {
-  const renderCategoryItem = (category: CategoryNode | string) => {
-    // const categoryName = typeof category === 'object' && category?.name ? category.name : 'Categoría'
-    const categoryName = typeof category === 'string'
-      ? category
-      : (category?.name || 'Categoría')
-
-    return (
+  const renderCategoriesSection = (data: string[]) => {
+    return data.map((item, index) => (
       <TouchableOpacity
-        key={`category-${categoryName}`}
+        key={`category-${item}-${index}`}
         style={styles.item}
         activeOpacity={0.8}
-        onPress={() => handleItemPress(category)}
+        onPress={() => handleItemPress(item)}
       >
         <View style={styles.iconContainer}>
-          {getCategoryIcon(categoryName)}
+          {getCategoryIcon(item)}
         </View>
         <View style={styles.textContainer}>
           <Text style={[styles.title, { color: textColorStyle }]}>
-            {categoryName}
+            {item}
           </Text>
         </View>
       </TouchableOpacity>
-    )
-  }
-
-  // FIXME: Renderizar sección de categorías estaticas
-  // const renderCategoriesSection = (data: CategoryNode[]) => {
-  const renderCategoriesSection = (data: (CategoryNode | string)[]) => {
-    if (categoriesLoading) {
-      return (
-        <View style={[styles.item, external.ai_center]}>
-          <ActivityIndicator size="small" color={iconColorStyle} />
-          <Text style={[styles.loadingText, { color: textColorStyle }]}>
-            Cargando categorías...
-          </Text>
-        </View>
-      )
-    }
-
-    if (data.length === 0) {
-      return (
-        <View style={styles.item}>
-          <Text style={[styles.title, { color: textColorStyle }]}>
-            - No hay categorías disponibles
-          </Text>
-        </View>
-      )
-    }
-
-    return data.map(category => renderCategoryItem(category))
+    ))
   }
 
   return (
@@ -232,35 +169,9 @@ export function DrawerContent(props: DrawerContentComponentProps) {
       >
         {DATA.map((section, sectionIndex) => (
           <View key={`section-${sectionIndex}`}>
-            {/* Header de sección */}
-            {/* {renderSectionHeader({ section })} */}
-
-            {/* Items de sección */}
             <View style={styles.sectionContent}>
-              {Array.isArray(section.data) && section.data.length > 0 ? (
-                // FIXME: Categorías estáticas
-                // typeof section.data[0] === 'object' ? 
-                //   renderCategoriesSection(section.data as CategoryNode[]) :
-                //   (section.data as string[]).map((item, itemIndex) => (
-                //     <TouchableOpacity
-                //       key={`${section.title}-${item}-${itemIndex}`}
-                //       style={styles.item}
-                //       activeOpacity={0.8}
-                //       onPress={() => handleItemPress(item)}
-                //     >
-                //       {section.icon && (
-                //         <View style={styles.iconContainer}>
-                //           {section.icon}
-                //         </View>
-                //       )}
-                //       <View style={styles.textContainer}>
-                //         <Text style={[styles.title, { color: textColorStyle }]}>
-                //           {t(item)}
-                //         </Text>
-                //       </View>
-                //     </TouchableOpacity>
-                //   ))
-                renderCategoriesSection(section.data as (CategoryNode | string)[])
+              {section.data.length > 0 ? (
+                renderCategoriesSection(section.data)
               ) : (
                 <View style={styles.item}>
                   <Text style={[styles.title, { color: textColorStyle }]}>
@@ -290,18 +201,6 @@ const styles = StyleSheet.create({
   sectionContent: {
     paddingHorizontal: windowWidth(10),
   },
-  sectionHeaderContainer: {
-    paddingHorizontal: windowWidth(20),
-    paddingVertical: windowHeight(10),
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.1)',
-  },
-  sectionTitle: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    textTransform: 'uppercase',
-    letterSpacing: 1,
-  },
   item: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -323,17 +222,5 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 14,
     fontWeight: '500',
-  },
-  subtitle: {
-    fontSize: 12,
-    marginTop: 2,
-  },
-  chevronContainer: {
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  loadingText: {
-    marginLeft: windowWidth(10),
-    fontSize: 14,
   },
 })
