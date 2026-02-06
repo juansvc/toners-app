@@ -18,6 +18,7 @@ import {
   Text,
   TouchableOpacity,
   View,
+  ScrollView,
 } from 'react-native'
 import { CategoryAccordion } from './CategoryAccordion'
 
@@ -86,7 +87,11 @@ export function CategoryTreeContainer({
   }
 
   return (
-    <View style={localStyles.container}>
+    <ScrollView
+      style={localStyles.container}
+      contentContainerStyle={localStyles.scrollContainer}
+      showsVerticalScrollIndicator={false}
+    >
       {mainCategories.length > 0 ? (
         mainCategories.map((category, index) => (
           <CategoryAccordion
@@ -102,7 +107,7 @@ export function CategoryTreeContainer({
           </Text>
         </View>
       )}
-    </View>
+    </ScrollView>
   )
 }
 
@@ -177,7 +182,11 @@ export function SubcategoryList({
 
 const localStyles = StyleSheet.create({
   container: {
+    flex: 1, // Ensure it takes full height
+  },
+  scrollContainer: {
     paddingVertical: 10,
+    paddingBottom: 20, // Add bottom padding for better scrolling experience
   },
   emptyContainer: {
     padding: 20,
