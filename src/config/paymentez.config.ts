@@ -19,7 +19,7 @@ export const PAYMENTEZ_CONFIG = {
     ENV_MODE: 'stg' as const,
     BASE_URL: 'https://ccapi-stg.paymentez.com',
     // CLIENT_APP_CODE: 'PROD_CLIENT_CODE',
-    // CLIENT_APP_KEY: 'PROD_CLIENT_KEY', 
+    // CLIENT_APP_KEY: 'PROD_CLIENT_KEY',
     // SERVER_APP_CODE: 'PROD_SERVER_CODE',
     // SERVER_APP_KEY: 'PROD_SERVER_KEY',
     // ENV_MODE: 'prod' as const,
@@ -28,7 +28,7 @@ export const PAYMENTEZ_CONFIG = {
 
   // Configuración actual
   get CURRENT() {
-    return __DEV__ ? this.STAGING : this.PRODUCTION;
+    return __DEV__ ? this.STAGING : this.PRODUCTION
   },
 
   // Endpoints de la API
@@ -43,6 +43,6 @@ export const PAYMENTEZ_CONFIG = {
     COUNTRY: 'ECU',
     VAT_RATE: 0.12, // 12% IVA Ecuador
   },
-};
+}
 
-export const getPaymentezConfig = () => PAYMENTEZ_CONFIG.CURRENT;
+export const getPaymentezConfig = () => PAYMENTEZ_CONFIG.CURRENT

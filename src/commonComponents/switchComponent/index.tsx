@@ -1,5 +1,5 @@
 import React, { FC, memo } from 'react'
-import { View, ViewStyle } from 'react-native'
+import { View, type ViewStyle } from 'react-native'
 import SwitchToggle from 'react-native-switch-toggle'
 import { styles } from './style.css'
 

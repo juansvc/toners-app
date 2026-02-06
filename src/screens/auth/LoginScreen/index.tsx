@@ -1,159 +1,183 @@
 // src/screens/auth/LoginScreen/index.tsx
-import React, { useState } from 'react';
-import { View, TextInput, Button, Text, Alert, ActivityIndicator, StyleSheet, TouchableOpacity } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { StackActions, useNavigation } from '@react-navigation/native';
-// Assuming AuthContainer is a shared layout component, otherwise use View
-import { AuthContainer } from '../../../commonComponents';
+
+import AsyncStorage from '@react-native-async-storage/async-storage'
+import { StackActions, useNavigation } from '@react-navigation/native'
+import { useValues } from '@src/context/valuesContext'
 // Import defined application colors for consistency
-import appColors from '@src/themes/appColors';
+import appColors from '@src/themes/appColors'
+import { BackLeft, EyesHide, EyesShow } from '@src/utils/icon' // Import icons
+import React, { useState } from 'react'
+import {
+  ActivityIndicator,
+  Alert,
+  Button,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native'
+// Assuming AuthContainer is a shared layout component, otherwise use View
+import { AuthContainer } from '../../../commonComponents'
 // Import authentication service functions
-import { loginUser, getMe } from '../../../services/authService'; // Adjust path if needed
+import { getMe, loginUser } from '../../../services/authService' // Adjust path if needed
 // Import styles from the separate stylesheet
-import { styles } from './styles';
-import { useValues } from '@src/context/valuesContext';
-import { BackLeft, EyesShow, EyesHide } from '@src/utils/icon'; // Import icons
+import { styles } from './styles'
 
 // Optional: Define specific navigation types if using TypeScript extensively
 // type NavigationProps = StackNavigationProp<AppStackParamList, 'Login'>;
 
 const LoginScreen = () => {
-    // State variables for user input
-    const [user, setUser] = useState(''); // Stores username/DNI input
-    const [passwd, setPasswd] = useState(''); // Stores password input
-    // State variable for loading indicator
-    const [loading, setLoading] = useState(false);
-    // State for password visibility
-    const [showPassword, setShowPassword] = useState(false);
-    // Navigation hook
-    const navigation = useNavigation();
-    const { setIsAuthenticated } = useValues();
+  // State variables for user input
+  const [user, setUser] = useState('') // Stores username/DNI input
+  const [passwd, setPasswd] = useState('') // Stores password input
+  // State variable for loading indicator
+  const [loading, setLoading] = useState(false)
+  // State for password visibility
+  const [showPassword, setShowPassword] = useState(false)
+  // Navigation hook
+  const navigation = useNavigation()
+  const { setIsAuthenticated } = useValues()
 
-    // Handles the login button press action
-    const handleLogin = async () => {
-        // Basic input validation
-        if (!user || !passwd) {
-            Alert.alert('Error', 'Please enter both username and password.');
-            return; // Stop execution if validation fails
-        }
+  // Handles the login button press action
+  const handleLogin = async () => {
+    // Basic input validation
+    if (!user || !passwd) {
+      Alert.alert('Error', 'Please enter both username and password.')
+      return // Stop execution if validation fails
+    }
 
-        setLoading(true); // Show loading indicator
+    setLoading(true) // Show loading indicator
 
-        try {
-            // Call the login service function
-            await loginUser(user, passwd);
+    try {
+      // Call the login service function
+      await loginUser(user, passwd)
 
-            // Optionally, fetch user data immediately after successful login
-            await getMe();
-            setIsAuthenticated(true);
+      // Optionally, fetch user data immediately after successful login
+      await getMe()
+      setIsAuthenticated(true)
 
-            // Notify user of success
-            Alert.alert('¡Bienvenido!', 'Inicio de sesión correcto.');
+      // Notify user of success
+      Alert.alert('¡Bienvenido!', 'Inicio de sesión correcto.')
+    } catch (error: any) {
+      console.error('Login process error:', error.message)
 
-        } catch (error: any) {
-            console.error('Login process error:', error.message);
+      const normalizedMessage = error.message
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .trim()
 
-            const normalizedMessage = error.message
-                .toLowerCase()
-                .normalize("NFD")
-                .replace(/[\u0300-\u036f]/g, "")
-                .trim();
+      if (normalizedMessage.includes('no existe usuario')) {
+        Alert.alert(
+          '¿No tienes una cuenta?',
+          'Este usuario no está registrado. ¿Quieres crear una cuenta?',
+          [
+            { text: 'Cancelar', style: 'cancel' },
+            {
+              text: 'Crear Cuenta',
+              onPress: () => navigation.navigate('Register' as never),
+            },
+          ],
+        )
+      } else {
+        // Para errores de red ("Error de conexión...") o cualquier otro
+        Alert.alert('Error de inicio de sesión', error.message)
+      }
+      setIsAuthenticated(false)
+    } finally {
+      // Ensure loading indicator is hidden regardless of outcome
+      setLoading(false)
+    }
+  }
 
-            if (normalizedMessage.includes('no existe usuario')) {
-                Alert.alert(
-                    '¿No tienes una cuenta?',
-                    'Este usuario no está registrado. ¿Quieres crear una cuenta?',
-                    [
-                        { text: 'Cancelar', style: 'cancel' },
-                        { text: 'Crear Cuenta', onPress: () => navigation.navigate('Register' as never) }
-                    ]
-                );
-            } else {
-                // Para errores de red ("Error de conexión...") o cualquier otro
-                Alert.alert('Error de inicio de sesión', error.message);
-            }
-            setIsAuthenticated(false);
-        } finally {
-            // Ensure loading indicator is hidden regardless of outcome
-            setLoading(false);
-        }
-    };
+  // Render the login screen UI
+  return (
+    // Use AuthContainer or a styled View for layout
+    <View style={styles.container}>
+      <TouchableOpacity
+        onPress={() => navigation.goBack()}
+        style={{
+          position: 'absolute',
+          top: 50,
+          left: 20,
+          zIndex: 10,
+          padding: 10,
+        }}
+      >
+        <BackLeft />
+      </TouchableOpacity>
+      {/* Screen Title */}
+      <Text style={styles.title}>Iniciar Sesión</Text>
 
-    // Render the login screen UI
-    return (
-        // Use AuthContainer or a styled View for layout
-        <View style={styles.container}>
-            <TouchableOpacity
-                onPress={() => navigation.goBack()}
-                style={{
-                    position: 'absolute',
-                    top: 50,
-                    left: 20,
-                    zIndex: 10,
-                    padding: 10,
-                }}
-            >
-                <BackLeft />
-            </TouchableOpacity>
-            {/* Screen Title */}
-            <Text style={styles.title}>Iniciar Sesión</Text>
+      {/* Username/DNI Input */}
+      <TextInput
+        placeholder="Cédula o correo electrónico"
+        value={user}
+        onChangeText={setUser} // Update state on text change
+        style={[styles.input, { color: '#000000' }]}
+        placeholderTextColor="#888" // Placeholder text color
+        keyboardType="default" // Allow alphanumeric input
+        autoCapitalize="none" // Prevent automatic capitalization
+        autoCorrect={false} // Disable autocorrect
+      />
 
-            {/* Username/DNI Input */}
-            <TextInput
-                placeholder="Cédula o correo electrónico"
-                value={user}
-                onChangeText={setUser} // Update state on text change
-                style={[styles.input, { color: '#000000' }]}
-                placeholderTextColor="#888" // Placeholder text color
-                keyboardType="default" // Allow alphanumeric input
-                autoCapitalize="none" // Prevent automatic capitalization
-                autoCorrect={false} // Disable autocorrect
-            />
+      {/* Password Input */}
+      <View style={{ position: 'relative' }}>
+        <TextInput
+          placeholder="Contraseña"
+          value={passwd}
+          onChangeText={setPasswd} // Update state on text change
+          secureTextEntry={!showPassword} // Mask password characters
+          style={[styles.input, { color: '#000000' }]}
+          placeholderTextColor="#888"
+        />
+        <TouchableOpacity
+          onPress={() => setShowPassword(!showPassword)}
+          style={{ position: 'absolute', right: 15, top: 15 }}
+        >
+          {showPassword ? <EyesShow /> : <EyesHide />}
+        </TouchableOpacity>
+      </View>
 
-            {/* Password Input */}
-            <View style={{ position: 'relative' }}>
-                <TextInput
-                    placeholder="Contraseña"
-                    value={passwd}
-                    onChangeText={setPasswd} // Update state on text change
-                    secureTextEntry={!showPassword} // Mask password characters
-                    style={[styles.input, { color: '#000000' }]}
-                    placeholderTextColor="#888"
-                />
-                <TouchableOpacity
-                    onPress={() => setShowPassword(!showPassword)}
-                    style={{ position: 'absolute', right: 15, top: 15 }}
-                >
-                    {showPassword ? <EyesShow /> : <EyesHide />}
-                </TouchableOpacity>
-            </View>
+      {/* Conditional rendering: Show loader or login button */}
+      {loading ? (
+        <ActivityIndicator
+          size="large"
+          color={appColors.primary}
+          style={styles.loader}
+        />
+      ) : (
+        // Custom styled button using TouchableOpacity
+        <TouchableOpacity
+          style={styles.button}
+          onPress={handleLogin}
+          disabled={loading}
+        >
+          <Text style={styles.buttonText}>Iniciar Sesión</Text>
+        </TouchableOpacity>
 
-            {/* Conditional rendering: Show loader or login button */}
-            {loading ? (
-                <ActivityIndicator size="large" color={appColors.primary} style={styles.loader} />
-            ) : (
-                // Custom styled button using TouchableOpacity
-                <TouchableOpacity style={styles.button} onPress={handleLogin} disabled={loading}>
-                    <Text style={styles.buttonText}>Iniciar Sesión</Text>
-                </TouchableOpacity>
+        // Alternative: Basic React Native Button
+        // <View style={{ marginTop: 10 }}>
+        //   <Button title="Sign In" onPress={handleLogin} color={appColors.primary} disabled={loading}/>
+        // </View>
+      )}
 
-                // Alternative: Basic React Native Button
-                // <View style={{ marginTop: 10 }}>
-                //   <Button title="Sign In" onPress={handleLogin} color={appColors.primary} disabled={loading}/>
-                // </View>
-            )}
+      {/* Optional links for password recovery or registration */}
+      {/* Forgot Password Link */}
+      <TouchableOpacity
+        onPress={() => navigation.navigate('ForgotPassword' as never)}
+      >
+        <Text style={styles.linkText}>¿Olvidaste tu contraseña?</Text>
+      </TouchableOpacity>
 
-            {/* Optional links for password recovery or registration */}
-            {/* Forgot Password Link */}
-            <TouchableOpacity onPress={() => navigation.navigate('ForgotPassword' as never)}>
-                <Text style={styles.linkText}>¿Olvidaste tu contraseña?</Text>
-            </TouchableOpacity>
+      <TouchableOpacity
+        onPress={() => navigation.navigate('Register' as never)}
+      >
+        <Text style={styles.linkText}>¿No tienes una cuenta? Regístrate</Text>
+      </TouchableOpacity>
+    </View>
+  )
+}
 
-            <TouchableOpacity onPress={() => navigation.navigate('Register' as never)}>
-                <Text style={styles.linkText}>¿No tienes una cuenta? Regístrate</Text>
-            </TouchableOpacity>
-        </View>
-    );
-};
-
-export default LoginScreen; // Export component for use in navigation
+export default LoginScreen // Export component for use in navigation

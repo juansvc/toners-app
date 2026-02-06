@@ -1,26 +1,26 @@
+import { useNavigation } from '@react-navigation/native'
+import { Cart } from '@src/assets/icons/cart'
+import { YellowStar } from '@src/assets/icons/yellowStar'
+import { HeadingCategory } from '@src/commonComponents'
+import { useValues } from '@src/context/valuesContext'
+import { tfacturaApiService } from '@src/services/api'
+import { useCart } from '@src/services/cartService'
+import { commonStyles } from '@src/style/commonStyle.css'
+import { external } from '@src/style/external.css'
+import appColors from '@src/themes/appColors'
+import { windowHeight } from '@src/themes/appConstant'
+import { MinusIcon, Plus, PlusRadial } from '@src/utils/icon'
+import { LinearGradient } from 'expo-linear-gradient'
+import React, { FC } from 'react'
 import {
   Alert,
   Image,
-  ImageSourcePropType,
+  type ImageSourcePropType,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native'
-import React, { FC } from 'react'
-import { YellowStar } from '@src/assets/icons/yellowStar'
 import styles from './styles.css'
-import { LinearGradient } from 'expo-linear-gradient'
-import { MinusIcon, Plus, PlusRadial } from '@src/utils/icon'
-import { external } from '@src/style/external.css'
-import { commonStyles } from '@src/style/commonStyle.css'
-import { windowHeight } from '@src/themes/appConstant'
-import { useValues } from '@src/context/valuesContext'
-import appColors from '@src/themes/appColors'
-import { useNavigation } from '@react-navigation/native'
-import { HeadingCategory } from '@src/commonComponents'
-import { useCart } from '@src/services/cartService'
-import { tfacturaApiService } from '@src/services/api'
-import { Cart } from '@src/assets/icons/cart'
 
 interface NewArrivalContainerProps {
   data: Array<{
@@ -74,7 +74,12 @@ export function NewArrivalContainer({
     showCartButton?: boolean
   }) => {
     // Calcular porcentaje de descuento
-    const descuento = item.underlinePrice > item.price ? Math.round(((item.underlinePrice - item.price) / item.underlinePrice) * 100) : 0
+    const descuento =
+      item.underlinePrice > item.price
+        ? Math.round(
+            ((item.underlinePrice - item.price) / item.underlinePrice) * 100,
+          )
+        : 0
 
     return (
       <TouchableOpacity
@@ -83,7 +88,7 @@ export function NewArrivalContainer({
           console.log('🚀 NewArrivalContainer navigating with:', productId)
           navigation.navigate('ProductDetailOne', {
             productId: productId,
-            id: productId
+            id: productId,
           })
         }}
         activeOpacity={0.9}
@@ -102,26 +107,25 @@ export function NewArrivalContainer({
             start={{ x: 0.0, y: 0.0 }}
             end={{ x: 0.0, y: 1.0 }}
             colors={['#FFFFFF', '#FFFFFF']}
-            style={[
-              styles.menuItemContent,
-              { flexDirection: viewRTLStyle },
-            ]}
+            style={[styles.menuItemContent, { flexDirection: viewRTLStyle }]}
           >
-            <View
-              style={[styles.imageContainer]}
-            >
+            <View style={[styles.imageContainer]}>
               <Image style={styles.image} source={item.img} />
               {descuento > 0 && (
-                <View style={{
-                  position: 'absolute',
-                  top: 5,
-                  left: 5,
-                  backgroundColor: '#FF5252',
-                  paddingHorizontal: 6,
-                  paddingVertical: 2,
-                  borderRadius: 4
-                }}>
-                  <Text style={{ color: 'white', fontSize: 10, fontWeight: 'bold' }}>
+                <View
+                  style={{
+                    position: 'absolute',
+                    top: 5,
+                    left: 5,
+                    backgroundColor: '#FF5252',
+                    paddingHorizontal: 6,
+                    paddingVertical: 2,
+                    borderRadius: 4,
+                  }}
+                >
+                  <Text
+                    style={{ color: 'white', fontSize: 10, fontWeight: 'bold' }}
+                  >
                     -{descuento}%
                   </Text>
                 </View>
@@ -129,7 +133,10 @@ export function NewArrivalContainer({
             </View>
             <View style={styles.textContainer}>
               <View
-                style={[styles.ratingContainer, { flexDirection: viewRTLStyle }]}
+                style={[
+                  styles.ratingContainer,
+                  { flexDirection: viewRTLStyle },
+                ]}
               >
                 <Text
                   numberOfLines={3}
@@ -174,7 +181,9 @@ export function NewArrivalContainer({
                   position: 'absolute',
                   bottom: 20,
                   right: 30,
-                  backgroundColor: isInCart(item.name || item.id || '') ? '#00BCD4' : '#1196d4',
+                  backgroundColor: isInCart(item.name || item.id || '')
+                    ? '#00BCD4'
+                    : '#1196d4',
                   borderRadius: 15,
                   width: 40,
                   height: 40,
@@ -186,21 +195,23 @@ export function NewArrivalContainer({
                   shadowRadius: 3.84,
                   elevation: 5,
                   borderWidth: isInCart(item.name || item.id || '') ? 2 : 0,
-                  borderColor: isInCart(item.name || item.id || '') ? '#ffffff' : 'transparent',
+                  borderColor: isInCart(item.name || item.id || '')
+                    ? '#ffffff'
+                    : 'transparent',
                 }}
-                onPress={async (e) => {
-                  e.stopPropagation();
+                onPress={async e => {
+                  e.stopPropagation()
 
-                  const productSku = item.name || item.id;
+                  const productSku = item.name || item.id
                   if (!productSku) {
-                    Alert.alert('Error', 'Producto no válido');
-                    return;
+                    Alert.alert('Error', 'Producto no válido')
+                    return
                   }
 
                   try {
                     // Si ya está en el carrito, mostrar cantidad
                     if (isInCart(productSku)) {
-                      const quantity = getItemQuantity(productSku);
+                      const quantity = getItemQuantity(productSku)
                       Alert.alert(
                         '🛒 Ya en el carrito',
                         `Este producto ya está en tu carrito (${quantity} ${quantity === 1 ? 'unidad' : 'unidades'})`,
@@ -208,31 +219,42 @@ export function NewArrivalContainer({
                           { text: 'OK', style: 'cancel' },
                           {
                             text: 'Ver carrito',
-                            onPress: () => navigation.navigate('MyBeg')
-                          }
-                        ]
-                      );
-                      return;
+                            onPress: () => navigation.navigate('MyBeg'),
+                          },
+                        ],
+                      )
+                      return
                     }
 
                     // Obtener producto completo desde la API
-                    const productResponse = await tfacturaApiService.getProduct(productSku);
-                    const product = productResponse.message;
+                    const productResponse =
+                      await tfacturaApiService.getProduct(productSku)
+                    const product = productResponse.message
 
                     if (!product) {
-                      Alert.alert('Error', 'No se pudo obtener la información del producto');
-                      return;
+                      Alert.alert(
+                        'Error',
+                        'No se pudo obtener la información del producto',
+                      )
+                      return
                     }
 
                     // Verificar stock
-                    const stockAvailable = product.stocks?.reduce((total, stock) => total + stock.actual_qty, 0) || 0;
+                    const stockAvailable =
+                      product.stocks?.reduce(
+                        (total, stock) => total + stock.actual_qty,
+                        0,
+                      ) || 0
                     if (stockAvailable <= 0) {
-                      Alert.alert('😕 Sin stock', 'Este producto no tiene stock disponible');
-                      return;
+                      Alert.alert(
+                        '😕 Sin stock',
+                        'Este producto no tiene stock disponible',
+                      )
+                      return
                     }
 
                     // Agregar al carrito
-                    const result = await addToCart(product, 1);
+                    const result = await addToCart(product, 1)
 
                     if (result.success) {
                       Alert.alert(
@@ -242,43 +264,52 @@ export function NewArrivalContainer({
                           { text: 'Continuar', style: 'cancel' },
                           {
                             text: 'Ver carrito',
-                            onPress: () => navigation.navigate('MyBeg')
-                          }
-                        ]
-                      );
+                            onPress: () => navigation.navigate('MyBeg'),
+                          },
+                        ],
+                      )
                     } else {
-                      Alert.alert('❌ Error', result.message);
+                      Alert.alert('❌ Error', result.message)
                     }
                   } catch (error) {
-                    console.error('Error agregando al carrito:', error);
-                    Alert.alert('❌ Error', 'No se pudo agregar el producto al carrito');
+                    console.error('Error agregando al carrito:', error)
+                    Alert.alert(
+                      '❌ Error',
+                      'No se pudo agregar el producto al carrito',
+                    )
                   }
                 }}
               >
                 {isInCart(item.name || item.id || '') ? (
-                  <View style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}>
-                    <Cart color="white" />
-                    <View style={{
-                      position: 'absolute',
-                      top: -2,
-                      right: -2,
-                      backgroundColor: '#FF4444',
-                      borderRadius: 6,
-                      width: 12,
-                      height: 12,
-                      justifyContent: 'center',
+                  <View
+                    style={{
+                      flexDirection: 'row',
                       alignItems: 'center',
-                    }}>
-                      <Text style={{
-                        color: 'white',
-                        fontSize: 8,
-                        fontWeight: 'bold',
-                        lineHeight: 10,
-                      }}>
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <Cart color="white" />
+                    <View
+                      style={{
+                        position: 'absolute',
+                        top: -2,
+                        right: -2,
+                        backgroundColor: '#FF4444',
+                        borderRadius: 6,
+                        width: 12,
+                        height: 12,
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <Text
+                        style={{
+                          color: 'white',
+                          fontSize: 8,
+                          fontWeight: 'bold',
+                          lineHeight: 10,
+                        }}
+                      >
                         {getItemQuantity(item.name || item.id || '')}
                       </Text>
                     </View>

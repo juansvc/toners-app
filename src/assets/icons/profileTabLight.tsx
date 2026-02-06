@@ -1,5 +1,5 @@
+import React, { type SVGProps } from 'react'
 import Svg, { Path } from 'react-native-svg'
-import React, { SVGProps } from 'react'
 
 interface ProfileLightProps extends SVGProps<SVGSVGElement> {}
 

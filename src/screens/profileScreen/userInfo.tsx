@@ -1,15 +1,30 @@
-import { View, Text, ScrollView, ActivityIndicator, Alert, KeyboardAvoidingView, Platform, TouchableOpacity } from 'react-native'
-import React, { useEffect, useState } from 'react'
-import { external } from '@src/style/external.css'
-import { commonStyles } from '@src/style/commonStyle.css'
+import {
+  CommonModal,
+  HeaderContainer,
+  NavigationButton,
+  SolidLine,
+  TextInputs,
+} from '@src/commonComponents'
 import { useValues } from '@src/context/valuesContext'
-import { LinearGradient } from 'expo-linear-gradient'
-import appColors from '@src/themes/appColors'
-import { HeaderContainer, SolidLine, NavigationButton, CommonModal, TextInputs } from '@src/commonComponents'
 import { tfacturaApiService } from '@src/services/api'
-import styles from './style.css'
+import { commonStyles } from '@src/style/commonStyle.css'
+import { external } from '@src/style/external.css'
+import appColors from '@src/themes/appColors'
 import { windowHeight } from '@src/themes/appConstant'
 import { Cross } from '@src/utils/icon'
+import { LinearGradient } from 'expo-linear-gradient'
+import React, { useEffect, useState } from 'react'
+import {
+  ActivityIndicator,
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native'
+import styles from './style.css'
 
 interface UserInfoScreenProps {
   navigation: {
@@ -18,12 +33,7 @@ interface UserInfoScreenProps {
 }
 
 export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
-  const {
-    textColorStyle,
-    linearColorStyle,
-    bgFullStyle,
-    isDark,
-  } = useValues()
+  const { textColorStyle, linearColorStyle, bgFullStyle, isDark } = useValues()
 
   const [loading, setLoading] = useState(true)
   const [userInfo, setUserInfo] = useState<any>(null)
@@ -36,7 +46,7 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
     email: '',
     phone: '',
     mobile: '',
-    street: ''
+    street: '',
   })
   const [updating, setUpdating] = useState(false)
 
@@ -54,7 +64,10 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
       const data = await tfacturaApiService.getMe()
       setUserInfo(data)
     } catch (error: any) {
-      Alert.alert('Error', error.message || 'Error cargando información del usuario')
+      Alert.alert(
+        'Error',
+        error.message || 'Error cargando información del usuario',
+      )
       navigation.goBack()
     } finally {
       setLoading(false)
@@ -70,7 +83,7 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
         email: userInfo.email || '',
         phone: userInfo.phone || '',
         mobile: userInfo.mobile || '',
-        street: userInfo.street || ''
+        street: userInfo.street || '',
       })
       setModalVisible(true)
     }
@@ -81,32 +94,41 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
     return String(email)
       .toLowerCase()
       .match(
-        /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
-      );
-  };
+        /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/,
+      )
+  }
 
   const handleSave = async () => {
     // 1. Validate fields (no empty or whitespace only)
-    if (!editData.name.trim() || !editData.email.trim() || !editData.phone.trim() || !editData.mobile.trim() || !editData.street.trim()) {
-      Alert.alert('Error', 'Por favor completa todos los campos requeridos y asegúrate de no dejar espacios vacíos.');
-      return;
+    if (
+      !editData.name.trim() ||
+      !editData.email.trim() ||
+      !editData.phone.trim() ||
+      !editData.mobile.trim() ||
+      !editData.street.trim()
+    ) {
+      Alert.alert(
+        'Error',
+        'Por favor completa todos los campos requeridos y asegúrate de no dejar espacios vacíos.',
+      )
+      return
     }
 
     if (!validateEmail(editData.email)) {
-      Alert.alert('Error', 'El correo electrónico no es válido');
-      return;
+      Alert.alert('Error', 'El correo electrónico no es válido')
+      return
     }
 
     // Validate Phone (exactly 10 digits)
     if (!/^\d{10}$/.test(editData.phone)) {
-      Alert.alert('Error', 'El teléfono debe tener exactamente 10 números');
-      return;
+      Alert.alert('Error', 'El teléfono debe tener exactamente 10 números')
+      return
     }
 
     // Validate Mobile (exactly 10 digits)
     if (!/^\d{10}$/.test(editData.mobile)) {
-      Alert.alert('Error', 'El celular debe tener exactamente 10 números');
-      return;
+      Alert.alert('Error', 'El celular debe tener exactamente 10 números')
+      return
     }
 
     try {
@@ -128,7 +150,12 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
         <Text style={[commonStyles.subtitleText, { color: '#9BA6B8' }]}>
           {label}
         </Text>
-        <Text style={[commonStyles.titleText19, { color: textColorStyle, marginTop: 4 }]}>
+        <Text
+          style={[
+            commonStyles.titleText19,
+            { color: textColorStyle, marginTop: 4 },
+          ]}
+        >
           {value || 'N/A'}
         </Text>
       </View>
@@ -137,7 +164,9 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
   )
 
   return (
-    <View style={[commonStyles.commonContainer, { backgroundColor: bgFullStyle }]}>
+    <View
+      style={[commonStyles.commonContainer, { backgroundColor: bgFullStyle }]}
+    >
       <View style={[external.ph_20]}>
         <HeaderContainer
           value="Información de Usuario"
@@ -153,7 +182,12 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
         {loading ? (
           <View style={[external.mt_40, external.ai_center]}>
             <ActivityIndicator size="large" color={textColorStyle} />
-            <Text style={[commonStyles.subtitleText, { color: textColorStyle, marginTop: 10 }]}>
+            <Text
+              style={[
+                commonStyles.subtitleText,
+                { color: textColorStyle, marginTop: 10 },
+              ]}
+            >
               Cargando información...
             </Text>
           </View>
@@ -169,9 +203,23 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
                 start={{ x: 0.0, y: 0.0 }}
                 end={{ x: 0.0, y: 1.0 }}
                 colors={linearColorStyle}
-                style={[styles.menuItemContent, { borderRadius: 8, alignItems: 'flex-start' }]}
+                style={[
+                  styles.menuItemContent,
+                  { borderRadius: 8, alignItems: 'flex-start' },
+                ]}
               >
-                <Text style={[{ color: '#3d70c2ff', textAlign: 'center', fontSize: 12, padding: 8 }]}>*Esta información será usada para facturación</Text>
+                <Text
+                  style={[
+                    {
+                      color: '#3d70c2ff',
+                      textAlign: 'center',
+                      fontSize: 12,
+                      padding: 8,
+                    },
+                  ]}
+                >
+                  *Esta información será usada para facturación
+                </Text>
                 {renderInfoRow('Nombre Completo', userInfo.name)}
                 {renderInfoRow('Tipo de Documento', userInfo.type_document)}
                 {renderInfoRow('Cédula/RUC', userInfo.tax_id)}
@@ -203,7 +251,14 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
             style={{ width: '100%', maxHeight: windowHeight(600) }}
             keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}
           >
-            <View style={[external.fd_row, external.ai_center, external.js_space, external.mb_20]}>
+            <View
+              style={[
+                external.fd_row,
+                external.ai_center,
+                external.js_space,
+                external.mb_20,
+              ]}
+            >
               <Text style={[commonStyles.hederH2, { color: textColorStyle }]}>
                 Editar Información
               </Text>
@@ -219,13 +274,17 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
               <TextInputs
                 title="Nombre Completo"
                 value={editData.name}
-                onChangeText={(t: string) => setEditData({ ...editData, name: t })}
+                onChangeText={(t: string) =>
+                  setEditData({ ...editData, name: t })
+                }
                 placeHolder="Nombre Completo"
               />
               <TextInputs
                 title="Email"
                 value={editData.email}
-                onChangeText={(t: string) => setEditData({ ...editData, email: t })}
+                onChangeText={(t: string) =>
+                  setEditData({ ...editData, email: t })
+                }
                 placeHolder="correo@ejemplo.com"
                 keyboardType="email-address"
               />
@@ -254,11 +313,15 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
               <TextInputs
                 title="Dirección"
                 value={editData.street}
-                onChangeText={(t: string) => setEditData({ ...editData, street: t })}
+                onChangeText={(t: string) =>
+                  setEditData({ ...editData, street: t })
+                }
                 placeHolder="Dirección"
               />
 
-              <View style={[external.mt_20, external.fd_row, external.js_space]}>
+              <View
+                style={[external.mt_20, external.fd_row, external.js_space]}
+              >
                 <View style={{ width: '45%' }}>
                   <NavigationButton
                     title="Cancelar"
@@ -270,7 +333,7 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
                 </View>
                 <View style={{ width: '45%' }}>
                   <NavigationButton
-                    title={updating ? "Guardando..." : "Guardar"}
+                    title={updating ? 'Guardando...' : 'Guardar'}
                     backgroundColor={appColors.primary}
                     color={'#fff'}
                     onPress={handleSave}
@@ -282,6 +345,6 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
           </KeyboardAvoidingView>
         }
       />
-    </View >
+    </View>
   )
 }

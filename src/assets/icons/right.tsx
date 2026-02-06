@@ -1,5 +1,6 @@
+import type React from 'react'
+import { FC } from 'react'
 import Svg, { Circle, Path } from 'react-native-svg'
-import React, { FC } from 'react'
 
 interface RightProps {
   props?: React.SVGProps<SVGSVGElement>

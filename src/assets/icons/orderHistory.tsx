@@ -1,6 +1,6 @@
-import Svg, { Path, SvgProps } from 'react-native-svg'
-import React, { FC } from 'react'
 import { useValues } from '@src/context/valuesContext'
+import React, { type FC } from 'react'
+import Svg, { Path, type SvgProps } from 'react-native-svg'
 
 interface OrderHistoryProps extends SvgProps {
   iconColorStyle?: string

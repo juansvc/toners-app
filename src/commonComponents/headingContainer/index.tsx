@@ -1,10 +1,10 @@
-import { Text, View, TouchableOpacity, Alert } from 'react-native'
-import React from 'react'
-import { BackLeft } from '@src/utils/icon'
-import { commonStyles } from '@src/style/commonStyle.css'
-import { external } from '@src/style/external.css'
 import { useNavigation } from '@react-navigation/native'
 import { useValues } from '@src/context/valuesContext'
+import { commonStyles } from '@src/style/commonStyle.css'
+import { external } from '@src/style/external.css'
+import { BackLeft } from '@src/utils/icon'
+import type React from 'react'
+import { Alert, Text, TouchableOpacity, View } from 'react-native'
 import { IconBackground } from '../iconBackGround'
 
 interface HeaderContainerProps {
@@ -33,7 +33,13 @@ export function HeaderContainer({
         external.fd_row,
         external.ai_center,
         external.pt_15,
-        { justifyContent: show ? 'space-between' : (hideBackArrow ? 'center' : undefined) },
+        {
+          justifyContent: show
+            ? 'space-between'
+            : hideBackArrow
+              ? 'center'
+              : undefined,
+        },
         { flexDirection: viewRTLStyle },
       ]}
     >
@@ -42,7 +48,9 @@ export function HeaderContainer({
           onPress={() => navigation.goBack()}
           style={[external.fg_half, { flexDirection: viewRTLStyle }]}
         >
-          <View style={{ transform: [{ scale: imageRTLStyle }], marginLeft: 15 }}>
+          <View
+            style={{ transform: [{ scale: imageRTLStyle }], marginLeft: 15 }}
+          >
             <BackLeft />
           </View>
         </TouchableOpacity>
@@ -52,7 +60,7 @@ export function HeaderContainer({
           commonStyles.hederH2,
           hideBackArrow ? {} : external.as_center,
           { color: textColorStyle },
-          hideBackArrow && { flex: 1, textAlign: 'center' }
+          hideBackArrow && { flex: 1, textAlign: 'center' },
         ]}
       >
         {value}

@@ -1,12 +1,12 @@
-import { Image, ImageSourcePropType, Text, View } from 'react-native'
-import React, { FC } from 'react'
-import { external } from '@src/style/external.css'
+import { useValues } from '@src/context/valuesContext'
 import { commonStyles } from '@src/style/commonStyle.css'
+import { external } from '@src/style/external.css'
+import appColors from '@src/themes/appColors'
+import { LinearGradient } from 'expo-linear-gradient'
+import React, { FC } from 'react'
+import { Image, type ImageSourcePropType, Text, View } from 'react-native'
 import { ThreeDot } from '../../assets/icons/threeDot'
 import styles from './style.css'
-import { useValues } from '@src/context/valuesContext'
-import { LinearGradient } from 'expo-linear-gradient'
-import appColors from '@src/themes/appColors'
 
 interface PaymentScreenContainerProps {
   data: Array<{

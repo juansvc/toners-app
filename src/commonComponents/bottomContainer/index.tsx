@@ -1,9 +1,10 @@
-import { TouchableOpacity, View } from 'react-native'
-import React, { FC } from 'react'
-import styles from './style.css'
-import appColors from '@src/themes/appColors'
 import { useValues } from '@src/context/valuesContext'
+import appColors from '@src/themes/appColors'
 import { LinearGradient } from 'expo-linear-gradient'
+import type React from 'react'
+import { FC } from 'react'
+import { TouchableOpacity, View } from 'react-native'
+import styles from './style.css'
 
 interface BottomContainerProps {
   value?: React.ReactNode

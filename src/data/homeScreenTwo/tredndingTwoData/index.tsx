@@ -1,3 +1,4 @@
+import images from '@src/utils/images'
 import {
   fastrackReflex,
   heroAction,
@@ -6,7 +7,6 @@ import {
   waterproOfCamera,
   whiteHeadphone,
 } from '../../../constant'
-import images from '@src/utils/images'
 
 export const tredndingTwoData = [
   {

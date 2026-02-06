@@ -1,22 +1,22 @@
+import { useNavigation } from '@react-navigation/native'
+import { HeadingCategory } from '@src/commonComponents'
+import { useValues } from '@src/context/valuesContext'
+import { whatsTrendingData } from '@src/data/homeScreen'
+import { commonStyles } from '@src/style/commonStyle.css'
+import { external } from '@src/style/external.css'
+import appColors from '@src/themes/appColors'
+import { windowWidth } from '@src/themes/appConstant'
+import { LinearGradient } from 'expo-linear-gradient'
+import React from 'react'
 import {
+  ActivityIndicator,
   Image,
+  ScrollView,
   Text,
   TouchableOpacity,
   View,
-  ActivityIndicator,
-  ScrollView,
 } from 'react-native'
-import React from 'react'
-import { external } from '@src/style/external.css'
-import { whatsTrendingData } from '@src/data/homeScreen'
-import { commonStyles } from '@src/style/commonStyle.css'
 import styles from './style.css'
-import { windowWidth } from '@src/themes/appConstant'
-import { useValues } from '@src/context/valuesContext'
-import appColors from '@src/themes/appColors'
-import { LinearGradient } from 'expo-linear-gradient'
-import { useNavigation } from '@react-navigation/native'
-import { HeadingCategory } from '@src/commonComponents'
 
 interface TrendingContainerProps {
   isLoading: boolean

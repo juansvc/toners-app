@@ -1,14 +1,14 @@
-import { useValues } from '@src/context/valuesContext'
+import { useNavigation } from '@react-navigation/native'
+import { RightArrow } from '@src/assets/icons/rightArrow'
 import { HeaderContainer } from '@src/commonComponents'
+import { useValues } from '@src/context/valuesContext'
 import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
-import React from 'react'
-import { Text, TouchableOpacity, View, ScrollView } from 'react-native'
-import styles from './style'
-import { RightArrow } from '@src/assets/icons/rightArrow'
-import { pagesData } from './data'
 import { windowHeight } from '@src/themes/appConstant'
-import { useNavigation } from '@react-navigation/native'
+import React from 'react'
+import { ScrollView, Text, TouchableOpacity, View } from 'react-native'
+import { pagesData } from './data'
+import styles from './style'
 
 export function PageListScreen() {
   const { t, bgFullStyle, isDark, isRTL } = useValues()

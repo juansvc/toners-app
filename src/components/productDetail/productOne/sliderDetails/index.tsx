@@ -1,21 +1,38 @@
 // PRODUCT PAGE TOP
-import React, { useState, useEffect } from 'react'
-import { Image, TouchableOpacity, Text, View, ScrollView, Modal } from 'react-native'
-import { commonStyles } from '@src/style/commonStyle.css'
-import { BackLeft, Heart } from '@src/utils/icon'
-import { details } from '@src/constant'
-import { external } from '@src/style/external.css'
-import images from '@src/utils/images'
-import { sliderData } from '../../../../data/productDetailBrand'
-import { sliderStyles } from './styles.css'
-import { useValues } from '@src/context/valuesContext'
-import { Search } from '@src/assets/icons/search'
-import { windowHeight, windowWidth } from '@src/themes/appConstant'
+
 import { useNavigation } from '@react-navigation/native'
+import { Search } from '@src/assets/icons/search'
 import { IconBackground } from '@src/commonComponents'
 import { FavoriteButton } from '@src/components/cartComponents'
-import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler'
-import Animated, { useSharedValue, useAnimatedStyle, withTiming, runOnJS } from 'react-native-reanimated'
+import { details } from '@src/constant'
+import { useValues } from '@src/context/valuesContext'
+import { commonStyles } from '@src/style/commonStyle.css'
+import { external } from '@src/style/external.css'
+import { windowHeight, windowWidth } from '@src/themes/appConstant'
+import { BackLeft, Heart } from '@src/utils/icon'
+import images from '@src/utils/images'
+import React, { useEffect, useState } from 'react'
+import {
+  Image,
+  Modal,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native'
+import {
+  Gesture,
+  GestureDetector,
+  GestureHandlerRootView,
+} from 'react-native-gesture-handler'
+import Animated, {
+  runOnJS,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated'
+import { sliderData } from '../../../../data/productDetailBrand'
+import { sliderStyles } from './styles.css'
 
 interface SliderDetailsProps {
   product?: any
@@ -39,23 +56,29 @@ export function SliderDetails({ product, onBackPress }: SliderDetailsProps) {
   // 1. Define productImages first so it can be used in handleSwipe
   const productImages = React.useMemo(() => {
     if (product?.imagenes?.length > 0) {
-      return [...product.imagenes].reverse().map((img: string, index: number) => ({
-        id: index,
-        images: { uri: img }
-      }))
+      return [...product.imagenes]
+        .reverse()
+        .map((img: string, index: number) => ({
+          id: index,
+          images: { uri: img },
+        }))
     }
 
     if (product?.image) {
-      return [{
-        id: 0,
-        images: { uri: product.image }
-      }]
+      return [
+        {
+          id: 0,
+          images: { uri: product.image },
+        },
+      ]
     }
 
-    return [{
-      id: 0,
-      images: images.placeholder
-    }]
+    return [
+      {
+        id: 0,
+        images: images.placeholder,
+      },
+    ]
   }, [product])
 
   // 2. Handle swipe logic
@@ -79,7 +102,7 @@ export function SliderDetails({ product, onBackPress }: SliderDetailsProps) {
 
   // 3. Gestures
   const pinchGesture = Gesture.Pinch()
-    .onUpdate((e) => {
+    .onUpdate(e => {
       scale.value = savedScale.value * e.scale
     })
     .onEnd(() => {
@@ -97,13 +120,13 @@ export function SliderDetails({ product, onBackPress }: SliderDetailsProps) {
 
   const panGesture = Gesture.Pan()
     .averageTouches(true)
-    .onUpdate((e) => {
+    .onUpdate(e => {
       if (scale.value > 1) {
         translateX.value = savedTranslateX.value + e.translationX
         translateY.value = savedTranslateY.value + e.translationY
       }
     })
-    .onEnd((e) => {
+    .onEnd(e => {
       if (scale.value > 1) {
         savedTranslateX.value = translateX.value
         savedTranslateY.value = translateY.value
@@ -164,9 +187,9 @@ export function SliderDetails({ product, onBackPress }: SliderDetailsProps) {
           style={
             isSelected
               ? [
-                sliderStyles.sliderItemSelected,
-                { backgroundColor: '#1196d4' },
-              ]
+                  sliderStyles.sliderItemSelected,
+                  { backgroundColor: '#1196d4' },
+                ]
               : [sliderStyles.sliderItemUnselected]
           }
         >
@@ -178,7 +201,7 @@ export function SliderDetails({ product, onBackPress }: SliderDetailsProps) {
                 : sliderStyles.sliderImageUnselected,
             ]}
             source={item.images}
-            onError={(error) => {
+            onError={error => {
               console.warn('Slider image error:', error.nativeEvent.error)
               if (isSelected) {
                 setProductImage(images.placeholder)
@@ -191,19 +214,14 @@ export function SliderDetails({ product, onBackPress }: SliderDetailsProps) {
   }
 
   return (
-    <View
-      style={[
-        sliderStyles.container,
-        { backgroundColor: 'white' },
-      ]}
-    >
+    <View style={[sliderStyles.container, { backgroundColor: 'white' }]}>
       {/* Header */}
       <View style={[sliderStyles.header]}>
         <TouchableOpacity
           onPress={() => {
-            console.log('🔙 Back button with IconBackground pressed');
+            console.log('🔙 Back button with IconBackground pressed')
             if (onBackPress) {
-              onBackPress();
+              onBackPress()
             }
           }}
           style={{ zIndex: 1000 }}
@@ -211,15 +229,21 @@ export function SliderDetails({ product, onBackPress }: SliderDetailsProps) {
           <IconBackground
             value={<BackLeft />}
             onPress={() => {
-              console.log('🔙 IconBackground onPress called');
+              console.log('🔙 IconBackground onPress called')
               if (onBackPress) {
-                onBackPress();
+                onBackPress()
               }
             }}
           />
         </TouchableOpacity>
 
-        <Text style={[commonStyles.titleText19, sliderStyles.titleText, { color: textColorStyle }]}>
+        <Text
+          style={[
+            commonStyles.titleText19,
+            sliderStyles.titleText,
+            { color: textColorStyle },
+          ]}
+        >
           Detalles
         </Text>
 
@@ -228,14 +252,18 @@ export function SliderDetails({ product, onBackPress }: SliderDetailsProps) {
 
       {/* Product Image - Mostrar imagen del producto */}
       <TouchableOpacity
-        style={{ height: windowHeight(200), justifyContent: 'center', alignItems: 'center' }}
+        style={{
+          height: windowHeight(200),
+          justifyContent: 'center',
+          alignItems: 'center',
+        }}
         onPress={() => setFullscreenVisible(true)}
         activeOpacity={0.8}
       >
         <Image
           style={[sliderStyles.productImage]}
           source={productImage}
-          onError={(error) => {
+          onError={error => {
             console.warn('Main product image error:', error.nativeEvent.error)
             setProductImage(images.placeholder)
           }}
@@ -254,10 +282,12 @@ export function SliderDetails({ product, onBackPress }: SliderDetailsProps) {
           }}
           style={{
             flexGrow: 0,
-            flexShrink: 0
+            flexShrink: 0,
           }}
         >
-          {productImages.map((item: any, index: number) => renderItem(item, index))}
+          {productImages.map((item: any, index: number) =>
+            renderItem(item, index),
+          )}
         </ScrollView>
       )}
 
@@ -269,22 +299,38 @@ export function SliderDetails({ product, onBackPress }: SliderDetailsProps) {
         onRequestClose={() => setFullscreenVisible(false)}
       >
         <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.95)' }}>
-          <View style={{ position: 'absolute', top: 40, right: 20, zIndex: 1000 }}>
+          <View
+            style={{ position: 'absolute', top: 40, right: 20, zIndex: 1000 }}
+          >
             <TouchableOpacity
               onPress={() => setFullscreenVisible(false)}
-              style={{ padding: 10, backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: 20 }}
+              style={{
+                padding: 10,
+                backgroundColor: 'rgba(255,255,255,0.2)',
+                borderRadius: 20,
+              }}
             >
-              <Text style={{ color: 'white', fontSize: 24, fontWeight: 'bold' }}>×</Text>
+              <Text
+                style={{ color: 'white', fontSize: 24, fontWeight: 'bold' }}
+              >
+                ×
+              </Text>
             </TouchableOpacity>
           </View>
 
           <GestureHandlerRootView style={{ flex: 1 }}>
-            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+            <View
+              style={{
+                flex: 1,
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
+            >
               <GestureDetector gesture={composedGesture}>
                 <Animated.Image
                   style={[
                     { width: windowWidth(400), height: windowHeight(400) },
-                    animatedStyle
+                    animatedStyle,
                   ]}
                   source={productImage}
                   resizeMode="contain"
@@ -295,14 +341,16 @@ export function SliderDetails({ product, onBackPress }: SliderDetailsProps) {
 
           {/* Carrusel en fullscreen */}
           {productImages.length > 1 && (
-            <View style={{ position: 'absolute', bottom: 20, left: 0, right: 0 }}>
+            <View
+              style={{ position: 'absolute', bottom: 20, left: 0, right: 0 }}
+            >
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
                 contentContainerStyle={{
                   paddingHorizontal: 20,
                   alignItems: 'center',
-                  justifyContent: 'center'
+                  justifyContent: 'center',
                 }}
               >
                 {productImages.map((item: any, index: number) => (
@@ -317,7 +365,7 @@ export function SliderDetails({ product, onBackPress }: SliderDetailsProps) {
                       borderWidth: index === selected ? 2 : 0,
                       borderColor: '#1196d4',
                       borderRadius: 8,
-                      padding: 2
+                      padding: 2,
                     }}
                   >
                     <Image

@@ -1,5 +1,5 @@
-import Svg, { Circle } from 'react-native-svg'
 import React, { FC } from 'react'
+import Svg, { Circle } from 'react-native-svg'
 
 export function RadioBoxPrimary() {
   return (

@@ -1,6 +1,6 @@
-import Svg, { Circle, Path } from 'react-native-svg'
-import React from 'react'
 import { useValues } from '@src/context/valuesContext'
+import React from 'react'
+import Svg, { Circle, Path } from 'react-native-svg'
 
 export function MinusIcon() {
   const { isDark } = useValues()

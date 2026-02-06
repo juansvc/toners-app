@@ -1,2 +1,7 @@
-export { default as LoadingComponent, ProductLoadingComponent, CategoryLoadingComponent, InlineLoadingComponent, } from './LoadingComponent';
+export {
+  CategoryLoadingComponent,
+  default as LoadingComponent,
+  InlineLoadingComponent,
+  ProductLoadingComponent,
+} from './LoadingComponent'
 export * from './ProductSkeleton'

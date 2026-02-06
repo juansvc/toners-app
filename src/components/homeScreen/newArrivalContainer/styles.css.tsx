@@ -1,8 +1,9 @@
-import { StyleSheet } from 'react-native'
+import { commonStyles } from '@src/style/commonStyle.css'
+import { external } from '@src/style/external.css'
 import appColors from '@src/themes/appColors'
 import { fontSizes, windowHeight, windowWidth } from '@src/themes/appConstant'
-import { external } from '@src/style/external.css'
-import { commonStyles } from '@src/style/commonStyle.css'
+import { StyleSheet } from 'react-native'
+
 const styles = StyleSheet.create({
   container: {
     marginTop: windowHeight(10),

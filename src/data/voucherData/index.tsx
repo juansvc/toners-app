@@ -1,3 +1,4 @@
+import { BegId, CartID } from '@src/utils/icon'
 import {
   buyOnePhone,
   buyThreePhone,
@@ -6,7 +7,6 @@ import {
   shopie,
   weBuy,
 } from '../../constant'
-import { BegId, CartID } from '@src/utils/icon'
 import images from '../../utils/images'
 
 export const voucherData = [

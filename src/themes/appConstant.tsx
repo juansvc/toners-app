@@ -1,7 +1,7 @@
 import { Dimensions, PixelRatio, Platform } from 'react-native'
 
-export let SCREEN_HEIGHT: number = Dimensions.get('window').height
-export let SCREEN_WIDTH: number = Dimensions.get('window').width
+export const SCREEN_HEIGHT: number = Dimensions.get('window').height
+export const SCREEN_WIDTH: number = Dimensions.get('window').width
 
 export const IsIOS: boolean = Platform.OS === 'ios'
 export const IsIPAD: boolean = Platform.isPad
@@ -12,12 +12,13 @@ export const Isiphone12promax: boolean =
   Platform.OS === 'ios' && SCREEN_HEIGHT > 2778
 
 export const windowHeight = (height: number): number => {
-  let tempHeight: number = SCREEN_HEIGHT * parseFloat((height / 667).toString())
+  const tempHeight: number =
+    SCREEN_HEIGHT * parseFloat((height / 667).toString())
   return PixelRatio.roundToNearestPixel(tempHeight)
 }
 
 export const windowWidth = (width: number): number => {
-  let tempWidth: number = SCREEN_WIDTH * parseFloat((width / 480).toString())
+  const tempWidth: number = SCREEN_WIDTH * parseFloat((width / 480).toString())
   return PixelRatio.roundToNearestPixel(tempWidth)
 }
 

@@ -1,19 +1,13 @@
-import {
-  Alert,
-  Pressable,
-  ScrollView,
-  Text,
-  View,
-} from 'react-native'
-import React from 'react'
-import { external } from '@src/style/external.css'
-import { profileData } from '@src/data/profileData'
 import { RightArrow } from '@src/assets/icons/rightArrow'
-import styles from './style.css'
 import { useValues } from '@src/context/valuesContext'
-import { LinearGradient } from 'expo-linear-gradient'
-import appColors from '@src/themes/appColors'
+import { profileData } from '@src/data/profileData'
 import { logoutUser } from '@src/services/authService'
+import { external } from '@src/style/external.css'
+import appColors from '@src/themes/appColors'
+import { LinearGradient } from 'expo-linear-gradient'
+import React from 'react'
+import { Alert, Pressable, ScrollView, Text, View } from 'react-native'
+import styles from './style.css'
 
 export function ProfileScreen({ navigation }: any) {
   const {
@@ -35,49 +29,46 @@ export function ProfileScreen({ navigation }: any) {
   // Función para manejar el cierre de sesión
   const handleLogout = async () => {
     Alert.alert(
-      "Cerrar Sesión",
-      "¿Estás seguro de que quieres cerrar sesión?",
+      'Cerrar Sesión',
+      '¿Estás seguro de que quieres cerrar sesión?',
       [
         {
-          text: "Cancelar",
-          style: "cancel",
+          text: 'Cancelar',
+          style: 'cancel',
         },
         {
-          text: "Sí, cerrar sesión",
+          text: 'Sí, cerrar sesión',
           onPress: async () => {
-            console.log("Cerrando sesión...");
-            await logoutUser(); // Llama a la función para limpiar AsyncStorage
-            setIsAuthenticated(false); // Actualiza el estado global para indicar que ya no está autenticado
-            console.log("Estado de autenticación actualizado a false.");
+            console.log('Cerrando sesión...')
+            await logoutUser() // Llama a la función para limpiar AsyncStorage
+            setIsAuthenticated(false) // Actualiza el estado global para indicar que ya no está autenticado
+            console.log('Estado de autenticación actualizado a false.')
           },
-          style: "destructive", // Estilo para iOS
+          style: 'destructive', // Estilo para iOS
         },
       ],
-      { cancelable: true } // Permite cerrar la alerta tocando fuera
-    );
-  };
+      { cancelable: true }, // Permite cerrar la alerta tocando fuera
+    )
+  }
 
   const handleItemPress = (item: (typeof profileData)[0]) => {
     if (item.isLogout) {
-      handleLogout();
+      handleLogout()
     } else if (item.screenName) {
       if (item.screenName === 'ChangeAddressScreen') {
-        navigation.navigate(item.screenName, { isSelectionMode: false });
+        navigation.navigate(item.screenName, { isSelectionMode: false })
       } else {
-        navigation.navigate(item.screenName);
+        navigation.navigate(item.screenName)
       }
     }
-  };
+  }
 
   return (
     <View style={[styles.viewContainer, { backgroundColor: bgFullStyle }]}>
       <ScrollView showsVerticalScrollIndicator={false}>
         <View style={[external.mt_10]}>
           {profileData.map((item, index) => (
-            <Pressable
-              key={index}
-              onPress={() => handleItemPress(item)}
-            >
+            <Pressable key={index} onPress={() => handleItemPress(item)}>
               <LinearGradient
                 start={{ x: 0.0, y: 0.0 }}
                 end={{ x: 0.0, y: 1.0 }}

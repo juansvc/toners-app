@@ -1,14 +1,14 @@
-import { ImageBackground, Text, View } from 'react-native'
-import React from 'react'
-import images from '../../../utils/images'
+import { Apple } from '@src/assets/icons/apple'
+import { useValues } from '@src/context/valuesContext'
+import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
 import appColors from '@src/themes/appColors'
 import { windowHeight } from '@src/themes/appConstant'
-import { commonStyles } from '@src/style/commonStyle.css'
+import React from 'react'
+import { ImageBackground, Text, View } from 'react-native'
 import { watch } from '../../../constant'
+import images from '../../../utils/images'
 import styles from './style.css'
-import { useValues } from '@src/context/valuesContext'
-import { Apple } from '@src/assets/icons/apple'
 
 export function BannerContainer() {
   const { t } = useValues()

@@ -1,59 +1,65 @@
 // src/components/productDetail/DiferidoModal.tsx
-import React from 'react';
-import { 
-  Modal, 
-  View, 
-  Text, 
-  TouchableOpacity, 
+
+import { useValues } from '@src/context/valuesContext'
+import { commonStyles } from '@src/style/commonStyle.css'
+import { external } from '@src/style/external.css'
+import { windowHeight, windowWidth } from '@src/themes/appConstant'
+import React from 'react'
+import {
+  Modal,
   ScrollView,
-  StyleSheet 
-} from 'react-native';
-import { useValues } from '@src/context/valuesContext';
-import { commonStyles } from '@src/style/commonStyle.css';
-import { external } from '@src/style/external.css';
-import { windowHeight, windowWidth } from '@src/themes/appConstant';
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native'
 
 interface DiferidoModalProps {
-  visible: boolean;
-  onClose: () => void;
-  price: number;
-  productName: string;
+  visible: boolean
+  onClose: () => void
+  price: number
+  productName: string
 }
 
 interface PaymentOption {
-  months: number;
-  monthlyPayment: number;
-  totalAmount: number;
+  months: number
+  monthlyPayment: number
+  totalAmount: number
 }
 
-export function DiferidoModal({ visible, onClose, price, productName }: DiferidoModalProps) {
-  const { textColorStyle, bgFullStyle, isDark } = useValues();
+export function DiferidoModal({
+  visible,
+  onClose,
+  price,
+  productName,
+}: DiferidoModalProps) {
+  const { textColorStyle, bgFullStyle, isDark } = useValues()
 
   // Función para calcular las cuotas basada en el patrón observado
   const calculatePayments = (basePrice: number): PaymentOption[] => {
     const options = [
-      { months: 3, rate: 0.026 },   // 2.6% total
-      { months: 6, rate: 0.046 },   // 4.6% total  
-      { months: 9, rate: 0.067 },   // 6.7% total
-      { months: 12, rate: 0.088 },  // 8.8% total
-      { months: 15, rate: 0.108 },  // 10.8% total
-      { months: 18, rate: 0.129 },  // 12.9% total
-      { months: 24, rate: 0.173 },  // 17.3% total
-    ];
+      { months: 3, rate: 0.026 }, // 2.6% total
+      { months: 6, rate: 0.046 }, // 4.6% total
+      { months: 9, rate: 0.067 }, // 6.7% total
+      { months: 12, rate: 0.088 }, // 8.8% total
+      { months: 15, rate: 0.108 }, // 10.8% total
+      { months: 18, rate: 0.129 }, // 12.9% total
+      { months: 24, rate: 0.173 }, // 17.3% total
+    ]
 
     return options.map(option => {
-      const totalAmount = basePrice * (1 + option.rate);
-      const monthlyPayment = totalAmount / option.months;
-      
+      const totalAmount = basePrice * (1 + option.rate)
+      const monthlyPayment = totalAmount / option.months
+
       return {
         months: option.months,
         monthlyPayment: Math.round(monthlyPayment * 100) / 100,
         totalAmount: Math.round(totalAmount * 100) / 100,
-      };
-    });
-  };
+      }
+    })
+  }
 
-  const paymentOptions = calculatePayments(price);
+  const paymentOptions = calculatePayments(price)
 
   return (
     <Modal
@@ -70,22 +76,36 @@ export function DiferidoModal({ visible, onClose, price, productName }: Diferido
               Cálculo de Cuotas Diferido
             </Text>
             <TouchableOpacity onPress={onClose} style={styles.closeButton}>
-              <Text style={[styles.closeText, { color: textColorStyle }]}>✕</Text>
+              <Text style={[styles.closeText, { color: textColorStyle }]}>
+                ✕
+              </Text>
             </TouchableOpacity>
           </View>
           {/* Payment Table */}
           <ScrollView style={styles.tableContainer}>
-            <View style={styles.tableHeaderRow }>
-              <Text style={[styles.headerText, { color: textColorStyle }]}>Tiempo</Text>
-              <Text style={[styles.headerText, { color: textColorStyle }]}>Cuota</Text>
-              <Text style={[styles.headerText, { color: textColorStyle }]}>Total</Text>
+            <View style={styles.tableHeaderRow}>
+              <Text style={[styles.headerText, { color: textColorStyle }]}>
+                Tiempo
+              </Text>
+              <Text style={[styles.headerText, { color: textColorStyle }]}>
+                Cuota
+              </Text>
+              <Text style={[styles.headerText, { color: textColorStyle }]}>
+                Total
+              </Text>
             </View>
 
             {paymentOptions.map((option, index) => (
-              <View key={index} style={[
-                styles.tableRowData, 
-                { backgroundColor: index % 2 === 0 ? textColorStyle + '05' : 'transparent' }
-              ]}>
+              <View
+                key={index}
+                style={[
+                  styles.tableRowData,
+                  {
+                    backgroundColor:
+                      index % 2 === 0 ? textColorStyle + '05' : 'transparent',
+                  },
+                ]}
+              >
                 <Text style={[styles.cellText, { color: textColorStyle }]}>
                   {option.months} meses
                 </Text>
@@ -101,14 +121,17 @@ export function DiferidoModal({ visible, onClose, price, productName }: Diferido
 
           {/* Footer */}
           <View style={styles.footer}>
-            <Text style={[styles.disclaimerText, { color: textColorStyle + '80' }]}>
-              *Los valores son cálculos aproximados. Para valores exactos por favor consulte con su banco.
+            <Text
+              style={[styles.disclaimerText, { color: textColorStyle + '80' }]}
+            >
+              *Los valores son cálculos aproximados. Para valores exactos por
+              favor consulte con su banco.
             </Text>
           </View>
         </View>
       </View>
     </Modal>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
@@ -226,4 +249,4 @@ const styles = StyleSheet.create({
     lineHeight: 16,
     color: '#6C757D',
   },
-});
+})

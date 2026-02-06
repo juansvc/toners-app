@@ -1,5 +1,5 @@
-import { StyleSheet } from 'react-native'
 import { windowHeight } from '@src/themes/appConstant'
+import { StyleSheet } from 'react-native'
 
 const external = StyleSheet.create({
   Pb_10: {

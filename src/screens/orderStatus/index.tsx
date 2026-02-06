@@ -1,21 +1,21 @@
-import { Text, View, ScrollView } from 'react-native'
-import React from 'react'
+import { useNavigation } from '@react-navigation/native'
+import {
+  HeaderContainer,
+  NavigationButton,
+  SolidLine,
+} from '@src/commonComponents'
+import { OrderStepIndicator } from '@src/components'
+import { useValues } from '@src/context/valuesContext'
 import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
 import appColors from '@src/themes/appColors'
-import images from '@src/utils/images'
-import { OrderStepIndicator } from '@src/components'
-import styles from './style.css'
-import {
-  SolidLine,
-  HeaderContainer,
-  NavigationButton,
-} from '@src/commonComponents'
-import { useValues } from '@src/context/valuesContext'
-import { LinearGradient } from 'expo-linear-gradient'
-import { useNavigation } from '@react-navigation/native'
 import { windowHeight } from '@src/themes/appConstant'
+import images from '@src/utils/images'
 import { Image } from 'expo-image'
+import { LinearGradient } from 'expo-linear-gradient'
+import React from 'react'
+import { ScrollView, Text, View } from 'react-native'
+import styles from './style.css'
 
 export function OrderStatus({ route }: { route: any }) {
   const {
@@ -31,13 +31,17 @@ export function OrderStatus({ route }: { route: any }) {
   const navigation = useNavigation()
 
   // Obtener datos del pedido desde los parámetros de navegación
-  const { orderId, orderStatus = 'pending', cartItems = [] } = route?.params || {}
+  const {
+    orderId,
+    orderStatus = 'pending',
+    cartItems = [],
+  } = route?.params || {}
 
   console.log('📦 OrderStatus datos:', {
     orderId,
     orderStatus,
     cartItemsCount: cartItems.length,
-    firstItem: cartItems[0]
+    firstItem: cartItems[0],
   })
 
   const colors: [string, string, ...string[]] = isDark
@@ -52,13 +56,15 @@ export function OrderStatus({ route }: { route: any }) {
         { backgroundColor: bgFullStyle },
       ]}
     >
-      <HeaderContainer value={t('transData.orderStatus')} hideBackArrow={true} />
+      <HeaderContainer
+        value={t('transData.orderStatus')}
+        hideBackArrow={true}
+      />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: windowHeight(100) }}
       >
-
         {/* TODO: Fecha quemada hasta que API devuelva fecha real */}
         {/* <View style={[external.as_center, external.mt_20]}>
           <Text style={styles.expectedDataStyle}>
@@ -103,90 +109,97 @@ export function OrderStatus({ route }: { route: any }) {
             <SolidLine />
 
             {/* LISTA DE PRODUCTOS DEL PEDIDO */}
-            {cartItems && cartItems.length > 0 ? (
-              cartItems.map((item: any, index: number) => {
-                const productPrice = item.product?.precios?.precio_venta ||
-                  parseFloat(item.product?.standard_rate) || 0
-                const quantity = parseInt(item.quantity) || 1
-                const total = productPrice * quantity
+            {cartItems && cartItems.length > 0
+              ? cartItems.map((item: any, index: number) => {
+                  const productPrice =
+                    item.product?.precios?.precio_venta ||
+                    parseFloat(item.product?.standard_rate) ||
+                    0
+                  const quantity = parseInt(item.quantity) || 1
+                  const total = productPrice * quantity
 
-                console.log('💰 Item precio:', {
-                  sku: item.product?.item_code,
-                  standard_rate: item.product?.standard_rate,
-                  productPrice,
-                  quantity,
-                  total
-                })
+                  console.log('💰 Item precio:', {
+                    sku: item.product?.item_code,
+                    standard_rate: item.product?.standard_rate,
+                    productPrice,
+                    quantity,
+                    total,
+                  })
 
-                return (
-                  <View key={`${item.product?.item_code}-${index}`}>
-                    <View
-                      style={[
-                        external.fd_row,
-                        external.ai_center,
-                        { flexDirection: viewRTLStyle },
-                      ]}
-                    >
+                  return (
+                    <View key={`${item.product?.item_code}-${index}`}>
                       <View
                         style={[
-                          styles.imgView,
-                          { backgroundColor: isDark ? '#1A1C22' : '#F3F5FB' },
+                          external.fd_row,
+                          external.ai_center,
+                          { flexDirection: viewRTLStyle },
                         ]}
                       >
-                        <Image
-                          style={styles.img}
-                          source={(() => {
-                            const imageUrl =
-                              item.product?.imagenes?.[0] ||
-                              item.product?.image
+                        <View
+                          style={[
+                            styles.imgView,
+                            { backgroundColor: isDark ? '#1A1C22' : '#F3F5FB' },
+                          ]}
+                        >
+                          <Image
+                            style={styles.img}
+                            source={(() => {
+                              const imageUrl =
+                                item.product?.imagenes?.[0] ||
+                                item.product?.image
 
-                            if (imageUrl) {
-                              if (imageUrl.startsWith('http')) {
-                                return { uri: imageUrl }
+                              if (imageUrl) {
+                                if (imageUrl.startsWith('http')) {
+                                  return { uri: imageUrl }
+                                }
+                                return {
+                                  uri: `https://tonersst.tfactura.ec${imageUrl}`,
+                                }
                               }
-                              return { uri: `https://tonersst.tfactura.ec${imageUrl}` }
-                            }
 
-                            return images.placeholder
-                          })()}
-                          contentFit="contain"
-                          transition={300}
-                          placeholder={images.placeholder}
-                          placeholderContentFit="contain"
-                        />
+                              return images.placeholder
+                            })()}
+                            contentFit="contain"
+                            transition={300}
+                            placeholder={images.placeholder}
+                            placeholderContentFit="contain"
+                          />
+                        </View>
+                        <View style={{ flex: 1 }}>
+                          <Text
+                            style={[
+                              commonStyles.titleText19,
+                              { color: textColorStyle },
+                              { textAlign: textRTLStyle },
+                            ]}
+                            numberOfLines={2}
+                          >
+                            {item.product?.item_name || 'Producto'}
+                          </Text>
+                          <Text
+                            style={[
+                              commonStyles.subtitleText,
+                              { textAlign: textRTLStyle },
+                            ]}
+                          >
+                            {`Cant: ${quantity}`}
+                          </Text>
+                          <Text
+                            style={[
+                              styles.text,
+                              { color: textColorStyle },
+                              { textAlign: textRTLStyle },
+                            ]}
+                          >
+                            ${total.toFixed(2)}
+                          </Text>
+                        </View>
                       </View>
-                      <View style={{ flex: 1 }}>
-                        <Text
-                          style={[
-                            commonStyles.titleText19,
-                            { color: textColorStyle },
-                            { textAlign: textRTLStyle },
-                          ]}
-                          numberOfLines={2}
-                        >
-                          {item.product?.item_name || 'Producto'}
-                        </Text>
-                        <Text
-                          style={[commonStyles.subtitleText, { textAlign: textRTLStyle }]}
-                        >
-                          {`Cant: ${quantity}`}
-                        </Text>
-                        <Text
-                          style={[
-                            styles.text,
-                            { color: textColorStyle },
-                            { textAlign: textRTLStyle },
-                          ]}
-                        >
-                          ${total.toFixed(2)}
-                        </Text>
-                      </View>
+                      {index < cartItems.length - 1 && <SolidLine />}
                     </View>
-                    {index < cartItems.length - 1 && <SolidLine />}
-                  </View>
-                )
-              })
-            ) : null}
+                  )
+                })
+              : null}
 
             <OrderStepIndicator currentStatus={orderStatus} />
           </LinearGradient>

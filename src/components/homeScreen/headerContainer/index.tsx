@@ -1,14 +1,14 @@
-import { Image, Text, View } from 'react-native'
-import React, { FC } from 'react'
-import { external } from '@src/style/external.css'
-import { Drawer, Heart, Notification, Offer } from '@src/utils/icon'
-import { commonStyles } from '@src/style/commonStyle.css'
 import { useNavigation } from '@react-navigation/native'
-import images from '@src/utils/images'
-import styles from './style.css'
-import { useValues } from '@src/context/valuesContext'
-import { windowHeight } from '@src/themes/appConstant'
 import { IconBackground } from '@src/commonComponents'
+import { useValues } from '@src/context/valuesContext'
+import { commonStyles } from '@src/style/commonStyle.css'
+import { external } from '@src/style/external.css'
+import { windowHeight } from '@src/themes/appConstant'
+import { Drawer, Heart, Notification, Offer } from '@src/utils/icon'
+import images from '@src/utils/images'
+import React, { FC } from 'react'
+import { Image, Text, View } from 'react-native'
+import styles from './style.css'
 
 interface HeaderContainerProps {
   onPress?: () => void

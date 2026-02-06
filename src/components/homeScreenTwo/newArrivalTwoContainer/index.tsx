@@ -1,10 +1,10 @@
-import React from 'react'
-import { FlatList, TouchableOpacity, View, Text, Image } from 'react-native'
-import { LinearGradient } from 'expo-linear-gradient'
+import { useNavigation } from '@react-navigation/native'
+import { useValues } from '@src/context/valuesContext'
 import { external } from '@src/style/external.css'
 import { windowWidth } from '@src/themes/appConstant'
-import { useValues } from '@src/context/valuesContext'
-import { useNavigation } from '@react-navigation/native'
+import { LinearGradient } from 'expo-linear-gradient'
+import React from 'react'
+import { FlatList, Image, Text, TouchableOpacity, View } from 'react-native'
 import styles from './style.css'
 
 interface NewArrivalBigContainerProps {
@@ -34,7 +34,7 @@ export function NewArrivalBigContainer({
   horizontal = true,
   width = windowWidth(220),
   style,
-  onItemPress
+  onItemPress,
 }: NewArrivalBigContainerProps) {
   const navigation = useNavigation<any>()
   const {
@@ -52,7 +52,7 @@ export function NewArrivalBigContainer({
     dataLength: data?.length,
     firstItem: data?.[0],
     hasData: !!data && data.length > 0,
-    allData: data
+    allData: data,
   })
 
   const handleItemPress = (item: any) => {
@@ -62,17 +62,17 @@ export function NewArrivalBigContainer({
       hasName: !!item.name,
       hasId: !!item.id,
       hasKey: !!item.key,
-      itemKeys: Object.keys(item)
-    });
+      itemKeys: Object.keys(item),
+    })
     if (onItemPress) {
       onItemPress(item)
     } else {
       // Navegar a ProductDetailOne con el ID correcto
       const productId = item.name || item.id || item.key
-      console.log('🚀 Navigating with productId:', productId);
+      console.log('🚀 Navigating with productId:', productId)
       navigation.navigate('ProductDetailOne', {
         productId: productId.toString(),
-        id: productId.toString() // Para compatibilidad
+        id: productId.toString(), // Para compatibilidad
       })
     }
   }
@@ -82,19 +82,22 @@ export function NewArrivalBigContainer({
     const title = item.item_name || item.title || 'Product'
     const subtitle = item.marca || item.subtitle || ''
     const price = item.precios?.precio_venta || item.price || 0
-    const originalPrice = item.precios?.precio_normal || (price * 1.2)
+    const originalPrice = item.precios?.precio_normal || price * 1.2
     const hasDiscount = originalPrice > price
-    const image = item.imagenes?.length > 0
-      ? { uri: item.imagenes[item.imagenes.length - 1] }
-      : item.image
-        ? (typeof item.image === 'string' ? { uri: item.image } : item.image)
-        : item.img || require('@src/assets/images/placeholder.png')
+    const image =
+      item.imagenes?.length > 0
+        ? { uri: item.imagenes[item.imagenes.length - 1] }
+        : item.image
+          ? typeof item.image === 'string'
+            ? { uri: item.image }
+            : item.image
+          : item.img || require('@src/assets/images/placeholder.png')
 
     return (
       <View
         style={[
           { paddingHorizontal: windowWidth(10) },
-          horizontal && { width: width + windowWidth(10) }
+          horizontal && { width: width + windowWidth(10) },
         ]}
       >
         <TouchableOpacity
@@ -104,32 +107,38 @@ export function NewArrivalBigContainer({
           <View
             style={[
               styles.viewContainer,
-              horizontal && { width: width - windowWidth(12) }
+              horizontal && { width: width - windowWidth(12) },
             ]}
           >
-            <View
-              style={styles.menuItemContent}
-            >
+            <View style={styles.menuItemContent}>
               {/* Imagen del producto */}
-              <View style={[styles.imgContainer, { backgroundColor: "#fff" }]}>
-                <Image
-                  style={styles.img}
-                  source={image}
-                  resizeMode="cover"
-                />
+              <View style={[styles.imgContainer, { backgroundColor: '#fff' }]}>
+                <Image style={styles.img} source={image} resizeMode="cover" />
                 {hasDiscount && (
-                  <View style={{
-                    position: 'absolute',
-                    top: 5,
-                    left: 5,
-                    backgroundColor: '#FF5252',
-                    paddingHorizontal: 6,
-                    paddingVertical: 2,
-                    borderRadius: 4,
-                    zIndex: 1
-                  }}>
-                    <Text style={{ color: 'white', fontSize: 10, fontWeight: 'bold' }}>
-                      -{Math.round(((originalPrice - price) / originalPrice) * 100)}%
+                  <View
+                    style={{
+                      position: 'absolute',
+                      top: 5,
+                      left: 5,
+                      backgroundColor: '#FF5252',
+                      paddingHorizontal: 6,
+                      paddingVertical: 2,
+                      borderRadius: 4,
+                      zIndex: 1,
+                    }}
+                  >
+                    <Text
+                      style={{
+                        color: 'white',
+                        fontSize: 10,
+                        fontWeight: 'bold',
+                      }}
+                    >
+                      -
+                      {Math.round(
+                        ((originalPrice - price) / originalPrice) * 100,
+                      )}
+                      %
                     </Text>
                   </View>
                 )}
@@ -145,9 +154,7 @@ export function NewArrivalBigContainer({
                 </Text>
 
                 {/* Precios */}
-                <View
-                  style={[{ flexDirection: viewRTLStyle, marginTop: 5 }]}
-                >
+                <View style={[{ flexDirection: viewRTLStyle, marginTop: 5 }]}>
                   <View
                     style={[
                       external.fd_row,
@@ -161,14 +168,16 @@ export function NewArrivalBigContainer({
                     </Text>
 
                     {hasDiscount && (
-                      <Text style={[
-                        {
-                          color: textColorStyle + '60',
-                          textDecorationLine: 'line-through',
-                          fontSize: 12,
-                          marginLeft: 4
-                        }
-                      ]}>
+                      <Text
+                        style={[
+                          {
+                            color: textColorStyle + '60',
+                            textDecorationLine: 'line-through',
+                            fontSize: 12,
+                            marginLeft: 4,
+                          },
+                        ]}
+                      >
                         ${originalPrice.toFixed(2)}
                       </Text>
                     )}
@@ -196,7 +205,9 @@ export function NewArrivalBigContainer({
       renderItem={renderItem}
       keyExtractor={(item, index) => {
         // Generar key único y estable
-        return item.key || item.id?.toString() || item.name || `new-arrival-${index}`
+        return (
+          item.key || item.id?.toString() || item.name || `new-arrival-${index}`
+        )
       }}
       horizontal={horizontal}
       showsHorizontalScrollIndicator={false}
@@ -204,7 +215,7 @@ export function NewArrivalBigContainer({
       contentContainerStyle={[
         external.pt_10,
         !horizontal && external.pb_20,
-        style
+        style,
       ]}
       ListEmptyComponent={renderEmptyComponent}
       // Evitar VirtualizedList warnings
@@ -217,7 +228,7 @@ export function NewArrivalBigContainer({
         pagingEnabled: false,
         decelerationRate: 'fast',
         snapToInterval: width,
-        snapToAlignment: 'start'
+        snapToAlignment: 'start',
       })}
     />
   )

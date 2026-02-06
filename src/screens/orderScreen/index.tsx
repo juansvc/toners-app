@@ -1,52 +1,60 @@
-import React, { useState } from 'react';
+import { useFocusEffect, useNavigation } from '@react-navigation/native'
+import { SolidLine } from '@src/commonComponents/solidLine'
+import { useValues } from '@src/context/valuesContext'
 import {
-  View,
-  Text,
-  FlatList,
+  type LineItem,
+  type Order,
+  tfacturaApiService,
+} from '@src/services/api' // Importa el servicio y las interfaces
+import { commonStyles } from '@src/style/commonStyle.css'
+import { external } from '@src/style/external.css'
+import appColors from '@src/themes/appColors'
+import { BackLeft } from '@src/utils/icon'
+import { useQuery } from '@tanstack/react-query'
+import React, { useState } from 'react'
+import {
   ActivityIndicator,
+  FlatList,
   Image,
   StyleSheet,
+  Text,
   TouchableOpacity,
-} from 'react-native';
-import { useQuery } from '@tanstack/react-query';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import { SolidLine } from '@src/commonComponents/solidLine';
-import { commonStyles } from '@src/style/commonStyle.css';
-import { external } from '@src/style/external.css';
-import { useValues } from '@src/context/valuesContext';
-import { tfacturaApiService, Order, LineItem } from '@src/services/api'; // Importa el servicio y las interfaces
-import appColors from '@src/themes/appColors';
-import { BackLeft } from '@src/utils/icon';
+  View,
+} from 'react-native'
 
 // Componente para cada pedido individual (colapsable)
 const OrderCollapsibleItem = ({ order }: { order: Order }) => {
-  const [isExpanded, setIsExpanded] = useState(false);
-  const { t } = useValues();
+  const [isExpanded, setIsExpanded] = useState(false)
+  const { t } = useValues()
 
   const getStatusStyle = (status: string) => {
     switch (status.toLowerCase()) {
       case 'completed':
       case 'completado':
-        return styles.statusCompleted;
+        return styles.statusCompleted
       case 'processing':
       case 'procesando':
-        return styles.statusProcessing;
+        return styles.statusProcessing
       case 'cancelled':
       case 'cancelado':
-        return styles.statusCancelled;
+        return styles.statusCancelled
       default:
-        return styles.statusPending;
+        return styles.statusPending
     }
-  };
+  }
 
   const getStatusText = (status: string) => {
     switch (status.toLowerCase()) {
-      case 'completed': return 'Completado';
-      case 'processing': return 'Procesando';
-      case 'cancelled': return 'Cancelado';
-      default: return status;
+      case 'completed':
+        return 'Completado'
+      case 'processing':
+        return 'Procesando'
+      case 'cancelled':
+        return 'Cancelado'
+      default:
+        return status
     }
-  };
+  }
 
   return (
     <View style={styles.orderCard}>
@@ -66,7 +74,9 @@ const OrderCollapsibleItem = ({ order }: { order: Order }) => {
                 year: 'numeric',
               })}
             </Text>
-            <Text style={styles.orderTotal}>Total: ${order.total.toFixed(2)}</Text>
+            <Text style={styles.orderTotal}>
+              Total: ${order.total.toFixed(2)}
+            </Text>
           </View>
           <Text style={styles.expandIcon}>{isExpanded ? '▲' : '▼'}</Text>
         </View>
@@ -78,45 +88,61 @@ const OrderCollapsibleItem = ({ order }: { order: Order }) => {
           {order.line_items.map((item: LineItem) => (
             <View key={item.id} style={styles.productItem}>
               <Image
-                source={item.image?.src ? { uri: item.image.src } : require('@src/assets/images/placeholder.png')}
+                source={
+                  item.image?.src
+                    ? { uri: item.image.src }
+                    : require('@src/assets/images/placeholder.png')
+                }
                 style={styles.productImage}
               />
               <View style={styles.productInfo}>
                 <Text style={styles.productName}>{item.name}</Text>
                 <Text style={styles.productDetails}>SKU: {item.sku}</Text>
-                <Text style={styles.productDetails}>Cantidad: {item.quantity}</Text>
+                <Text style={styles.productDetails}>
+                  Cantidad: {item.quantity}
+                </Text>
               </View>
               <View style={styles.productPricing}>
-                <Text style={styles.productPrice}>${item.price.toFixed(2)}</Text>
-                <Text style={styles.productSubtotal}>Total: ${(item.price * item.quantity).toFixed(2)}</Text>
+                <Text style={styles.productPrice}>
+                  ${item.price.toFixed(2)}
+                </Text>
+                <Text style={styles.productSubtotal}>
+                  Total: ${(item.price * item.quantity).toFixed(2)}
+                </Text>
               </View>
             </View>
           ))}
         </View>
       )}
     </View>
-  );
-};
+  )
+}
 
 export function OrdersScreen() {
-  const { textColorStyle } = useValues();
-  const [refetchKey, setRefetchKey] = useState(0);
+  const { textColorStyle } = useValues()
+  const [refetchKey, setRefetchKey] = useState(0)
 
   // useFocusEffect para recargar los datos cada vez que la pantalla se enfoca
   useFocusEffect(
     React.useCallback(() => {
-      setRefetchKey(prev => prev + 1);
-    }, [])
-  );
+      setRefetchKey(prev => prev + 1)
+    }, []),
+  )
 
-  const { data: orders, isLoading, error } = useQuery({
+  const {
+    data: orders,
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: ['user-orders', refetchKey],
     queryFn: () => tfacturaApiService.getOrders(),
     staleTime: 2 * 60 * 1000, // 2 minutos
-  });
+  })
 
-  const renderOrder = ({ item }: { item: Order }) => <OrderCollapsibleItem order={item} />;
-  const navigation = useNavigation();
+  const renderOrder = ({ item }: { item: Order }) => (
+    <OrderCollapsibleItem order={item} />
+  )
+  const navigation = useNavigation()
 
   const renderContent = () => {
     if (isLoading) {
@@ -125,7 +151,7 @@ export function OrdersScreen() {
           <ActivityIndicator size="large" color={appColors.primary} />
           <Text style={commonStyles.subtitleText}>Cargando tus pedidos...</Text>
         </View>
-      );
+      )
     }
 
     if (error) {
@@ -134,7 +160,7 @@ export function OrdersScreen() {
           <Text style={styles.errorText}>Error al cargar los pedidos.</Text>
           {/* <Text style={styles.errorSubtext}>{(error as Error).message}</Text> */}
         </View>
-      );
+      )
     }
 
     if (!orders || orders.length === 0) {
@@ -142,20 +168,20 @@ export function OrdersScreen() {
         <View style={styles.centered}>
           <Text style={commonStyles.subtitleText}>No tienes pedidos aún.</Text>
         </View>
-      );
+      )
     }
 
     return (
       <FlatList
         data={orders}
         renderItem={renderOrder}
-        keyExtractor={(item) => item.name}
+        keyExtractor={item => item.name}
         contentContainerStyle={styles.listContainer}
         ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
         showsVerticalScrollIndicator={false}
       />
-    );
-  };
+    )
+  }
 
   return (
     <View style={[styles.container, { backgroundColor: appColors.screenBg }]}>
@@ -167,7 +193,7 @@ export function OrdersScreen() {
       </TouchableOpacity>
       {renderContent()}
     </View>
-  );
+  )
 }
 
 // Estilos para la pantalla
@@ -230,8 +256,14 @@ const orderStyles = StyleSheet.create({
     borderRadius: 12,
     overflow: 'hidden',
   },
-  statusCompleted: { color: appColors.white, backgroundColor: appColors.success },
-  statusProcessing: { color: appColors.white, backgroundColor: appColors.warning },
+  statusCompleted: {
+    color: appColors.white,
+    backgroundColor: appColors.success,
+  },
+  statusProcessing: {
+    color: appColors.white,
+    backgroundColor: appColors.warning,
+  },
   statusCancelled: { color: appColors.white, backgroundColor: appColors.red },
   statusPending: { color: appColors.white, backgroundColor: appColors.info },
   orderDetails: {
@@ -295,7 +327,7 @@ const orderStyles = StyleSheet.create({
     fontWeight: 'bold',
     color: appColors.primary,
   },
-});
+})
 
 // Exporta los estilos para que puedan ser usados
-export const styles = orderStyles;
+export const styles = orderStyles

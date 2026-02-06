@@ -1,10 +1,10 @@
-import { ImageBackground, Text, View } from 'react-native'
-import React, { useState } from 'react'
-import PagerView from 'react-native-pager-view'
-import { carouselData } from '../../../data/homeScreenTwo/carouselData'
+import { useValues } from '@src/context/valuesContext'
 import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
-import { useValues } from '@src/context/valuesContext'
+import React, { useState } from 'react'
+import { ImageBackground, Text, View } from 'react-native'
+import PagerView from 'react-native-pager-view'
+import { carouselData } from '../../../data/homeScreenTwo/carouselData'
 import styles from './styles'
 
 export function CarouselContainer() {

@@ -1,14 +1,14 @@
-import { View } from 'react-native'
-import React from 'react'
+import { useValues } from '@src/context/valuesContext'
+import { external } from '@src/style/external.css'
 import appColors from '@src/themes/appColors'
 import { windowHeight } from '@src/themes/appConstant'
-import { external } from '@src/style/external.css'
-import { styles } from './style.css'
-import { useValues } from '@src/context/valuesContext'
 import { LinearGradient } from 'expo-linear-gradient'
+import React from 'react'
+import { View } from 'react-native'
 import { DashedBorderComponent } from '../dashBorder'
-import { SolidLine } from '../solidLine'
 import { JsSpaceContainer } from '../jsSpaceContainer'
+import { SolidLine } from '../solidLine'
+import { styles } from './style.css'
 
 export function SubtotalContainer() {
   const { linearColorStyle, isDark, t, currSymbol, currPrice } = useValues()

@@ -1,6 +1,6 @@
-import { StyleSheet } from 'react-native'
-import { windowHeight } from '@src/themes/appConstant'
 import appColors from '@src/themes/appColors'
+import { windowHeight } from '@src/themes/appConstant'
+import { StyleSheet } from 'react-native'
 
 const styles = StyleSheet.create({
   container: {

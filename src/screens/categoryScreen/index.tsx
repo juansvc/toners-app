@@ -1,12 +1,9 @@
-import { BackHandler, View } from 'react-native'
-import React, { useEffect } from 'react'
-
-import { commonStyles } from '@src/style/commonStyle.css'
-import { useValues } from '@src/context/valuesContext'
-import {
-  ProductContainer,
-} from '@src/components/categoryContainer/index'
 import { useNavigation } from '@react-navigation/native'
+import { ProductContainer } from '@src/components/categoryContainer/index'
+import { useValues } from '@src/context/valuesContext'
+import { commonStyles } from '@src/style/commonStyle.css'
+import React, { useEffect } from 'react'
+import { BackHandler, View } from 'react-native'
 
 export function CategoryScreen() {
   const { bgFullStyle } = useValues()

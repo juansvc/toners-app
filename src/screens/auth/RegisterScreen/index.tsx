@@ -1,26 +1,31 @@
 // src/screens/auth/RegisterScreen/index.tsx
-import React, { useState } from 'react'
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  ScrollView,
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-  ActivityIndicator,
-} from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
+
 import { StackActions, useNavigation } from '@react-navigation/native'
+import { useValues } from '@src/context/valuesContext'
+import { createAccount } from '@src/services/authService'
 import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
 import appColors from '@src/themes/appColors'
-import { createAccount } from '@src/services/authService'
 import { BackLeft, EyesHide, EyesShow } from '@src/utils/icon'
+import {
+  getUserType,
+  validateCedula,
+  validateEmail,
+} from '@src/utils/validation'
+import React, { useState } from 'react'
+import {
+  ActivityIndicator,
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
 import { styles } from '../LoginScreen/styles'
-import { useValues } from '@src/context/valuesContext'
-import { validateCedula, validateEmail, getUserType } from '@src/utils/validation'
 
 export function RegisterScreen() {
   const navigation = useNavigation()
@@ -38,8 +43,7 @@ export function RegisterScreen() {
   const [isLoading, setIsLoading] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
-  const { setIsAuthenticated } = useValues();
-
+  const { setIsAuthenticated } = useValues()
 
   // Validar contraseña
   const validatePassword = (password: string): string => {
@@ -70,15 +74,15 @@ export function RegisterScreen() {
     if (!formData.cedula) {
       newErrors.cedula = 'Cédula o correo es requerido'
     } else {
-      const type = getUserType(formData.cedula);
+      const type = getUserType(formData.cedula)
       if (type === 'ci') {
         if (!validateCedula(formData.cedula)) {
           newErrors.cedula = 'Cédula inválida'
         }
       } else {
-        const emailError = validateEmail(formData.cedula);
+        const emailError = validateEmail(formData.cedula)
         if (emailError) {
-          newErrors.cedula = emailError;
+          newErrors.cedula = emailError
         }
       }
     }
@@ -99,7 +103,9 @@ export function RegisterScreen() {
     }
 
     setErrors(newErrors)
-    return !newErrors.cedula && !newErrors.password && !newErrors.confirmPassword
+    return (
+      !newErrors.cedula && !newErrors.password && !newErrors.confirmPassword
+    )
   }
 
   const handleRegister = async () => {
@@ -111,38 +117,32 @@ export function RegisterScreen() {
       const result = await createAccount(formData.cedula, formData.password)
 
       if (result.success) {
-        Alert.alert(
-          '✅ ¡Registro exitoso!',
-          result.message,
-          [
-            {
-              text: 'Continuar',
-              onPress: () => {
-                setIsAuthenticated(true);
-              }
+        Alert.alert('✅ ¡Registro exitoso!', result.message, [
+          {
+            text: 'Continuar',
+            onPress: () => {
+              setIsAuthenticated(true)
             },
-          ]
-        )
+          },
+        ])
       } else if (result.needsValidation) {
-        Alert.alert(
-          '📧 Validación requerida',
-          result.message,
-          [
-            {
-              text: 'Entendido',
-              onPress: () => navigation.goBack(),
-            },
-          ]
-        )
+        Alert.alert('📧 Validación requerida', result.message, [
+          {
+            text: 'Entendido',
+            onPress: () => navigation.goBack(),
+          },
+        ])
       } else {
         const normalizedMessage = result.message
           .toLowerCase()
-          .normalize("NFD") // Separa los acentos de las letras (á -> a´)
-          .replace(/[\u0300-\u036f]/g, "") // Elimina los acentos
-          .trim();
+          .normalize('NFD') // Separa los acentos de las letras (á -> a´)
+          .replace(/[\u0300-\u036f]/g, '') // Elimina los acentos
+          .trim()
 
-        if (normalizedMessage.includes('cuenta ya existe') || normalizedMessage.includes('user already exists')) {
-
+        if (
+          normalizedMessage.includes('cuenta ya existe') ||
+          normalizedMessage.includes('user already exists')
+        ) {
           Alert.alert(
             '¡Parece que ya tienes una cuenta!',
             '¿Quieres iniciar sesión?',
@@ -155,20 +155,19 @@ export function RegisterScreen() {
                 text: 'Iniciar Sesión',
                 onPress: () => navigation.navigate('Login' as never),
               },
-            ]
-          );
-
+            ],
+          )
         } else {
           // Si es cualquier otro error, muestra el mensaje genérico
-          Alert.alert('❌ Error', result.message);
+          Alert.alert('❌ Error', result.message)
         }
       }
     } catch (error: any) {
       console.error('Error en registro:', error)
       Alert.alert(
         '❌ Error al crear cuenta',
-        'Ocurrió un error inesperado. Inténtalo de nuevo.'
-      );
+        'Ocurrió un error inesperado. Inténtalo de nuevo.',
+      )
     } finally {
       setIsLoading(false)
     }
@@ -191,25 +190,34 @@ export function RegisterScreen() {
             <BackLeft />
           </TouchableOpacity>
 
-          <Text style={[styles.title, { marginBottom: 8 }]}>
-            Crear cuenta
-          </Text>
+          <Text style={[styles.title, { marginBottom: 8 }]}>Crear cuenta</Text>
           <Text style={[styles.linkText, { marginBottom: 32, marginTop: 0 }]}>
             Completa los datos para registrarte
           </Text>
 
           {/* Campo de Cédula */}
           <TextInput
-            style={[styles.input, errors.cedula && { borderColor: '#FF6B6B', borderWidth: 2 }, { color: '#000000' }]}
+            style={[
+              styles.input,
+              errors.cedula && { borderColor: '#FF6B6B', borderWidth: 2 },
+              { color: '#000000' },
+            ]}
             placeholder="Cédula o correo electrónico"
             placeholderTextColor="#888"
             value={formData.cedula}
-            onChangeText={(value) => handleChange('cedula', value)}
+            onChangeText={value => handleChange('cedula', value)}
             keyboardType="default"
             autoCapitalize="none"
           />
           {errors.cedula ? (
-            <Text style={{ color: '#FF6B6B', fontSize: 12, marginTop: -15, marginBottom: 15 }}>
+            <Text
+              style={{
+                color: '#FF6B6B',
+                fontSize: 12,
+                marginTop: -15,
+                marginBottom: 15,
+              }}
+            >
               {errors.cedula}
             </Text>
           ) : null}
@@ -217,11 +225,15 @@ export function RegisterScreen() {
           {/* Campo de Contraseña */}
           <View style={{ position: 'relative' }}>
             <TextInput
-              style={[styles.input, errors.password && { borderColor: '#FF6B6B', borderWidth: 2 }, { color: '#000000' }]}
+              style={[
+                styles.input,
+                errors.password && { borderColor: '#FF6B6B', borderWidth: 2 },
+                { color: '#000000' },
+              ]}
               placeholder="Contraseña (mínimo 6 caracteres)"
               placeholderTextColor="#888"
               value={formData.password}
-              onChangeText={(value) => handleChange('password', value)}
+              onChangeText={value => handleChange('password', value)}
               secureTextEntry={!showPassword}
               autoCapitalize="none"
             />
@@ -237,7 +249,14 @@ export function RegisterScreen() {
             </TouchableOpacity>
           </View>
           {errors.password ? (
-            <Text style={{ color: '#FF6B6B', fontSize: 12, marginTop: -15, marginBottom: 15 }}>
+            <Text
+              style={{
+                color: '#FF6B6B',
+                fontSize: 12,
+                marginTop: -15,
+                marginBottom: 15,
+              }}
+            >
               {errors.password}
             </Text>
           ) : null}
@@ -245,11 +264,18 @@ export function RegisterScreen() {
           {/* Campo de Confirmar Contraseña */}
           <View style={{ position: 'relative' }}>
             <TextInput
-              style={[styles.input, errors.confirmPassword && { borderColor: '#FF6B6B', borderWidth: 2 }, { color: '#000000' }]}
+              style={[
+                styles.input,
+                errors.confirmPassword && {
+                  borderColor: '#FF6B6B',
+                  borderWidth: 2,
+                },
+                { color: '#000000' },
+              ]}
               placeholder="Confirmar contraseña"
               placeholderTextColor="#888"
               value={formData.confirmPassword}
-              onChangeText={(value) => handleChange('confirmPassword', value)}
+              onChangeText={value => handleChange('confirmPassword', value)}
               secureTextEntry={!showConfirmPassword}
               autoCapitalize="none"
             />
@@ -265,7 +291,14 @@ export function RegisterScreen() {
             </TouchableOpacity>
           </View>
           {errors.confirmPassword ? (
-            <Text style={{ color: '#FF6B6B', fontSize: 12, marginTop: -15, marginBottom: 15 }}>
+            <Text
+              style={{
+                color: '#FF6B6B',
+                fontSize: 12,
+                marginTop: -15,
+                marginBottom: 15,
+              }}
+            >
               {errors.confirmPassword}
             </Text>
           ) : null}
@@ -284,12 +317,30 @@ export function RegisterScreen() {
           </TouchableOpacity>
 
           {/* Link para iniciar sesión */}
-          <View style={[external.fd_row, external.ai_center, external.jc_center, external.mt_20]}>
+          <View
+            style={[
+              external.fd_row,
+              external.ai_center,
+              external.jc_center,
+              external.mt_20,
+            ]}
+          >
             <Text style={[styles.linkText, { marginTop: 0 }]}>
               ¿Ya tienes cuenta?{' '}
             </Text>
-            <TouchableOpacity onPress={() => navigation.navigate('Login' as never)}>
-              <Text style={[styles.linkText, { color: appColors.primary, fontWeight: 'bold', marginTop: 0 }]}>
+            <TouchableOpacity
+              onPress={() => navigation.navigate('Login' as never)}
+            >
+              <Text
+                style={[
+                  styles.linkText,
+                  {
+                    color: appColors.primary,
+                    fontWeight: 'bold',
+                    marginTop: 0,
+                  },
+                ]}
+              >
                 Iniciar sesión
               </Text>
             </TouchableOpacity>

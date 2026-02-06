@@ -1,18 +1,19 @@
-import * as React from "react"
-import Svg, { Defs, FeColorMatrix, Filter, Image } from "react-native-svg"
+import * as React from 'react'
+import Svg, { Defs, FeColorMatrix, Filter, Image } from 'react-native-svg'
+
 const Ezvis = () => (
   <Svg width={100} height={60} viewBox="0 0 100 60">
     <Defs>
-            <Filter id="plomo">
-              <FeColorMatrix
-                type="matrix"
-                values="0.5 0.5 0.5 0 0.2
+      <Filter id="plomo">
+        <FeColorMatrix
+          type="matrix"
+          values="0.5 0.5 0.5 0 0.2
                         0.5 0.5 0.5 0 0.2
                         0.5 0.5 0.5 0 0.2
                         0 0 0 1 0"
-              />
-            </Filter>
-          </Defs>
+        />
+      </Filter>
+    </Defs>
     <Image
       width="100%"
       height="100%"

@@ -1,10 +1,11 @@
 // src/components/common/ProductSkeleton.tsx
-import React, { useEffect, useRef } from 'react'
-import { View, Animated, StyleSheet } from 'react-native'
-import { LinearGradient } from 'expo-linear-gradient'
+
+import { useValues } from '@src/context/valuesContext'
 import { external } from '@src/style/external.css'
 import { windowWidth } from '@src/themes/appConstant'
-import { useValues } from '@src/context/valuesContext'
+import { LinearGradient } from 'expo-linear-gradient'
+import React, { useEffect, useRef } from 'react'
+import { Animated, StyleSheet, View } from 'react-native'
 
 export function ProductCardSkeleton() {
   const { isDark } = useValues()
@@ -23,7 +24,7 @@ export function ProductCardSkeleton() {
           duration: 1000,
           useNativeDriver: true,
         }),
-      ])
+      ]),
     ).start()
   }, [])
 
@@ -37,15 +38,40 @@ export function ProductCardSkeleton() {
 
   return (
     <View style={[styles.container, { backgroundColor }]}>
-      <Animated.View style={[styles.imageSkeleton, { backgroundColor: skeletonColor, opacity }]} />
-      
+      <Animated.View
+        style={[
+          styles.imageSkeleton,
+          { backgroundColor: skeletonColor, opacity },
+        ]}
+      />
+
       <View style={[external.p_10]}>
-        <Animated.View style={[styles.titleSkeleton, { backgroundColor: skeletonColor, opacity }]} />
-        <Animated.View style={[styles.subtitleSkeleton, { backgroundColor: skeletonColor, opacity, marginTop: 8 }]} />
-        
+        <Animated.View
+          style={[
+            styles.titleSkeleton,
+            { backgroundColor: skeletonColor, opacity },
+          ]}
+        />
+        <Animated.View
+          style={[
+            styles.subtitleSkeleton,
+            { backgroundColor: skeletonColor, opacity, marginTop: 8 },
+          ]}
+        />
+
         <View style={[external.fd_row, external.js_space, external.mt_10]}>
-          <Animated.View style={[styles.priceSkeleton, { backgroundColor: skeletonColor, opacity }]} />
-          <Animated.View style={[styles.buttonSkeleton, { backgroundColor: skeletonColor, opacity }]} />
+          <Animated.View
+            style={[
+              styles.priceSkeleton,
+              { backgroundColor: skeletonColor, opacity },
+            ]}
+          />
+          <Animated.View
+            style={[
+              styles.buttonSkeleton,
+              { backgroundColor: skeletonColor, opacity },
+            ]}
+          />
         </View>
       </View>
     </View>
@@ -54,7 +80,16 @@ export function ProductCardSkeleton() {
 
 export function ProductSkeletonGrid({ count = 4 }: { count?: number }) {
   return (
-    <View style={[external.fd_row, { flexWrap: 'wrap', paddingHorizontal: windowWidth(12), gap: windowWidth(12) }]}>
+    <View
+      style={[
+        external.fd_row,
+        {
+          flexWrap: 'wrap',
+          paddingHorizontal: windowWidth(12),
+          gap: windowWidth(12),
+        },
+      ]}
+    >
       {Array.from({ length: count }).map((_, index) => (
         <View key={index} style={{ width: windowWidth(165) }}>
           <ProductCardSkeleton />
@@ -131,7 +166,7 @@ export function NewArrivalSkeleton() {
           duration: 1000,
           useNativeDriver: true,
         }),
-      ])
+      ]),
     ).start()
   }, [])
 
@@ -146,25 +181,33 @@ export function NewArrivalSkeleton() {
   return (
     <View style={[newArrivalSkeletonStyles.container, { backgroundColor }]}>
       {/* Imagen a la izquierda */}
-      <Animated.View style={[
-        newArrivalSkeletonStyles.imageContainer, 
-        { backgroundColor: skeletonColor, opacity }
-      ]} />
-      
+      <Animated.View
+        style={[
+          newArrivalSkeletonStyles.imageContainer,
+          { backgroundColor: skeletonColor, opacity },
+        ]}
+      />
+
       {/* Contenido a la derecha */}
       <View style={newArrivalSkeletonStyles.textContainer}>
-        <Animated.View style={[
-          newArrivalSkeletonStyles.titleSkeleton, 
-          { backgroundColor: skeletonColor, opacity }
-        ]} />
-        <Animated.View style={[
-          newArrivalSkeletonStyles.subtitleSkeleton, 
-          { backgroundColor: skeletonColor, opacity, marginTop: 8 }
-        ]} />
-        <Animated.View style={[
-          newArrivalSkeletonStyles.priceSkeleton, 
-          { backgroundColor: skeletonColor, opacity, marginTop: 12 }
-        ]} />
+        <Animated.View
+          style={[
+            newArrivalSkeletonStyles.titleSkeleton,
+            { backgroundColor: skeletonColor, opacity },
+          ]}
+        />
+        <Animated.View
+          style={[
+            newArrivalSkeletonStyles.subtitleSkeleton,
+            { backgroundColor: skeletonColor, opacity, marginTop: 8 },
+          ]}
+        />
+        <Animated.View
+          style={[
+            newArrivalSkeletonStyles.priceSkeleton,
+            { backgroundColor: skeletonColor, opacity, marginTop: 12 },
+          ]}
+        />
       </View>
     </View>
   )

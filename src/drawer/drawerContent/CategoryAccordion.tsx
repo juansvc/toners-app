@@ -1,167 +1,189 @@
-import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, LayoutAnimation, Platform, UIManager } from 'react-native';
-import { CategoryNode } from '@src/services/categories';
-import { useValues } from '@src/context/valuesContext';
-import { windowWidth, windowHeight } from '@src/themes/appConstant';
-import { commonStyles } from '@src/style/commonStyle.css';
-import { DownArrow, Right } from '@src/utils/icon';
-import { external } from '@src/style/external.css';
+import { useValues } from '@src/context/valuesContext'
+import type { CategoryNode } from '@src/services/categories'
+import { commonStyles } from '@src/style/commonStyle.css'
+import { external } from '@src/style/external.css'
+import { windowHeight, windowWidth } from '@src/themes/appConstant'
+import { DownArrow, Right } from '@src/utils/icon'
+import type React from 'react'
+import { useState } from 'react'
+import {
+  LayoutAnimation,
+  Platform,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  UIManager,
+  View,
+} from 'react-native'
 
 // Enable LayoutAnimation for Android
-if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
-    UIManager.setLayoutAnimationEnabledExperimental(true);
+if (
+  Platform.OS === 'android' &&
+  UIManager.setLayoutAnimationEnabledExperimental
+) {
+  UIManager.setLayoutAnimationEnabledExperimental(true)
 }
 
 interface CategoryAccordionProps {
-    category: CategoryNode;
-    onPress: (category: CategoryNode) => void;
-    level?: number;
-    renderIcon?: (categoryName: string) => React.ReactNode;
+  category: CategoryNode
+  onPress: (category: CategoryNode) => void
+  level?: number
+  renderIcon?: (categoryName: string) => React.ReactNode
 }
 
-export function CategoryAccordion({ category, onPress, level = 0, renderIcon }: CategoryAccordionProps) {
-    const [expanded, setExpanded] = useState(false);
-    const { textColorStyle, iconColorStyle, isDark } = useValues();
+export function CategoryAccordion({
+  category,
+  onPress,
+  level = 0,
+  renderIcon,
+}: CategoryAccordionProps) {
+  const [expanded, setExpanded] = useState(false)
+  const { textColorStyle, iconColorStyle, isDark } = useValues()
 
-    // A category has children if 'children' array exists and is not empty
-    const hasChildren = category.children && category.children.length > 0;
+  // A category has children if 'children' array exists and is not empty
+  const hasChildren = category.children && category.children.length > 0
 
-    const toggleExpand = () => {
-        LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-        setExpanded(!expanded);
-    };
+  const toggleExpand = () => {
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut)
+    setExpanded(!expanded)
+  }
 
-    const handlePress = () => {
-        if (hasChildren) {
-            toggleExpand();
-        } else {
-            onPress(category);
-        }
-    };
+  const handlePress = () => {
+    if (hasChildren) {
+      toggleExpand()
+    } else {
+      onPress(category)
+    }
+  }
 
-    // Dynamic styles based on theme and state
-    const itemBackgroundColor = isDark
-        ? (expanded ? 'rgba(255,255,255,0.05)' : 'transparent')
-        : (expanded ? 'rgba(0,0,0,0.03)' : 'transparent');
+  // Dynamic styles based on theme and state
+  const itemBackgroundColor = isDark
+    ? expanded
+      ? 'rgba(255,255,255,0.05)'
+      : 'transparent'
+    : expanded
+      ? 'rgba(0,0,0,0.03)'
+      : 'transparent'
 
-    const paddingLeft = windowWidth(15) + (level * windowWidth(15));
-    const fontSize = level === 0 ? 15 : 14;
-    const fontWeight = level === 0 ? '600' : '400';
+  const paddingLeft = windowWidth(15) + level * windowWidth(15)
+  const fontSize = level === 0 ? 15 : 14
+  const fontWeight = level === 0 ? '600' : '400'
 
-    return (
-        <View style={styles.container}>
-            <TouchableOpacity
-                style={[
-                    styles.itemContainer,
-                    {
-                        paddingLeft,
-                        backgroundColor: itemBackgroundColor,
-                        borderBottomColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)'
-                    }
-                ]}
-                onPress={handlePress}
-                activeOpacity={0.7}
-            >
-                <View style={styles.row}>
-                    {/* Icon Section */}
-                    <View style={styles.iconContainer}>
-                        {renderIcon ? (
-                            renderIcon(category.name)
-                        ) : (
-                            // Fallback icon if no renderer provided
-                            <Text style={{ color: iconColorStyle, fontSize: 18 }}>
-                                {level === 0 ? '📁' : '•'}
-                            </Text>
-                        )}
-                    </View>
-
-                    {/* Title Section */}
-                    <View style={styles.textContainer}>
-                        <Text style={[
-                            styles.title,
-                            {
-                                color: textColorStyle,
-                                fontSize: fontSize,
-                                fontWeight: fontWeight as any,
-                                fontFamily: commonStyles.fontFamily
-                            }
-                        ]}>
-                            {category.name}
-                        </Text>
-                        {category.product_count !== undefined && category.product_count > 0 && (
-                            <Text style={[styles.count, { color: iconColorStyle }]}>
-                                ({category.product_count})
-                            </Text>
-                        )}
-                    </View>
-
-                    {/* Chevron/Arrow Section */}
-                    {hasChildren && (
-                        <View style={styles.chevronContainer}>
-                            {expanded ? (
-                                <DownArrow />
-                            ) : (
-                                <Right />
-                            )}
-                        </View>
-                    )}
-                </View>
-            </TouchableOpacity>
-
-            {/* Children Section */}
-            {expanded && hasChildren && (
-                <View style={styles.childrenContainer}>
-                    {category.children!.map((child, index) => (
-                        <CategoryAccordion
-                            key={`cat-${child.id || index}-${child.name}`}
-                            category={child}
-                            onPress={onPress}
-                            level={level + 1}
-                            renderIcon={renderIcon} // Pass down the icon renderer
-                        />
-                    ))}
-                </View>
+  return (
+    <View style={styles.container}>
+      <TouchableOpacity
+        style={[
+          styles.itemContainer,
+          {
+            paddingLeft,
+            backgroundColor: itemBackgroundColor,
+            borderBottomColor: isDark
+              ? 'rgba(255,255,255,0.1)'
+              : 'rgba(0,0,0,0.05)',
+          },
+        ]}
+        onPress={handlePress}
+        activeOpacity={0.7}
+      >
+        <View style={styles.row}>
+          {/* Icon Section */}
+          <View style={styles.iconContainer}>
+            {renderIcon ? (
+              renderIcon(category.name)
+            ) : (
+              // Fallback icon if no renderer provided
+              <Text style={{ color: iconColorStyle, fontSize: 18 }}>
+                {level === 0 ? '📁' : '•'}
+              </Text>
             )}
+          </View>
+
+          {/* Title Section */}
+          <View style={styles.textContainer}>
+            <Text
+              style={[
+                styles.title,
+                {
+                  color: textColorStyle,
+                  fontSize: fontSize,
+                  fontWeight: fontWeight as any,
+                  fontFamily: commonStyles.fontFamily,
+                },
+              ]}
+            >
+              {category.name}
+            </Text>
+            {category.product_count !== undefined &&
+              category.product_count > 0 && (
+                <Text style={[styles.count, { color: iconColorStyle }]}>
+                  ({category.product_count})
+                </Text>
+              )}
+          </View>
+
+          {/* Chevron/Arrow Section */}
+          {hasChildren && (
+            <View style={styles.chevronContainer}>
+              {expanded ? <DownArrow /> : <Right />}
+            </View>
+          )}
         </View>
-    );
+      </TouchableOpacity>
+
+      {/* Children Section */}
+      {expanded && hasChildren && (
+        <View style={styles.childrenContainer}>
+          {category.children!.map((child, index) => (
+            <CategoryAccordion
+              key={`cat-${child.id || index}-${child.name}`}
+              category={child}
+              onPress={onPress}
+              level={level + 1}
+              renderIcon={renderIcon} // Pass down the icon renderer
+            />
+          ))}
+        </View>
+      )}
+    </View>
+  )
 }
 
 const styles = StyleSheet.create({
-    container: {
-        overflow: 'hidden',
-    },
-    itemContainer: {
-        paddingVertical: windowHeight(14),
-        paddingRight: windowWidth(20),
-        borderBottomWidth: 1,
-    },
-    row: {
-        flexDirection: 'row',
-        alignItems: 'center',
-    },
-    iconContainer: {
-        width: windowWidth(28),
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginRight: windowWidth(12),
-    },
-    textContainer: {
-        flex: 1,
-        flexDirection: 'row',
-        alignItems: 'center',
-    },
-    title: {
-        // fontFamily is now applied inline dynamically
-    },
-    count: {
-        fontSize: 12,
-        marginLeft: 6,
-        opacity: 0.7,
-    },
-    chevronContainer: {
-        paddingLeft: 10,
-    },
-    childrenContainer: {
-        // Optional: add separate background for children area
-    }
-});
+  container: {
+    overflow: 'hidden',
+  },
+  itemContainer: {
+    paddingVertical: windowHeight(14),
+    paddingRight: windowWidth(20),
+    borderBottomWidth: 1,
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  iconContainer: {
+    width: windowWidth(28),
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: windowWidth(12),
+  },
+  textContainer: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  title: {
+    // fontFamily is now applied inline dynamically
+  },
+  count: {
+    fontSize: 12,
+    marginLeft: 6,
+    opacity: 0.7,
+  },
+  chevronContainer: {
+    paddingLeft: 10,
+  },
+  childrenContainer: {
+    // Optional: add separate background for children area
+  },
+})

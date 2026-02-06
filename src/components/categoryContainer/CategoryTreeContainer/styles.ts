@@ -1,5 +1,5 @@
-import { StyleSheet } from 'react-native';
-import { windowHeight, windowWidth } from '@src/themes/appConstant';
+import { windowHeight, windowWidth } from '@src/themes/appConstant'
+import { StyleSheet } from 'react-native'
 
 export const styles = StyleSheet.create({
   container: {
@@ -28,7 +28,7 @@ export const styles = StyleSheet.create({
   },
   iconContainer: {
     justifyContent: 'center',
-    alignItems: 'center'
+    alignItems: 'center',
   },
   categoryImage: {
     width: 75,
@@ -76,6 +76,6 @@ export const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: 'bold',
   },
-});
+})
 
-export default styles;
+export default styles

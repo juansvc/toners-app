@@ -4,9 +4,9 @@ export type RootStackParamList = {
   OnBoarding: undefined
   OnboardingTwo: undefined
   CategoryDetail: {
-    categoryName?: string;      // Nombre de la categoría para el título
-    parentCategory?: string;    // Categoría padre para mostrar subcategorías  
-    categoryFilter?: string;    // Filtro específico de categoría para productos
+    categoryName?: string // Nombre de la categoría para el título
+    parentCategory?: string // Categoría padre para mostrar subcategorías
+    categoryFilter?: string // Filtro específico de categoría para productos
   }
   LoaderScreen: undefined
   DrawerScreen: undefined
@@ -17,8 +17,8 @@ export type RootStackParamList = {
   AddToCartTwo: undefined
   ChangeAddressScreen: undefined
   CheckoutScreen: undefined
-  ProductDetailOne: { 
-    productId: string 
+  ProductDetailOne: {
+    productId: string
     id?: string // Para compatibilidad
   }
   VoucherScreen: undefined

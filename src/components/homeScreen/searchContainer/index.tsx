@@ -1,15 +1,23 @@
 // src/components/homeScreen/searchContainer/index.tsx
-import { TextInput, TouchableOpacity, View, Alert, ScrollView, Text } from 'react-native'
-import React, { useEffect, useRef, useState } from 'react'
-import { external } from '@src/style/external.css'
-import { commonStyles } from '@src/style/commonStyle.css'
-import { Filter, Search } from '@src/utils/icon'
-import styles from './style.css'
-import appColors from '@src/themes/appColors'
-import { LinearGradient } from 'expo-linear-gradient'
-import { useValues } from '@src/context/valuesContext'
+
 import { useNavigation } from '@react-navigation/native'
+import { useValues } from '@src/context/valuesContext'
 import { tfacturaApiService } from '@src/services/api'
+import { commonStyles } from '@src/style/commonStyle.css'
+import { external } from '@src/style/external.css'
+import appColors from '@src/themes/appColors'
+import { Filter, Search } from '@src/utils/icon'
+import { LinearGradient } from 'expo-linear-gradient'
+import React, { useEffect, useRef, useState } from 'react'
+import {
+  Alert,
+  ScrollView,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native'
+import styles from './style.css'
 
 interface SearchContainerProps {
   show?: boolean
@@ -24,7 +32,7 @@ export function SearchContainer({
   onSearch,
   searchQuery = '',
   editable = true,
-  categoryFilter
+  categoryFilter,
 }: SearchContainerProps) {
   const {
     linearColorStyle,
@@ -55,7 +63,8 @@ export function SearchContainer({
   // Fetch brands when categoryFilter changes
   useEffect(() => {
     if (categoryFilter) {
-      tfacturaApiService.getCategoryThree(categoryFilter)
+      tfacturaApiService
+        .getCategoryThree(categoryFilter)
         .then(brands => setCategoryBrands(brands))
         .catch(err => console.error('Error fetching category brands:', err))
     } else {
@@ -75,7 +84,7 @@ export function SearchContainer({
           // Navegar a CategoryDetail con parámetros de búsqueda
           navigation.navigate('CategoryDetail', {
             searchQuery: localQuery,
-            searchMode: true
+            searchMode: true,
           })
         }
       } else {
@@ -111,7 +120,7 @@ export function SearchContainer({
         // Navegar con filtro de marca
         navigation.navigate('CategoryDetail', {
           searchQuery: searchQuery,
-          searchMode: true
+          searchMode: true,
         })
       }
     }
@@ -131,26 +140,29 @@ export function SearchContainer({
       <LinearGradient
         start={{ x: 0.0, y: 0.0 }}
         end={{ x: 0.0, y: 1.0 }}
-        colors={["#fff", "#fff"]}
+        colors={['#fff', '#fff']}
         style={[styles.container, { flexDirection: viewRTLStyle }]}
       >
         <LinearGradient
           start={{ x: 0.0, y: 0.0 }}
           end={{ x: 0.0, y: 1.0 }}
-          colors={["#fff", "#fff"]}
+          colors={['#fff', '#fff']}
           style={[styles.menuItemContent, { flexDirection: viewRTLStyle }]}
         >
           {/* Contenedor del input que ocupa todo el espacio disponible */}
           <TouchableOpacity
-            style={[styles.searchContainer, {
-              flexDirection: viewRTLStyle,
-              flex: 1, // Ocupa todo el espacio disponible
-              paddingRight: 1, // Deja espacio para el filtro
-            }]}
+            style={[
+              styles.searchContainer,
+              {
+                flexDirection: viewRTLStyle,
+                flex: 1, // Ocupa todo el espacio disponible
+                paddingRight: 1, // Deja espacio para el filtro
+              },
+            ]}
             onPress={() => {
               // Enfocar el input cuando se hace click en cualquier parte del área
               if (textInputRef.current) {
-                textInputRef.current.focus();
+                textInputRef.current.focus()
               }
             }}
             activeOpacity={1} // Sin efecto visual al presionar
@@ -170,7 +182,7 @@ export function SearchContainer({
                   color: textColorStyle,
                   flex: 1, // Ocupa todo el espacio disponible
                   paddingVertical: 0, // Elimina padding vertical extra
-                }
+                },
               ]}
               value={localQuery}
               onChangeText={handleTextChange}
@@ -183,11 +195,16 @@ export function SearchContainer({
           </TouchableOpacity>
 
           {/* Separador visual */}
-          <View style={[styles.filterStyle, {
-            backgroundColor: appColors.subtitle + '30',
-            width: 1,
-            marginHorizontal: 8,
-          }]} />
+          <View
+            style={[
+              styles.filterStyle,
+              {
+                backgroundColor: appColors.subtitle + '30',
+                width: 1,
+                marginHorizontal: 8,
+              },
+            ]}
+          />
 
           {/* Icono de filtro con posición fija - Solo mostrar si hay marcas disponibles (estamos en una categoría) */}
           {show && brands.length > 0 && (
@@ -208,34 +225,39 @@ export function SearchContainer({
 
       {/* Dropdown de marcas */}
       {showBrandDropdown && (
-        <View style={{
-          position: 'absolute',
-          top: 75,
-          right: 10,
-          backgroundColor: 'white',
-          borderRadius: 8,
-          shadowColor: '#000',
-          shadowOffset: { width: 0, height: 2 },
-          shadowOpacity: 0.25,
-          shadowRadius: 3.84,
-          elevation: 5,
-          zIndex: 1000,
-          maxHeight: 300,
-          width: 180,
-          borderWidth: 1,
-          borderColor: '#E0E0E0',
-        }}>
+        <View
+          style={{
+            position: 'absolute',
+            top: 75,
+            right: 10,
+            backgroundColor: 'white',
+            borderRadius: 8,
+            shadowColor: '#000',
+            shadowOffset: { width: 0, height: 2 },
+            shadowOpacity: 0.25,
+            shadowRadius: 3.84,
+            elevation: 5,
+            zIndex: 1000,
+            maxHeight: 300,
+            width: 180,
+            borderWidth: 1,
+            borderColor: '#E0E0E0',
+          }}
+        >
           <ScrollView>
             <TouchableOpacity
               style={{
                 padding: 12,
                 borderBottomWidth: 1,
                 borderBottomColor: '#eee',
-                backgroundColor: selectedBrand === '' ? '#E3F2FD' : 'transparent'
+                backgroundColor:
+                  selectedBrand === '' ? '#E3F2FD' : 'transparent',
               }}
               onPress={() => handleBrandSelect('')}
             >
-              <Text style={{ color: textColorStyle, fontSize: 13 }}>Todas las marcas</Text>
+              <Text style={{ color: textColorStyle, fontSize: 13 }}>
+                Todas las marcas
+              </Text>
             </TouchableOpacity>
             {brands.map((brand, index) => (
               <TouchableOpacity
@@ -244,28 +266,35 @@ export function SearchContainer({
                   padding: 12,
                   borderBottomWidth: index < brands.length - 1 ? 1 : 0,
                   borderBottomColor: '#eee',
-                  backgroundColor: selectedBrand === brand ? '#E3F2FD' : 'transparent'
+                  backgroundColor:
+                    selectedBrand === brand ? '#E3F2FD' : 'transparent',
                 }}
                 onPress={() => handleBrandSelect(brand)}
               >
-                <Text style={{ color: textColorStyle, fontSize: 13 }}>{brand}</Text>
+                <Text style={{ color: textColorStyle, fontSize: 13 }}>
+                  {brand}
+                </Text>
               </TouchableOpacity>
             ))}
           </ScrollView>
 
           {/* Mostrar total de marcas encontradas */}
           {brands.length > 0 && (
-            <View style={{
-              padding: 8,
-              borderTopWidth: 1,
-              borderTopColor: '#eee',
-              backgroundColor: textColorStyle + '10'
-            }}>
-              <Text style={{
-                color: textColorStyle + '80',
-                fontSize: 11,
-                textAlign: 'center'
-              }}>
+            <View
+              style={{
+                padding: 8,
+                borderTopWidth: 1,
+                borderTopColor: '#eee',
+                backgroundColor: textColorStyle + '10',
+              }}
+            >
+              <Text
+                style={{
+                  color: textColorStyle + '80',
+                  fontSize: 11,
+                  textAlign: 'center',
+                }}
+              >
                 {brands.length} marcas disponibles
               </Text>
             </View>

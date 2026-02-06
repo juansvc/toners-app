@@ -1,5 +1,4 @@
 const Images = {
-
   // Logos de bancos
   bancoDeLoja: require('../assets/images/banks/banco_loja.png'),
   bancoPichincha: require('../assets/images/banks/banco_pichincha.png'),
@@ -53,6 +52,6 @@ const Images = {
   smallLogoDark: require('../assets/images/onBording/smallLogoDark.png'),
   logosmall: require('../assets/images/onboarding/logosmall.png'),
   placeholder: require('../assets/images/placeholder.png'),
-};
+}
 
-export default Images;
+export default Images

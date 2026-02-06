@@ -1,12 +1,12 @@
-import { Text, TouchableOpacity, View } from 'react-native'
-import React from 'react'
-import { external } from '@src/style/external.css'
-import { commonStyles } from '@src/style/commonStyle.css'
-import { fontSizes, windowHeight } from '@src/themes/appConstant'
-import { Notification } from '@src/utils/icon'
-import { useValues } from '@src/context/valuesContext'
 import { useNavigation } from '@react-navigation/native'
 import { IconBackground } from '@src/commonComponents'
+import { useValues } from '@src/context/valuesContext'
+import { commonStyles } from '@src/style/commonStyle.css'
+import { external } from '@src/style/external.css'
+import { fontSizes, windowHeight } from '@src/themes/appConstant'
+import { Notification } from '@src/utils/icon'
+import React from 'react'
+import { Text, TouchableOpacity, View } from 'react-native'
 
 export function HeaderContainer() {
   const { textColorStyle, viewRTLStyle, t } = useValues()

@@ -1,15 +1,15 @@
+import { PAYMENTEZ_CONFIG } from '@src/config/paymentez.config'
 import React, { useRef, useState } from 'react'
 import {
-  Modal,
-  StyleSheet,
-  View,
   ActivityIndicator,
-  TouchableOpacity,
-  Text,
+  Modal,
   Platform,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native'
 import { WebView } from 'react-native-webview'
-import { PAYMENTEZ_CONFIG } from '@src/config/paymentez.config'
 
 interface PaymentezCheckoutModalProps {
   visible: boolean

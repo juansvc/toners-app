@@ -1,16 +1,16 @@
-import React, { FC, memo } from 'react'
-import {
-  Text,
-  TouchableOpacity,
-  View,
-  StyleProp,
-  ViewStyle,
-  TextStyle,
-} from 'react-native'
-import styles from './style.css'
-import { external } from '@src/style/external.css'
 import { useNavigation } from '@react-navigation/native'
 import { useValues } from '@src/context/valuesContext'
+import { external } from '@src/style/external.css'
+import React, { FC, memo } from 'react'
+import {
+  type StyleProp,
+  Text,
+  type TextStyle,
+  TouchableOpacity,
+  View,
+  type ViewStyle,
+} from 'react-native'
+import styles from './style.css'
 
 interface HeadingCategoryProps {
   value?: string

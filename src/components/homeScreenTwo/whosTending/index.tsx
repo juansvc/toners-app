@@ -1,14 +1,14 @@
-import { Image, Text, View } from 'react-native'
-import React from 'react'
+import { HeadingCategory, SolidLine } from '@src/commonComponents'
+import { seeAll, whatsTrending } from '@src/constant'
+import { useValues } from '@src/context/valuesContext'
 import { tredndingTwoData } from '@src/data/homeScreenTwo'
 import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
-import { seeAll, whatsTrending } from '@src/constant'
-import { useValues } from '@src/context/valuesContext'
-import styles from './styles.css'
-import { LinearGradient } from 'expo-linear-gradient'
 import { windowHeight } from '@src/themes/appConstant'
-import { HeadingCategory, SolidLine } from '@src/commonComponents'
+import { LinearGradient } from 'expo-linear-gradient'
+import React from 'react'
+import { Image, Text, View } from 'react-native'
+import styles from './styles.css'
 
 export function WhosTrending() {
   const { textColorStyle, linearColorStyle, linearColorStyleTwo, t } =

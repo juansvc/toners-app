@@ -1,20 +1,4 @@
-import { ActivityIndicator, Alert, Image, ScrollView, Text, TouchableOpacity, View, Linking, Platform, KeyboardAvoidingView } from 'react-native'
-import React, { useState, useEffect } from 'react'
-import { successfullyReset } from '@src/constant'
-import { external } from '@src/style/external.css'
-import appColors from '@src/themes/appColors'
-import { commonStyles } from '@src/style/commonStyle.css'
-import { fontSizes, windowWidth } from '@src/themes/appConstant'
-import { Cross, SendMoney } from '@src/utils/icon'
-import { styles } from './style.css'
-import images from '@src/utils/images'
-import { useValues } from '@src/context/valuesContext'
-import { LinearGradient } from 'expo-linear-gradient'
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import cartService, { CartSummary } from '@src/services/cartService'
-import { orderService, CreateOrderRequest } from '@src/services/orderService'
-import { CongratulationsModal } from '@src/components/CongratulationsModal'
-import { TouchableWithoutFeedback, Keyboard } from 'react-native'
 import {
   BottomContainer,
   CommonModal,
@@ -24,10 +8,41 @@ import {
   SolidLine,
   TextInputs,
 } from '@src/commonComponents'
-import { paymentezService } from '../../services/paymentez';
-import { navigateToHome } from '@src/utils/navigationHelper'
+import { CongratulationsModal } from '@src/components/CongratulationsModal'
+import { PaymentezCheckoutModal } from '@src/components/PaymentezCheckoutModal'
+import { successfullyReset } from '@src/constant'
+import { useValues } from '@src/context/valuesContext'
 import { tfacturaApiService } from '@src/services/api'
-import { PaymentezCheckoutModal } from '@src/components/PaymentezCheckoutModal';
+import cartService, { type CartSummary } from '@src/services/cartService'
+import {
+  type CreateOrderRequest,
+  orderService,
+} from '@src/services/orderService'
+import { commonStyles } from '@src/style/commonStyle.css'
+import { external } from '@src/style/external.css'
+import appColors from '@src/themes/appColors'
+import { fontSizes, windowWidth } from '@src/themes/appConstant'
+import { Cross, SendMoney } from '@src/utils/icon'
+import images from '@src/utils/images'
+import { navigateToHome } from '@src/utils/navigationHelper'
+import { LinearGradient } from 'expo-linear-gradient'
+import React, { useEffect, useState } from 'react'
+import {
+  ActivityIndicator,
+  Alert,
+  Image,
+  Keyboard,
+  KeyboardAvoidingView,
+  Linking,
+  Platform,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  TouchableWithoutFeedback,
+  View,
+} from 'react-native'
+import { paymentezService } from '../../services/paymentez'
+import { styles } from './style.css'
 
 interface CheckoutScreenProps {
   navigation: {
@@ -40,8 +55,12 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
   const [cartSummary, setCartSummary] = useState<CartSummary | null>(null)
   const [loading, setLoading] = useState(false)
   const [showCongratulations, setShowCongratulations] = useState(false)
-  const [paymentMethod, setPaymentMethod] = useState<'card' | 'transfer'>('card')
-  const [deliveryMethod, setDeliveryMethod] = useState<'shipping' | 'pickup'>('shipping')
+  const [paymentMethod, setPaymentMethod] = useState<'card' | 'transfer'>(
+    'card',
+  )
+  const [deliveryMethod, setDeliveryMethod] = useState<'shipping' | 'pickup'>(
+    'shipping',
+  )
   const [showBankDetails, setShowBankDetails] = useState(false)
   const [currentTotal, setCurrentTotal] = useState('0.00')
   const [createdOrderData, setCreatedOrderData] = useState<any>(null)
@@ -49,8 +68,8 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
   const [userData, setUserData] = useState<any>(null)
 
   // Paymentez new flow state
-  const [isPaymentezModalVisible, setPaymentezModalVisible] = useState(false);
-  const [paymentezReference, setPaymentezReference] = useState('');
+  const [isPaymentezModalVisible, setPaymentezModalVisible] = useState(false)
+  const [paymentezReference, setPaymentezReference] = useState('')
 
   const {
     bgFullStyle,
@@ -111,7 +130,9 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
         const selectedAddress = JSON.parse(addressJson)
 
         // Verify if the address still exists in the saved list
-        const exists = allAddresses.find((a: any) => a.id === selectedAddress.id)
+        const exists = allAddresses.find(
+          (a: any) => a.id === selectedAddress.id,
+        )
 
         if (exists) {
           setSelectedAddress(exists)
@@ -127,7 +148,10 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
         if (defaultAddr) {
           setSelectedAddress(defaultAddr)
           // Auto-select key for consistency
-          await AsyncStorage.setItem('@toners_selected_address', JSON.stringify(defaultAddr))
+          await AsyncStorage.setItem(
+            '@toners_selected_address',
+            JSON.stringify(defaultAddr),
+          )
         } else {
           // No default found, just select the first one? Or null?
           // User asked for default auto-selection. If no default, maybe null is fine.
@@ -147,7 +171,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
       await cartService.initializeCart()
 
       // Refrescar stock de productos en el carrito
-      await cartService.refreshCartStock(async (sku) => {
+      await cartService.refreshCartStock(async sku => {
         const response = await tfacturaApiService.getProduct(sku)
         return response.message
       })
@@ -181,65 +205,87 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
     try {
       setLoading(true)
 
-      const firstName = userData?.name ? userData.name.split(' ')[0] : (userData?.cliente ? userData.cliente.split(' ')[0] : (userData?.first_name || ""));
-      const lastName = userData?.name ? userData.name.split(' ').slice(1).join(' ') : (userData?.cliente ? userData.cliente.split(' ').slice(1).join(' ') : (userData?.last_name || ""));
+      const firstName = userData?.name
+        ? userData.name.split(' ')[0]
+        : userData?.cliente
+          ? userData.cliente.split(' ')[0]
+          : userData?.first_name || ''
+      const lastName = userData?.name
+        ? userData.name.split(' ').slice(1).join(' ')
+        : userData?.cliente
+          ? userData.cliente.split(' ').slice(1).join(' ')
+          : userData?.last_name || ''
 
       // Billing Data (User Data Priority)
-      const billingPhone = userData?.mobile || userData?.phone || selectedAddress?.phoneNumber || "";
-      const billingEmail = userData?.email || selectedAddress?.email || "";
-      const billingAddressLine = userData?.street || selectedAddress?.address || "";
-      const billingCity = "Loja"; // Default or from user if available
+      const billingPhone =
+        userData?.mobile ||
+        userData?.phone ||
+        selectedAddress?.phoneNumber ||
+        ''
+      const billingEmail = userData?.email || selectedAddress?.email || ''
+      const billingAddressLine =
+        userData?.street || selectedAddress?.address || ''
+      const billingCity = 'Loja' // Default or from user if available
 
       const billingAddress = {
         first_name: firstName,
         last_name: lastName,
         address_1: billingAddressLine,
         city: billingCity,
-        state: "LOJA",
-        postcode: "110101",
+        state: 'LOJA',
+        postcode: '110101',
         email: billingEmail,
-        phone: billingPhone
-      };
+        phone: billingPhone,
+      }
 
       // Shipping Data (Selected Address Priority)
-      const shippingPhone = selectedAddress?.phoneNumber || userData?.mobile || userData?.phone || "";
-      const shippingEmail = selectedAddress?.email || userData?.email || "";
-      const shippingAddressLine = selectedAddress?.address || userData?.street || "";
-      const shippingCity = selectedAddress?.city || "Loja";
-      const shippingZip = selectedAddress?.zipCode || "110101";
+      const shippingPhone =
+        selectedAddress?.phoneNumber ||
+        userData?.mobile ||
+        userData?.phone ||
+        ''
+      const shippingEmail = selectedAddress?.email || userData?.email || ''
+      const shippingAddressLine =
+        selectedAddress?.address || userData?.street || ''
+      const shippingCity = selectedAddress?.city || 'Loja'
+      const shippingZip = selectedAddress?.zipCode || '110101'
 
-      const shippingAddressObj = deliveryMethod === 'pickup' ? {
-        first_name: firstName,
-        last_name: lastName,
-        address_1: "Tienda Toners",
-        city: "Loja",
-        state: "LOJA",
-        postcode: "110101",
-        email: shippingEmail,
-        phone: shippingPhone,
-        type: "RETIRO EN LOCAL",
-        total: 0
-      } : {
-        first_name: firstName,
-        last_name: lastName,
-        address_1: shippingAddressLine,
-        city: shippingCity,
-        state: "LOJA",
-        postcode: shippingZip,
-        email: shippingEmail,
-        phone: shippingPhone,
-        type: "ENVIO A DOMICILIO",
-        total: (cartSummary?.subtotal || 0) >= 300 ? 0 : 3
-      };
+      const shippingAddressObj =
+        deliveryMethod === 'pickup'
+          ? {
+              first_name: firstName,
+              last_name: lastName,
+              address_1: 'Tienda Toners',
+              city: 'Loja',
+              state: 'LOJA',
+              postcode: '110101',
+              email: shippingEmail,
+              phone: shippingPhone,
+              type: 'RETIRO EN LOCAL',
+              total: 0,
+            }
+          : {
+              first_name: firstName,
+              last_name: lastName,
+              address_1: shippingAddressLine,
+              city: shippingCity,
+              state: 'LOJA',
+              postcode: shippingZip,
+              email: shippingEmail,
+              phone: shippingPhone,
+              type: 'ENVIO A DOMICILIO',
+              total: (cartSummary?.subtotal || 0) >= 300 ? 0 : 3,
+            }
 
       const orderData: CreateOrderRequest = {
-        payment_method: "TRANSFERENCIA",
+        payment_method: 'TRANSFERENCIA',
         billing: billingAddress,
         shipping: shippingAddressObj,
-        line_items: cartSummary?.items.map(item => ({
-          product_id: item.product.name,
-          quantity: item.quantity
-        })) || []
+        line_items:
+          cartSummary?.items.map(item => ({
+            product_id: item.product.name,
+            quantity: item.quantity,
+          })) || [],
       }
 
       const orderResult = await orderService.createOrder(orderData)
@@ -247,7 +293,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
       if (orderResult.success) {
         setCreatedOrderData({
           order_id: (orderResult.message as any)?.id || orderResult.order_id,
-          status: (orderResult.message as any)?.status || 'pending'
+          status: (orderResult.message as any)?.status || 'pending',
         })
         await cartService.clearCart()
         setShowCongratulations(true)
@@ -266,7 +312,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
       setLoading(true)
 
       // Refrescar stock actualizado
-      await cartService.refreshCartStock(async (sku) => {
+      await cartService.refreshCartStock(async sku => {
         const response = await tfacturaApiService.getProduct(sku)
         return response.message
       })
@@ -278,10 +324,8 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
         Alert.alert(
           '⚠️ Stock Insuficiente',
           'Algunos productos ya no tienen stock disponible o la cantidad en tu carrito excede el stock:\n\n' +
-          validation.errors.join('\n\n'),
-          [
-            { text: 'OK', style: 'default' }
-          ]
+            validation.errors.join('\n\n'),
+          [{ text: 'OK', style: 'default' }],
         )
         const summary = cartService.getCartSummary()
         setCartSummary(summary)
@@ -300,14 +344,14 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
               text: 'Confirmar Pedido',
               onPress: async () => {
                 await createOrderWithTransfer()
-              }
-            }
-          ]
+              },
+            },
+          ],
         )
         // No set loading false, because createOrderWithTransfer or the navigation/logic handles it
         // Or if user cancels, it's just 'cancel'.
         // Wait, if user clicks 'Cancelar', default style 'cancel' closes alert.
-        setLoading(false); // Just in case user doesn't proceed.
+        setLoading(false) // Just in case user doesn't proceed.
         return
       }
 
@@ -320,29 +364,38 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
 
       // --- LOGICA NUEVA CON CHECKOUT MODAL ---
       // Preparar datos del usuario
-      const firstName = userData?.cliente ? userData.cliente.split(' ')[0] : "Cliente";
-      const lastName = userData?.cliente ? userData.cliente.split(' ').slice(1).join(' ') : "Toners";
+      const firstName = userData?.cliente
+        ? userData.cliente.split(' ')[0]
+        : 'Cliente'
+      const lastName = userData?.cliente
+        ? userData.cliente.split(' ').slice(1).join(' ')
+        : 'Toners'
 
       const user = {
-        id: userData?.id ? String(userData.id) : `toners_guest_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
+        id: userData?.id
+          ? String(userData.id)
+          : `toners_guest_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
         email: userData?.email || 'user@toners.ec',
         first_name: firstName,
         last_name: lastName,
-        phone: userData?.mobile || selectedAddress?.phoneNumber
-      };
+        phone: userData?.mobile || selectedAddress?.phoneNumber,
+      }
 
       const paymentOrder = {
         amount: parseFloat(calculateTotal()),
         description: `Compra Toners Store - ${cartSummary?.totalItems} items`,
         dev_reference: `TONERS_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
-      };
+      }
 
       try {
-        const reference = await paymentezService.initReference(user, paymentOrder);
-        setPaymentezReference(reference);
-        setPaymentezModalVisible(true);
+        const reference = await paymentezService.initReference(
+          user,
+          paymentOrder,
+        )
+        setPaymentezReference(reference)
+        setPaymentezModalVisible(true)
       } catch (error: any) {
-        Alert.alert('Error', 'No se pudo iniciar el pago: ' + error.message);
+        Alert.alert('Error', 'No se pudo iniciar el pago: ' + error.message)
       }
 
       setLoading(false)
@@ -353,76 +406,100 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
   }
 
   const handlePaymentezSuccess = async (transaction: any) => {
-    console.log('✅ Pago exitoso (Checkout Response):', transaction);
-    setLoading(true);
+    console.log('✅ Pago exitoso (Checkout Response):', transaction)
+    setLoading(true)
 
     const user = {
       id: userData?.name || `toners_user_${Date.now()}`,
-      email: userData?.email || 'user@toners.ec'
+      email: userData?.email || 'user@toners.ec',
     }
 
     try {
-      const firstName = userData?.name ? userData.name.split(' ')[0] : (userData?.cliente ? userData.cliente.split(' ')[0] : (userData?.first_name || ""));
-      const lastName = userData?.name ? userData.name.split(' ').slice(1).join(' ') : (userData?.cliente ? userData.cliente.split(' ').slice(1).join(' ') : (userData?.last_name || ""));
+      const firstName = userData?.name
+        ? userData.name.split(' ')[0]
+        : userData?.cliente
+          ? userData.cliente.split(' ')[0]
+          : userData?.first_name || ''
+      const lastName = userData?.name
+        ? userData.name.split(' ').slice(1).join(' ')
+        : userData?.cliente
+          ? userData.cliente.split(' ').slice(1).join(' ')
+          : userData?.last_name || ''
 
       // Billing Data (User Data Logic)
-      const billingPhone = userData?.mobile || userData?.phone || selectedAddress?.phoneNumber || "";
-      const billingEmail = userData?.email || selectedAddress?.email || user.email || "";
-      const billingAddressLine = userData?.street || selectedAddress?.address || "";
-      const billingCity = "Loja";
+      const billingPhone =
+        userData?.mobile ||
+        userData?.phone ||
+        selectedAddress?.phoneNumber ||
+        ''
+      const billingEmail =
+        userData?.email || selectedAddress?.email || user.email || ''
+      const billingAddressLine =
+        userData?.street || selectedAddress?.address || ''
+      const billingCity = 'Loja'
 
       const billingAddress = {
         first_name: firstName,
         last_name: lastName,
         address_1: billingAddressLine,
         city: billingCity,
-        state: "LOJA",
-        postcode: "110101",
+        state: 'LOJA',
+        postcode: '110101',
         email: billingEmail,
-        phone: billingPhone
-      };
+        phone: billingPhone,
+      }
 
       // Shipping Data (Selected Priority)
-      const shippingPhone = selectedAddress?.phoneNumber || userData?.mobile || userData?.phone || "";
-      const shippingEmail = selectedAddress?.email || userData?.email || user.email || "";
-      const shippingAddressLine = selectedAddress?.address || userData?.street || "";
-      const shippingCity = selectedAddress?.city || "Loja";
-      const shippingZip = selectedAddress?.zipCode || "110101";
+      const shippingPhone =
+        selectedAddress?.phoneNumber ||
+        userData?.mobile ||
+        userData?.phone ||
+        ''
+      const shippingEmail =
+        selectedAddress?.email || userData?.email || user.email || ''
+      const shippingAddressLine =
+        selectedAddress?.address || userData?.street || ''
+      const shippingCity = selectedAddress?.city || 'Loja'
+      const shippingZip = selectedAddress?.zipCode || '110101'
 
-      const shippingAddressObj = deliveryMethod === 'pickup' ? {
-        first_name: firstName,
-        last_name: lastName,
-        address_1: "Tienda Toners",
-        city: "Loja",
-        state: "LOJA",
-        postcode: "110101",
-        email: shippingEmail,
-        phone: shippingPhone,
-        type: "RETIRO EN LOCAL",
-        total: 0
-      } : {
-        first_name: firstName,
-        last_name: lastName,
-        address_1: shippingAddressLine,
-        city: shippingCity,
-        state: "LOJA",
-        postcode: shippingZip,
-        email: shippingEmail,
-        phone: shippingPhone,
-        type: "ENVIO A DOMICILIO",
-        total: (cartSummary?.subtotal || 0) >= 300 ? 0 : 3
-      };
+      const shippingAddressObj =
+        deliveryMethod === 'pickup'
+          ? {
+              first_name: firstName,
+              last_name: lastName,
+              address_1: 'Tienda Toners',
+              city: 'Loja',
+              state: 'LOJA',
+              postcode: '110101',
+              email: shippingEmail,
+              phone: shippingPhone,
+              type: 'RETIRO EN LOCAL',
+              total: 0,
+            }
+          : {
+              first_name: firstName,
+              last_name: lastName,
+              address_1: shippingAddressLine,
+              city: shippingCity,
+              state: 'LOJA',
+              postcode: shippingZip,
+              email: shippingEmail,
+              phone: shippingPhone,
+              type: 'ENVIO A DOMICILIO',
+              total: (cartSummary?.subtotal || 0) >= 300 ? 0 : 3,
+            }
 
       // Crear pedido en la API después del pago exitoso
       const orderData: CreateOrderRequest = {
-        payment_method: "TARJETA",
+        payment_method: 'TARJETA',
         billing: billingAddress,
         shipping: shippingAddressObj,
-        line_items: cartSummary?.items.map(item => ({
-          product_id: item.product.name,
-          quantity: item.quantity
-        })) || [],
-        pago_nuvei: transaction
+        line_items:
+          cartSummary?.items.map(item => ({
+            product_id: item.product.name,
+            quantity: item.quantity,
+          })) || [],
+        pago_nuvei: transaction,
       }
 
       const orderResult = await orderService.createOrder(orderData)
@@ -433,32 +510,41 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
         await cartService.clearCart()
         setShowCongratulations(true)
       } else {
-        Alert.alert('Error', 'Pago exitoso pero error creando pedido: ' + orderResult.error)
+        Alert.alert(
+          'Error',
+          'Pago exitoso pero error creando pedido: ' + orderResult.error,
+        )
       }
     } catch (error: any) {
-      Alert.alert('Error', 'Error procesando pedido tras pago exitoso: ' + error.message);
+      Alert.alert(
+        'Error',
+        'Error procesando pedido tras pago exitoso: ' + error.message,
+      )
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
   }
 
   const handlePaymentezError = (error: any) => {
-    console.log('🔴 Pago con error:', error);
-    Alert.alert('Error en Pago', error.description || error.message || 'La transacción no fue exitosa.');
+    console.log('🔴 Pago con error:', error)
+    Alert.alert(
+      'Error en Pago',
+      error.description || error.message || 'La transacción no fue exitosa.',
+    )
   }
 
   const handleViewOrder = () => {
-    setShowCongratulations(false);
-    const itemsSnapshot = JSON.parse(JSON.stringify(cartSummary?.items || []));
+    setShowCongratulations(false)
+    const itemsSnapshot = JSON.parse(JSON.stringify(cartSummary?.items || []))
 
-    (navigation as any).navigate('OrderStatus', {
+    ;(navigation as any).navigate('OrderStatus', {
       orderData: createdOrderData,
       orderId: createdOrderData?.order_id,
       orderStatus: createdOrderData?.status || 'pending',
       paymentMethod: paymentMethod,
       cartItems: itemsSnapshot,
-      totalAmount: cartSummary?.subtotal || 0
-    });
+      totalAmount: cartSummary?.subtotal || 0,
+    })
   }
 
   const handleContinueShopping = () => {
@@ -472,7 +558,9 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
     >
       <ScrollView
         style={[external.mh_20, { flex: 1 }]}
-        contentContainerStyle={{ paddingBottom: deliveryMethod === 'pickup' ? 100 : 120 }}
+        contentContainerStyle={{
+          paddingBottom: deliveryMethod === 'pickup' ? 100 : 120,
+        }}
         showsVerticalScrollIndicator={false}
       >
         <HeaderContainer
@@ -484,10 +572,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
           start={{ x: 0.0, y: 0.0 }}
           end={{ x: 0.0, y: 1.0 }}
           colors={colors}
-          style={[
-            styles.viewContainer,
-            { borderRadius: 6 },
-          ]}
+          style={[styles.viewContainer, { borderRadius: 6 }]}
         >
           <LinearGradient
             start={{ x: 0.0, y: 0.0 }}
@@ -499,7 +584,12 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
               style={[
                 external.mh_15,
                 external.mt_10,
-                { color: textColorStyle, fontSize: fontSizes.FONT21, fontWeight: 'bold', marginLeft: 0 },
+                {
+                  color: textColorStyle,
+                  fontSize: fontSizes.FONT21,
+                  fontWeight: 'bold',
+                  marginLeft: 0,
+                },
               ]}
             >
               Método de Entrega
@@ -515,8 +605,21 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
                 { flexDirection: viewRTLStyle },
               ]}
             >
-              <View style={[styles.imgGround, { backgroundColor: '#FF9800', justifyContent: 'center', alignItems: 'center' }]}>
-                <Text style={{ color: '#FFF', fontSize: 20, fontWeight: 'bold' }}>🚚</Text>
+              <View
+                style={[
+                  styles.imgGround,
+                  {
+                    backgroundColor: '#FF9800',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                  },
+                ]}
+              >
+                <Text
+                  style={{ color: '#FFF', fontSize: 20, fontWeight: 'bold' }}
+                >
+                  🚚
+                </Text>
               </View>
               <View style={[external.ph_10, external.fg_9]}>
                 <Text
@@ -528,7 +631,9 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
                   Envío a Domicilio
                 </Text>
                 <Text style={[commonStyles.subtitleText]}>
-                  {cartSummary && cartSummary.subtotal >= 300 ? 'Gratis' : '$3.00'}
+                  {cartSummary && cartSummary.subtotal >= 300
+                    ? 'Gratis'
+                    : '$3.00'}
                 </Text>
               </View>
               <RadioButton
@@ -538,62 +643,98 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
             </View>
 
             {/* Detalles de Envío a Domicilio */}
-            {
-              deliveryMethod === 'shipping' && (
-                <View style={[external.mh_20, external.mb_15, {
-                  backgroundColor: '#F5F5F5',
-                  padding: 15,
-                  borderRadius: 8,
-                  borderLeftWidth: 4,
-                  borderLeftColor: '#FF9800'
-                }]}>
-                  {selectedAddress ? (
-                    <>
-                      <Text style={[commonStyles.subtitleText, { color: '#333', fontWeight: 'bold', marginBottom: 5 }]}>
-                        📍 Enviando a: {selectedAddress.title}
-                      </Text>
-                      <Text style={[commonStyles.subtitleText, { color: '#555', marginBottom: 5 }]}>
-                        {selectedAddress.address}
-                      </Text>
-                      <Text style={[commonStyles.subtitleText, { color: '#555', marginBottom: 10 }]}>
-                        Tel: {selectedAddress.phoneNumber}
-                      </Text>
+            {deliveryMethod === 'shipping' && (
+              <View
+                style={[
+                  external.mh_20,
+                  external.mb_15,
+                  {
+                    backgroundColor: '#F5F5F5',
+                    padding: 15,
+                    borderRadius: 8,
+                    borderLeftWidth: 4,
+                    borderLeftColor: '#FF9800',
+                  },
+                ]}
+              >
+                {selectedAddress ? (
+                  <>
+                    <Text
+                      style={[
+                        commonStyles.subtitleText,
+                        { color: '#333', fontWeight: 'bold', marginBottom: 5 },
+                      ]}
+                    >
+                      📍 Enviando a: {selectedAddress.title}
+                    </Text>
+                    <Text
+                      style={[
+                        commonStyles.subtitleText,
+                        { color: '#555', marginBottom: 5 },
+                      ]}
+                    >
+                      {selectedAddress.address}
+                    </Text>
+                    <Text
+                      style={[
+                        commonStyles.subtitleText,
+                        { color: '#555', marginBottom: 10 },
+                      ]}
+                    >
+                      Tel: {selectedAddress.phoneNumber}
+                    </Text>
 
-                      <TouchableOpacity
-                        onPress={() => (navigation as any).navigate('ChangeAddressScreen', { isSelectionMode: true })}
-                        style={{
-                          backgroundColor: '#FF9800',
-                          paddingVertical: 8,
-                          paddingHorizontal: 12,
-                          borderRadius: 6,
-                          alignSelf: 'flex-start',
-                        }}
-                      >
-                        <Text style={{ color: 'white', fontWeight: 'bold' }}>Cambiar Dirección</Text>
-                      </TouchableOpacity>
-                    </>
-                  ) : (
-                    <>
-                      <Text style={[commonStyles.subtitleText, { color: '#333', marginBottom: 10 }]}>
-                        No has seleccionado una dirección de envío.
+                    <TouchableOpacity
+                      onPress={() =>
+                        (navigation as any).navigate('ChangeAddressScreen', {
+                          isSelectionMode: true,
+                        })
+                      }
+                      style={{
+                        backgroundColor: '#FF9800',
+                        paddingVertical: 8,
+                        paddingHorizontal: 12,
+                        borderRadius: 6,
+                        alignSelf: 'flex-start',
+                      }}
+                    >
+                      <Text style={{ color: 'white', fontWeight: 'bold' }}>
+                        Cambiar Dirección
                       </Text>
-                      <TouchableOpacity
-                        onPress={() => (navigation as any).navigate('ChangeAddressScreen', { isSelectionMode: true })}
-                        style={{
-                          backgroundColor: '#FF9800',
-                          paddingVertical: 8,
-                          paddingHorizontal: 12,
-                          borderRadius: 6,
-                          alignSelf: 'flex-start',
-                        }}
-                      >
-                        <Text style={{ color: 'white', fontWeight: 'bold' }}>Seleccionar Dirección</Text>
-                      </TouchableOpacity>
-                    </>
-                  )}
-                </View>
-              )
-            }
+                    </TouchableOpacity>
+                  </>
+                ) : (
+                  <>
+                    <Text
+                      style={[
+                        commonStyles.subtitleText,
+                        { color: '#333', marginBottom: 10 },
+                      ]}
+                    >
+                      No has seleccionado una dirección de envío.
+                    </Text>
+                    <TouchableOpacity
+                      onPress={() =>
+                        (navigation as any).navigate('ChangeAddressScreen', {
+                          isSelectionMode: true,
+                        })
+                      }
+                      style={{
+                        backgroundColor: '#FF9800',
+                        paddingVertical: 8,
+                        paddingHorizontal: 12,
+                        borderRadius: 6,
+                        alignSelf: 'flex-start',
+                      }}
+                    >
+                      <Text style={{ color: 'white', fontWeight: 'bold' }}>
+                        Seleccionar Dirección
+                      </Text>
+                    </TouchableOpacity>
+                  </>
+                )}
+              </View>
+            )}
 
             {/* Recoger en tienda */}
             <View
@@ -604,8 +745,21 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
                 { flexDirection: viewRTLStyle },
               ]}
             >
-              <View style={[styles.imgGround, { backgroundColor: '#9C27B0', justifyContent: 'center', alignItems: 'center' }]}>
-                <Text style={{ color: '#FFF', fontSize: 20, fontWeight: 'bold' }}>🏪</Text>
+              <View
+                style={[
+                  styles.imgGround,
+                  {
+                    backgroundColor: '#9C27B0',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                  },
+                ]}
+              >
+                <Text
+                  style={{ color: '#FFF', fontSize: 20, fontWeight: 'bold' }}
+                >
+                  🏪
+                </Text>
               </View>
               <View style={[external.ph_10, external.fg_9]}>
                 <Text
@@ -627,54 +781,75 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
             </View>
 
             {/* Detalles de Recoger en Tienda */}
-            {
-              deliveryMethod === 'pickup' && (
-                <View style={[external.mh_20, external.mb_15, {
-                  backgroundColor: '#F5F5F5',
-                  padding: 15,
-                  borderRadius: 8,
-                  borderLeftWidth: 4,
-                  borderLeftColor: appColors.primary
-                }]}>
-                  <Text style={[commonStyles.subtitleText, { color: '#333', fontWeight: 'bold', marginBottom: 5 }]}>
-                    📍 Dirección de la Tienda:
-                  </Text>
-                  <Text style={[commonStyles.subtitleText, { color: '#555', marginBottom: 10 }]}>
-                    Sucre y Azuay esquina, Loja, Ecuador
-                  </Text>
+            {deliveryMethod === 'pickup' && (
+              <View
+                style={[
+                  external.mh_20,
+                  external.mb_15,
+                  {
+                    backgroundColor: '#F5F5F5',
+                    padding: 15,
+                    borderRadius: 8,
+                    borderLeftWidth: 4,
+                    borderLeftColor: appColors.primary,
+                  },
+                ]}
+              >
+                <Text
+                  style={[
+                    commonStyles.subtitleText,
+                    { color: '#333', fontWeight: 'bold', marginBottom: 5 },
+                  ]}
+                >
+                  📍 Dirección de la Tienda:
+                </Text>
+                <Text
+                  style={[
+                    commonStyles.subtitleText,
+                    { color: '#555', marginBottom: 10 },
+                  ]}
+                >
+                  Sucre y Azuay esquina, Loja, Ecuador
+                </Text>
 
-                  <TouchableOpacity
-                    onPress={() => {
-                      Linking.openURL('https://maps.app.goo.gl/DMiUmN7LZjkSZkqN9')
-                    }}
+                <TouchableOpacity
+                  onPress={() => {
+                    Linking.openURL('https://maps.app.goo.gl/DMiUmN7LZjkSZkqN9')
+                  }}
+                  style={{
+                    backgroundColor: '#4285F4',
+                    paddingVertical: 8,
+                    paddingHorizontal: 12,
+                    borderRadius: 6,
+                    alignSelf: 'flex-start',
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                  }}
+                >
+                  <Text
                     style={{
-                      backgroundColor: '#4285F4',
-                      paddingVertical: 8,
-                      paddingHorizontal: 12,
-                      borderRadius: 6,
-                      alignSelf: 'flex-start',
-                      flexDirection: 'row',
-                      alignItems: 'center'
+                      color: 'white',
+                      fontWeight: 'bold',
+                      marginRight: 5,
                     }}
                   >
-                    <Text style={{ color: 'white', fontWeight: 'bold', marginRight: 5 }}>🗺️</Text>
-                    <Text style={{ color: 'white', fontWeight: 'bold' }}>Ver Ubicación en Maps</Text>
-                  </TouchableOpacity>
-                </View>
-              )
-            }
+                    🗺️
+                  </Text>
+                  <Text style={{ color: 'white', fontWeight: 'bold' }}>
+                    Ver Ubicación en Maps
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            )}
           </LinearGradient>
-        </LinearGradient >
+        </LinearGradient>
 
         {/* Método de Pago */}
         <LinearGradient
           start={{ x: 0.0, y: 0.0 }}
           end={{ x: 0.0, y: 1.0 }}
           colors={colors}
-          style={[
-            styles.viewContainer,
-            { borderRadius: 6 },
-          ]}
+          style={[styles.viewContainer, { borderRadius: 6 }]}
         >
           <LinearGradient
             start={{ x: 0.0, y: 0.0 }}
@@ -685,7 +860,12 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
             <Text
               style={[
                 external.mh_15,
-                { color: textColorStyle, fontSize: fontSizes.FONT21, fontWeight: 'bold', marginLeft: 0 },
+                {
+                  color: textColorStyle,
+                  fontSize: fontSizes.FONT21,
+                  fontWeight: 'bold',
+                  marginLeft: 0,
+                },
               ]}
             >
               Método de Pago
@@ -701,8 +881,21 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
                 { flexDirection: viewRTLStyle },
               ]}
             >
-              <View style={[styles.imgGround, { backgroundColor: '#4CAF50', justifyContent: 'center', alignItems: 'center' }]}>
-                <Text style={{ color: '#FFF', fontSize: 20, fontWeight: 'bold' }}>💳</Text>
+              <View
+                style={[
+                  styles.imgGround,
+                  {
+                    backgroundColor: '#4CAF50',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                  },
+                ]}
+              >
+                <Text
+                  style={{ color: '#FFF', fontSize: 20, fontWeight: 'bold' }}
+                >
+                  💳
+                </Text>
               </View>
               <View style={[external.ph_10, external.fg_9]}>
                 <Text
@@ -735,8 +928,21 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
                 { flexDirection: viewRTLStyle },
               ]}
             >
-              <View style={[styles.imgGround, { backgroundColor: '#2196F3', justifyContent: 'center', alignItems: 'center' }]}>
-                <Text style={{ color: '#FFF', fontSize: 20, fontWeight: 'bold' }}>🏦</Text>
+              <View
+                style={[
+                  styles.imgGround,
+                  {
+                    backgroundColor: '#2196F3',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                  },
+                ]}
+              >
+                <Text
+                  style={{ color: '#FFF', fontSize: 20, fontWeight: 'bold' }}
+                >
+                  🏦
+                </Text>
               </View>
               <View style={[external.ph_10, external.fg_9]}>
                 <Text
@@ -760,242 +966,381 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
               />
             </View>
           </LinearGradient>
-        </LinearGradient >
+        </LinearGradient>
 
         {/* Datos Bancarios - mostrar solo si selecciona transferencia */}
-        {
-          showBankDetails && (
+        {showBankDetails && (
+          <LinearGradient
+            start={{ x: 0.0, y: 0.0 }}
+            end={{ x: 0.0, y: 1.0 }}
+            colors={colors}
+            style={[styles.viewContainer, { borderRadius: 6 }]}
+          >
             <LinearGradient
               start={{ x: 0.0, y: 0.0 }}
               end={{ x: 0.0, y: 1.0 }}
-              colors={colors}
-              style={[
-                styles.viewContainer,
-                { borderRadius: 6 },
-              ]}
+              colors={linearColorStyle}
+              style={[styles.menuItemContent, external.p_15]}
             >
-              <LinearGradient
-                start={{ x: 0.0, y: 0.0 }}
-                end={{ x: 0.0, y: 1.0 }}
-                colors={linearColorStyle}
-                style={[styles.menuItemContent, external.p_15]}
+              <Text
+                style={[
+                  commonStyles.titleText19,
+                  { color: textColorStyle, fontWeight: 'bold' },
+                ]}
               >
+                📋 Nuestros Datos Bancarios
+              </Text>
+              <SolidLine />
+
+              {/* Datos de la Empresa */}
+              <View style={[external.mt_10, external.ph_10]}>
                 <Text
                   style={[
-                    commonStyles.titleText19,
-                    { color: textColorStyle, fontWeight: 'bold' },
+                    commonStyles.subtitleText,
+                    {
+                      color: textColorStyle,
+                      fontWeight: 'bold',
+                      marginBottom: 4,
+                    },
                   ]}
                 >
-                  📋 Nuestros Datos Bancarios
+                  EMPRESA TECNOLOGICA TONERS CIA. LTDA.
                 </Text>
-                <SolidLine />
+                <Text
+                  style={[commonStyles.subtitleText, { color: textColorStyle }]}
+                >
+                  RUC: 1191725847001
+                </Text>
+                <Text
+                  style={[commonStyles.subtitleText, { color: textColorStyle }]}
+                >
+                  E-mail: servicioalcliente@toners.ec
+                </Text>
+              </View>
 
-                {/* Datos de la Empresa */}
-                <View style={[external.mt_10, external.ph_10]}>
-                  <Text style={[commonStyles.subtitleText, { color: textColorStyle, fontWeight: 'bold', marginBottom: 4 }]}>
-                    EMPRESA TECNOLOGICA TONERS CIA. LTDA.
+              {/* Banco de Loja */}
+              <View
+                style={[external.mt_10, external.fd_row, external.ai_center]}
+              >
+                <Image
+                  source={images.bancoDeLoja}
+                  style={[styles.imgGround]}
+                  resizeMode="contain"
+                />
+                <View style={[external.ph_10, external.fg_1]}>
+                  <Text
+                    style={[
+                      commonStyles.subtitleText,
+                      { color: appColors.primary, fontWeight: 'bold' },
+                    ]}
+                  >
+                    Banco de Loja
                   </Text>
-                  <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
-                    RUC: 1191725847001
+                  <Text
+                    style={[
+                      commonStyles.subtitleText,
+                      { color: textColorStyle },
+                    ]}
+                  >
+                    Cuenta Corriente:{' '}
+                    <Text style={{ fontWeight: 'bold' }}>2901390003</Text>
                   </Text>
-                  <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
-                    E-mail: servicioalcliente@toners.ec
+                </View>
+              </View>
+
+              {/* Banco Pichincha */}
+              <View
+                style={[external.mt_10, external.fd_row, external.ai_center]}
+              >
+                <Image
+                  source={images.bancoPichincha}
+                  style={[styles.imgGround]}
+                  resizeMode="contain"
+                />
+                <View style={[external.ph_10, external.fg_1]}>
+                  <Text
+                    style={[
+                      commonStyles.subtitleText,
+                      { color: appColors.primary, fontWeight: 'bold' },
+                    ]}
+                  >
+                    Banco Pichincha
+                  </Text>
+                  <Text
+                    style={[
+                      commonStyles.subtitleText,
+                      { color: textColorStyle },
+                    ]}
+                  >
+                    Cuenta Corriente:{' '}
+                    <Text style={{ fontWeight: 'bold' }}>3409402404</Text>
                   </Text>
                 </View>
+              </View>
 
-                {/* Banco de Loja */}
-                <View style={[external.mt_10, external.fd_row, external.ai_center]}>
-                  <Image source={images.bancoDeLoja} style={[styles.imgGround]} resizeMode="contain" />
-                  <View style={[external.ph_10, external.fg_1]}>
-                    <Text style={[commonStyles.subtitleText, { color: appColors.primary, fontWeight: 'bold' }]}>
-                      Banco de Loja
-                    </Text>
-                    <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
-                      Cuenta Corriente: <Text style={{ fontWeight: 'bold' }}>2901390003</Text>
-                    </Text>
-                  </View>
+              {/* Banco Internacional */}
+              <View
+                style={[external.mt_10, external.fd_row, external.ai_center]}
+              >
+                <Image
+                  source={images.bancoInternacional}
+                  style={[styles.imgGround]}
+                  resizeMode="contain"
+                />
+                <View style={[external.ph_10, external.fg_1]}>
+                  <Text
+                    style={[
+                      commonStyles.subtitleText,
+                      { color: appColors.primary, fontWeight: 'bold' },
+                    ]}
+                  >
+                    Banco Internacional
+                  </Text>
+                  <Text
+                    style={[
+                      commonStyles.subtitleText,
+                      { color: textColorStyle },
+                    ]}
+                  >
+                    Cuenta Corriente:{' '}
+                    <Text style={{ fontWeight: 'bold' }}>0021006416</Text>
+                  </Text>
                 </View>
+              </View>
 
-                {/* Banco Pichincha */}
-                <View style={[external.mt_10, external.fd_row, external.ai_center]}>
-                  <Image source={images.bancoPichincha} style={[styles.imgGround]} resizeMode="contain" />
-                  <View style={[external.ph_10, external.fg_1]}>
-                    <Text style={[commonStyles.subtitleText, { color: appColors.primary, fontWeight: 'bold' }]}>
-                      Banco Pichincha
-                    </Text>
-                    <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
-                      Cuenta Corriente: <Text style={{ fontWeight: 'bold' }}>3409402404</Text>
-                    </Text>
-                  </View>
+              {/* Banco de Guayaquil */}
+              <View
+                style={[external.mt_10, external.fd_row, external.ai_center]}
+              >
+                <Image
+                  source={images.bancoGuayaquil}
+                  style={[styles.imgGround]}
+                  resizeMode="contain"
+                />
+                <View style={[external.ph_10, external.fg_1]}>
+                  <Text
+                    style={[
+                      commonStyles.subtitleText,
+                      { color: appColors.primary, fontWeight: 'bold' },
+                    ]}
+                  >
+                    Banco de Guayaquil
+                  </Text>
+                  <Text
+                    style={[
+                      commonStyles.subtitleText,
+                      { color: textColorStyle },
+                    ]}
+                  >
+                    Cuenta Corriente:{' '}
+                    <Text style={{ fontWeight: 'bold' }}>8500605924</Text>
+                  </Text>
                 </View>
+              </View>
 
-                {/* Banco Internacional */}
-                <View style={[external.mt_10, external.fd_row, external.ai_center]}>
-                  <Image source={images.bancoInternacional} style={[styles.imgGround]} resizeMode="contain" />
-                  <View style={[external.ph_10, external.fg_1]}>
-                    <Text style={[commonStyles.subtitleText, { color: appColors.primary, fontWeight: 'bold' }]}>
-                      Banco Internacional
-                    </Text>
-                    <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
-                      Cuenta Corriente: <Text style={{ fontWeight: 'bold' }}>0021006416</Text>
-                    </Text>
-                  </View>
+              {/* CoopMego */}
+              <View
+                style={[external.mt_10, external.fd_row, external.ai_center]}
+              >
+                <Image
+                  source={images.coopMego}
+                  style={[styles.imgGround]}
+                  resizeMode="contain"
+                />
+                <View style={[external.ph_10, external.fg_1]}>
+                  <Text
+                    style={[
+                      commonStyles.subtitleText,
+                      { color: appColors.primary, fontWeight: 'bold' },
+                    ]}
+                  >
+                    CoopMego
+                  </Text>
+                  <Text
+                    style={[
+                      commonStyles.subtitleText,
+                      { color: textColorStyle },
+                    ]}
+                  >
+                    Cuenta Ahorros:{' '}
+                    <Text style={{ fontWeight: 'bold' }}>401-01-092935</Text>
+                  </Text>
                 </View>
-
-                {/* Banco de Guayaquil */}
-                <View style={[external.mt_10, external.fd_row, external.ai_center]}>
-                  <Image source={images.bancoGuayaquil} style={[styles.imgGround]} resizeMode="contain" />
-                  <View style={[external.ph_10, external.fg_1]}>
-                    <Text style={[commonStyles.subtitleText, { color: appColors.primary, fontWeight: 'bold' }]}>
-                      Banco de Guayaquil
-                    </Text>
-                    <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
-                      Cuenta Corriente: <Text style={{ fontWeight: 'bold' }}>8500605924</Text>
-                    </Text>
-                  </View>
-                </View>
-
-                {/* CoopMego */}
-                <View style={[external.mt_10, external.fd_row, external.ai_center]}>
-                  <Image source={images.coopMego} style={[styles.imgGround]} resizeMode="contain" />
-                  <View style={[external.ph_10, external.fg_1]}>
-                    <Text style={[commonStyles.subtitleText, { color: appColors.primary, fontWeight: 'bold' }]}>
-                      CoopMego
-                    </Text>
-                    <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
-                      Cuenta Ahorros: <Text style={{ fontWeight: 'bold' }}>401-01-092935</Text>
-                    </Text>
-                  </View>
-                </View>
-                <TouchableOpacity
-                  onPress={() => Linking.openURL('https://wa.me/+593981057766')}
+              </View>
+              <TouchableOpacity
+                onPress={() => Linking.openURL('https://wa.me/+593981057766')}
+                style={[
+                  external.mt_10,
+                  external.fd_row,
+                  external.ai_center,
+                  { justifyContent: 'center' },
+                  {
+                    backgroundColor: '#25D366',
+                    paddingVertical: 10,
+                    borderRadius: 8,
+                  },
+                ]}
+              >
+                <Image
+                  source={require('@src/assets/images/auth/whatsapp.png')}
+                  style={{
+                    width: 24,
+                    height: 24,
+                    marginRight: 8,
+                    tintColor: 'white',
+                  }}
+                  resizeMode="contain"
+                />
+                <Text
                   style={[
-                    external.mt_10,
+                    commonStyles.subtitleText,
+                    { color: 'white', fontWeight: 'bold' },
+                  ]}
+                >
+                  Enviar comprobante por WhatsApp
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                onPress={() =>
+                  Linking.openURL('mailto:servicioalcliente@toners.ec')
+                }
+                style={[
+                  external.mt_5,
+                  external.mb_10,
+                  external.fd_row,
+                  external.ai_center,
+                  { justifyContent: 'center' },
+                  {
+                    backgroundColor: '#2196F3',
+                    paddingVertical: 10,
+                    borderRadius: 8,
+                  },
+                ]}
+              >
+                <Text style={{ fontSize: 20, marginRight: 8 }}>✉️</Text>
+                <Text
+                  style={[
+                    commonStyles.subtitleText,
+                    { color: 'white', fontWeight: 'bold' },
+                  ]}
+                >
+                  Enviar comprobante por Email
+                </Text>
+              </TouchableOpacity>
+            </LinearGradient>
+          </LinearGradient>
+        )}
+
+        {paymentMethod === 'card' && (
+          <LinearGradient
+            start={{ x: 0.0, y: 0.0 }}
+            end={{ x: 0.0, y: 1.0 }}
+            colors={colors}
+            style={[styles.viewContainer, { borderRadius: 6 }]}
+          >
+            <LinearGradient
+              start={{ x: 0.0, y: 0.0 }}
+              end={{ x: 0.0, y: 1.0 }}
+              colors={linearColorStyle}
+              style={[styles.menuItemContent]}
+            >
+              <View style={[external.p_15, external.ai_center]}>
+                <Text
+                  style={[
+                    commonStyles.subtitleText,
+                    { color: textColorStyle, textAlign: 'center' },
+                  ]}
+                >
+                  Serás redirigido a la pasarela segura de Paymentez para
+                  completar tu pago.
+                </Text>
+
+                <View
+                  style={[
                     external.fd_row,
-                    external.ai_center,
-                    { justifyContent: 'center' },
-                    {
-                      backgroundColor: '#25D366',
-                      paddingVertical: 10,
-                      borderRadius: 8,
-                    }
+                    external.mt_10,
+                    { justifyContent: 'space-evenly', width: '100%' },
                   ]}
                 >
                   <Image
-                    source={require('@src/assets/images/auth/whatsapp.png')}
-                    style={{ width: 24, height: 24, marginRight: 8, tintColor: 'white' }}
-                    resizeMode="contain"
+                    source={images.visa}
+                    style={{ width: 40, height: 25, resizeMode: 'contain' }}
                   />
-                  <Text style={[commonStyles.subtitleText, { color: 'white', fontWeight: 'bold' }]}>
-                    Enviar comprobante por WhatsApp
-                  </Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  onPress={() => Linking.openURL('mailto:servicioalcliente@toners.ec')}
-                  style={[
-                    external.mt_5,
-                    external.mb_10,
-                    external.fd_row,
-                    external.ai_center,
-                    { justifyContent: 'center' },
-                    {
-                      backgroundColor: '#2196F3',
-                      paddingVertical: 10,
-                      borderRadius: 8,
-                    }
-                  ]}
-                >
-                  <Text style={{ fontSize: 20, marginRight: 8 }}>✉️</Text>
-                  <Text style={[commonStyles.subtitleText, { color: 'white', fontWeight: 'bold' }]}>
-                    Enviar comprobante por Email
-                  </Text>
-                </TouchableOpacity>
-              </LinearGradient>
+                  <Image
+                    source={images.masterCard}
+                    style={{ width: 40, height: 25, resizeMode: 'contain' }}
+                  />
+                </View>
+              </View>
             </LinearGradient>
-          )
-        }
+          </LinearGradient>
+        )}
+      </ScrollView>
 
-        {
-          paymentMethod === 'card' && (
-            <LinearGradient
-              start={{ x: 0.0, y: 0.0 }}
-              end={{ x: 0.0, y: 1.0 }}
-              colors={colors}
+      <View
+        style={{
+          position: 'absolute',
+          bottom: 0,
+          left: 0,
+          right: 0,
+          backgroundColor: bgFullStyle,
+        }}
+      >
+        {deliveryMethod === 'shipping' &&
+          cartSummary &&
+          cartSummary.subtotal < 300 &&
+          cartSummary.subtotal > 0 && (
+            <View
               style={[
-                styles.viewContainer,
-                { borderRadius: 6 },
+                external.mh_20,
+                external.p_15,
+                {
+                  backgroundColor: '#FFF3CD',
+                  borderRadius: 8,
+                  borderLeftWidth: 4,
+                  borderLeftColor: '#F0AD4E',
+                },
               ]}
             >
-              <LinearGradient
-                start={{ x: 0.0, y: 0.0 }}
-                end={{ x: 0.0, y: 1.0 }}
-                colors={linearColorStyle}
-                style={[
-                  styles.menuItemContent,
-                ]}
-              >
-                <View
-                  style={[
-                    external.p_15,
-                    external.ai_center
-                  ]}
-                >
-                  <Text style={[commonStyles.subtitleText, { color: textColorStyle, textAlign: 'center' }]}>
-                    Serás redirigido a la pasarela segura de Paymentez para completar tu pago.
-                  </Text>
+              <Text style={[commonStyles.subtitleText, { color: '#856404' }]}>
+                💡 Agrega ${(300 - cartSummary.subtotal).toFixed(2)} más para
+                obtener envío gratis
+              </Text>
+            </View>
+          )}
 
-                  <View style={[external.fd_row, external.mt_10, { justifyContent: 'space-evenly', width: '100%' }]}>
-                    <Image source={images.visa} style={{ width: 40, height: 25, resizeMode: 'contain' }} />
-                    <Image source={images.masterCard} style={{ width: 40, height: 25, resizeMode: 'contain' }} />
-                  </View>
-                </View>
-              </LinearGradient>
-            </LinearGradient>
-          )
-        }
-
-      </ScrollView >
-
-      <View style={{
-        position: 'absolute',
-        bottom: 0,
-        left: 0,
-        right: 0,
-        backgroundColor: bgFullStyle,
-      }}>
-        {deliveryMethod === 'shipping' && cartSummary && cartSummary.subtotal < 300 && cartSummary.subtotal > 0 && (
-          <View style={[external.mh_20, external.p_15, {
-            backgroundColor: '#FFF3CD',
-            borderRadius: 8,
-            borderLeftWidth: 4,
-            borderLeftColor: '#F0AD4E'
-          }]}>
-            <Text style={[commonStyles.subtitleText, { color: '#856404' }]}>
-              💡 Agrega ${(300 - cartSummary.subtotal).toFixed(2)} más para obtener envío gratis
-            </Text>
-          </View>
-        )}
-
-        {deliveryMethod === 'shipping' && cartSummary && cartSummary.subtotal >= 300 && (
-          <View style={[external.mh_20, external.p_15, {
-            backgroundColor: '#D4F6D4',
-            borderRadius: 8,
-            borderLeftWidth: 4,
-            borderLeftColor: appColors.primary
-          }]}>
-            <Text style={[commonStyles.subtitleText, { color: '#155724' }]}>
-              🎉 ¡Felicidades! Tienes envío gratis
-            </Text>
-          </View>
-        )}
+        {deliveryMethod === 'shipping' &&
+          cartSummary &&
+          cartSummary.subtotal >= 300 && (
+            <View
+              style={[
+                external.mh_20,
+                external.p_15,
+                {
+                  backgroundColor: '#D4F6D4',
+                  borderRadius: 8,
+                  borderLeftWidth: 4,
+                  borderLeftColor: appColors.primary,
+                },
+              ]}
+            >
+              <Text style={[commonStyles.subtitleText, { color: '#155724' }]}>
+                🎉 ¡Felicidades! Tienes envío gratis
+              </Text>
+            </View>
+          )}
         <BottomContainer
           leftValue={
             <View style={{ marginLeft: 20 }}>
-              <Text style={[commonStyles.titleText19, { color: textColorStyle }]}>
+              <Text
+                style={[commonStyles.titleText19, { color: textColorStyle }]}
+              >
                 Total: ${currentTotal}
               </Text>
-              <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
+              <Text
+                style={[commonStyles.subtitleText, { color: textColorStyle }]}
+              >
                 {cartSummary?.totalItems || 0} items
               </Text>
             </View>
@@ -1008,7 +1353,11 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
             >
               {loading ? (
                 <>
-                  <ActivityIndicator size="small" color={appColors.screenBg} style={{ marginRight: 8 }} />
+                  <ActivityIndicator
+                    size="small"
+                    color={appColors.screenBg}
+                    style={{ marginRight: 8 }}
+                  />
                   <Text style={styles.payNowText}>Procesando...</Text>
                 </>
               ) : (
@@ -1037,6 +1386,6 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
         onSuccess={handlePaymentezSuccess}
         onError={handlePaymentezError}
       />
-    </View >
+    </View>
   )
 }

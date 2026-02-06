@@ -1,8 +1,8 @@
-import { StyleSheet } from 'react-native'
+import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
 import appColors from '@src/themes/appColors'
-import { windowHeight, fontSizes } from '@src/themes/appConstant'
-import { commonStyles } from '@src/style/commonStyle.css'
+import { fontSizes, windowHeight } from '@src/themes/appConstant'
+import { StyleSheet } from 'react-native'
 
 const styles = StyleSheet.create({
   cardContainer: {

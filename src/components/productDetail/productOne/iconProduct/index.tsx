@@ -1,11 +1,11 @@
-import { Text, View } from 'react-native'
-import React from 'react'
-import { Bus, Refresh } from '@src/utils/icon'
-import styles from './style.css'
-import { useValues } from '@src/context/valuesContext'
-import { LinearGradient } from 'expo-linear-gradient'
-import appColors from '@src/themes/appColors'
 import { IconBackground } from '@src/commonComponents'
+import { useValues } from '@src/context/valuesContext'
+import appColors from '@src/themes/appColors'
+import { Bus, Refresh } from '@src/utils/icon'
+import { LinearGradient } from 'expo-linear-gradient'
+import React from 'react'
+import { Text, View } from 'react-native'
+import styles from './style.css'
 
 export function IconProduct() {
   const { textColorStyle, linearColorStyle, isDark } = useValues()

@@ -1,5 +1,5 @@
-import { View, DimensionValue } from 'react-native'
 import React, { FC } from 'react'
+import { type DimensionValue, View } from 'react-native'
 import { styles } from './styles.css'
 
 interface VerticalLineProps {

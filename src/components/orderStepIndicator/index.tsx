@@ -1,29 +1,33 @@
-import React from 'react'
-import { Text, View } from 'react-native'
-import { styles } from './style.css'
-import StepIndicator from 'react-native-step-indicator'
-import appColors from '@src/themes/appColors'
-import { Box, CorrectMark, ParcelDelivered, Truck } from '@src/utils/icon'
-import { trackerData } from '../../data/orderTracker'
-import { fontSizes, windowHeight } from '@src/themes/appConstant'
 import { useValues } from '@src/context/valuesContext'
 import { commonStyles } from '@src/style/commonStyle.css'
+import appColors from '@src/themes/appColors'
+import { fontSizes, windowHeight } from '@src/themes/appConstant'
+import { Box, CorrectMark, ParcelDelivered, Truck } from '@src/utils/icon'
+import React from 'react'
+import { Text, View } from 'react-native'
+import StepIndicator from 'react-native-step-indicator'
+import { trackerData } from '../../data/orderTracker'
+import { styles } from './style.css'
 
-export const OrderStepIndicator = ({ currentStatus = 'pending' }: { currentStatus?: string }) => {
+export const OrderStepIndicator = ({
+  currentStatus = 'pending',
+}: {
+  currentStatus?: string
+}) => {
   const { t, textColorStyle } = useValues()
-  
+
   // Mapeo de estados de la API a índices del indicador
   const statusToStep: { [key: string]: number } = {
-    'pending': 0,          // Información recibida del pedido
-    'confirmed': 1,        // Producto recogido y en camino
-    'processing': 1,       // Producto recogido y en camino
-    'ready_to_ship': 2,    // Listo para enviar
-    'shipped': 3,          // Despachado a almacén local
-    'delivered': 4         // Paquete entregado
+    pending: 0, // Información recibida del pedido
+    confirmed: 1, // Producto recogido y en camino
+    processing: 1, // Producto recogido y en camino
+    ready_to_ship: 2, // Listo para enviar
+    shipped: 3, // Despachado a almacén local
+    delivered: 4, // Paquete entregado
   }
-  
+
   const currentStep = statusToStep[currentStatus] || 0
-  
+
   console.log('📍 OrderStepIndicator:', { currentStatus, currentStep })
   console.log('🎨 StepIndicator rendering with position:', currentStep)
 
@@ -34,7 +38,7 @@ export const OrderStepIndicator = ({ currentStatus = 'pending' }: { currentStatu
     'Payment Method',
     'Track',
   ]
-  
+
   // Iconos dinámicos basados en el currentStep
   const getIcons = () => {
     return [
@@ -45,9 +49,9 @@ export const OrderStepIndicator = ({ currentStatus = 'pending' }: { currentStatu
       currentStep >= 4 ? <CorrectMark /> : <ParcelDelivered />,
     ]
   }
-  
+
   const icons = getIcons()
-  
+
   const stepIndicatorStyles = {
     stepIndicatorSize: 52,
     separatorStrokeWidth: 2,
@@ -68,13 +72,13 @@ export const OrderStepIndicator = ({ currentStatus = 'pending' }: { currentStatu
     stepIndicatorLabelUnFinishedColor: 'pink',
     labelColor: appColors.red,
   }
-  
-  console.log('📍 Rendering StepIndicator:', { 
-    currentStatus, 
-    currentStep, 
-    shouldShowFirstCheck: currentStep >= 0 
+
+  console.log('📍 Rendering StepIndicator:', {
+    currentStatus,
+    currentStep,
+    shouldShowFirstCheck: currentStep >= 0,
   })
-  
+
   return (
     <View>
       <View style={[styles.container]}>

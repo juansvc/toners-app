@@ -1,2 +1,2 @@
-export * from './productOne'
 export * from './DiferidoModal'
+export * from './productOne'

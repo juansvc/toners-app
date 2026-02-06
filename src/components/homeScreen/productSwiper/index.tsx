@@ -1,25 +1,32 @@
-import { useQuery } from '@tanstack/react-query'
-import { tfacturaApiService } from '@src/services/api'
-import { ScrollView, TouchableOpacity, View, ActivityIndicator, FlatList, NativeSyntheticEvent, NativeScrollEvent } from 'react-native'
-import { SolidLine } from '@src/commonComponents/solidLine'
-import { commonStyles } from '@src/style/commonStyle.css'
-import styles from './style'
-import { useState, useMemo, useRef } from 'react'
-import { useValues } from '@src/context/valuesContext'
-import { Text } from 'react-native'
-import { external } from '@src/style/external.css'
 import { useNavigation } from '@react-navigation/native'
-import { NewArrivalContainer } from '@src/components/homeScreen/homeIndex'
+import { SolidLine } from '@src/commonComponents/solidLine'
 import { NewArrivalSkeletonList } from '@src/components/common/ProductSkeleton'
+import { NewArrivalContainer } from '@src/components/homeScreen/homeIndex'
+import { useValues } from '@src/context/valuesContext'
+import { tfacturaApiService } from '@src/services/api'
 import { tfacturaCategoriesService } from '@src/services/categories'
-import { SCREEN_WIDTH, windowHeight } from '@src/themes/appConstant'
+import { commonStyles } from '@src/style/commonStyle.css'
+import { external } from '@src/style/external.css'
 import appColors from '@src/themes/appColors'
+import { SCREEN_WIDTH, windowHeight } from '@src/themes/appConstant'
+import { useQuery } from '@tanstack/react-query'
+import { useMemo, useRef, useState } from 'react'
+import {
+  ActivityIndicator,
+  FlatList,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native'
+import styles from './style'
 
 export function ProductSwiper() {
   const [selectedCategory, setSelectedCategory] = useState('all')
   const [activeIndex, setActiveIndex] = useState(0)
   const { textColorStyle, t, isDark } = useValues()
-
 
   // Obtener productos (igual que en SearchContainer para extraer categorías)
   const { data: productsResponse, isLoading: productsLoading } = useQuery({
@@ -28,9 +35,9 @@ export function ProductSwiper() {
       const filters = {
         lpl: 20, // Muchos productos para obtener todas las categorías
         lps: 0,
-        oby: "modified" as const,
-        obyd: "desc" as const
-      };
+        oby: 'modified' as const,
+        obyd: 'desc' as const,
+      }
       return tfacturaApiService.getProducts(filters)
     },
     staleTime: 5 * 60 * 1000,
@@ -60,24 +67,28 @@ export function ProductSwiper() {
   }, [productsResponse])
 
   // Obtener productos de la categoría seleccionada
-  const { data: categoryProductsResponse, isLoading: isCategoryLoading } = useQuery({
-    queryKey: ['category-products', selectedCategory],
-    queryFn: () => {
-      const filters = {
-        lpl: 20,
-        lps: 0,
-        oby: "modified" as const,
-        obyd: "desc" as const
-      };
+  const { data: categoryProductsResponse, isLoading: isCategoryLoading } =
+    useQuery({
+      queryKey: ['category-products', selectedCategory],
+      queryFn: () => {
+        const filters = {
+          lpl: 20,
+          lps: 0,
+          oby: 'modified' as const,
+          obyd: 'desc' as const,
+        }
 
-      if (selectedCategory === 'all') {
-        return tfacturaApiService.getProducts(filters)
-      } else {
-        return tfacturaApiService.getProductsByCategory(selectedCategory, filters)
-      }
-    },
-    enabled: !!selectedCategory
-  })
+        if (selectedCategory === 'all') {
+          return tfacturaApiService.getProducts(filters)
+        } else {
+          return tfacturaApiService.getProductsByCategory(
+            selectedCategory,
+            filters,
+          )
+        }
+      },
+      enabled: !!selectedCategory,
+    })
 
   // Preparar categorías para mostrar
   const categoryItems = useMemo(() => {
@@ -106,7 +117,7 @@ export function ProductSwiper() {
       'Extensores',
       'Mochilas & Estuches',
       'Sistemas de Enfriamiento',
-      'Energía & Protección'
+      'Energía & Protección',
     ]
 
     const items = [{ id: 'all', name: 'Todo' }]
@@ -124,32 +135,32 @@ export function ProductSwiper() {
   const products = useMemo(() => {
     if (!categoryProductsResponse?.message?.data) return []
 
-    return categoryProductsResponse.message.data
-      .filter(product => {
-        const stockAvailable = product.stocks?.reduce((total, stock) => {
-          const qty = stock.actual_qty;
-          if (typeof qty === 'number') return total + qty;
+    return categoryProductsResponse.message.data.filter(product => {
+      const stockAvailable =
+        product.stocks?.reduce((total, stock) => {
+          const qty = stock.actual_qty
+          if (typeof qty === 'number') return total + qty
           if (typeof qty === 'string') {
-            if (qty.toLowerCase().includes('mayor')) return total + 20;
-            const parsed = parseFloat(qty);
-            return total + (isNaN(parsed) ? 0 : parsed);
+            if (qty.toLowerCase().includes('mayor')) return total + 20
+            const parsed = parseFloat(qty)
+            return total + (isNaN(parsed) ? 0 : parsed)
           }
-          return total;
+          return total
         }, 0) || 0
-        return stockAvailable > 0
-      })
+      return stockAvailable > 0
+    })
     // Removed .slice(0, 4) to allow pagination
   }, [categoryProductsResponse])
 
   // Chunk products into groups of 4
   const chunkedProducts = useMemo(() => {
-    const chunkSize = 4;
-    const chunks = [];
+    const chunkSize = 4
+    const chunks = []
     for (let i = 0; i < products.length; i += chunkSize) {
-      chunks.push(products.slice(i, i + chunkSize));
+      chunks.push(products.slice(i, i + chunkSize))
     }
-    return chunks;
-  }, [products]);
+    return chunks
+  }, [products])
 
   const onMomentumScrollEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const contentOffsetX = e.nativeEvent.contentOffset.x
@@ -179,9 +190,16 @@ export function ProductSwiper() {
       </Text>
     </TouchableOpacity>
   )
-  const navigation = useNavigation<any>();
+  const navigation = useNavigation<any>()
 
-  console.log('📁 ProductSwiper render - categories:', categoryItems.length, 'products:', products.length, 'loading:', productsLoading)
+  console.log(
+    '📁 ProductSwiper render - categories:',
+    categoryItems.length,
+    'products:',
+    products.length,
+    'loading:',
+    productsLoading,
+  )
 
   return (
     <View style={[external.mt_10]}>
@@ -211,19 +229,35 @@ export function ProductSwiper() {
         // Mostrar productos
         <View>
           {/* Header con título y botón Ver Todos */}
-          <View style={[external.fd_row, external.js_space, external.ai_center, external.ph_20]}>
+          <View
+            style={[
+              external.fd_row,
+              external.js_space,
+              external.ai_center,
+              external.ph_20,
+            ]}
+          >
             <Text style={[commonStyles.titleText19, { color: textColorStyle }]}>
               {`Productos ${selectedCategory === 'all' ? '' : `- ${selectedCategory}`}`}
             </Text>
             <TouchableOpacity
               onPress={() => {
                 navigation.navigate('CategoryDetail', {
-                  categoryFilter: selectedCategory === 'all' ? undefined : selectedCategory,
-                  categoryName: selectedCategory === 'all' ? 'Todos los productos' : selectedCategory
+                  categoryFilter:
+                    selectedCategory === 'all' ? undefined : selectedCategory,
+                  categoryName:
+                    selectedCategory === 'all'
+                      ? 'Todos los productos'
+                      : selectedCategory,
                 })
               }}
             >
-              <Text style={[commonStyles.subtitleText, { color: '#1196d4', fontSize: 14 }]}>
+              <Text
+                style={[
+                  commonStyles.subtitleText,
+                  { color: '#1196d4', fontSize: 14 },
+                ]}
+              >
                 Ver todos →
               </Text>
             </TouchableOpacity>
@@ -240,7 +274,10 @@ export function ProductSwiper() {
                 <NewArrivalContainer
                   data={chunk.map(product => {
                     // Revertir orden de imágenes del API
-                    const imagenes = product.imagenes?.length > 0 ? [...product.imagenes].reverse() : []
+                    const imagenes =
+                      product.imagenes?.length > 0
+                        ? [...product.imagenes].reverse()
+                        : []
                     return {
                       img: imagenes[0]
                         ? { uri: imagenes[0] }
@@ -249,7 +286,9 @@ export function ProductSwiper() {
                       subtitle: product.marca || '',
                       rating: 4.5,
                       price: product.precios?.precio_venta || 0,
-                      underlinePrice: product.precios?.precio_normal || (product.precios?.precio_venta || 0) * 1.2,
+                      underlinePrice:
+                        product.precios?.precio_normal ||
+                        (product.precios?.precio_venta || 0) * 1.2,
                       name: product.name,
                       id: product.name,
                       showCartButton: true,
@@ -267,7 +306,14 @@ export function ProductSwiper() {
 
           {/* Pagination Indicators */}
           {chunkedProducts.length > 1 && (
-            <View style={{ flexDirection: 'row', justifyContent: 'center', marginTop: 10, marginBottom: 10 }}>
+            <View
+              style={{
+                flexDirection: 'row',
+                justifyContent: 'center',
+                marginTop: 10,
+                marginBottom: 10,
+              }}
+            >
               {chunkedProducts.map((_, index) => (
                 <View
                   key={index}
@@ -275,20 +321,29 @@ export function ProductSwiper() {
                     width: 8,
                     height: 8,
                     borderRadius: 4,
-                    backgroundColor: index === activeIndex ? appColors.primary : (isDark ? '#555' : '#ccc'),
-                    marginHorizontal: 4
+                    backgroundColor:
+                      index === activeIndex
+                        ? appColors.primary
+                        : isDark
+                          ? '#555'
+                          : '#ccc',
+                    marginHorizontal: 4,
                   }}
                 />
               ))}
             </View>
           )}
-
         </View>
       ) : (
         // Mensaje solo si no hay productos
         selectedCategory !== 'all' && (
           <View style={{ padding: 20, alignItems: 'center' }}>
-            <Text style={[commonStyles.subtitleText, { color: textColorStyle + '80' }]}>
+            <Text
+              style={[
+                commonStyles.subtitleText,
+                { color: textColorStyle + '80' },
+              ]}
+            >
               No hay productos disponibles en "{selectedCategory}"
             </Text>
           </View>

@@ -1,8 +1,8 @@
-import { Text, View } from 'react-native'
-import React from 'react'
-import { external } from '@src/style/external.css'
-import styles from './styles.css'
 import { useValues } from '@src/context/valuesContext'
+import { external } from '@src/style/external.css'
+import React from 'react'
+import { Text, View } from 'react-native'
+import styles from './styles.css'
 
 export function DetailsTextContainer() {
   const { textColorStyle, viewRTLStyle, currSymbol, currPrice } = useValues()

@@ -1,7 +1,7 @@
-import React, { FC, memo } from 'react'
-import { TouchableOpacity, View } from 'react-native'
 import { external } from '@src/style/external.css'
 import { RadioBox, RadioBoxPrimary } from '@src/utils/icon'
+import React, { FC, memo } from 'react'
+import { TouchableOpacity, View } from 'react-native'
 
 interface RadioButtonProps {
   onPress: () => void

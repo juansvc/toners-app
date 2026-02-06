@@ -1,16 +1,15 @@
-
-import Adata from "@src/assets/icons/adata";
-import Amazfit from "@src/assets/icons/amazfit";
-import Asus from "@src/assets/icons/asus";
-import Canon from "@src/assets/icons/canon";
-import Dell from "@src/assets/icons/dell";
-import Epson from "@src/assets/icons/epson";
-import Eset from "@src/assets/icons/eset";
-import Ezvis from "@src/assets/icons/ezvis";
-import Jbl from "@src/assets/icons/jbl";
-import Logitech from "@src/assets/icons/logitech";
-import Tplink from "@src/assets/icons/tplink";
-import Wacom from "@src/assets/icons/wacom";
+import Adata from '@src/assets/icons/adata'
+import Amazfit from '@src/assets/icons/amazfit'
+import Asus from '@src/assets/icons/asus'
+import Canon from '@src/assets/icons/canon'
+import Dell from '@src/assets/icons/dell'
+import Epson from '@src/assets/icons/epson'
+import Eset from '@src/assets/icons/eset'
+import Ezvis from '@src/assets/icons/ezvis'
+import Jbl from '@src/assets/icons/jbl'
+import Logitech from '@src/assets/icons/logitech'
+import Tplink from '@src/assets/icons/tplink'
+import Wacom from '@src/assets/icons/wacom'
 
 export const topBrandData = [
   {

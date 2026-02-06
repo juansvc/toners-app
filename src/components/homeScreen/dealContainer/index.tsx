@@ -1,15 +1,15 @@
+import { useValues } from '@src/context/valuesContext'
+import { external } from '@src/style/external.css'
+import { windowHeight } from '@src/themes/appConstant'
+import React from 'react'
 import {
   ImageBackground,
-  ImageSourcePropType,
+  type ImageSourcePropType,
+  ScrollView,
   Text,
   View,
-  ScrollView,
 } from 'react-native'
-import React from 'react'
 import styles from './style.css'
-import { external } from '@src/style/external.css'
-import { useValues } from '@src/context/valuesContext'
-import { windowHeight } from '@src/themes/appConstant'
 
 interface DealItem {
   img: ImageSourcePropType

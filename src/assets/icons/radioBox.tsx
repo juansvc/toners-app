@@ -1,5 +1,5 @@
+import React, { type FC } from 'react'
 import Svg, { Circle } from 'react-native-svg'
-import React, { FC } from 'react'
 
 interface RadioBoxProps {
   width?: number

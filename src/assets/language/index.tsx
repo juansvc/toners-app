@@ -1,4 +1,4 @@
-import i18next, { InitOptions } from 'i18next'
+import i18next, { type InitOptions } from 'i18next'
 import { initReactI18next } from 'react-i18next'
 
 import es from './es.json'

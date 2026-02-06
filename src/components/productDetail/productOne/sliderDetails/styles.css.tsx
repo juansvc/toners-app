@@ -1,5 +1,5 @@
-import { StyleSheet } from 'react-native'
 import { fontSizes, windowHeight } from '@src/themes/appConstant'
+import { StyleSheet } from 'react-native'
 
 export const sliderStyles = StyleSheet.create({
   container: {

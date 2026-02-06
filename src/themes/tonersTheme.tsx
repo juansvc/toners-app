@@ -1,11 +1,11 @@
-import appColors from './appColors';
+import appColors from './appColors'
 
 export const tonersTheme = {
   colors: appColors,
-  
+
   // NO modificar tipografía - mantener la existente de MidoExpo
   // La app ya tiene su propia tipografía configurada
-  
+
   // Espaciado (mantener el existente)
   spacing: {
     xs: 4,
@@ -16,7 +16,7 @@ export const tonersTheme = {
     xxl: 24,
     xxxl: 32,
   },
-  
+
   // Bordes y sombras (mantener existentes pero con colores Toners)
   borders: {
     radius: {
@@ -30,9 +30,9 @@ export const tonersTheme = {
       thin: 1,
       medium: 2,
       thick: 4,
-    }
+    },
   },
-  
+
   shadows: {
     sm: {
       shadowColor: '#1196d4', // Sombra cyan suave
@@ -54,9 +54,9 @@ export const tonersTheme = {
       shadowOpacity: 0.2,
       shadowRadius: 8,
       elevation: 8,
-    }
-  }
-};
+    },
+  },
+}
 
 // Archivo de utilidades para aplicar el tema de Toners sobre MidoExpo
 export const applyTonersColors = (existingStyles: any) => ({
@@ -66,18 +66,18 @@ export const applyTonersColors = (existingStyles: any) => ({
   accentColor: appColors.accent, // #fbe912
   backgroundColor: appColors.background,
   textColor: appColors.textPrimary,
-});
+})
 
 // Objeto para reemplazar colores específicos en componentes existentes
 export const tonersColorOverrides = {
   // Mapeo directo para reemplazar en MidoExpo
   '#007AFF': '#1196d4', // Reemplazar azul por cyan
-  '#34C759': '#1196d4', // Reemplazar verde por cyan  
+  '#34C759': '#1196d4', // Reemplazar verde por cyan
   '#FF9500': '#fbe912', // Reemplazar naranja por amarillo
   '#FF3B30': '#d50880', // Reemplazar rojo por magenta
-  
+
   // Gradientes de reemplazo
-  'primary_gradient': ['#1196d4', '#0e7bb0'],
-  'secondary_gradient': ['#d50880', '#a8065a'],
-  'accent_gradient': ['#fbe912', '#f9e00e'],
-};
+  primary_gradient: ['#1196d4', '#0e7bb0'],
+  secondary_gradient: ['#d50880', '#a8065a'],
+  accent_gradient: ['#fbe912', '#f9e00e'],
+}

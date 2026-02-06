@@ -1,8 +1,8 @@
-import { StyleSheet } from 'react-native'
 import { commonStyles } from '@src/style/commonStyle.css'
-import { fontSizes, windowHeight, windowWidth } from '@src/themes/appConstant'
-import appColors from '@src/themes/appColors'
 import { external } from '@src/style/external.css'
+import appColors from '@src/themes/appColors'
+import { fontSizes, windowHeight, windowWidth } from '@src/themes/appConstant'
+import { StyleSheet } from 'react-native'
 
 const styles = StyleSheet.create({
   refreshIcon: {

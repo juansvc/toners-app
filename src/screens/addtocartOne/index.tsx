@@ -1,13 +1,3 @@
-import { View, Text, ScrollView, TouchableOpacity } from 'react-native'
-import React from 'react'
-import { external } from '@src/style/external.css'
-import { commonStyles } from '@src/style/commonStyle.css'
-import { change } from '@src/constant'
-import { CheckOutIcon } from '@src/utils/icon'
-import styles from './style.css'
-import { windowHeight } from '@src/themes/appConstant'
-import appColors from '@src/themes/appColors'
-import { useValues } from '@src/context/valuesContext'
 import { useNavigation } from '@react-navigation/native'
 import {
   BottomContainer,
@@ -19,6 +9,16 @@ import {
   LocationContainer,
   VoucherCard,
 } from '@src/components'
+import { change } from '@src/constant'
+import { useValues } from '@src/context/valuesContext'
+import { commonStyles } from '@src/style/commonStyle.css'
+import { external } from '@src/style/external.css'
+import appColors from '@src/themes/appColors'
+import { windowHeight } from '@src/themes/appConstant'
+import { CheckOutIcon } from '@src/utils/icon'
+import React from 'react'
+import { ScrollView, Text, TouchableOpacity, View } from 'react-native'
+import styles from './style.css'
 
 export function AddtocartOne() {
   const navigation = useNavigation<any>()

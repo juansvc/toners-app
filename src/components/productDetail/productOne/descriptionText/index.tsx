@@ -1,14 +1,14 @@
-import { Text, View } from 'react-native'
-import React, { FC } from 'react'
-import { Battery, Ble, Minus, Plus, Wifi } from '@src/utils/icon'
+import { IconBackground } from '@src/commonComponents'
+import { useValues } from '@src/context/valuesContext'
+import { commonStyles } from '@src/style/commonStyle.css'
+import { external } from '@src/style/external.css'
 import appColors from '@src/themes/appColors'
 import { fontSizes } from '@src/themes/appConstant'
-import { external } from '@src/style/external.css'
-import { commonStyles } from '@src/style/commonStyle.css'
-import styles from './styles.css'
-import { useValues } from '@src/context/valuesContext'
+import { Battery, Ble, Minus, Plus, Wifi } from '@src/utils/icon'
 import { LinearGradient } from 'expo-linear-gradient'
-import { IconBackground } from '@src/commonComponents'
+import React, { FC } from 'react'
+import { Text, View } from 'react-native'
+import styles from './styles.css'
 
 export function DescriptionText() {
   const {

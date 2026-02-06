@@ -1,19 +1,20 @@
 // src/components/categoryContainer/sortContainer/index.tsx - Corregir keys
-import { Text, TouchableOpacity, View } from 'react-native'
-import React, { useState } from 'react'
-import { external } from '@src/style/external.css'
-import { sortContainerData } from '@src/data/sortingData'
-import { commonStyles } from '@src/style/commonStyle.css'
-import { LinearGradient } from 'expo-linear-gradient'
-import { windowHeight, fontSizes } from '@src/themes/appConstant'
+
 import {
-  Cross,
   CommonModal,
+  Cross,
   RadioButton,
   SolidLine,
 } from '@src/commonComponents'
 import { filterBy, sortBy } from '@src/constant'
 import { useValues } from '@src/context/valuesContext'
+import { sortContainerData } from '@src/data/sortingData'
+import { commonStyles } from '@src/style/commonStyle.css'
+import { external } from '@src/style/external.css'
+import { fontSizes, windowHeight } from '@src/themes/appConstant'
+import { LinearGradient } from 'expo-linear-gradient'
+import React, { useState } from 'react'
+import { Text, TouchableOpacity, View } from 'react-native'
 
 export function SortContainer() {
   const {
@@ -109,7 +110,7 @@ export function SortContainer() {
             </View>
             <SolidLine />
             {sortContainerData.map((item, index) => (
-              <View 
+              <View
                 key={`sort-${index}-${item.id}-${item.title}`} // KEY ÚNICA AGREGADA
                 style={[external.mv_5]}
               >

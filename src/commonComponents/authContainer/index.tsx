@@ -1,14 +1,15 @@
-import { SafeAreaView, Text, TouchableOpacity, View } from 'react-native'
-import React, { FC } from 'react'
-import { BackLeft } from '@src/utils/icon'
+import { useNavigation } from '@react-navigation/native'
+import { useValues } from '@src/context/valuesContext'
 import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
-import styles from './style.css'
-import { useValues } from '@src/context/valuesContext'
-import { useNavigation } from '@react-navigation/native'
-import images from '@src/utils/images'
 import { windowHeight } from '@src/themes/appConstant'
+import { BackLeft } from '@src/utils/icon'
+import images from '@src/utils/images'
 import { Image } from 'expo-image'
+import type React from 'react'
+import { FC } from 'react'
+import { SafeAreaView, Text, TouchableOpacity, View } from 'react-native'
+import styles from './style.css'
 
 interface AuthContainerProps {
   subtitle?: string

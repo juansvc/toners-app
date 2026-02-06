@@ -1,10 +1,10 @@
-import { Image, ImageSourcePropType, Text, View } from 'react-native'
-import React, { FC } from 'react'
+import { useValues } from '@src/context/valuesContext'
 import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
 import appColors from '@src/themes/appColors'
 import { fontSizes, windowHeight, windowWidth } from '@src/themes/appConstant'
-import { useValues } from '@src/context/valuesContext'
+import React, { FC } from 'react'
+import { Image, type ImageSourcePropType, Text, View } from 'react-native'
 import { HeaderContainer } from '../headingContainer'
 import { NavigationButton } from '../navigationButton'
 

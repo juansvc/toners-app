@@ -1,62 +1,69 @@
 // src/components/categoryContainer/CategoryTreeContainer/index.tsx
-import React, { useState } from 'react';
+
+import { useNavigation } from '@react-navigation/native'
+import { useValues } from '@src/context/valuesContext'
 import {
-  View,
-  Text,
+  type CategoryNode,
+  tfacturaCategoriesService,
+} from '@src/services/categories'
+import { commonStyles } from '@src/style/commonStyle.css'
+import { external } from '@src/style/external.css'
+import { windowHeight, windowWidth } from '@src/themes/appConstant'
+import { useQuery } from '@tanstack/react-query'
+import React, { useState } from 'react'
+import {
   ActivityIndicator,
   FlatList,
   StyleSheet,
-  TouchableOpacity
-} from 'react-native';
-import { useValues } from '@src/context/valuesContext';
-import { useNavigation } from '@react-navigation/native';
-import { CategoryAccordion } from './CategoryAccordion';
-import { tfacturaCategoriesService, CategoryNode } from '@src/services/categories';
-import { useQuery } from '@tanstack/react-query';
-import { commonStyles } from '@src/style/commonStyle.css';
-import { windowHeight, windowWidth } from '@src/themes/appConstant';
-import { external } from '@src/style/external.css';
-
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native'
+import { CategoryAccordion } from './CategoryAccordion'
 
 interface CategoryTreeContainerProps {
-  onCategorySelect?: (category: CategoryNode) => void;
-  showProductCount?: boolean;
+  onCategorySelect?: (category: CategoryNode) => void
+  showProductCount?: boolean
 }
 
 export function CategoryTreeContainer({
   onCategorySelect,
 }: CategoryTreeContainerProps) {
-  const { isDark, iconColorStyle, textColorStyle } = useValues();
-  const navigation = useNavigation<any>();
+  const { isDark, iconColorStyle, textColorStyle } = useValues()
+  const navigation = useNavigation<any>()
 
   // Use the same query logic as we had in the drawer
-  const { data: categoryResponse, isLoading, error } = useQuery({
+  const {
+    data: categoryResponse,
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: ['category-tree-container'],
     queryFn: () => tfacturaCategoriesService.getCategoryTree(),
     // Cache for 10 min
     staleTime: 10 * 60 * 1000,
-  });
+  })
 
   const mainCategories: CategoryNode[] =
     categoryResponse?.message && Array.isArray(categoryResponse.message)
       ? tfacturaCategoriesService.processRawCategories(categoryResponse.message)
-      : [];
+      : []
 
   const handleItemPress = (item: CategoryNode): void => {
     // If external handler provided (e.g. for selection mode)
     if (onCategorySelect) {
-      onCategorySelect(item);
-      return;
+      onCategorySelect(item)
+      return
     }
 
     // Default navigation behavior
-    console.log('Navigate to category from tree:', item.name);
+    console.log('Navigate to category from tree:', item.name)
     // Navigate with filter
     navigation.navigate('CategoryDetail', {
       categoryFilter: item.name,
       categoryName: item.name,
-      parentCategory: item.parent
-    });
+      parentCategory: item.parent,
+    })
   }
 
   if (error) {
@@ -64,16 +71,18 @@ export function CategoryTreeContainer({
       <View style={{ padding: 20, alignItems: 'center' }}>
         <Text style={{ color: 'red' }}>Error loading categories</Text>
       </View>
-    );
+    )
   }
 
   if (isLoading) {
     return (
       <View style={{ padding: 40, alignItems: 'center' }}>
         <ActivityIndicator size="small" color={iconColorStyle} />
-        <Text style={{ marginTop: 10, color: textColorStyle }}>Cargando categorías...</Text>
+        <Text style={{ marginTop: 10, color: textColorStyle }}>
+          Cargando categorías...
+        </Text>
       </View>
-    );
+    )
   }
 
   return (
@@ -88,51 +97,58 @@ export function CategoryTreeContainer({
         ))
       ) : (
         <View style={localStyles.emptyContainer}>
-          <Text style={{ color: textColorStyle }}>No hay categorías disponibles</Text>
+          <Text style={{ color: textColorStyle }}>
+            No hay categorías disponibles
+          </Text>
         </View>
       )}
     </View>
-  );
+  )
 }
 
 // Keep SubcategoryList for legacy/specific usage if needed by other components
 export function SubcategoryList({
   parentCategory,
-  onSubcategorySelect
+  onSubcategorySelect,
 }: {
-  parentCategory: string;
-  onSubcategorySelect?: (subcategory: CategoryNode) => void;
+  parentCategory: string
+  onSubcategorySelect?: (subcategory: CategoryNode) => void
 }) {
-  const { textColorStyle } = useValues();
-  const navigation = useNavigation<any>();
+  const { textColorStyle } = useValues()
+  const navigation = useNavigation<any>()
 
   const { data: categoryResponse } = useQuery({
     queryKey: ['subcategories-list', parentCategory],
     // Generally using tree cache should be fine if key matches
     queryFn: () => tfacturaCategoriesService.getCategoryTree(parentCategory),
-  });
+  })
 
   const parentCategoryData = categoryResponse?.message?.find(
-    (cat: CategoryNode) => cat.name === parentCategory
-  );
+    (cat: CategoryNode) => cat.name === parentCategory,
+  )
 
-  const subcategories = parentCategoryData?.subs || [];
+  const subcategories = parentCategoryData?.subs || []
 
   const handleSubcategoryPress = (subcategory: CategoryNode) => {
     if (onSubcategorySelect) {
-      onSubcategorySelect(subcategory);
+      onSubcategorySelect(subcategory)
     } else {
       navigation.navigate('CategoryDetail', {
-        categoryFilter: subcategory.name
-      });
+        categoryFilter: subcategory.name,
+      })
     }
-  };
+  }
 
-  if (subcategories.length === 0) return null;
+  if (subcategories.length === 0) return null
 
   return (
     <View style={{ marginVertical: 10 }}>
-      <Text style={[commonStyles.titleText19, { color: textColorStyle, marginBottom: 10 }]}>
+      <Text
+        style={[
+          commonStyles.titleText19,
+          { color: textColorStyle, marginBottom: 10 },
+        ]}
+      >
         Subcategorías de {parentCategory}:
       </Text>
       <FlatList
@@ -151,14 +167,12 @@ export function SubcategoryList({
             }}
             onPress={() => handleSubcategoryPress(item)}
           >
-            <Text style={{ color: '#1976D2', fontSize: 12 }}>
-              {item.name}
-            </Text>
+            <Text style={{ color: '#1976D2', fontSize: 12 }}>{item.name}</Text>
           </TouchableOpacity>
         )}
       />
     </View>
-  );
+  )
 }
 
 const localStyles = StyleSheet.create({
@@ -168,5 +182,5 @@ const localStyles = StyleSheet.create({
   emptyContainer: {
     padding: 20,
     alignItems: 'center',
-  }
-});
+  },
+})

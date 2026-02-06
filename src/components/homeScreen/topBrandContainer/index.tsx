@@ -1,14 +1,20 @@
-import { FlatList, View, Text, ActivityIndicator, TouchableOpacity } from 'react-native'
-import React from 'react'
+import { useNavigation } from '@react-navigation/native'
+import { HeadingCategory } from '@src/commonComponents'
+import { useValues } from '@src/context/valuesContext'
 import { topBrandData } from '@src/data/homeScreen'
 import { external } from '@src/style/external.css'
-import { windowHeight } from '@src/themes/appConstant'
-import styles from './style.css'
-import { LinearGradient } from 'expo-linear-gradient'
-import { useValues } from '@src/context/valuesContext'
 import appColors from '@src/themes/appColors'
-import { HeadingCategory } from '@src/commonComponents'
-import { useNavigation } from '@react-navigation/native'
+import { windowHeight } from '@src/themes/appConstant'
+import { LinearGradient } from 'expo-linear-gradient'
+import React from 'react'
+import {
+  ActivityIndicator,
+  FlatList,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native'
+import styles from './style.css'
 
 interface TopBrandContainerProps {
   isLoading?: boolean
@@ -27,7 +33,9 @@ export function TopBrandContainer({
   const renderItem = ({ item }: any) => (
     <TouchableOpacity
       activeOpacity={0.7}
-      onPress={() => navigation.navigate('CategoryDetail', { brand: item.name })}
+      onPress={() =>
+        navigation.navigate('CategoryDetail', { brand: item.name })
+      }
       style={{
         marginTop: windowHeight(0),
         top: windowHeight(0),
@@ -68,7 +76,10 @@ export function TopBrandContainer({
   return (
     <View style={[external.mh_20]}>
       <View style={{ marginTop: windowHeight(15) }}>
-        <HeadingCategory value={'Contamos con las mejores marcas'} show={false} />
+        <HeadingCategory
+          value={'Contamos con las mejores marcas'}
+          show={false}
+        />
       </View>
       <FlatList
         numColumns={3}

@@ -1,5 +1,5 @@
-import { StyleSheet } from 'react-native'
 import { windowHeight, windowWidth } from '@src/themes/appConstant'
+import { StyleSheet } from 'react-native'
 
 const styles = StyleSheet.create({
   img: {

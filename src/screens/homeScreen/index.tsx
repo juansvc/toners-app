@@ -1,24 +1,24 @@
-import { BackHandler, ScrollView, View } from 'react-native'
-import React, { useEffect } from 'react'
-import styles from './style.css'
-import { newArrivalSmallData } from '@src/data/homeScreen/newArrivalData'
-import { external } from '@src/style/external.css'
-import { dealData } from '@src/data/homeScreen'
-// import { justWatchedData } from '@src/data/homeScreenTwo'
-import { useValues } from '@src/context/valuesContext'
 import { DrawerActions, useNavigation } from '@react-navigation/native'
-import { windowHeight } from '@src/themes/appConstant'
 import {
-  SearchContainer,
   BannerContainer,
-  HeaderContainer,
-  ProductSwiper,
-  NewArrivalContainer,
-  TrendingContainer,
   DealContainer,
+  HeaderContainer,
+  NewArrivalContainer,
+  ProductSwiper,
+  SearchContainer,
   TopBrandContainer,
+  TrendingContainer,
 } from '@src/components/homeScreen/homeIndex'
 import { NewArrivalBigContainer } from '@src/components/homeScreenTwo/index'
+// import { justWatchedData } from '@src/data/homeScreenTwo'
+import { useValues } from '@src/context/valuesContext'
+import { dealData } from '@src/data/homeScreen'
+import { newArrivalSmallData } from '@src/data/homeScreen/newArrivalData'
+import { external } from '@src/style/external.css'
+import { windowHeight } from '@src/themes/appConstant'
+import React, { useEffect } from 'react'
+import { BackHandler, ScrollView, View } from 'react-native'
+import styles from './style.css'
 
 export function HomeScreen() {
   const { bgFullStyle, t } = useValues()

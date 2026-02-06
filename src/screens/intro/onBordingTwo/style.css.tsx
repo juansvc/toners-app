@@ -1,6 +1,6 @@
-import { StyleSheet } from 'react-native'
-import { windowHeight, windowWidth } from '@src/themes/appConstant'
 import { external } from '@src/style/external.css'
+import { windowHeight, windowWidth } from '@src/themes/appConstant'
+import { StyleSheet } from 'react-native'
 
 const styles = StyleSheet.create({
   container: {
@@ -60,7 +60,7 @@ const styles = StyleSheet.create({
     height: windowHeight(100),
     resizeMode: 'contain',
     alignSelf: 'center',
-    marginBottom: '5%'
+    marginBottom: '5%',
   },
 })
 export { styles }

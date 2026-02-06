@@ -23,4 +23,4 @@ export const categoryImages = {
   img22: require('./imagen-22.png'),
   img23: require('./imagen-23.png'),
   img24: require('./imagen-24.png'),
-};
+}

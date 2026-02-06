@@ -1,9 +1,9 @@
-import { Text, View } from 'react-native'
-import React from 'react'
-import { external } from '@src/style/external.css'
-import { commonStyles } from '@src/style/commonStyle.css'
-import { fontSizes } from '@src/themes/appConstant'
 import { useValues } from '@src/context/valuesContext'
+import { commonStyles } from '@src/style/commonStyle.css'
+import { external } from '@src/style/external.css'
+import { fontSizes } from '@src/themes/appConstant'
+import React from 'react'
+import { Text, View } from 'react-native'
 
 export function InfoContainer() {
   const { textColorStyle, t } = useValues()

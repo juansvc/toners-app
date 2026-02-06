@@ -1,18 +1,18 @@
+import { useValues } from '@src/context/valuesContext'
+import { external } from '@src/style/external.css'
+import appColors from '@src/themes/appColors'
+import { windowHeight } from '@src/themes/appConstant'
+import { LinearGradient } from 'expo-linear-gradient'
+import React, { FC, type JSX, useState } from 'react'
 import {
-  NativeSyntheticEvent,
+  type NativeSyntheticEvent,
   Pressable,
   Text,
   TextInput,
-  TextInputFocusEventData,
+  type TextInputFocusEventData,
   View,
 } from 'react-native'
-import React, { useState, FC, JSX } from 'react'
 import styles from './style.css'
-import { external } from '@src/style/external.css'
-import appColors from '@src/themes/appColors'
-import { useValues } from '@src/context/valuesContext'
-import { LinearGradient } from 'expo-linear-gradient'
-import { windowHeight } from '@src/themes/appConstant'
 
 interface TextInputsProps {
   title?: string
@@ -26,18 +26,18 @@ interface TextInputsProps {
   icon?: JSX.Element
   icon1?: JSX.Element
   keyboardType?:
-  | 'default'
-  | 'email-address'
-  | 'numeric'
-  | 'phone-pad'
-  | 'ascii-capable'
-  | 'numbers-and-punctuation'
-  | 'url'
-  | 'number-pad'
-  | 'decimal-pad'
-  | 'twitter'
-  | 'web-search'
-  | undefined
+    | 'default'
+    | 'email-address'
+    | 'numeric'
+    | 'phone-pad'
+    | 'ascii-capable'
+    | 'numbers-and-punctuation'
+    | 'url'
+    | 'number-pad'
+    | 'decimal-pad'
+    | 'twitter'
+    | 'web-search'
+    | undefined
   fullWidth?: string | number
   fullWidthTwo?: string | number
   paddingHorizontalTwo?: number

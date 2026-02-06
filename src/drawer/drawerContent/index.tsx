@@ -1,18 +1,12 @@
 // src/drawer/drawerContent/index.tsx
-import {
-  View,
-  Text,
-  SectionList,
-  StatusBar,
-  TouchableOpacity,
-  StyleSheet,
-  Image,
-  ScrollView,
-  BackHandler,
-  ActivityIndicator,
-} from 'react-native'
-import { LinearGradient } from 'expo-linear-gradient'
+
+import type { DrawerContentComponentProps } from '@react-navigation/drawer'
+import { useNavigation } from '@react-navigation/native'
 import { useValues } from '@src/context/valuesContext'
+import { CategoryNode } from '@src/services/categories'
+import { commonStyles } from '@src/style/commonStyle.css'
+import { external } from '@src/style/external.css'
+import appColors from '@src/themes/appColors'
 import { windowHeight, windowWidth } from '@src/themes/appConstant'
 import {
   Category,
@@ -21,17 +15,25 @@ import {
   PageListIcon,
   ProfileTab,
 } from '@src/utils/icon'
-import { external } from '@src/style/external.css'
-import { useNavigation } from '@react-navigation/native'
-import { commonStyles } from '@src/style/commonStyle.css'
-import appColors from '@src/themes/appColors'
 import images from '@src/utils/images'
-import { DrawerContentComponentProps } from '@react-navigation/drawer'
-import { JSX, useEffect } from 'react'
-import { CategoryNode } from '@src/services/categories'
+import { LinearGradient } from 'expo-linear-gradient'
+import { type JSX, useEffect } from 'react'
+import {
+  ActivityIndicator,
+  BackHandler,
+  Image,
+  ScrollView,
+  SectionList,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native'
 
 export function DrawerContent(props: DrawerContentComponentProps) {
-  const { isDark, t, linearColorStyle, textColorStyle, iconColorStyle } = useValues()
+  const { isDark, t, linearColorStyle, textColorStyle, iconColorStyle } =
+    useValues()
   // CAMBIO CRÍTICO: Usar props.navigation en lugar de useNavigation()
   const navigation = props.navigation
 
@@ -58,7 +60,7 @@ export function DrawerContent(props: DrawerContentComponentProps) {
     'Electrónica, Audio & Video',
     'Computación',
     'Conectividad & Redes',
-    'Almacén'
+    'Almacén',
   ]
 
   const mainCategories = staticCategories
@@ -83,24 +85,58 @@ export function DrawerContent(props: DrawerContentComponentProps) {
     const iconProps = { color: iconColorStyle, size: 20 }
 
     const iconMap: { [key: string]: JSX.Element } = {
-      'Computadoras': <Text style={{ color: iconColorStyle, fontSize: 16 }}>💻</Text>,
-      'Celulares & Tablets': <Text style={{ color: iconColorStyle, fontSize: 16 }}>📱</Text>,
-      'Impresoras & Consumibles': <Text style={{ color: iconColorStyle, fontSize: 16 }}>🖨️</Text>,
-      'Headphones': <Text style={{ color: iconColorStyle, fontSize: 16 }}>🎧</Text>,
-      'Smartwatches': <Text style={{ color: iconColorStyle, fontSize: 16 }}>⌚</Text>,
-      'Videojuegos': <Text style={{ color: iconColorStyle, fontSize: 16 }}>🎮</Text>,
-      'Televisores': <Text style={{ color: iconColorStyle, fontSize: 16 }}>📺</Text>,
-      'Electrodomésticos': <Text style={{ color: iconColorStyle, fontSize: 16 }}>🏠</Text>,
-      'Hogar Inteligente': <Text style={{ color: iconColorStyle, fontSize: 16 }}>🏡</Text>,
-      'Almacenamiento': <Text style={{ color: iconColorStyle, fontSize: 16 }}>💾</Text>,
-      'Energía & Protección': <Text style={{ color: iconColorStyle, fontSize: 16 }}>⚡</Text>,
-      'Sistemas de Monitoreo': <Text style={{ color: iconColorStyle, fontSize: 16 }}>📹</Text>,
-      'Puntos de Venta & Sistemas de Facturación': <Text style={{ color: iconColorStyle, fontSize: 16 }}>🛒</Text>,
-      'Software & Utilitarios': <Text style={{ color: iconColorStyle, fontSize: 16 }}>💻</Text>,
-      'Electrónica, Audio & Video': <Text style={{ color: iconColorStyle, fontSize: 16 }}>📺</Text>,
-      'Computación': <Text style={{ color: iconColorStyle, fontSize: 16 }}>🖥️</Text>,
-      'Conectividad & Redes': <Text style={{ color: iconColorStyle, fontSize: 16 }}>🌐</Text>,
-      'Almacén': <Text style={{ color: iconColorStyle, fontSize: 16 }}>📦</Text>,
+      Computadoras: (
+        <Text style={{ color: iconColorStyle, fontSize: 16 }}>💻</Text>
+      ),
+      'Celulares & Tablets': (
+        <Text style={{ color: iconColorStyle, fontSize: 16 }}>📱</Text>
+      ),
+      'Impresoras & Consumibles': (
+        <Text style={{ color: iconColorStyle, fontSize: 16 }}>🖨️</Text>
+      ),
+      Headphones: (
+        <Text style={{ color: iconColorStyle, fontSize: 16 }}>🎧</Text>
+      ),
+      Smartwatches: (
+        <Text style={{ color: iconColorStyle, fontSize: 16 }}>⌚</Text>
+      ),
+      Videojuegos: (
+        <Text style={{ color: iconColorStyle, fontSize: 16 }}>🎮</Text>
+      ),
+      Televisores: (
+        <Text style={{ color: iconColorStyle, fontSize: 16 }}>📺</Text>
+      ),
+      Electrodomésticos: (
+        <Text style={{ color: iconColorStyle, fontSize: 16 }}>🏠</Text>
+      ),
+      'Hogar Inteligente': (
+        <Text style={{ color: iconColorStyle, fontSize: 16 }}>🏡</Text>
+      ),
+      Almacenamiento: (
+        <Text style={{ color: iconColorStyle, fontSize: 16 }}>💾</Text>
+      ),
+      'Energía & Protección': (
+        <Text style={{ color: iconColorStyle, fontSize: 16 }}>⚡</Text>
+      ),
+      'Sistemas de Monitoreo': (
+        <Text style={{ color: iconColorStyle, fontSize: 16 }}>📹</Text>
+      ),
+      'Puntos de Venta & Sistemas de Facturación': (
+        <Text style={{ color: iconColorStyle, fontSize: 16 }}>🛒</Text>
+      ),
+      'Software & Utilitarios': (
+        <Text style={{ color: iconColorStyle, fontSize: 16 }}>💻</Text>
+      ),
+      'Electrónica, Audio & Video': (
+        <Text style={{ color: iconColorStyle, fontSize: 16 }}>📺</Text>
+      ),
+      Computación: (
+        <Text style={{ color: iconColorStyle, fontSize: 16 }}>🖥️</Text>
+      ),
+      'Conectividad & Redes': (
+        <Text style={{ color: iconColorStyle, fontSize: 16 }}>🌐</Text>
+      ),
+      Almacén: <Text style={{ color: iconColorStyle, fontSize: 16 }}>📦</Text>,
     }
 
     return iconMap[categoryName] || <Category {...iconProps} />
@@ -124,7 +160,7 @@ export function DrawerContent(props: DrawerContentComponentProps) {
     // Navegación para categoría estática
     navigation.navigate('CategoryDetail', {
       categoryFilter: item,
-      categoryName: item
+      categoryName: item,
     })
   }
 
@@ -136,13 +172,9 @@ export function DrawerContent(props: DrawerContentComponentProps) {
         activeOpacity={0.8}
         onPress={() => handleItemPress(item)}
       >
-        <View style={styles.iconContainer}>
-          {getCategoryIcon(item)}
-        </View>
+        <View style={styles.iconContainer}>{getCategoryIcon(item)}</View>
         <View style={styles.textContainer}>
-          <Text style={[styles.title, { color: textColorStyle }]}>
-            {item}
-          </Text>
+          <Text style={[styles.title, { color: textColorStyle }]}>{item}</Text>
         </View>
       </TouchableOpacity>
     ))

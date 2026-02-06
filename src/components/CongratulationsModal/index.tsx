@@ -1,11 +1,11 @@
-import React from 'react'
-import { View, Text, TouchableOpacity, Image } from 'react-native'
 import { CommonModal, NavigationButton } from '@src/commonComponents'
 import { useValues } from '@src/context/valuesContext'
 import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
 import appColors from '@src/themes/appColors'
 import images from '@src/utils/images'
+import React from 'react'
+import { Image, Text, TouchableOpacity, View } from 'react-native'
 
 interface CongratulationsModalProps {
   isVisible: boolean
@@ -15,12 +15,12 @@ interface CongratulationsModalProps {
   paymentMethod: string
 }
 
-export function CongratulationsModal({ 
-  isVisible, 
-  onViewOrder, 
+export function CongratulationsModal({
+  isVisible,
+  onViewOrder,
   onContinueShopping,
   orderTotal,
-  paymentMethod
+  paymentMethod,
 }: CongratulationsModalProps) {
   const { textColorStyle, bgFullStyle } = useValues()
 
@@ -29,32 +29,61 @@ export function CongratulationsModal({
       isVisible={isVisible}
       closeModal={() => {}} // No permitir cerrar tocando fuera
       value={
-        <View style={{ alignItems: 'center', padding: 20 , backgroundColor: 'white', borderRadius: 20, marginBottom: 15}}>
+        <View
+          style={{
+            alignItems: 'center',
+            padding: 20,
+            backgroundColor: 'white',
+            borderRadius: 20,
+            marginBottom: 15,
+          }}
+        >
           <Image
             source={images.successfull}
             style={{ width: 120, height: 120, marginBottom: 20 }}
             resizeMode="contain"
           />
-          
-          <Text style={[
-            commonStyles.titleText19, 
-            { color: textColorStyle, textAlign: 'center', fontSize: 24, fontWeight: 'bold' }
-          ]}>
+
+          <Text
+            style={[
+              commonStyles.titleText19,
+              {
+                color: textColorStyle,
+                textAlign: 'center',
+                fontSize: 24,
+                fontWeight: 'bold',
+              },
+            ]}
+          >
             ¡Felicitaciones!
           </Text>
-          
-          <Text style={[
-            commonStyles.subtitleText, 
-            { color: textColorStyle, textAlign: 'center', marginVertical: 15 }
-          ]}>
-            Tu pedido ha sido procesado exitosamente{ paymentMethod === 'transfer' && ', tu pago será procesado en un plazo de 24 horas' }
+
+          <Text
+            style={[
+              commonStyles.subtitleText,
+              {
+                color: textColorStyle,
+                textAlign: 'center',
+                marginVertical: 15,
+              },
+            ]}
+          >
+            Tu pedido ha sido procesado exitosamente
+            {paymentMethod === 'transfer' &&
+              ', tu pago será procesado en un plazo de 24 horas'}
           </Text>
 
           {orderTotal && (
-            <Text style={[
-              commonStyles.titleText19, 
-              { color: appColors.primary, textAlign: 'center', marginBottom: 20 }
-            ]}>
+            <Text
+              style={[
+                commonStyles.titleText19,
+                {
+                  color: appColors.primary,
+                  textAlign: 'center',
+                  marginBottom: 20,
+                },
+              ]}
+            >
               Total: ${orderTotal.toFixed(2)}
             </Text>
           )}
@@ -66,7 +95,7 @@ export function CongratulationsModal({
               color={appColors.screenBg}
               onPress={onViewOrder}
             />
-            
+
             <NavigationButton
               backgroundColor={appColors.screenBg}
               title="Continuar Comprando"

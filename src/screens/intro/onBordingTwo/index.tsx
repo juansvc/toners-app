@@ -1,21 +1,4 @@
-import React, { FC, useState, useEffect } from 'react'
-import {
-  Image,
-  ImageBackground,
-  ImageSourcePropType,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native'
-import FlipCard from 'react-native-flip-card'
-import { commonStyles } from '@src/style/commonStyle.css'
-import images from '@src/utils/images'
-import { external } from '@src/style/external.css'
 import { NavigationButton, VerticalLine } from '@src/commonComponents'
-import appColors from '@src/themes/appColors'
-import { fontSizes, windowHeight } from '@src/themes/appConstant'
-import { styles } from './style.css'
-import { productImages, productImagesFront } from '@src/data'
 import {
   create_An_Account,
   discover_New_Upcoming,
@@ -23,6 +6,23 @@ import {
   skip,
 } from '@src/constant'
 import { useValues } from '@src/context/valuesContext'
+import { productImages, productImagesFront } from '@src/data'
+import { commonStyles } from '@src/style/commonStyle.css'
+import { external } from '@src/style/external.css'
+import appColors from '@src/themes/appColors'
+import { fontSizes, windowHeight } from '@src/themes/appConstant'
+import images from '@src/utils/images'
+import React, { FC, useEffect, useState } from 'react'
+import {
+  Image,
+  ImageBackground,
+  type ImageSourcePropType,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native'
+import FlipCard from 'react-native-flip-card'
+import { styles } from './style.css'
 
 interface OnboardingTwoProps {
   navigation: {
@@ -84,7 +84,7 @@ export function OnboardingTwo({ navigation }: OnboardingTwoProps) {
               flipVertical={false}
               flip={isFlipped}
               clickable={true}
-              onFlipEnd={() => { }}
+              onFlipEnd={() => {}}
               useNativeDriver={true}
             >
               <View style={styles.face}>
@@ -120,9 +120,7 @@ export function OnboardingTwo({ navigation }: OnboardingTwoProps) {
   const imageBgSmall = isDark ? images.smallLogoTwo : images.smallLogo
 
   return (
-    <View
-      style={[commonStyles.commonContainer, { backgroundColor: 'white' }]}
-    >
+    <View style={[commonStyles.commonContainer, { backgroundColor: 'white' }]}>
       <View style={[external.fd_row, external.ai_center, external.js_center]}>
         <View style={[external.fg_8]}>
           <Image style={styles.smallLogo} source={imageBgSmall} />
@@ -145,8 +143,12 @@ export function OnboardingTwo({ navigation }: OnboardingTwoProps) {
           >
             <Text style={{ color: isDark ? 'white' : 'black' }}>Descubre </Text>
             <Text style={{ color: 'blue' }}>nuevos </Text>
-            <Text style={{ color: isDark ? 'white' : 'black' }}>productos </Text>
-            <Text style={{ color: isDark ? 'white' : 'black' }}>y servicios</Text>
+            <Text style={{ color: isDark ? 'white' : 'black' }}>
+              productos{' '}
+            </Text>
+            <Text style={{ color: isDark ? 'white' : 'black' }}>
+              y servicios
+            </Text>
           </Text>
         </View>
       </View>

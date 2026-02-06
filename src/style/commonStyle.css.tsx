@@ -1,7 +1,7 @@
-import { StyleSheet } from 'react-native'
-import { fontSizes, windowHeight } from '@src/themes/appConstant'
-import { external } from './external.css'
 import appColors from '@src/themes/appColors'
+import { fontSizes, windowHeight } from '@src/themes/appConstant'
+import { StyleSheet } from 'react-native'
+import { external } from './external.css'
 
 const commonStyles = StyleSheet.create({
   container: {

@@ -1,6 +1,6 @@
+import { useValues } from '@src/context/valuesContext'
 import * as React from 'react'
 import Svg, { Path } from 'react-native-svg'
-import { useValues } from '@src/context/valuesContext'
 
 interface KeyProps {
   color?: string

@@ -1,8 +1,8 @@
-import React from 'react'
-import Svg, { G, Path } from 'react-native-svg'
 import { useValues } from '@src/context/valuesContext'
 // import appColors from '@src/themes/appColors'
 import appColors from '@theme/appColors'
+import React from 'react'
+import Svg, { G, Path } from 'react-native-svg'
 
 export function Box() {
   const { isDark } = useValues()

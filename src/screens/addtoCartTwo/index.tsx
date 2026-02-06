@@ -1,24 +1,24 @@
-import { Text, TouchableOpacity, View } from 'react-native'
-import React, { FC } from 'react'
-import { myBagTwoItem } from '@src/constant'
-import { external } from '@src/style/external.css'
-import { commonStyles } from '@src/style/commonStyle.css'
-import appColors from '@src/themes/appColors'
-import { newArrivalBigData } from '@src/data/homeScreenTwo'
-import { fontSizes, windowHeight } from '@src/themes/appConstant'
-import { CheckOutIcon } from '@src/utils/icon'
-import { RightArrow } from '@src/assets/icons/rightArrow'
-import styles from './style.css'
-import { OrderInfoData } from '@src/data'
-import { useValues } from '@src/context/valuesContext'
-import { LinearGradient } from 'expo-linear-gradient'
 import { useNavigation } from '@react-navigation/native'
+import { RightArrow } from '@src/assets/icons/rightArrow'
 import {
   BottomContainer,
   DashedBorderComponent,
   HeaderContainer,
 } from '@src/commonComponents'
 import { LocationContainer, NewArrivalBigContainer } from '@src/components'
+import { myBagTwoItem } from '@src/constant'
+import { useValues } from '@src/context/valuesContext'
+import { OrderInfoData } from '@src/data'
+import { newArrivalBigData } from '@src/data/homeScreenTwo'
+import { commonStyles } from '@src/style/commonStyle.css'
+import { external } from '@src/style/external.css'
+import appColors from '@src/themes/appColors'
+import { fontSizes, windowHeight } from '@src/themes/appConstant'
+import { CheckOutIcon } from '@src/utils/icon'
+import { LinearGradient } from 'expo-linear-gradient'
+import React, { FC } from 'react'
+import { Text, TouchableOpacity, View } from 'react-native'
+import styles from './style.css'
 
 interface AddToCartTwoProps {
   navigation: {

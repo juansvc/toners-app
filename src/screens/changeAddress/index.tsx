@@ -1,28 +1,37 @@
-import { Pressable, Text, TouchableOpacity, View, ScrollView, Alert, KeyboardAvoidingView, Platform } from 'react-native'
-import React, { useState, useEffect } from 'react'
-import {
-  HeaderContainer,
-  RadioButton,
-  CommonModal,
-  SolidLine,
-  TextInputs,
-  CheckBox,
-  NavigationButton,
-} from '@src/commonComponents'
-import { external } from '@src/style/external.css'
-import appColors from '@src/themes/appColors'
-import { commonStyles } from '@src/style/commonStyle.css'
-import { styles } from './style.css'
-import { fontSizes, windowHeight } from '@src/themes/appConstant'
-import { Cross, Edit } from '@src/utils/icon'
-import { useValues } from '@src/context/valuesContext'
-import { LinearGradient } from 'expo-linear-gradient'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { useIsFocused } from '@react-navigation/native'
+import {
+  CheckBox,
+  CommonModal,
+  HeaderContainer,
+  IconBackground,
+  NavigationButton,
+  RadioButton,
+  SolidLine,
+  TextInputs,
+} from '@src/commonComponents'
+import { useValues } from '@src/context/valuesContext'
 import { useTfacturaApi } from '@src/services/api'
-import { IconBackground } from '@src/commonComponents'
-import { AddressForm } from '../profileScreen/component/addressScreen/AddressForm'
+import { commonStyles } from '@src/style/commonStyle.css'
+import { external } from '@src/style/external.css'
+import appColors from '@src/themes/appColors'
+import { fontSizes, windowHeight } from '@src/themes/appConstant'
+import { Cross, Edit } from '@src/utils/icon'
 import { validateEmail } from '@src/utils/validation'
+import { LinearGradient } from 'expo-linear-gradient'
+import React, { useEffect, useState } from 'react'
+import {
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native'
+import { AddressForm } from '../profileScreen/component/addressScreen/AddressForm'
+import { styles } from './style.css'
 
 interface ChangeAddressScreenProps {
   navigation: {
@@ -45,7 +54,7 @@ export function ChangeAddressScreen({ navigation, route }: any) {
     city: '',
     zipCode: '',
     email: '',
-    isDefault: false
+    isDefault: false,
   })
   const isFocused = useIsFocused()
 
@@ -58,7 +67,10 @@ export function ChangeAddressScreen({ navigation, route }: any) {
   // Handle return from Map Screen
   useEffect(() => {
     if (isFocused && route.params?.selectedLocation) {
-      console.log('📍 Received location from map (Checkout):', route.params.selectedLocation)
+      console.log(
+        '📍 Received location from map (Checkout):',
+        route.params.selectedLocation,
+      )
       setNewAddress(prev => ({
         ...prev,
         address: route.params.selectedLocation.address,
@@ -75,25 +87,31 @@ export function ChangeAddressScreen({ navigation, route }: any) {
   const loadAddresses = async () => {
     try {
       const storedAddresses = await AsyncStorage.getItem('@toners_addresses')
-      const selectedAddressJson = await AsyncStorage.getItem('@toners_selected_address')
+      const selectedAddressJson = await AsyncStorage.getItem(
+        '@toners_selected_address',
+      )
 
       if (storedAddresses) {
         const parsedAddresses = JSON.parse(storedAddresses)
         // Sanitization: Ensure isDefault is boolean
         const sanitizedAddresses = parsedAddresses.map((addr: any) => ({
           ...addr,
-          isDefault: !!addr.isDefault
+          isDefault: !!addr.isDefault,
         }))
         setSavedAddresses(sanitizedAddresses)
 
         if (selectedAddressJson) {
           const selectedAddress = JSON.parse(selectedAddressJson)
-          const index = sanitizedAddresses.findIndex((addr: any) => addr.id === selectedAddress.id)
+          const index = sanitizedAddresses.findIndex(
+            (addr: any) => addr.id === selectedAddress.id,
+          )
           if (index !== -1) {
             setSelectedItem(index)
           } else {
             // Selected address not found in list? Try to find default
-            const defaultIndex = sanitizedAddresses.findIndex((addr: any) => addr.isDefault)
+            const defaultIndex = sanitizedAddresses.findIndex(
+              (addr: any) => addr.isDefault,
+            )
             if (defaultIndex !== -1) {
               setSelectedItem(defaultIndex)
               // Optional: Sync back to storage?
@@ -102,7 +120,9 @@ export function ChangeAddressScreen({ navigation, route }: any) {
           }
         } else {
           // No selection stored? Try to find default
-          const defaultIndex = sanitizedAddresses.findIndex((addr: any) => addr.isDefault)
+          const defaultIndex = sanitizedAddresses.findIndex(
+            (addr: any) => addr.isDefault,
+          )
           if (defaultIndex !== -1) {
             setSelectedItem(defaultIndex)
           }
@@ -114,14 +134,22 @@ export function ChangeAddressScreen({ navigation, route }: any) {
   }
 
   const saveAddress = async () => {
-    if (!newAddress.title || !newAddress.address || !newAddress.phoneNumber || !newAddress.email) {
+    if (
+      !newAddress.title ||
+      !newAddress.address ||
+      !newAddress.phoneNumber ||
+      !newAddress.email
+    ) {
       Alert.alert('Error', 'Por favor completa todos los campos obligatorios')
       return
     }
 
     // Validate City
     if (!/^[a-zA-Z\s]+$/.test(newAddress.city) || newAddress.city.length > 20) {
-      Alert.alert('Error', 'La ciudad debe contener solo letras y máximo 20 caracteres')
+      Alert.alert(
+        'Error',
+        'La ciudad debe contener solo letras y máximo 20 caracteres',
+      )
       return
     }
 
@@ -148,17 +176,18 @@ export function ChangeAddressScreen({ navigation, route }: any) {
     try {
       // 1. Call API
       await updateAddress({
-        city: newAddress.city || "EC-L-LOJA",
+        city: newAddress.city || 'EC-L-LOJA',
         phone: newAddress.phoneNumber,
         address_1: newAddress.address,
         email: newAddress.email,
-        postcode: newAddress.zipCode || "110108"
+        postcode: newAddress.zipCode || '110108',
       })
 
       // 2. Update Local Storage
       let updatedAddresses
       // Determine ID: use existing or generate new
-      const addressId = (newAddress.id && newAddress.id !== 0) ? newAddress.id : Date.now();
+      const addressId =
+        newAddress.id && newAddress.id !== 0 ? newAddress.id : Date.now()
 
       if (newAddress.id && newAddress.id !== 0) {
         // Edit existing
@@ -172,7 +201,7 @@ export function ChangeAddressScreen({ navigation, route }: any) {
               city: newAddress.city,
               zipCode: newAddress.zipCode,
               email: newAddress.email,
-              isDefault: newAddress.isDefault
+              isDefault: newAddress.isDefault,
             }
           } else {
             return newAddress.isDefault ? { ...addr, isDefault: false } : addr
@@ -189,25 +218,34 @@ export function ChangeAddressScreen({ navigation, route }: any) {
           zipCode: newAddress.zipCode,
           email: newAddress.email,
           mo: 'Móvil',
-          isDefault: newAddress.isDefault
+          isDefault: newAddress.isDefault,
         }
 
         if (newAddress.isDefault) {
-          const resetAddresses = savedAddresses.map(addr => ({ ...addr, isDefault: false }));
-          updatedAddresses = [...resetAddresses, addressToAdd];
+          const resetAddresses = savedAddresses.map(addr => ({
+            ...addr,
+            isDefault: false,
+          }))
+          updatedAddresses = [...resetAddresses, addressToAdd]
         } else {
-          updatedAddresses = [...savedAddresses, addressToAdd];
+          updatedAddresses = [...savedAddresses, addressToAdd]
         }
       }
 
-      await AsyncStorage.setItem('@toners_addresses', JSON.stringify(updatedAddresses))
+      await AsyncStorage.setItem(
+        '@toners_addresses',
+        JSON.stringify(updatedAddresses),
+      )
       setSavedAddresses(updatedAddresses)
 
       // If set as default, also make it the currently selected address for checkout
       if (newAddress.isDefault) {
-        const newDefault = updatedAddresses.find(a => a.id === addressId);
+        const newDefault = updatedAddresses.find(a => a.id === addressId)
         if (newDefault) {
-          await AsyncStorage.setItem('@toners_selected_address', JSON.stringify(newDefault));
+          await AsyncStorage.setItem(
+            '@toners_selected_address',
+            JSON.stringify(newDefault),
+          )
         }
       }
 
@@ -220,11 +258,14 @@ export function ChangeAddressScreen({ navigation, route }: any) {
         city: '',
         zipCode: '',
         email: '',
-        isDefault: false
+        isDefault: false,
       })
       Alert.alert('Éxito', 'Dirección guardada y actualizada')
     } catch (error) {
-      Alert.alert('Error', 'No se pudo guardar la dirección en el servidor, pero se guardó localmente.')
+      Alert.alert(
+        'Error',
+        'No se pudo guardar la dirección en el servidor, pero se guardó localmente.',
+      )
     } finally {
       setLoading(false)
     }
@@ -244,7 +285,7 @@ export function ChangeAddressScreen({ navigation, route }: any) {
         city: item.city || '',
         zipCode: item.zipCode || '',
         email: item.email || '',
-        isDefault: item.isDefault || false
+        isDefault: item.isDefault || false,
       })
     } else {
       setNewAddress({
@@ -255,7 +296,7 @@ export function ChangeAddressScreen({ navigation, route }: any) {
         city: '',
         zipCode: '',
         email: '',
-        isDefault: false
+        isDefault: false,
       })
     }
     setModalVisible(true)
@@ -269,7 +310,10 @@ export function ChangeAddressScreen({ navigation, route }: any) {
     if (selectedItem !== null) {
       // Guardar la dirección seleccionada como "activa" para el checkout
       try {
-        await AsyncStorage.setItem('@toners_selected_address', JSON.stringify(savedAddresses[selectedItem]))
+        await AsyncStorage.setItem(
+          '@toners_selected_address',
+          JSON.stringify(savedAddresses[selectedItem]),
+        )
         navigation.goBack()
       } catch (error) {
         console.error(error)
@@ -299,7 +343,10 @@ export function ChangeAddressScreen({ navigation, route }: any) {
       style={[commonStyles.commonContainer, { backgroundColor: bgFullStyle }]}
     >
       <View style={[external.mh_20]}>
-        <HeaderContainer value={t('transData.changeAddress')} onPress={() => navigation.goBack()} />
+        <HeaderContainer
+          value={t('transData.changeAddress')}
+          onPress={() => navigation.goBack()}
+        />
       </View>
       <ScrollView showsVerticalScrollIndicator={false}>
         {savedAddresses.length > 0 ? (
@@ -322,10 +369,7 @@ export function ChangeAddressScreen({ navigation, route }: any) {
                   start={{ x: 0.0, y: 0.0 }}
                   end={{ x: 0.0, y: 1.0 }}
                   colors={linearColorStyle}
-                  style={[
-                    styles.menuItemContent,
-                    { shadowColor: '#000' },
-                  ]}
+                  style={[styles.menuItemContent, { shadowColor: '#000' }]}
                 >
                   <View
                     style={[
@@ -336,7 +380,9 @@ export function ChangeAddressScreen({ navigation, route }: any) {
                       { flexDirection: viewRTLStyle },
                     ]}
                   >
-                    <View style={[external.fd_row, external.ai_center, { flex: 1 }]}>
+                    <View
+                      style={[external.fd_row, external.ai_center, { flex: 1 }]}
+                    >
                       <RadioButton
                         onPress={() => {
                           paymentData(index)
@@ -354,15 +400,25 @@ export function ChangeAddressScreen({ navigation, route }: any) {
                         {t(item.title)}
                       </Text>
                       {item.isDefault && (
-                        <View style={{
-                          backgroundColor: '#4D66FF', // Explicit color
-                          paddingHorizontal: 6,
-                          paddingVertical: 2,
-                          borderRadius: 4,
-                          marginLeft: 8,
-                          flexShrink: 0 // Badge shouldn't shrink
-                        }}>
-                          <Text style={{ color: 'white', fontSize: 10, fontWeight: 'bold' }}>Predeterminada</Text>
+                        <View
+                          style={{
+                            backgroundColor: '#4D66FF', // Explicit color
+                            paddingHorizontal: 6,
+                            paddingVertical: 2,
+                            borderRadius: 4,
+                            marginLeft: 8,
+                            flexShrink: 0, // Badge shouldn't shrink
+                          }}
+                        >
+                          <Text
+                            style={{
+                              color: 'white',
+                              fontSize: 10,
+                              fontWeight: 'bold',
+                            }}
+                          >
+                            Predeterminada
+                          </Text>
                         </View>
                       )}
                     </View>
@@ -381,15 +437,14 @@ export function ChangeAddressScreen({ navigation, route }: any) {
                         external.ph_20,
                         {
                           color:
-                            index === selectedItem
-                              ? textColorStyle
-                              : '#9BA6B8',
+                            index === selectedItem ? textColorStyle : '#9BA6B8',
                           paddingVertical: windowHeight(2),
                           fontSize: fontSizes.FONT16,
                         },
                       ]}
                     >
-                      {item.address} {item.city ? `, ${item.city}` : ''} {item.zipCode ? ` ${item.zipCode}` : ''}
+                      {item.address} {item.city ? `, ${item.city}` : ''}{' '}
+                      {item.zipCode ? ` ${item.zipCode}` : ''}
                     </Text>
                     <View
                       style={[
@@ -440,7 +495,9 @@ export function ChangeAddressScreen({ navigation, route }: any) {
           ))
         ) : (
           <View style={[{ padding: 20 }, external.ai_center]}>
-            <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
+            <Text
+              style={[commonStyles.subtitleText, { color: textColorStyle }]}
+            >
               No tienes direcciones guardadas.
             </Text>
           </View>
@@ -476,7 +533,12 @@ export function ChangeAddressScreen({ navigation, route }: any) {
               setEditModal={setModalVisible}
               navigation={navigation}
               checkedData={newAddress.isDefault}
-              valData={() => setNewAddress({ ...newAddress, isDefault: !newAddress.isDefault })}
+              valData={() =>
+                setNewAddress({
+                  ...newAddress,
+                  isDefault: !newAddress.isDefault,
+                })
+              }
               loading={loading}
               saveAddress={saveAddress}
             />

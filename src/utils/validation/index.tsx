@@ -4,7 +4,9 @@ export const validateEmail = (email: string): string => {
 }
 
 export const validatePassword = (password: string): string => {
-  return password.length >= 6 ? '' : 'La contraseña debe tener al menos 6 caracteres'
+  return password.length >= 6
+    ? ''
+    : 'La contraseña debe tener al menos 6 caracteres'
 }
 
 export const validateConfirmPassword = (

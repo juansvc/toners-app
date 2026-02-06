@@ -1,5 +1,5 @@
-import Svg, { ClipPath, Defs, G, Path, Rect } from 'react-native-svg'
 import React, { FC } from 'react'
+import Svg, { ClipPath, Defs, G, Path, Rect } from 'react-native-svg'
 
 interface SamsungProps {
   color?: string

@@ -1,9 +1,9 @@
-import { Text, View } from 'react-native'
-import React from 'react'
-import styles from './style.css'
-import { LinearGradient } from 'expo-linear-gradient'
-import appColors from '@src/themes/appColors'
 import { useValues } from '@src/context/valuesContext'
+import appColors from '@src/themes/appColors'
+import { LinearGradient } from 'expo-linear-gradient'
+import React from 'react'
+import { Text, View } from 'react-native'
+import styles from './style.css'
 
 export function LinearBoderText() {
   const { t } = useValues()

@@ -1,11 +1,11 @@
-import { View } from 'react-native'
-import React from 'react'
+import { HeadingCategory } from '@src/commonComponents'
 import { inmyBag, removeAll } from '@src/constant'
 import { newArrivalBigData } from '@src/data/homeScreenTwo'
 import { external } from '@src/style/external.css'
 import { windowHeight } from '@src/themes/appConstant'
+import React from 'react'
+import { View } from 'react-native'
 import { NewArrivalContainer } from '../homeScreen/homeIndex'
-import { HeadingCategory } from '@src/commonComponents'
 
 export function InmyBegContainer() {
   return (

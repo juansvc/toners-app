@@ -1,38 +1,39 @@
-import React, { FC, useEffect, useState } from 'react'
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
-import { View, TouchableOpacity, Image, Text } from 'react-native'
+import { NavigationContainer } from '@react-navigation/native'
+import { createNativeStackNavigator } from '@react-navigation/native-stack'
+import { createStackNavigator } from '@react-navigation/stack'
+import { useValues } from '@src/context/valuesContext'
+import { CustomDrawerNavigator } from '@src/drawer/drawerNavigator'
+import {
+  CategoryScreen,
+  HomeScreen,
+  LoaderScreen,
+  MaintenanceScreen,
+  MyBeg,
+  OnboardingTwo,
+  PageListScreen,
+  ProfileScreen,
+} from '@src/screens'
+import cartService from '@src/services/cartService'
+import { external } from '@src/style/external.css'
+import { windowHeight, windowWidth } from '@src/themes/appConstant'
 import {
   Category,
   CategoryLight,
+  HeadphoneIcon,
+  HeadphoneLight,
   HomeIcon,
   HomeLight,
   MyBegDis,
   MyBegs,
   ProfileLight,
   ProfileTab,
-  HeadphoneIcon,
-  HeadphoneLight,
 } from '@src/utils/icon'
 import images from '@src/utils/images'
-import { external } from '@src/style/external.css'
 import { LinearGradient } from 'expo-linear-gradient'
-import { useValues } from '@src/context/valuesContext'
-import { windowHeight, windowWidth } from '@src/themes/appConstant'
-import { createNativeStackNavigator } from '@react-navigation/native-stack'
-import {
-  CategoryScreen,
-  HomeScreen,
-  LoaderScreen,
-  MyBeg,
-  OnboardingTwo,
-  PageListScreen,
-  ProfileScreen,
-  MaintenanceScreen,
-} from '@src/screens'
-import { createStackNavigator } from '@react-navigation/stack'
-import { NavigationContainer } from '@react-navigation/native'
-import { CustomDrawerNavigator } from '@src/drawer/drawerNavigator'
-import cartService from '@src/services/cartService'
+import type React from 'react'
+import { type FC, useEffect, useState } from 'react'
+import { Image, Text, TouchableOpacity, View } from 'react-native'
 
 const HomeStack = createNativeStackNavigator()
 const AuthStack = createNativeStackNavigator()
@@ -167,25 +168,31 @@ const CustomTabBar: FC<CustomTabBarProps> = ({
               {isFocused ? <ActiveIcon /> : <IconComponent />}
               {/* AGREGAR: Indicador del carrito */}
               {route.name === 'MyBeg' && cartSummary.totalItems > 0 && (
-                <View style={{
-                  position: 'absolute',
-                  top: -8,
-                  right: -8,
-                  backgroundColor: '#FF4444',
-                  borderRadius: 10,
-                  minWidth: 20,
-                  height: 20,
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  borderWidth: 2,
-                  borderColor: '#FFF'
-                }}>
-                  <Text style={{
-                    color: '#FFF',
-                    fontSize: 12,
-                    fontWeight: 'bold'
-                  }}>
-                    {cartSummary.totalItems > 99 ? '99+' : cartSummary.totalItems}
+                <View
+                  style={{
+                    position: 'absolute',
+                    top: -8,
+                    right: -8,
+                    backgroundColor: '#FF4444',
+                    borderRadius: 10,
+                    minWidth: 20,
+                    height: 20,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    borderWidth: 2,
+                    borderColor: '#FFF',
+                  }}
+                >
+                  <Text
+                    style={{
+                      color: '#FFF',
+                      fontSize: 12,
+                      fontWeight: 'bold',
+                    }}
+                  >
+                    {cartSummary.totalItems > 99
+                      ? '99+'
+                      : cartSummary.totalItems}
                   </Text>
                 </View>
               )}

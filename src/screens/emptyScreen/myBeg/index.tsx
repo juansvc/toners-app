@@ -1,23 +1,32 @@
 // src/screens/emptyScreen/myBeg/index.tsx - VERSIÓN COMPLETA Y SIMPLE
-import { Image, ImageSourcePropType, Text, View, FlatList, TouchableOpacity, Alert, RefreshControl } from 'react-native'
-import React, { FC, useEffect, useState } from 'react'
-import { Heart, Notification } from '@src/utils/icon'
-import { external } from '@src/style/external.css'
-import { commonStyles } from '@src/style/commonStyle.css'
-import images from '@src/utils/images'
-import appColors from '@src/themes/appColors'
-import { NavigationButton, IconBackground } from '@src/commonComponents'
-import styles from './style.css'
-import { useValues } from '@src/context/valuesContext'
-import { LinearGradient } from 'expo-linear-gradient'
-import { windowHeight, windowWidth } from '@src/themes/appConstant'
 
-// IMPORTS DEL CARRITO
-import { useCart, CartItem } from '@src/services/cartService'
-import { tfacturaApiService } from '@src/services/api'
 import { Cart } from '@src/assets/icons/cart'
-import { Image as ExpoImage } from 'expo-image'
+import { IconBackground, NavigationButton } from '@src/commonComponents'
+import { useValues } from '@src/context/valuesContext'
+import { tfacturaApiService } from '@src/services/api'
+// IMPORTS DEL CARRITO
+import { type CartItem, useCart } from '@src/services/cartService'
+import { commonStyles } from '@src/style/commonStyle.css'
+import { external } from '@src/style/external.css'
+import appColors from '@src/themes/appColors'
+import { windowHeight, windowWidth } from '@src/themes/appConstant'
+import { Heart, Notification } from '@src/utils/icon'
+import images from '@src/utils/images'
 import { navigateToHome } from '@src/utils/navigationHelper'
+import { Image as ExpoImage } from 'expo-image'
+import { LinearGradient } from 'expo-linear-gradient'
+import React, { FC, useEffect, useState } from 'react'
+import {
+  Alert,
+  FlatList,
+  Image,
+  type ImageSourcePropType,
+  RefreshControl,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native'
+import styles from './style.css'
 
 interface MyBegProps {
   navigation: {
@@ -30,7 +39,7 @@ interface MyBegProps {
 function CartItemComponent({
   item,
   onUpdateQuantity,
-  onRemove
+  onRemove,
 }: {
   item: CartItem
   onUpdateQuantity: (newQuantity: number) => void
@@ -38,7 +47,11 @@ function CartItemComponent({
 }) {
   const { textColorStyle, bgFullStyle, linearColorStyle } = useValues()
 
-  const stockAvailable = item.product.stocks?.reduce((total, stock) => total + stock.actual_qty, 0) || 0
+  const stockAvailable =
+    item.product.stocks?.reduce(
+      (total, stock) => total + stock.actual_qty,
+      0,
+    ) || 0
   const productImage = item.product.image || item.product.imagenes?.[0] || null
   const price = item.product.precios?.precio_venta || 0
   const itemTotal = price * item.quantity
@@ -53,23 +66,27 @@ function CartItemComponent({
         elevation: 1.5,
       }}
     >
-      <View style={{
-        backgroundColor: 'white',
-      }}>
+      <View
+        style={{
+          backgroundColor: 'white',
+        }}
+      >
         <View style={[external.fd_row]}>
           {/* Imagen del producto */}
-          <View style={{
-            width: windowWidth(100),
-            height: windowHeight(100),
-            marginRight: windowHeight(12),
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}>
+          <View
+            style={{
+              width: windowWidth(100),
+              height: windowHeight(100),
+              marginRight: windowHeight(12),
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
             <ExpoImage
               source={productImage ? { uri: productImage } : images.placeholder}
               style={{
                 width: windowWidth(100),
-                height: windowHeight(100)
+                height: windowHeight(100),
               }}
               contentFit="cover"
             />
@@ -77,10 +94,13 @@ function CartItemComponent({
 
           {/* Información del producto */}
           <View style={{ flex: 1, paddingRight: windowHeight(5) }}>
-            <Text style={[
-              commonStyles.titleText19,
-              { color: textColorStyle, marginBottom: windowHeight(4) }
-            ]} numberOfLines={2}>
+            <Text
+              style={[
+                commonStyles.titleText19,
+                { color: textColorStyle, marginBottom: windowHeight(4) },
+              ]}
+              numberOfLines={2}
+            >
               {item.product.item_name}
             </Text>
 
@@ -89,10 +109,12 @@ function CartItemComponent({
               {/* Marca */}
               <View style={{ flex: 1 }}>
                 {item.product.marca && (
-                  <Text style={[
-                    commonStyles.subtitleText,
-                    { marginBottom: windowHeight(4) }
-                  ]}>
+                  <Text
+                    style={[
+                      commonStyles.subtitleText,
+                      { marginBottom: windowHeight(4) },
+                    ]}
+                  >
                     {item.product.marca}
                   </Text>
                 )}
@@ -111,21 +133,29 @@ function CartItemComponent({
                   }}
                   onPress={() => onUpdateQuantity(item.quantity - 1)}
                 >
-                  <Text style={{ color: 'white', fontSize: 18, fontWeight: 'bold' }}>-</Text>
+                  <Text
+                    style={{ color: 'white', fontSize: 18, fontWeight: 'bold' }}
+                  >
+                    -
+                  </Text>
                 </TouchableOpacity>
 
-                <View style={{
-                  backgroundColor: textColorStyle + '10',
-                  paddingHorizontal: windowHeight(10),
-                  paddingVertical: windowHeight(2),
-                  borderRadius: windowHeight(6),
-                  marginHorizontal: windowHeight(2),
-                  alignItems: 'center',
-                }}>
-                  <Text style={[
-                    commonStyles.titleText19,
-                    { color: textColorStyle, fontWeight: 'bold' }
-                  ]}>
+                <View
+                  style={{
+                    backgroundColor: textColorStyle + '10',
+                    paddingHorizontal: windowHeight(10),
+                    paddingVertical: windowHeight(2),
+                    borderRadius: windowHeight(6),
+                    marginHorizontal: windowHeight(2),
+                    alignItems: 'center',
+                  }}
+                >
+                  <Text
+                    style={[
+                      commonStyles.titleText19,
+                      { color: textColorStyle, fontWeight: 'bold' },
+                    ]}
+                  >
                     {item.quantity}
                   </Text>
                 </View>
@@ -143,38 +173,53 @@ function CartItemComponent({
                   onPress={() => onUpdateQuantity(item.quantity + 1)}
                   disabled={item.quantity >= stockAvailable}
                 >
-                  <Text style={{ color: 'white', fontSize: 18, fontWeight: 'bold' }}>+</Text>
+                  <Text
+                    style={{ color: 'white', fontSize: 18, fontWeight: 'bold' }}
+                  >
+                    +
+                  </Text>
                 </TouchableOpacity>
               </View>
             </View>
 
             {/* Fila con precio y total */}
-            <View style={[external.fd_row, external.ai_center, external.mt_8, { justifyContent: 'space-between', alignItems: 'flex-start' }]}>
-              <Text style={[
-                commonStyles.titleText19,
-                {
-                  color: appColors.primary,
-                  fontWeight: 'bold'
-                }
-              ]}>
+            <View
+              style={[
+                external.fd_row,
+                external.ai_center,
+                external.mt_8,
+                { justifyContent: 'space-between', alignItems: 'flex-start' },
+              ]}
+            >
+              <Text
+                style={[
+                  commonStyles.titleText19,
+                  {
+                    color: appColors.primary,
+                    fontWeight: 'bold',
+                  },
+                ]}
+              >
                 ${price.toFixed(2)}
               </Text>
 
               <View>
-                <Text style={[
-                  commonStyles.titleText19,
-                  { color: textColorStyle, fontWeight: 'bold' }
-                ]}>
+                <Text
+                  style={[
+                    commonStyles.titleText19,
+                    { color: textColorStyle, fontWeight: 'bold' },
+                  ]}
+                >
                   ${itemTotal.toFixed(2)}
                 </Text>
 
-                <TouchableOpacity
-                  onPress={onRemove}
-                >
-                  <Text style={[
-                    commonStyles.subtitleText,
-                    { color: appColors.error, fontSize: 12 }
-                  ]}>
+                <TouchableOpacity onPress={onRemove}>
+                  <Text
+                    style={[
+                      commonStyles.subtitleText,
+                      { color: appColors.error, fontSize: 12 },
+                    ]}
+                  >
                     Eliminar
                   </Text>
                 </TouchableOpacity>
@@ -189,7 +234,8 @@ function CartItemComponent({
 
 // Componente principal MyBeg
 export function MyBeg({ navigation }: MyBegProps) {
-  const { isDark, textColorStyle, bgFullStyle, linearColorStyle, t } = useValues()
+  const { isDark, textColorStyle, bgFullStyle, linearColorStyle, t } =
+    useValues()
   const {
     items,
     summary,
@@ -197,7 +243,7 @@ export function MyBeg({ navigation }: MyBegProps) {
     removeFromCart,
     clearCart,
     refreshCartStock,
-    validateCartStock
+    validateCartStock,
   } = useCart()
 
   const [isRefreshing, setIsRefreshing] = useState(false)
@@ -232,25 +278,24 @@ export function MyBeg({ navigation }: MyBegProps) {
 
   // Función para limpiar carrito
   const handleClearCart = () => {
-    Alert.alert(
-      'Limpiar carrito',
-      '¿Eliminar todos los productos?',
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Limpiar',
-          style: 'destructive',
-          onPress: async () => {
-            await clearCart()
-            Alert.alert('✅', 'Carrito limpiado')
-          },
+    Alert.alert('Limpiar carrito', '¿Eliminar todos los productos?', [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Limpiar',
+        style: 'destructive',
+        onPress: async () => {
+          await clearCart()
+          Alert.alert('✅', 'Carrito limpiado')
         },
-      ]
-    )
+      },
+    ])
   }
 
   // Función para actualizar cantidad
-  const handleUpdateQuantity = async (productSku: string, newQuantity: number) => {
+  const handleUpdateQuantity = async (
+    productSku: string,
+    newQuantity: number,
+  ) => {
     const result = await updateQuantity(productSku, newQuantity)
     if (!result.success) {
       Alert.alert('Error', result.message)
@@ -259,20 +304,16 @@ export function MyBeg({ navigation }: MyBegProps) {
 
   // Función para remover item
   const handleRemoveItem = async (productSku: string, productName: string) => {
-    Alert.alert(
-      'Eliminar producto',
-      `¿Eliminar ${productName}?`,
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Eliminar',
-          style: 'destructive',
-          onPress: async () => {
-            await removeFromCart(productSku)
-          }
-        }
-      ]
-    )
+    Alert.alert('Eliminar producto', `¿Eliminar ${productName}?`, [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Eliminar',
+        style: 'destructive',
+        onPress: async () => {
+          await removeFromCart(productSku)
+        },
+      },
+    ])
   }
 
   // Función para proceder al checkout
@@ -283,19 +324,14 @@ export function MyBeg({ navigation }: MyBegProps) {
       const validation = await validateCartStock()
 
       if (!validation.valid) {
-        Alert.alert(
-          'Stock insuficiente',
-          validation.errors.join('\n'),
-          [
-            { text: 'OK', style: 'cancel' },
-            { text: 'Actualizar', onPress: handleRefresh }
-          ]
-        )
+        Alert.alert('Stock insuficiente', validation.errors.join('\n'), [
+          { text: 'OK', style: 'cancel' },
+          { text: 'Actualizar', onPress: handleRefresh },
+        ])
         return
       }
 
       navigation.navigate('CheckoutScreen')
-
     } catch (error) {
       Alert.alert('Error', 'No se pudo validar el stock')
     } finally {
@@ -306,14 +342,20 @@ export function MyBeg({ navigation }: MyBegProps) {
   // Si el carrito está vacío
   if (items.length === 0) {
     return (
-      <View style={[commonStyles.commonContainer, { backgroundColor: 'white' }]}>
+      <View
+        style={[commonStyles.commonContainer, { backgroundColor: 'white' }]}
+      >
         <View style={[styles.container]}>
-          <View style={[external.ai_center, external.js_center, external.as_center]}>
-            <Text style={[
-              commonStyles.titleText19,
-              external.ti_center,
-              { color: textColorStyle, marginLeft: '30%' },
-            ]}>
+          <View
+            style={[external.ai_center, external.js_center, external.as_center]}
+          >
+            <Text
+              style={[
+                commonStyles.titleText19,
+                external.ti_center,
+                { color: textColorStyle, marginLeft: '30%' },
+              ]}
+            >
               Mi carrito
             </Text>
           </View>
@@ -351,26 +393,32 @@ export function MyBeg({ navigation }: MyBegProps) {
 
   // Carrito con productos
   return (
-    <View style={[commonStyles.commonContainer, { backgroundColor: bgFullStyle }]}>
+    <View
+      style={[commonStyles.commonContainer, { backgroundColor: bgFullStyle }]}
+    >
       {/* Header */}
       <View style={[styles.container]}>
         <View style={[external.fd_row, external.ai_center, external.js_center]}>
-          <Text style={[
-            commonStyles.titleText19,
-            external.ti_center,
-            { color: textColorStyle },
-          ]}>
+          <Text
+            style={[
+              commonStyles.titleText19,
+              external.ti_center,
+              { color: textColorStyle },
+            ]}
+          >
             Mi Carrito
           </Text>
-          <View style={{
-            backgroundColor: appColors.primary,
-            paddingHorizontal: 8,
-            paddingVertical: 2,
-            borderRadius: 12,
-            marginLeft: 8,
-            justifyContent: 'center',
-            alignItems: 'center',
-          }}>
+          <View
+            style={{
+              backgroundColor: appColors.primary,
+              paddingHorizontal: 8,
+              paddingVertical: 2,
+              borderRadius: 12,
+              marginLeft: 8,
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
+          >
             <Text style={{ color: 'white', fontSize: 12, fontWeight: 'bold' }}>
               {summary.totalItems}
             </Text>
@@ -391,11 +439,17 @@ export function MyBeg({ navigation }: MyBegProps) {
         renderItem={({ item }) => (
           <CartItemComponent
             item={item}
-            onUpdateQuantity={(newQuantity) => handleUpdateQuantity(item.product.name, newQuantity)}
-            onRemove={() => handleRemoveItem(item.product.name, item.product.item_name)}
+            onUpdateQuantity={newQuantity =>
+              handleUpdateQuantity(item.product.name, newQuantity)
+            }
+            onRemove={() =>
+              handleRemoveItem(item.product.name, item.product.item_name)
+            }
           />
         )}
-        keyExtractor={(item, index) => `cart-item-${item.product.name}-${index}`}
+        keyExtractor={(item, index) =>
+          `cart-item-${item.product.name}-${index}`
+        }
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
@@ -408,51 +462,72 @@ export function MyBeg({ navigation }: MyBegProps) {
       />
 
       {/* Footer con resumen */}
-      <View style={{
-        position: 'static',
-        bottom: 0,
-        left: 0,
-        right: 0,
-        backgroundColor: '#fff',
-        paddingHorizontal: windowHeight(20),
-        paddingVertical: windowHeight(8),
-      }}>
+      <View
+        style={{
+          position: 'static',
+          bottom: 0,
+          left: 0,
+          right: 0,
+          backgroundColor: '#fff',
+          paddingHorizontal: windowHeight(20),
+          paddingVertical: windowHeight(8),
+        }}
+      >
         {/* Resumen */}
         <View style={{ marginBottom: windowHeight(10) }}>
-          <View style={[external.fd_row, { justifyContent: 'space-between', alignItems: 'center' }]}>
+          <View
+            style={[
+              external.fd_row,
+              { justifyContent: 'space-between', alignItems: 'center' },
+            ]}
+          >
             <View style={[external.fd_row]}>
-              <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
+              <Text
+                style={[commonStyles.subtitleText, { color: textColorStyle }]}
+              >
                 Subtotal:
               </Text>
-              <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
+              <Text
+                style={[commonStyles.subtitleText, { color: textColorStyle }]}
+              >
                 ${summary.subtotal.toFixed(2)}
               </Text>
             </View>
 
-
             <View style={[external.fd_row]}>
-              <Text style={[commonStyles.titleText19, { color: textColorStyle }]}>
+              <Text
+                style={[commonStyles.titleText19, { color: textColorStyle }]}
+              >
                 Total:
               </Text>
-              <Text style={[commonStyles.titleText19, {
-                color: appColors.primary,
-                fontWeight: 'bold'
-              }]}>
+              <Text
+                style={[
+                  commonStyles.titleText19,
+                  {
+                    color: appColors.primary,
+                    fontWeight: 'bold',
+                  },
+                ]}
+              >
                 ${summary.total.toFixed(2)}
               </Text>
             </View>
           </View>
 
           <View style={[external.fd_row]}>
-            <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
+            <Text
+              style={[commonStyles.subtitleText, { color: textColorStyle }]}
+            >
               Envío:
             </Text>
-            <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
-              {summary.shipping === 0 ? 'Gratis' : `$${summary.shipping.toFixed(2)}`}
+            <Text
+              style={[commonStyles.subtitleText, { color: textColorStyle }]}
+            >
+              {summary.shipping === 0
+                ? 'Gratis'
+                : `$${summary.shipping.toFixed(2)}`}
             </Text>
           </View>
-
-
         </View>
 
         {/* Botones */}
@@ -475,7 +550,9 @@ export function MyBeg({ navigation }: MyBegProps) {
 
           <TouchableOpacity
             style={{
-              backgroundColor: isValidatingStock ? appColors.primary + '70' : appColors.primary,
+              backgroundColor: isValidatingStock
+                ? appColors.primary + '70'
+                : appColors.primary,
               flex: 1,
               marginLeft: windowHeight(3),
               paddingVertical: windowHeight(10),
@@ -485,10 +562,15 @@ export function MyBeg({ navigation }: MyBegProps) {
             onPress={handleCheckout}
             disabled={isValidatingStock}
           >
-            <Text style={[commonStyles.titleText19, {
-              color: 'white',
-              fontWeight: 'bold',
-            }]}>
+            <Text
+              style={[
+                commonStyles.titleText19,
+                {
+                  color: 'white',
+                  fontWeight: 'bold',
+                },
+              ]}
+            >
               {isValidatingStock ? 'Validando...' : 'Pagar'}
             </Text>
           </TouchableOpacity>

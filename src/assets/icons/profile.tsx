@@ -1,6 +1,6 @@
-import * as React from 'react'
-import Svg, { Path, SvgProps } from 'react-native-svg'
 import { useValues } from '@src/context/valuesContext'
+import * as React from 'react'
+import Svg, { Path, type SvgProps } from 'react-native-svg'
 
 interface ProfileProps extends SvgProps {
   iconColorStyle?: string

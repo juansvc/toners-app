@@ -1,7 +1,7 @@
-import React, { FC } from 'react'
-import Svg, { Path } from 'react-native-svg'
 import { useValues } from '@src/context/valuesContext'
 import appColors from '@src/themes/appColors'
+import React, { FC } from 'react'
+import Svg, { Path } from 'react-native-svg'
 
 interface TruckProps {
   color?: string

@@ -1,13 +1,14 @@
-import { Text, TouchableOpacity, View } from 'react-native'
-import React, { FC } from 'react'
-import { Location } from '@src/utils/icon'
+import { NavigationProp, useNavigation } from '@react-navigation/native'
+import { useValues } from '@src/context/valuesContext'
 import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
-import styles from './style.css'
-import { useValues } from '@src/context/valuesContext'
-import { LinearGradient } from 'expo-linear-gradient'
 import appColors from '@src/themes/appColors'
-import { NavigationProp, useNavigation } from '@react-navigation/native'
+import { Location } from '@src/utils/icon'
+import { LinearGradient } from 'expo-linear-gradient'
+import type React from 'react'
+import { FC } from 'react'
+import { Text, TouchableOpacity, View } from 'react-native'
+import styles from './style.css'
 
 interface LocationContainerProps {
   backgroundColor?: string

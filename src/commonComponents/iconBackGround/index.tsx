@@ -1,9 +1,9 @@
-import { TouchableOpacity } from 'react-native'
-import React from 'react'
-import styles from './style.css'
+import { useValues } from '@src/context/valuesContext'
 import { windowHeight } from '@src/themes/appConstant'
 import { LinearGradient } from 'expo-linear-gradient'
-import { useValues } from '@src/context/valuesContext'
+import type React from 'react'
+import { TouchableOpacity } from 'react-native'
+import styles from './style.css'
 
 interface IconBackgroundProps {
   onPress?: () => void

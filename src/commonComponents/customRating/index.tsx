@@ -1,7 +1,7 @@
+import { Star, UnCheckedStar } from '@src/utils/icon'
 import React, { useState } from 'react'
 import { TouchableOpacity, View } from 'react-native'
 import { styles } from './style.css'
-import { Star, UnCheckedStar } from '@src/utils/icon'
 
 export function CustomRatingBars() {
   const [defaultRating, setDefaultRating] = useState(0)

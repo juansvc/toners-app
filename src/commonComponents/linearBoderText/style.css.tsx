@@ -1,7 +1,7 @@
-import { StyleSheet } from 'react-native'
 import { external } from '@src/style/external.css'
-import { fontSizes, windowHeight } from '@src/themes/appConstant'
 import appColors from '@src/themes/appColors'
+import { fontSizes, windowHeight } from '@src/themes/appConstant'
+import { StyleSheet } from 'react-native'
 
 const styles = StyleSheet.create({
   linearView: {

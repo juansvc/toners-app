@@ -1,16 +1,16 @@
-import React from 'react'
 import { createDrawerNavigator } from '@react-navigation/drawer'
 import { useValues } from '@src/context/valuesContext'
-import { windowHeight, windowWidth } from '@src/themes/appConstant'
+import { MyTabs } from '@src/myTab'
 import {
-  AddtocartOne,
   AddToCartTwo,
+  AddtocartOne,
   CategoryScreen,
   PageListScreen,
   ProductDetailOne,
 } from '@src/screens'
+import { windowHeight, windowWidth } from '@src/themes/appConstant'
+import React from 'react'
 import { DrawerContent } from '../drawerContent'
-import { MyTabs } from '@src/myTab'
 
 const Drawer = createDrawerNavigator()
 

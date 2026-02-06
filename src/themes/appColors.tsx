@@ -65,6 +65,6 @@ const appColors = {
   lightScreenBg: '#F2F2F7',
   cardBorder: '#E5E5EA',
   solideLine: '#C6C6C8',
-};
+}
 
-export default appColors;
+export default appColors

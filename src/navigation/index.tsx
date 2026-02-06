@@ -1,26 +1,25 @@
-import React from 'react'
 import { NavigationContainer } from '@react-navigation/native'
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
+import { DrawerScreen } from '@src/drawer'
+import { CustomDrawerNavigator } from '@src/drawer/drawerNavigator'
+import { MyTabs } from '@src/myTab'
 import {
-  MyWhishList,
-  AddtocartOne,
+  AddressScreen,
   AddToCartTwo,
+  AddtocartOne,
+  CategoryDetail,
+  CategoryScreen,
   ChangeAddressScreen,
   CheckoutScreen,
-  ProductDetailOne,
-  VoucherScreen,
-  CategoryDetail,
-  AddressScreen,
-  PaymentScreen,
-  ProfileScreen,
-  MyBeg,
-  CategoryScreen,
   MapAddressScreen,
+  MyBeg,
+  MyWhishList,
+  PaymentScreen,
+  ProductDetailOne,
+  ProfileScreen,
+  VoucherScreen,
 } from '@src/screens'
-
-import { DrawerScreen } from '@src/drawer'
-import { MyTabs } from '@src/myTab'
-import { CustomDrawerNavigator } from '@src/drawer/drawerNavigator'
+import React from 'react'
 
 const RootStack = createNativeStackNavigator()
 export function MyStack() {

@@ -1,6 +1,6 @@
-import Svg, { Circle, Path } from 'react-native-svg'
-import React from 'react'
 import { useValues } from '@src/context/valuesContext'
+import type React from 'react'
+import Svg, { Circle, Path } from 'react-native-svg'
 
 interface BatteryProps {
   props?: React.SVGProps<SVGSVGElement>

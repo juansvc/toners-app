@@ -1,5 +1,5 @@
-import { StyleSheet } from 'react-native'
 import appColors from '@src/themes/appColors'
+import { StyleSheet } from 'react-native'
 
 const styles = StyleSheet.create({
   container: {

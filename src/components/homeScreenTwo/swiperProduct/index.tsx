@@ -1,11 +1,11 @@
-import { Text, TouchableOpacity, View, ScrollView } from 'react-native'
-import React, { useState } from 'react'
-import { homeProductData } from '../../../data/homeProductData'
-import { external } from '@src/style/external.css'
-import { commonStyles } from '@src/style/commonStyle.css'
-import styles from './style.css'
-import appColors from '@src/themes/appColors'
 import { useValues } from '@src/context/valuesContext'
+import { commonStyles } from '@src/style/commonStyle.css'
+import { external } from '@src/style/external.css'
+import appColors from '@src/themes/appColors'
+import React, { useState } from 'react'
+import { ScrollView, Text, TouchableOpacity, View } from 'react-native'
+import { homeProductData } from '../../../data/homeProductData'
+import styles from './style.css'
 
 export function SwiperProduct() {
   const { isDark } = useValues()

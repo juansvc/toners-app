@@ -1,12 +1,12 @@
-import { commonStyles } from '@src/style/commonStyle.css'
-import { external } from '@src/style/external.css'
-import { useValues } from '@src/context/valuesContext'
 import { HeaderContainer } from '@src/commonComponents'
 import { PaymentMethods } from '@src/components/PaymentMethods'
+import { useValues } from '@src/context/valuesContext'
+import { commonStyles } from '@src/style/commonStyle.css'
+import { external } from '@src/style/external.css'
 import { View } from 'react-native'
 
 export function PaymentScreen() {
-  const { bgFullStyle, t } = useValues()    
+  const { bgFullStyle, t } = useValues()
   return (
     <View
       style={[

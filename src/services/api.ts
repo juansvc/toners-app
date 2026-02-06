@@ -1,115 +1,119 @@
 // src/services/api.ts - Versión mejorada con todos los parámetros de Tfactura
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import axios, { AxiosInstance, AxiosError } from 'axios';
-import { getUserType } from '../utils/validation';
+import AsyncStorage from '@react-native-async-storage/async-storage'
+import axios, { type AxiosError, type AxiosInstance } from 'axios'
+import { getUserType } from '../utils/validation'
 
-const BASE_URL = 'https://tonersst.tfactura.ec/api/method';
+const BASE_URL = 'https://tonersst.tfactura.ec/api/method'
 
 export interface Product {
-  creation: string;
-  name: string; // SKU
-  item_name: string;
-  image?: string;
-  item_group: string; // Categoría
-  marca?: string;     // Marca
-  modified: string;
-  impuesto: string;
-  visual_web: number;
-  imagenes: string[];
+  creation: string
+  name: string // SKU
+  item_name: string
+  image?: string
+  item_group: string // Categoría
+  marca?: string // Marca
+  modified: string
+  impuesto: string
+  visual_web: number
+  imagenes: string[]
   stocks: {
-    warehouse: string;
-    actual_qty: number | string; // ✅ Puede ser número o "Mayor a 20"
-  }[];
+    warehouse: string
+    actual_qty: number | string // ✅ Puede ser número o "Mayor a 20"
+  }[]
   precios: {
-    priceType: string;    // ✅ Tipo de precio (ej: 'Normal', 'Promocional')
-    precio_venta: number;  // ✅ Precio de venta actual
-    precio_normal: number; // ✅ Precio normal (sin descuento)
-  };
-  description?: string;
+    priceType: string // ✅ Tipo de precio (ej: 'Normal', 'Promocional')
+    precio_venta: number // ✅ Precio de venta actual
+    precio_normal: number // ✅ Precio normal (sin descuento)
+  }
+  description?: string
 }
 
 export interface ProductsResponse {
   message: {
-    length: number;
-    data: Product[];
-  };
-  type: string;
+    length: number
+    data: Product[]
+  }
+  type: string
 }
 
 export interface ProductResponse {
-  message: Product;
-  type: string;
+  message: Product
+  type: string
 }
 
 export interface ProductFilters {
-  lpl?: number;      // Límite de productos por consulta (por defecto 10)
-  lps?: number;      // Inicio de paginación (por defecto 0)
-  oby?: 'modified' | 'creation'; // Ordenar por (por defecto modified)
-  obyd?: 'asc' | 'desc';         // Dirección de ordenación (por defecto asc)
-  cat?: string;      // Filtrar por categoría
-  marca?: string;    // Filtrar por marca
+  lpl?: number // Límite de productos por consulta (por defecto 10)
+  lps?: number // Inicio de paginación (por defecto 0)
+  oby?: 'modified' | 'creation' // Ordenar por (por defecto modified)
+  obyd?: 'asc' | 'desc' // Dirección de ordenación (por defecto asc)
+  cat?: string // Filtrar por categoría
+  marca?: string // Filtrar por marca
 }
 
 export interface SearchFilters extends ProductFilters {
-  searchTerm?: string;
-  priceMin?: number;
-  priceMax?: number;
-  inStock?: boolean;
+  searchTerm?: string
+  priceMin?: number
+  priceMax?: number
+  inStock?: boolean
 }
 
 export interface CategoryInfo {
-  name: string;
-  count: number;
+  name: string
+  count: number
 }
 
 export interface BrandInfo {
-  name: string;
-  count: number;
+  name: string
+  count: number
 }
 
 export interface ApiError {
-  message: string;
-  status?: number;
-  code?: string;
+  message: string
+  status?: number
+  code?: string
 }
 
 export interface LineItem {
-  sku: string;
-  total_tax: string;
-  product_id: number;
-  parent_name: null;
-  price: number;
-  tax_class: string;
-  variation_id: number;
-  taxes: { id: number; total: string; subtotal: string }[];
-  id: number;
-  meta_data: any[];
-  subtotal_tax: string;
-  total: string;
-  subtotal: string;
-  image: { src: string; id: string };
-  quantity: number;
-  name: string;
+  sku: string
+  total_tax: string
+  product_id: number
+  parent_name: null
+  price: number
+  tax_class: string
+  variation_id: number
+  taxes: { id: number; total: string; subtotal: string }[]
+  id: number
+  meta_data: any[]
+  subtotal_tax: string
+  total: string
+  subtotal: string
+  image: { src: string; id: string }
+  quantity: number
+  name: string
 }
 
 export interface Order {
-  status: string;
-  line_items: LineItem[];
-  name: string; // ID del Pedido
-  billing: { /* ... interfaz de billing ... */ };
-  shipping: { /* ... interfaz de shipping ... */ };
-  date_created: string;
-  total: number;
-  cliente: string;
-  tipo: string;
+  status: string
+  line_items: LineItem[]
+  name: string // ID del Pedido
+  billing: {
+    /* ... interfaz de billing ... */
+  }
+  shipping: {
+    /* ... interfaz de shipping ... */
+  }
+  date_created: string
+  total: number
+  cliente: string
+  tipo: string
 }
 
 export interface OrdersResponse {
-  message: Order[];
+  message: Order[]
 }
 
 class TfacturaApiService {
-  private axiosInstance: AxiosInstance;
+  private axiosInstance: AxiosInstance
 
   constructor() {
     this.axiosInstance = axios.create({
@@ -117,34 +121,42 @@ class TfacturaApiService {
       timeout: 15000,
       headers: {
         'Content-Type': 'application/json',
-        'Accept': 'application/json'
+        Accept: 'application/json',
       },
-    });
+    })
 
     // Interceptor para requests
     this.axiosInstance.interceptors.request.use(
-      (config) => {
-        console.log(`🌐 Tfactura API Request: ${config.method?.toUpperCase()} ${config.url}`);
-        console.log('📋 Params:', config.params);
-        return config;
+      config => {
+        console.log(
+          `🌐 Tfactura API Request: ${config.method?.toUpperCase()} ${config.url}`,
+        )
+        console.log('📋 Params:', config.params)
+        return config
       },
-      (error) => {
-        console.error('❌ Request interceptor error:', error);
-        return Promise.reject(error);
-      }
-    );
+      error => {
+        console.error('❌ Request interceptor error:', error)
+        return Promise.reject(error)
+      },
+    )
 
     // Interceptor para responses
     this.axiosInstance.interceptors.response.use(
-      (response) => {
-        console.log(`✅ Tfactura API Response: ${response.status} ${response.config.url}`);
-        return response;
+      response => {
+        console.log(
+          `✅ Tfactura API Response: ${response.status} ${response.config.url}`,
+        )
+        return response
       },
       (error: AxiosError) => {
-        console.error('❌ Tfactura API Error:', error.response?.status, error.message);
-        return Promise.reject(this.handleApiError(error));
-      }
-    );
+        console.error(
+          '❌ Tfactura API Error:',
+          error.response?.status,
+          error.message,
+        )
+        return Promise.reject(this.handleApiError(error))
+      },
+    )
   }
 
   private handleApiError(error: AxiosError): ApiError {
@@ -152,79 +164,87 @@ class TfacturaApiService {
       return {
         message: error.response.data?.message || 'Error del servidor Tfactura',
         status: error.response.status,
-        code: error.code
-      };
+        code: error.code,
+      }
     } else if (error.request) {
       return {
         message: 'Error de conexión con Tfactura - verifica tu conexión',
-        code: error.code || 'NETWORK_ERROR'
-      };
+        code: error.code || 'NETWORK_ERROR',
+      }
     } else {
       return {
         message: error.message || 'Error inesperado al conectar con Tfactura',
-        code: error.code || 'UNKNOWN_ERROR'
-      };
+        code: error.code || 'UNKNOWN_ERROR',
+      }
     }
   }
 
   // Obtener productos con todos los parámetros soportados por Tfactura
   async getProducts(filters: ProductFilters = {}): Promise<ProductsResponse> {
     try {
-      const validatedFilters = this.validateProductFilters(filters);
+      const validatedFilters = this.validateProductFilters(filters)
 
-      console.log('🔍 Fetching products with filters:', validatedFilters);
+      console.log('🔍 Fetching products with filters:', validatedFilters)
 
       const response = await this.axiosInstance.get<ProductsResponse>(
         '/tfactura_api.get_products',
         {
           params: validatedFilters,
-          timeout: 10000
-        }
-      );
+          timeout: 10000,
+        },
+      )
 
       if (!response.data || !response.data.message) {
-        throw new Error('Formato de respuesta inválido desde Tfactura');
+        throw new Error('Formato de respuesta inválido desde Tfactura')
       }
 
-      // Ya no filtramos productos sin stock 
-      console.log(`✅ Successfully fetched ${response.data.message.length} products from Tfactura`);
+      // Ya no filtramos productos sin stock
+      console.log(
+        `✅ Successfully fetched ${response.data.message.length} products from Tfactura`,
+      )
 
       // Devolver con la estructura correcta
-      return response.data;
+      return response.data
     } catch (error) {
-      console.error('❌ Error fetching products from Tfactura:', error);
-      throw error instanceof Error ? error : new Error('Failed to fetch products from Tfactura');
+      console.error('❌ Error fetching products from Tfactura:', error)
+      throw error instanceof Error
+        ? error
+        : new Error('Failed to fetch products from Tfactura')
     }
   }
 
   async getOrders(): Promise<Order[]> {
     try {
-      const token = await AsyncStorage.getItem('userToken');
+      const token = await AsyncStorage.getItem('userToken')
 
       if (!token) {
-        throw new Error('No se encontró token de usuario. Inicia sesión nuevamente.');
+        throw new Error(
+          'No se encontró token de usuario. Inicia sesión nuevamente.',
+        )
       }
 
-      console.log('🛒 Fetching user orders...');
+      console.log('🛒 Fetching user orders...')
 
       const response = await this.axiosInstance.get<OrdersResponse>(
         '/tfactura_api.cuenta_usuario.get_pedidos',
         {
           headers: {
-            'tk': token,
+            tk: token,
           },
-        }
-      );
+        },
+      )
 
       if (!response.data || !response.data.message) {
-        throw new Error('Formato de respuesta inválido para los pedidos');
+        throw new Error('Formato de respuesta inválido para los pedidos')
       }
 
-      console.log(`✅ Successfully fetched ${response.data.message.length} orders`);
-      return response.data.message;
+      console.log(
+        `✅ Successfully fetched ${response.data.message.length} orders`,
+      )
+      return response.data.message
     } catch (error) {
-      console.error('❌ Error fetching orders:', error);
-      throw error instanceof Error ? error : new Error('Failed to fetch orders');
+      console.error('❌ Error fetching orders:', error)
+      throw error instanceof Error ? error : new Error('Failed to fetch orders')
     }
   }
 
@@ -232,35 +252,43 @@ class TfacturaApiService {
   async getProduct(sku: string): Promise<ProductResponse> {
     try {
       if (!sku || typeof sku !== 'string') {
-        throw new Error('SKU válido es requerido');
+        throw new Error('SKU válido es requerido')
       }
 
-      console.log('🔍 Fetching product with SKU:', sku);
+      console.log('🔍 Fetching product with SKU:', sku)
 
       const response = await this.axiosInstance.get<ProductResponse>(
         '/tfactura_api.get_product',
         {
           params: { sku: sku.trim() },
-          timeout: 8000
-        }
-      );
+          timeout: 8000,
+        },
+      )
 
       if (!response.data || !response.data.message) {
-        throw new Error('Producto no encontrado en Tfactura');
+        throw new Error('Producto no encontrado en Tfactura')
       }
 
-      console.log('✅ Successfully fetched product:', response.data.message.item_name);
-      return response.data;
+      console.log(
+        '✅ Successfully fetched product:',
+        response.data.message.item_name,
+      )
+      return response.data
     } catch (error) {
-      console.error(`❌ Error fetching product ${sku} from Tfactura:`, error);
-      throw error instanceof Error ? error : new Error(`Failed to fetch product ${sku} from Tfactura`);
+      console.error(`❌ Error fetching product ${sku} from Tfactura:`, error)
+      throw error instanceof Error
+        ? error
+        : new Error(`Failed to fetch product ${sku} from Tfactura`)
     }
   }
 
   // Búsqueda avanzada de productos
-  async searchProducts(searchFilters: SearchFilters): Promise<ProductsResponse> {
+  async searchProducts(
+    searchFilters: SearchFilters,
+  ): Promise<ProductsResponse> {
     try {
-      const { searchTerm, priceMin, priceMax, inStock, ...filters } = searchFilters;
+      const { searchTerm, priceMin, priceMax, inStock, ...filters } =
+        searchFilters
 
       // Verificar si es búsqueda por marca
       if (searchTerm && searchTerm.startsWith('marca:')) {
@@ -269,101 +297,115 @@ class TfacturaApiService {
 
         const response = await this.getProducts({ ...filters, marca })
 
-        let products = response.message.data;
+        let products = response.message.data
 
         // Aplicar filtros adicionales localmente
         if (priceMin !== undefined || priceMax !== undefined) {
           products = products.filter(product => {
-            const price = product.precios?.precio_venta || 0;
-            return (priceMin === undefined || price >= priceMin) &&
-              (priceMax === undefined || price <= priceMax);
-          });
+            const price = product.precios?.precio_venta || 0
+            return (
+              (priceMin === undefined || price >= priceMin) &&
+              (priceMax === undefined || price <= priceMax)
+            )
+          })
         }
 
-        console.log(`✅ Brand search found ${products.length} products`);
+        console.log(`✅ Brand search found ${products.length} products`)
         return {
           ...response,
           message: {
             ...response.message,
             data: products,
-            length: products.length
-          }
-        };
+            length: products.length,
+          },
+        }
       }
 
       // Si hay texto de búsqueda, usar la nueva API search_product
       if (searchTerm && searchTerm.trim().length >= 2) {
-        console.log('🔍 Using new search_product API with:', searchTerm);
+        console.log('🔍 Using new search_product API with:', searchTerm)
 
         const searchParams = {
           texto: searchTerm.trim(),
-          ...filters
-        };
+          ...filters,
+        }
 
         const response = await this.axiosInstance.get<ProductsResponse>(
           '/tfactura_api.search_product',
           {
             params: searchParams,
-            timeout: 10000
-          }
-        );
+            timeout: 10000,
+          },
+        )
 
         if (!response.data || !response.data.message) {
-          throw new Error('Formato de respuesta inválido desde Tfactura');
+          throw new Error('Formato de respuesta inválido desde Tfactura')
         }
 
-        let products = response.data.message.data;
+        let products = response.data.message.data
 
         // Aplicar filtros adicionales localmente
         if (priceMin !== undefined || priceMax !== undefined) {
           products = products.filter(product => {
-            const price = product.precios?.precio_venta || 0;
-            return (priceMin === undefined || price >= priceMin) &&
-              (priceMax === undefined || price <= priceMax);
-          });
+            const price = product.precios?.precio_venta || 0
+            return (
+              (priceMin === undefined || price >= priceMin) &&
+              (priceMax === undefined || price <= priceMax)
+            )
+          })
         }
 
         if (inStock) {
           products = products.filter(product => {
-            const totalStock = product.stocks?.reduce((total, stock) => total + stock.actual_qty, 0) || 0;
-            return totalStock > 0;
-          });
+            const totalStock =
+              product.stocks?.reduce(
+                (total, stock) => total + stock.actual_qty,
+                0,
+              ) || 0
+            return totalStock > 0
+          })
         }
 
-        console.log(`✅ Search found ${products.length} products`);
+        console.log(`✅ Search found ${products.length} products`)
         return {
           ...response.data,
           message: {
             ...response.data.message,
             data: products,
-            length: products.length
-          }
-        };
+            length: products.length,
+          },
+        }
       }
 
       // Si no hay texto de búsqueda, usar método original con filtros
-      let searchParams = { ...filters };
+      const searchParams = { ...filters }
 
-      console.log('🔍 Searching products with filters:', searchParams);
+      console.log('🔍 Searching products with filters:', searchParams)
 
-      const response = await this.getProducts(searchParams);
+      const response = await this.getProducts(searchParams)
 
       // Filtrar resultados adicionales localmente si es necesario
-      let products = response.message.data;
+      let products = response.message.data
 
       if (priceMin !== undefined || priceMax !== undefined) {
         products = products.filter(product => {
-          const price = product.precios?.precio_venta || 0;
-          return (priceMin === undefined || price >= priceMin) &&
-            (priceMax === undefined || price <= priceMax);
-        });
+          const price = product.precios?.precio_venta || 0
+          return (
+            (priceMin === undefined || price >= priceMin) &&
+            (priceMax === undefined || price <= priceMax)
+          )
+        })
       }
 
       if (inStock) {
         products = products.filter(product => {
-          const totalStock = product.stocks?.reduce((total, stock) => total + stock.actual_qty, 0) || 0;
-          return totalStock > 0;
-        });
+          const totalStock =
+            product.stocks?.reduce(
+              (total, stock) => total + stock.actual_qty,
+              0,
+            ) || 0
+          return totalStock > 0
+        })
       }
 
       return {
@@ -371,294 +413,319 @@ class TfacturaApiService {
         message: {
           ...response.message,
           data: products,
-          length: products.length
-        }
-      };
+          length: products.length,
+        },
+      }
     } catch (error) {
-      console.error('❌ Error searching products:', error);
-      throw error instanceof Error ? error : new Error('Failed to search products');
+      console.error('❌ Error searching products:', error)
+      throw error instanceof Error
+        ? error
+        : new Error('Failed to search products')
     }
   }
 
   async getCategories(): Promise<CategoryInfo[]> {
     try {
-      console.log('📁 Fetching categories from Tfactura...');
+      console.log('📁 Fetching categories from Tfactura...')
 
       // Obtener productos para ver todas las categorías
-      const validatedFilters = this.validateProductFilters({ lpl: 50 });
+      const validatedFilters = this.validateProductFilters({ lpl: 50 })
 
       const response = await this.axiosInstance.get<ProductsResponse>(
         '/tfactura_api.get_products',
         {
           params: validatedFilters,
-          timeout: 10000
-        }
-      );
+          timeout: 10000,
+        },
+      )
 
       if (!response.data || !response.data.message) {
-        throw new Error('Formato de respuesta inválido desde Tfactura');
+        throw new Error('Formato de respuesta inválido desde Tfactura')
       }
 
       // USAR TODOS LOS PRODUCTOS para obtener categorías
-      const allProducts = response.data.message.data;
+      const allProducts = response.data.message.data
 
-      const categoryMap = new Map<string, number>();
+      const categoryMap = new Map<string, number>()
 
       // Contar productos por categoría
       allProducts.forEach(product => {
         if (product.item_group) {
-          const count = categoryMap.get(product.item_group) || 0;
-          categoryMap.set(product.item_group, count + 1);
+          const count = categoryMap.get(product.item_group) || 0
+          categoryMap.set(product.item_group, count + 1)
         }
-      });
+      })
 
       const categories = Array.from(categoryMap.entries())
         .map(([name, count]) => ({ name, count }))
-        .sort((a, b) => a.name.localeCompare(b.name));
+        .sort((a, b) => a.name.localeCompare(b.name))
 
-      console.log(`✅ Found ${categories.length} categories`);
-      console.log('📁 Categories:', categories.map(cat => `${cat.name} (${cat.count})`));
+      console.log(`✅ Found ${categories.length} categories`)
+      console.log(
+        '📁 Categories:',
+        categories.map(cat => `${cat.name} (${cat.count})`),
+      )
 
-      return categories;
+      return categories
     } catch (error) {
-      console.error('❌ Error fetching categories:', error);
-      return [];
+      console.error('❌ Error fetching categories:', error)
+      return []
     }
   }
 
   // Obtener marcas disponibles con conteos
   async getBrands(): Promise<BrandInfo[]> {
     try {
-      console.log('🏷️ Fetching brands from Tfactura...');
+      console.log('🏷️ Fetching brands from Tfactura...')
 
       // Obtener productos para ver todas las marcas
       const response = await this.axiosInstance.get<ProductsResponse>(
         '/tfactura_api.get_products',
         {
           params: { lpl: 20 }, // Obtener muchos productos
-          timeout: 10000
-        }
-      );
+          timeout: 10000,
+        },
+      )
 
       if (!response.data || !response.data.message) {
-        throw new Error('Formato de respuesta inválido desde Tfactura');
+        throw new Error('Formato de respuesta inválido desde Tfactura')
       }
 
       // USAR TODOS LOS PRODUCTOS para obtener marcas
-      const allProducts = response.data.message.data;
+      const allProducts = response.data.message.data
 
-      console.log('🏷️ DEBUG - Total products fetched:', allProducts.length);
+      console.log('🏷️ DEBUG - Total products fetched:', allProducts.length)
 
-      const brandMap = new Map<string, number>();
+      const brandMap = new Map<string, number>()
 
       // Contar todas las marcas
       allProducts.forEach(product => {
         if (product.marca && product.marca.trim()) {
-          const count = brandMap.get(product.marca) || 0;
-          brandMap.set(product.marca, count + 1);
+          const count = brandMap.get(product.marca) || 0
+          brandMap.set(product.marca, count + 1)
         }
-      });
+      })
 
       const brands = Array.from(brandMap.entries())
         .map(([name, count]) => ({ name, count }))
-        .sort((a, b) => a.name.localeCompare(b.name));
+        .sort((a, b) => a.name.localeCompare(b.name))
 
-      console.log(`✅ Found ${brands.length} brands:`, brands.map(b => `${b.name} (${b.count})`));
-      return brands;
+      console.log(
+        `✅ Found ${brands.length} brands:`,
+        brands.map(b => `${b.name} (${b.count})`),
+      )
+      return brands
     } catch (error) {
-      console.error('❌ Error fetching brands:', error);
-      return [];
+      console.error('❌ Error fetching brands:', error)
+      return []
     }
   }
 
   // Obtener productos por categoría específica
-  async getProductsByCategory(category: string, filters: Omit<ProductFilters, 'cat'> = {}): Promise<ProductsResponse> {
-    return this.getProducts({ ...filters, cat: category });
+  async getProductsByCategory(
+    category: string,
+    filters: Omit<ProductFilters, 'cat'> = {},
+  ): Promise<ProductsResponse> {
+    return this.getProducts({ ...filters, cat: category })
   }
 
   // Obtener productos por marca específica
-  async getProductsByBrand(brand: string, filters: Omit<ProductFilters, 'marca'> = {}): Promise<ProductsResponse> {
-    return this.getProducts({ ...filters, marca: brand });
+  async getProductsByBrand(
+    brand: string,
+    filters: Omit<ProductFilters, 'marca'> = {},
+  ): Promise<ProductsResponse> {
+    return this.getProducts({ ...filters, marca: brand })
   }
 
   // Obtener productos relacionados/similares
-  async getRelatedProducts(product: Product, limit: number = 10): Promise<Product[]> {
+  async getRelatedProducts(
+    product: Product,
+    limit: number = 10,
+  ): Promise<Product[]> {
     try {
-      console.log(`🔗 Finding related products for: ${product.item_name}`);
+      console.log(`🔗 Finding related products for: ${product.item_name}`)
 
       // Buscar productos de la misma categoría o marca
       const [categoryProducts, brandProducts] = await Promise.all([
-        product.item_group ? this.getProductsByCategory(product.item_group, { lpl: limit * 2 }) : null,
-        product.marca ? this.getProductsByBrand(product.marca, { lpl: limit * 2 }) : null
-      ]);
+        product.item_group
+          ? this.getProductsByCategory(product.item_group, { lpl: limit * 2 })
+          : null,
+        product.marca
+          ? this.getProductsByBrand(product.marca, { lpl: limit * 2 })
+          : null,
+      ])
 
-      const relatedProducts = new Map<string, Product>();
+      const relatedProducts = new Map<string, Product>()
 
       // Agregar productos de la misma categoría
-      (categoryProducts?.message?.data || []).forEach(p => {
+      ;(categoryProducts?.message?.data || []).forEach(p => {
         if (p.name !== product.name) {
-          relatedProducts.set(p.name, p);
+          relatedProducts.set(p.name, p)
         }
-      });
+      })
 
       // Agregar productos de la misma marca
-      (brandProducts?.message?.data || []).forEach(p => {
+      ;(brandProducts?.message?.data || []).forEach(p => {
         if (p.name !== product.name) {
-          relatedProducts.set(p.name, p);
+          relatedProducts.set(p.name, p)
         }
-      });
+      })
 
-      const result = Array.from(relatedProducts.values()).slice(0, limit);
-      console.log(`✅ Found ${result.length} related products`);
+      const result = Array.from(relatedProducts.values()).slice(0, limit)
+      console.log(`✅ Found ${result.length} related products`)
 
-      return result;
+      return result
     } catch (error) {
-      console.error('❌ Error fetching related products:', error);
-      return [];
+      console.error('❌ Error fetching related products:', error)
+      return []
     }
   }
 
   private validateProductFilters(filters: ProductFilters): ProductFilters {
-    const validated: ProductFilters = {};
+    const validated: ProductFilters = {}
 
     if (filters.lpl !== undefined) {
-      validated.lpl = Math.min(Math.max(1, filters.lpl), 20);
+      validated.lpl = Math.min(Math.max(1, filters.lpl), 20)
     }
 
     if (filters.lps !== undefined) {
-      validated.lps = Math.max(0, filters.lps);
+      validated.lps = Math.max(0, filters.lps)
     }
 
     if (filters.oby && ['modified', 'creation'].includes(filters.oby)) {
-      validated.oby = filters.oby;
+      validated.oby = filters.oby
     }
 
     if (filters.obyd && ['asc', 'desc'].includes(filters.obyd)) {
-      validated.obyd = filters.obyd;
+      validated.obyd = filters.obyd
     }
 
     if (filters.cat && typeof filters.cat === 'string') {
-      validated.cat = filters.cat.trim();
+      validated.cat = filters.cat.trim()
     }
 
     if (filters.marca && typeof filters.marca === 'string') {
-      validated.marca = filters.marca.trim();
+      validated.marca = filters.marca.trim()
     }
 
-    return validated;
+    return validated
   }
 
   // Test de conectividad con Tfactura
   async testConnection(): Promise<boolean> {
     try {
-      console.log('🧪 Testing connection to Tfactura API...');
-      const response = await this.getProducts({ lpl: 1 });
-      const isConnected = response.message !== undefined;
-      console.log(isConnected ? '✅ Tfactura connection successful' : '❌ Tfactura connection failed');
-      return isConnected;
+      console.log('🧪 Testing connection to Tfactura API...')
+      const response = await this.getProducts({ lpl: 1 })
+      const isConnected = response.message !== undefined
+      console.log(
+        isConnected
+          ? '✅ Tfactura connection successful'
+          : '❌ Tfactura connection failed',
+      )
+      return isConnected
     } catch (error) {
-      console.error('❌ Tfactura connection test failed:', error);
-      return false;
+      console.error('❌ Tfactura connection test failed:', error)
+      return false
     }
   }
 
   // Obtener estadísticas de la API
   async getApiStats(): Promise<{
-    totalProducts: number;
-    totalCategories: number;
-    totalBrands: number;
-    lastUpdate: string;
+    totalProducts: number
+    totalCategories: number
+    totalBrands: number
+    lastUpdate: string
   }> {
     try {
       const [products, categories, brands] = await Promise.all([
         this.getProducts({ lpl: 1 }),
         this.getCategories(),
         this.getBrands(),
-      ]);
+      ])
 
       return {
         totalProducts: products.message.length,
         totalCategories: categories.length,
         totalBrands: brands.length,
         lastUpdate: new Date().toISOString(),
-      };
+      }
     } catch (error) {
-      console.error('❌ Error getting API stats:', error);
+      console.error('❌ Error getting API stats:', error)
       return {
         totalProducts: 0,
         totalCategories: 0,
         totalBrands: 0,
         lastUpdate: new Date().toISOString(),
-      };
+      }
     }
   }
 
   // Actualizar o crear direcciones
   async updateAddress(addressData: {
-    city: string;
-    phone: string;
-    address_1: string;
-    email: string;
-    postcode: string;
+    city: string
+    phone: string
+    address_1: string
+    email: string
+    postcode: string
   }): Promise<any> {
     try {
-      const token = await AsyncStorage.getItem('userToken');
+      const token = await AsyncStorage.getItem('userToken')
       if (!token) {
-        throw new Error('No hay token de autenticación');
+        throw new Error('No hay token de autenticación')
       }
 
       const payload = {
         Shipping: {
           city: addressData.city,
-          country: "EC",
+          country: 'EC',
           phone: addressData.phone,
-          state: "EC-L",
+          state: 'EC-L',
           address_1: addressData.address_1,
-          address_2: "Loja",
+          address_2: 'Loja',
           email: addressData.email,
-          postcode: addressData.postcode
+          postcode: addressData.postcode,
         },
         Billing: {
           city: addressData.city,
-          country: "EC",
+          country: 'EC',
           phone: addressData.phone,
-          state: "EC-L",
+          state: 'EC-L',
           address_1: addressData.address_1,
-          address_2: "",
+          address_2: '',
           email: addressData.email,
-          postcode: addressData.postcode
-        }
-      };
+          postcode: addressData.postcode,
+        },
+      }
 
-      console.log('📤 Updating address with payload:', payload);
+      console.log('📤 Updating address with payload:', payload)
 
       const response = await this.axiosInstance.post(
         '/tfactura_api.direcciones',
         payload,
         {
           headers: {
-            'tk': token
-          }
-        }
-      );
+            tk: token,
+          },
+        },
+      )
 
-      console.log('✅ Address updated successfully:', response.data);
-      return response.data;
+      console.log('✅ Address updated successfully:', response.data)
+      return response.data
     } catch (error) {
-      console.error('❌ Error updating address:', error);
-      throw error;
+      console.error('❌ Error updating address:', error)
+      throw error
     }
   }
 
   // Obtener información del usuario actual
   async getMe(): Promise<{
-    type_document: string;
-    name: string;
-    mobile: string;
-    phone: string;
-    street: string;
-    email: string;
-    tax_id: string;
+    type_document: string
+    name: string
+    mobile: string
+    phone: string
+    street: string
+    email: string
+    tax_id: string
   }> {
     try {
       const token = await AsyncStorage.getItem('userToken')
@@ -666,11 +733,14 @@ class TfacturaApiService {
         throw new Error('No hay token de autenticación')
       }
 
-      const response = await this.axiosInstance.get('/tfactura_api.cuenta_usuario.get_me', {
-        headers: {
-          'tk': token
-        }
-      })
+      const response = await this.axiosInstance.get(
+        '/tfactura_api.cuenta_usuario.get_me',
+        {
+          headers: {
+            tk: token,
+          },
+        },
+      )
 
       return response.data.message
     } catch (error) {
@@ -681,21 +751,21 @@ class TfacturaApiService {
 
   // Actualizar información del usuario
   async updateMe(userData: {
-    type_document?: string;
-    name?: string;
-    mobile?: string;
-    phone?: string;
-    street?: string;
-    email?: string;
-    tax_id?: string;
+    type_document?: string
+    name?: string
+    mobile?: string
+    phone?: string
+    street?: string
+    email?: string
+    tax_id?: string
   }): Promise<any> {
     try {
-      const token = await AsyncStorage.getItem('userToken');
+      const token = await AsyncStorage.getItem('userToken')
       if (!token) {
-        throw new Error('No hay token de autenticación');
+        throw new Error('No hay token de autenticación')
       }
 
-      console.log('📤 Updating user info:', userData);
+      console.log('📤 Updating user info:', userData)
 
       // Using POST to update_me endpoint as requested
       const response = await this.axiosInstance.post(
@@ -703,89 +773,96 @@ class TfacturaApiService {
         userData,
         {
           headers: {
-            'tk': token
-          }
-        }
-      );
+            tk: token,
+          },
+        },
+      )
 
-      console.log('✅ User info updated:', response.data);
-      return response.data;
+      console.log('✅ User info updated:', response.data)
+      return response.data
     } catch (error) {
-      console.error('❌ Error updating user info:', error);
-      throw error;
+      console.error('❌ Error updating user info:', error)
+      throw error
     }
   }
   // Obtener marcas de una categoría
   // Recuperar contraseña (envía correo con temporal)
   async lostPassword(user: string): Promise<{ message: string }> {
     try {
-      const tipo = getUserType(user);
-      console.log('🔑 Requesting password reset for:', user, 'Type:', tipo);
+      const tipo = getUserType(user)
+      console.log('🔑 Requesting password reset for:', user, 'Type:', tipo)
       const response = await this.axiosInstance.get<{ message: string }>(
         '/tfactura_api.cuenta_usuario.lost_password',
-        { params: { iduser: user, tipo } }
-      );
-      return response.data;
+        { params: { iduser: user, tipo } },
+      )
+      return response.data
     } catch (error) {
-      console.error('❌ Error requesting password reset:', error);
-      throw error;
+      console.error('❌ Error requesting password reset:', error)
+      throw error
     }
   }
 
   // Cambiar contraseña (usando token, o sesión iniciada)
-  async changePassword(actual: string, newpass: string, token?: string): Promise<{ message: string }> {
+  async changePassword(
+    actual: string,
+    newpass: string,
+    token?: string,
+  ): Promise<{ message: string }> {
     try {
-      console.log('🔐 Changing password...');
+      console.log('🔐 Changing password...')
 
-      const headers: any = {};
+      const headers: any = {}
       if (token) {
-        headers['tk'] = token;
+        headers['tk'] = token
       } else {
         // Try getting from storage if not provided
-        const storedToken = await AsyncStorage.getItem('userToken');
-        if (storedToken) headers['tk'] = storedToken;
+        const storedToken = await AsyncStorage.getItem('userToken')
+        if (storedToken) headers['tk'] = storedToken
       }
 
       const response = await this.axiosInstance.post<{ message: string }>(
         '/tfactura_api.cuenta_usuario.change_password',
         { actual, newpass },
-        { headers }
-      );
-      return response.data;
+        { headers },
+      )
+      return response.data
     } catch (error) {
-      console.error('❌ Error changing password:', error);
-      throw error;
+      console.error('❌ Error changing password:', error)
+      throw error
     }
   }
 
   async getCategoryThree(fparent: string): Promise<string[]> {
     try {
-      console.log('🏷️ Fetching category brands for:', fparent);
+      console.log('🏷️ Fetching category brands for:', fparent)
 
-      const response = await this.axiosInstance.get<{ message: { marcas: string[] }[] }>(
-        '/tfactura_api.get_category_three',
-        {
-          params: { fparent },
-          timeout: 8000
-        }
-      );
+      const response = await this.axiosInstance.get<{
+        message: { marcas: string[] }[]
+      }>('/tfactura_api.get_category_three', {
+        params: { fparent },
+        timeout: 8000,
+      })
 
-      if (!response.data || !response.data.message || response.data.message.length === 0) {
-        return [];
+      if (
+        !response.data ||
+        !response.data.message ||
+        response.data.message.length === 0
+      ) {
+        return []
       }
 
       // Extract brands from the first item in the message array
-      const brands = response.data.message[0].marcas || [];
-      console.log(`✅ Found ${brands.length} brands for category ${fparent}`);
-      return brands;
+      const brands = response.data.message[0].marcas || []
+      console.log(`✅ Found ${brands.length} brands for category ${fparent}`)
+      return brands
     } catch (error) {
-      console.error(`❌ Error fetching category brands for ${fparent}:`, error);
-      return [];
+      console.error(`❌ Error fetching category brands for ${fparent}:`, error)
+      return []
     }
   }
 }
 
-export const tfacturaApiService = new TfacturaApiService();
+export const tfacturaApiService = new TfacturaApiService()
 
 // Hook para usar la API de Tfactura
 export const useTfacturaApi = () => {
@@ -795,9 +872,12 @@ export const useTfacturaApi = () => {
     searchProducts: tfacturaApiService.searchProducts.bind(tfacturaApiService),
     getCategories: tfacturaApiService.getCategories.bind(tfacturaApiService),
     getBrands: tfacturaApiService.getBrands.bind(tfacturaApiService),
-    getProductsByCategory: tfacturaApiService.getProductsByCategory.bind(tfacturaApiService),
-    getProductsByBrand: tfacturaApiService.getProductsByBrand.bind(tfacturaApiService),
-    getRelatedProducts: tfacturaApiService.getRelatedProducts.bind(tfacturaApiService),
+    getProductsByCategory:
+      tfacturaApiService.getProductsByCategory.bind(tfacturaApiService),
+    getProductsByBrand:
+      tfacturaApiService.getProductsByBrand.bind(tfacturaApiService),
+    getRelatedProducts:
+      tfacturaApiService.getRelatedProducts.bind(tfacturaApiService),
     testConnection: tfacturaApiService.testConnection.bind(tfacturaApiService),
     getApiStats: tfacturaApiService.getApiStats.bind(tfacturaApiService),
     updateAddress: tfacturaApiService.updateAddress.bind(tfacturaApiService),
@@ -805,8 +885,8 @@ export const useTfacturaApi = () => {
     changePassword: tfacturaApiService.changePassword.bind(tfacturaApiService),
     updateMe: tfacturaApiService.updateMe.bind(tfacturaApiService),
     getMe: tfacturaApiService.getMe.bind(tfacturaApiService),
-  };
-};
+  }
+}
 
 // Re-export para compatibilidad
-export const apiService = tfacturaApiService;
+export const apiService = tfacturaApiService

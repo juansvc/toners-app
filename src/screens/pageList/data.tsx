@@ -33,8 +33,6 @@ export const pagesData = [
   {
     title: 'pages.profile',
     subtitle: 'pages.profileDesc',
-    innerPages: [
-      { screen: 'AddressScreen', title: 'pages.addressScreen' },
-    ],
+    innerPages: [{ screen: 'AddressScreen', title: 'pages.addressScreen' }],
   },
 ]

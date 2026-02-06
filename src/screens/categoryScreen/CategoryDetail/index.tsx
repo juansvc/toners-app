@@ -1,41 +1,59 @@
 // src/screens/categoryScreen/CategoryDetail/index.tsx
-import { TouchableOpacity, View, Text, Image, FlatList, ActivityIndicator, Alert } from 'react-native'
-import React, { useState, useEffect, useRef } from 'react'
-import { FullHeader } from '@src/commonComponents'
-import { external } from '@src/style/external.css'
-import { Notification } from '@src/utils/icon'
-import { SearchContainer } from '@src/components'
-import { windowWidth } from '@src/themes/appConstant'
-import { useValues } from '@src/context/valuesContext'
-import { SortContainer } from '@src/components/categoryContainer'
+
 import { useNavigation } from '@react-navigation/native'
-import { LinearGradient } from 'expo-linear-gradient'
 import { YellowStar } from '@src/assets/icons/yellowStar'
-import { commonStyles } from '@src/style/commonStyle.css'
-import styles from './styles'
-import { tfacturaApiService, ProductFilters, Product } from '@src/services/api'
-import { useInfiniteQuery } from '@tanstack/react-query'
+import { FullHeader } from '@src/commonComponents'
+import { SearchContainer } from '@src/components'
+import { SortContainer } from '@src/components/categoryContainer'
 import { SubcategoryList } from '@src/components/categoryContainer/CategoryTreeContainer'
 import { ProductSkeletonGrid } from '@src/components/common/ProductSkeleton'
+import { useValues } from '@src/context/valuesContext'
+import {
+  type Product,
+  type ProductFilters,
+  tfacturaApiService,
+} from '@src/services/api'
+import { commonStyles } from '@src/style/commonStyle.css'
+import { external } from '@src/style/external.css'
+import { windowWidth } from '@src/themes/appConstant'
+import { Notification } from '@src/utils/icon'
+import { useInfiniteQuery } from '@tanstack/react-query'
+import { LinearGradient } from 'expo-linear-gradient'
+import React, { useEffect, useRef, useState } from 'react'
+import {
+  ActivityIndicator,
+  Alert,
+  FlatList,
+  Image,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native'
+import styles from './styles'
 
 interface CategoryDetailProps {
   route: {
     params?: {
-      categoryName?: string;
-      parentCategory?: string;
-      categoryFilter?: string;
-      searchQuery?: string;
-      searchMode?: boolean;
-      brand?: string;
+      categoryName?: string
+      parentCategory?: string
+      categoryFilter?: string
+      searchQuery?: string
+      searchMode?: boolean
+      brand?: string
     }
   }
 }
 
 export function CategoryDetail({ route }: CategoryDetailProps) {
   const navigation = useNavigation<any>()
-  const { categoryName, parentCategory, categoryFilter,
+  const {
+    categoryName,
+    parentCategory,
+    categoryFilter,
     searchQuery,
-    searchMode, brand } = route.params || {}
+    searchMode,
+    brand,
+  } = route.params || {}
 
   // UseRef para evitar reset innecesario en primer render
   const isFirstRun = useRef(true)
@@ -50,7 +68,7 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
     oby: 'modified',
     obyd: 'desc',
     ...(categoryToFilter && { cat: categoryToFilter }),
-    ...(brand && { marca: brand })
+    ...(brand && { marca: brand }),
   })
   const [priceSort, setPriceSort] = useState<'asc' | 'desc' | null>(null)
 
@@ -68,13 +86,16 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
   // Sync params when navigation updates them
   useEffect(() => {
     if (route.params) {
-      if (route.params.searchQuery !== undefined && route.params.searchQuery !== searchText) {
-        setSearchText(route.params.searchQuery);
-        setIsSearchMode(true);
+      if (
+        route.params.searchQuery !== undefined &&
+        route.params.searchQuery !== searchText
+      ) {
+        setSearchText(route.params.searchQuery)
+        setIsSearchMode(true)
       }
       // If other params need syncing, add here
     }
-  }, [route.params]);
+  }, [route.params])
 
   const {
     data,
@@ -84,97 +105,93 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
     isLoading,
     isError,
     error,
-    refetch
+    refetch,
   } = useInfiniteQuery({
     queryKey: ['products', filters, searchText, isSearchMode, priceSort],
     queryFn: async ({ pageParam = 0 }) => {
       const currentFilters = {
         ...filters,
         lpl: 20,
-        lps: pageParam
-      };
+        lps: pageParam,
+      }
 
       if (isSearchMode && searchText.trim().length >= 1) {
         // Usar búsqueda - Nota: cambié length >= 2 a >= 1 para mejorar respuesta
         return tfacturaApiService.searchProducts({
           searchTerm: searchText,
-          ...currentFilters
-        });
+          ...currentFilters,
+        })
       } else {
         // Usar listado normal
-        return tfacturaApiService.getProducts(currentFilters);
+        return tfacturaApiService.getProducts(currentFilters)
       }
     },
     getNextPageParam: (lastPage, allPages) => {
-      const currentLength = lastPage?.message?.data?.length || 0;
+      const currentLength = lastPage?.message?.data?.length || 0
       // Si recibimos menos de 20 items, asumimos que no hay más páginas
-      if (currentLength < 20) return undefined;
+      if (currentLength < 20) return undefined
       // El nuevo offset es el número total de items cargados
-      const totalItems = allPages.flatMap(p => p?.message?.data || []).length;
-      return totalItems;
+      const totalItems = allPages.flatMap(p => p?.message?.data || []).length
+      return totalItems
     },
     initialPageParam: 0,
     retry: 2,
     staleTime: 1000 * 60 * 1, // 1 minuto de cache
-  });
+  })
 
-  const products = data?.pages.flatMap(page => page?.message?.data || []) || [];
+  const products = data?.pages.flatMap(page => page?.message?.data || []) || []
 
   // Handle errors
   useEffect(() => {
     if (error) {
       console.error('Error loading products:', error)
-      Alert.alert(
-        'Error',
-        'Failed to load products. Please try again.',
-        [
-          { text: 'Retry', onPress: () => refetch() },
-          { text: 'Go Back', onPress: () => navigation.goBack() }
-        ]
-      )
+      Alert.alert('Error', 'Failed to load products. Please try again.', [
+        { text: 'Retry', onPress: () => refetch() },
+        { text: 'Go Back', onPress: () => navigation.goBack() },
+      ])
     }
   }, [error])
 
   // Función para manejar búsqueda desde SearchContainer
   const handleSearch = (query: string) => {
-    console.log('🔍 Search triggered:', query);
+    console.log('🔍 Search triggered:', query)
 
     if (query.startsWith('marca:')) {
       // Si es filtro de marca, mantener la categoría actual
-      const brandName = query.replace('marca:', '');
+      const brandName = query.replace('marca:', '')
       setFilters(prev => ({
         ...prev,
         marca: brandName,
         // No limpiamos 'cat' para mantener el filtro de categoría
-      }));
-      setIsSearchMode(false);
-      setSearchText('');
+      }))
+      setIsSearchMode(false)
+      setSearchText('')
     } else {
       // Si es búsqueda de texto, limpiar filtros específicos
-      setSearchText(query);
-      setIsSearchMode(true);
+      setSearchText(query)
+      setIsSearchMode(true)
 
       setFilters(prev => ({
         ...prev,
         cat: undefined, // Búsqueda global (opcional: quitar si se desea buscar dentro de categoría)
         marca: undefined,
-      }));
+      }))
     }
-  };
+  }
 
   // Función para limpiar búsqueda
   const clearSearch = () => {
-    console.log('🧹 Clearing search');
-    setSearchText('');
-    setIsSearchMode(false);
+    console.log('🧹 Clearing search')
+    setSearchText('')
+    setIsSearchMode(false)
 
     // Restaurar filtros originales (solo categoría si existía)
     setFilters(prev => ({
       oby: 'modified',
       obyd: 'desc',
-      ...(categoryToFilter && { cat: categoryToFilter })
-    }));
-  };
+      ...(categoryToFilter && { cat: categoryToFilter }),
+    }))
+  }
 
   const back = () => {
     try {
@@ -191,11 +208,23 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
   const color: string = isDark ? '#000' : '#F3F5FB'
 
   const renderEmpty = () => (
-    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', marginTop: 50 }}>
+    <View
+      style={{
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginTop: 50,
+      }}
+    >
       {isLoading ? (
         <>
           <ActivityIndicator size="large" color={textColorStyle} />
-          <Text style={[commonStyles.subtitleText, { color: textColorStyle, marginTop: 10 }]}>
+          <Text
+            style={[
+              commonStyles.subtitleText,
+              { color: textColorStyle, marginTop: 10 },
+            ]}
+          >
             Cargando productos...
           </Text>
         </>
@@ -223,19 +252,24 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
     // Calcular porcentaje de descuento
     const precioNormal = item.precios?.precio_normal || 0
     const precioVenta = item.precios?.precio_venta || 0
-    const descuento = precioNormal > precioVenta ? Math.round(((precioNormal - precioVenta) / precioNormal) * 100) : 0
+    const descuento =
+      precioNormal > precioVenta
+        ? Math.round(((precioNormal - precioVenta) / precioNormal) * 100)
+        : 0
 
     return (
-      <View style={{
-        marginBottom: 7,
-        width: '46%',
-      }}>
+      <View
+        style={{
+          marginBottom: 7,
+          width: '46%',
+        }}
+      >
         <TouchableOpacity
           onPress={() => {
             try {
               navigation.navigate('ProductDetailOne', {
                 productId: item.name,
-                id: item.name
+                id: item.name,
               })
             } catch (error) {
               console.error('Navigation error:', error)
@@ -247,9 +281,7 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
             start={{ x: 0.0, y: 0.0 }}
             end={{ x: 0.0, y: 1.0 }}
             colors={['#fff', '#fff']}
-            style={[
-              styles.viewContainer,
-            ]}
+            style={[styles.viewContainer]}
           >
             <LinearGradient
               start={{ x: 0.0, y: 0.0 }}
@@ -262,21 +294,29 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
                   style={styles.img}
                   source={imageSource}
                   resizeMode="contain"
-                  onError={(error) => {
+                  onError={error => {
                     console.warn('Image load error:', error.nativeEvent.error)
                   }}
                 />
                 {descuento > 0 && (
-                  <View style={{
-                    position: 'absolute',
-                    top: 5,
-                    left: 5,
-                    backgroundColor: '#FF5252',
-                    paddingHorizontal: 6,
-                    paddingVertical: 2,
-                    borderRadius: 4
-                  }}>
-                    <Text style={{ color: 'white', fontSize: 10, fontWeight: 'bold' }}>
+                  <View
+                    style={{
+                      position: 'absolute',
+                      top: 5,
+                      left: 5,
+                      backgroundColor: '#FF5252',
+                      paddingHorizontal: 6,
+                      paddingVertical: 2,
+                      borderRadius: 4,
+                    }}
+                  >
+                    <Text
+                      style={{
+                        color: 'white',
+                        fontSize: 10,
+                        fontWeight: 'bold',
+                      }}
+                    >
                       -{descuento}%
                     </Text>
                   </View>
@@ -292,15 +332,17 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
                 </Text>
 
                 <Text
-                  style={[styles.subtitle, { color: textColorStyle }, { marginVertical: 4 }]}
+                  style={[
+                    styles.subtitle,
+                    { color: textColorStyle },
+                    { marginVertical: 4 },
+                  ]}
                   numberOfLines={1}
                 >
                   {item.marca || 'N/A'}
                 </Text>
 
-                <View
-                  style={[{ flexDirection: viewRTLStyle }]}
-                >
+                <View style={[{ flexDirection: viewRTLStyle }]}>
                   <View
                     style={[
                       external.fd_row,
@@ -309,16 +351,29 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
                       { flexDirection: viewRTLStyle },
                     ]}
                   >
-                    <Text style={[{ marginRight: 5, color: '#1196d4', fontWeight: 'bold' }]}>
+                    <Text
+                      style={[
+                        {
+                          marginRight: 5,
+                          color: '#1196d4',
+                          fontWeight: 'bold',
+                        },
+                      ]}
+                    >
                       ${item.precios?.precio_venta?.toFixed(2) || '0.00'}
                     </Text>
-                    <Text style={[{ color: textColorStyle, textDecorationLine: 'line-through' }]}>
+                    <Text
+                      style={[
+                        {
+                          color: textColorStyle,
+                          textDecorationLine: 'line-through',
+                        },
+                      ]}
+                    >
                       ${item.precios?.precio_normal?.toFixed(2) || '0.00'}
                     </Text>
                   </View>
                 </View>
-
-
               </View>
             </LinearGradient>
           </LinearGradient>
@@ -330,17 +385,18 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
   const sortedProducts = products
     .filter((item: Product) => {
       // Calculate total stock safely handling string values like "Mayor a 20"
-      const stockAvailable = item.stocks?.reduce((total: number, stock: any) => {
-        const qty = stock.actual_qty;
-        if (typeof qty === 'number') return total + qty;
-        if (typeof qty === 'string') {
-          // Check for "Mayor a" pattern or just parse number
-          if (qty.toLowerCase().includes('mayor')) return total + 20; // Assume at least 20
-          const parsed = parseFloat(qty);
-          return total + (isNaN(parsed) ? 0 : parsed);
-        }
-        return total;
-      }, 0) || 0
+      const stockAvailable =
+        item.stocks?.reduce((total: number, stock: any) => {
+          const qty = stock.actual_qty
+          if (typeof qty === 'number') return total + qty
+          if (typeof qty === 'string') {
+            // Check for "Mayor a" pattern or just parse number
+            if (qty.toLowerCase().includes('mayor')) return total + 20 // Assume at least 20
+            const parsed = parseFloat(qty)
+            return total + (isNaN(parsed) ? 0 : parsed)
+          }
+          return total
+        }, 0) || 0
       return stockAvailable > 0
     })
     .sort((a: Product, b: Product) => {
@@ -353,9 +409,9 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
   // Título dinámico basado en el contexto
   const getPageTitle = () => {
     if (isSearchMode && searchText) {
-      return `Buscar: ${searchText}`;
+      return `Buscar: ${searchText}`
     }
-    if (brand) return `Marca: ${brand}`;
+    if (brand) return `Marca: ${brand}`
     if (categoryName) return categoryName
     if (categoryFilter) return categoryFilter
     if (parentCategory) return parentCategory
@@ -365,10 +421,7 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
   // Header component separado
   const HeaderComponent = () => (
     <View>
-      <FullHeader
-        onpressBack={back}
-        text={getPageTitle()}
-      />
+      <FullHeader onpressBack={back} text={getPageTitle()} />
 
       <View style={[external.mb_5]}>
         <SearchContainer
@@ -395,11 +448,18 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
                 alignItems: 'center',
                 justifyContent: 'center',
                 borderWidth: 1,
-                borderColor: '#e0e0e0'
+                borderColor: '#e0e0e0',
               }}
             >
-              <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
-                Precio: {priceSort === 'asc' ? '↑ Menor a Mayor' : priceSort === 'desc' ? '↓ Mayor a Menor' : '—'}
+              <Text
+                style={[commonStyles.subtitleText, { color: textColorStyle }]}
+              >
+                Precio:{' '}
+                {priceSort === 'asc'
+                  ? '↑ Menor a Mayor'
+                  : priceSort === 'desc'
+                    ? '↓ Mayor a Menor'
+                    : '—'}
               </Text>
             </TouchableOpacity>
           </View>
@@ -409,7 +469,7 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
         {parentCategory && !categoryFilter && (
           <SubcategoryList
             parentCategory={parentCategory}
-            onSubcategorySelect={(subcategory) => {
+            onSubcategorySelect={subcategory => {
               setFilters(prev => ({ ...prev, cat: subcategory.name }))
             }}
           />
@@ -419,22 +479,30 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
 
         {/* Información de filtros activos */}
         {/* Información de filtros activos */}
-        {(filters.marca || isSearchMode || (filters.cat && filters.cat !== categoryToFilter)) && (
-          <View style={[
-            external.mt_10,
-            external.p_10,
-            {
-              backgroundColor: '#E3F2FD',
-              borderRadius: 8,
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'space-between'
-            }
-          ]}>
-            <Text style={[commonStyles.subtitleText, { color: '#1976D2', flex: 1 }]}>
-              {filters.marca ? `Marca: ${filters.marca}` :
-                (isSearchMode && searchText) ? `Buscar: "${searchText}"` :
-                  `Categoría: ${filters.cat}`}
+        {(filters.marca ||
+          isSearchMode ||
+          (filters.cat && filters.cat !== categoryToFilter)) && (
+          <View
+            style={[
+              external.mt_10,
+              external.p_10,
+              {
+                backgroundColor: '#E3F2FD',
+                borderRadius: 8,
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+              },
+            ]}
+          >
+            <Text
+              style={[commonStyles.subtitleText, { color: '#1976D2', flex: 1 }]}
+            >
+              {filters.marca
+                ? `Marca: ${filters.marca}`
+                : isSearchMode && searchText
+                  ? `Buscar: "${searchText}"`
+                  : `Categoría: ${filters.cat}`}
             </Text>
             <TouchableOpacity
               onPress={() => {
@@ -446,7 +514,7 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
                 backgroundColor: '#1976D2',
                 paddingHorizontal: 8,
                 paddingVertical: 4,
-                borderRadius: 4
+                borderRadius: 4,
               }}
             >
               <Text style={{ color: 'white', fontSize: 12 }}>Limpiar</Text>
@@ -458,7 +526,9 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
   )
 
   return (
-    <View style={[commonStyles.commonContainer, { backgroundColor: bgFullStyle }]}>
+    <View
+      style={[commonStyles.commonContainer, { backgroundColor: bgFullStyle }]}
+    >
       <HeaderComponent />
 
       {isLoading && products.length === 0 ? (
@@ -474,7 +544,7 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
           showsVerticalScrollIndicator={false}
           columnWrapperStyle={{
             justifyContent: 'space-between',
-            paddingHorizontal: windowWidth(12)
+            paddingHorizontal: windowWidth(12),
           }}
           onRefresh={refetch}
           refreshing={isLoading}
@@ -484,7 +554,11 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
               fetchNextPage()
             }
           }}
-          ListFooterComponent={isFetchingNextPage ? <ActivityIndicator style={{ padding: 10 }} /> : null}
+          ListFooterComponent={
+            isFetchingNextPage ? (
+              <ActivityIndicator style={{ padding: 10 }} />
+            ) : null
+          }
           // Optimizaciones para performance
           removeClippedSubviews={true}
           maxToRenderPerBatch={10}
