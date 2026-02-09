@@ -245,6 +245,7 @@ export function MyBeg({ navigation }: MyBegProps) {
 
   const [isRefreshing, setIsRefreshing] = useState(false)
   const [isValidatingStock, setIsValidatingStock] = useState(false)
+  const [showShippingMessage, setShowShippingMessage] = useState(true)
 
   const darkmode: ImageSourcePropType = isDark ? images.darkBag : images.beg
 
@@ -429,6 +430,87 @@ export function MyBeg({ navigation }: MyBegProps) {
           />
         </View>
       </View>
+
+      {/* Mensaje de Envío Gratis */}
+      {showShippingMessage && summary.subtotal > 0 && (
+        <View
+          style={{
+            marginHorizontal: windowHeight(10),
+            marginBottom: windowHeight(8),
+          }}
+        >
+          {summary.subtotal < 300 ? (
+            <View
+              style={{
+                backgroundColor: '#FFF3CD',
+                borderRadius: 8,
+                borderLeftWidth: 4,
+                borderLeftColor: '#F0AD4E',
+                paddingHorizontal: windowWidth(10),
+                paddingVertical: windowHeight(8),
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+              }}
+            >
+              <Text
+                style={[
+                  commonStyles.subtitleText,
+                  {
+                    color: '#856404',
+                    flex: 1,
+                    marginRight: 10,
+                    fontSize: 14,
+                  },
+                ]}
+              >
+                Agrega ${(300 - summary.subtotal).toFixed(2)} más para obtener
+                envío gratis
+              </Text>
+              <TouchableOpacity
+                onPress={() => setShowShippingMessage(false)}
+                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+              >
+                <Feather name="x" size={18} color="#856404" />
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <View
+              style={{
+                backgroundColor: '#D4F6D4',
+                borderRadius: 8,
+                borderLeftWidth: 4,
+                borderLeftColor: appColors.primary,
+                paddingHorizontal: windowWidth(10),
+                paddingVertical: windowHeight(8),
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+              }}
+            >
+              <Text
+                style={[
+                  commonStyles.subtitleText,
+                  {
+                    color: '#155724',
+                    flex: 1,
+                    marginRight: 10,
+                    fontSize: 12,
+                  },
+                ]}
+              >
+                🎉 ¡Felicidades! Tienes envío gratis
+              </Text>
+              <TouchableOpacity
+                onPress={() => setShowShippingMessage(false)}
+                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+              >
+                <Feather name="x" size={18} color="#155724" />
+              </TouchableOpacity>
+            </View>
+          )}
+        </View>
+      )}
 
       {/* Lista de productos */}
       <FlatList

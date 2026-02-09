@@ -1293,8 +1293,9 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
           cartSummary.subtotal > 0 && (
             <View
               style={[
-                external.mh_20,
+                external.mh_15,
                 external.p_15,
+                external.mb_5,
                 {
                   backgroundColor: '#FFF3CD',
                   borderRadius: 8,

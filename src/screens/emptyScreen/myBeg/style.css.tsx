@@ -6,8 +6,11 @@ import { StyleSheet } from 'react-native'
 const styles = StyleSheet.create({
   container: {
     ...external.fd_row,
-    ...external.pt_10,
+    paddingTop: windowHeight(2),
     ...external.as_center,
+    width: '100%',
+    justifyContent: 'space-between',
+    paddingHorizontal: windowWidth(20),
   },
   flexView: {
     flex: 1,
