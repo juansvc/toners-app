@@ -3,6 +3,8 @@ import Svg, { Path } from 'react-native-svg'
 
 interface HomeIconProps {
   color?: string
+  width?: number
+  height?: number
 }
 
 export const HomeIcon: FC<HomeIconProps> = props => {

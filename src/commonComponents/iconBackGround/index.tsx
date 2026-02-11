@@ -30,13 +30,19 @@ export function IconBackground({
       <LinearGradient
         start={{ x: 0.0, y: 0.0 }}
         end={{ x: 0.0, y: 1.0 }}
-        colors={linearColorStyleTwo}
+        colors={
+          backgroundColor
+            ? [backgroundColor, backgroundColor]
+            : linearColorStyleTwo
+        }
         style={[styles.container]}
       >
         <LinearGradient
           start={{ x: 0.0, y: 0.0 }}
           end={{ x: 0.0, y: 1.0 }}
-          colors={linearColorStyle}
+          colors={
+            backgroundColor ? [backgroundColor, backgroundColor] : linearColorStyle
+          }
           style={styles.menuItemContent}
         >
           {value}

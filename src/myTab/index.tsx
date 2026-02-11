@@ -229,6 +229,8 @@ const CustomTabBar: FC<CustomTabBarProps> = ({
 }
 
 export function MyTabs() {
+  const ICON_SIZE = 28
+
   return (
     <Tab.Navigator
       initialRouteName="HomeScreen"
@@ -244,8 +246,10 @@ export function MyTabs() {
         component={HomeScreen}
         options={{
           tabBarLabel: 'Home',
-          tabBarIcon: () => <HomeLight />,
-          activeTabBarIcon: () => <HomeIcon />,
+          tabBarIcon: () => <HomeLight width={ICON_SIZE} height={ICON_SIZE} />,
+          activeTabBarIcon: () => (
+            <HomeIcon width={ICON_SIZE} height={ICON_SIZE} />
+          ),
         }}
       />
       <Tab.Screen
@@ -253,8 +257,12 @@ export function MyTabs() {
         component={CategoryScreen}
         options={{
           tabBarLabel: 'Category',
-          tabBarIcon: () => <CategoryLight />,
-          activeTabBarIcon: () => <Category />,
+          tabBarIcon: () => (
+            <CategoryLight width={ICON_SIZE} height={ICON_SIZE} />
+          ),
+          activeTabBarIcon: () => (
+            <Category width={ICON_SIZE} height={ICON_SIZE} />
+          ),
         }}
       />
       <Tab.Screen
@@ -262,8 +270,10 @@ export function MyTabs() {
         component={MyBeg}
         options={{
           tabBarLabel: 'My Bag',
-          tabBarIcon: () => <MyBegDis />,
-          activeTabBarIcon: () => <MyBegs />,
+          tabBarIcon: () => <MyBegDis width={ICON_SIZE} height={ICON_SIZE} />,
+          activeTabBarIcon: () => (
+            <MyBegs width={ICON_SIZE} height={ICON_SIZE} />
+          ),
         }}
       />
       <Tab.Screen
@@ -271,8 +281,12 @@ export function MyTabs() {
         component={MaintenanceScreen}
         options={{
           tabBarLabel: 'Soporte',
-          tabBarIcon: () => <HeadphoneLight />,
-          activeTabBarIcon: () => <HeadphoneIcon />,
+          tabBarIcon: () => (
+            <HeadphoneLight width={ICON_SIZE} height={ICON_SIZE} />
+          ),
+          activeTabBarIcon: () => (
+            <HeadphoneIcon width={ICON_SIZE} height={ICON_SIZE} />
+          ),
         }}
       />
       <Tab.Screen
@@ -280,8 +294,12 @@ export function MyTabs() {
         component={ProfileScreen}
         options={{
           tabBarLabel: 'Profile',
-          tabBarIcon: () => <ProfileLight />,
-          activeTabBarIcon: () => <ProfileTab />,
+          tabBarIcon: () => (
+            <ProfileLight width={ICON_SIZE} height={ICON_SIZE} />
+          ),
+          activeTabBarIcon: () => (
+            <ProfileTab width={ICON_SIZE} height={ICON_SIZE} />
+          ),
         }}
       />
     </Tab.Navigator>

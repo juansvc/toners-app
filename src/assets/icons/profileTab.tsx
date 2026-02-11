@@ -3,6 +3,8 @@ import Svg, { Path } from 'react-native-svg'
 
 interface ProfileTabProps {
   color?: string
+  width?: number
+  height?: number
 }
 
 export const ProfileTab: FC<ProfileTabProps> = props => {

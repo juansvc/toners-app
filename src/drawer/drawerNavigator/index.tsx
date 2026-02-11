@@ -23,12 +23,7 @@ export function CustomDrawerNavigator() {
       screenOptions={{
         drawerStyle: {
           width: windowWidth(290),
-          borderTopRightRadius: 20,
-          borderBottomEndRadius: isRTL ? 0 : windowWidth(30),
-          borderBottomLeftRadius: isRTL ? windowHeight(18) : 0,
-          borderTopEndRadius: windowHeight(14),
-          borderTopStartRadius: windowHeight(14),
-          overflow: 'hidden',
+          borderRadius: 0,
         },
         headerShown: false,
         drawerPosition: isRTL ? 'right' : 'left',

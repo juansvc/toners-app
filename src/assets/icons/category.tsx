@@ -3,6 +3,8 @@ import Svg, { Path } from 'react-native-svg'
 
 interface CategoryProps {
   color?: string
+  width?: number
+  height?: number
 }
 
 export const Category: FC<CategoryProps> = props => {

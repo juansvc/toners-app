@@ -1,7 +1,7 @@
 import { useNavigation } from '@react-navigation/native'
 import { SolidLine } from '@src/commonComponents/solidLine'
 import { NewArrivalSkeletonList } from '@src/components/common/ProductSkeleton'
-import { NewArrivalContainer } from '@src/components/homeScreen/homeIndex'
+import { NewArrivalContainer } from '../newArrivalContainer'
 import { useValues } from '@src/context/valuesContext'
 import { tfacturaApiService } from '@src/services/api'
 import { tfacturaCategoriesService } from '@src/services/categories'
@@ -201,7 +201,7 @@ export function ProductSwiper() {
   )
 
   return (
-    <View style={[external.mt_10]}>
+    <View style={[external.mt_5]}>
       <View style={[external.mh_20]}>
         <SolidLine />
         <ScrollView

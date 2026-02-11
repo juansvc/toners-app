@@ -7,9 +7,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 6,
-    marginVertical: 5,
-    paddingVertical: 5,
-    paddingHorizontal: 10,
+    marginVertical: 2,
+    paddingVertical: 2,
+    paddingHorizontal: 8,
   },
   selectedMenuItemText: {
     color: appColors.screenBg,

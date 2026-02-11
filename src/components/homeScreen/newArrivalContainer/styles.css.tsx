@@ -6,7 +6,7 @@ import { StyleSheet } from 'react-native'
 
 const styles = StyleSheet.create({
   container: {
-    marginTop: windowHeight(10),
+    marginTop: windowHeight(7),
     flexDirection: 'row',
     padding: windowHeight(1),
     borderRadius: windowHeight(10),

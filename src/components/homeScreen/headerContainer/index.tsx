@@ -37,7 +37,11 @@ export function HeaderContainer({ onPress }: HeaderContainerProps) {
           { flexDirection: viewRTLStyle },
         ]}
       >
-        <IconBackground value={<Drawer />} onPress={onPress} />
+        <IconBackground
+          value={<Drawer />}
+          onPress={onPress}
+          backgroundColor="#ffffff"
+        />
       </View>
       <View style={[external.fd_row, external.ai_center]}>
         <TouchableOpacity

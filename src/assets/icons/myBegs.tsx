@@ -3,6 +3,8 @@ import Svg, { Path } from 'react-native-svg'
 
 interface MyBegsProps {
   color?: string
+  width?: number
+  height?: number
 }
 
 export const MyBegs: FC<MyBegsProps> = props => {
