@@ -545,12 +545,8 @@ export function FavoriteButton({
         }}
         onPress={handleToggleFavorite}
       >
-        <View
-          style={{
-            tintColor: localFavorite ? appColors.error : textColorStyle,
-          }}
-        >
-          <Heart />
+        <View>
+          <Heart color={localFavorite ? appColors.error : textColorStyle} />
         </View>
       </TouchableOpacity>
     </LinearGradient>

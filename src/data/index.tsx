@@ -1,7 +1,7 @@
 export * from './addressData'
 export * from './homeProductData'
 export * from './homeScreen'
-export * from './homeScreenTwo'
+
 export * from './orderInfoData'
 export * from './orderTracker'
 export * from './productDetailBrand'

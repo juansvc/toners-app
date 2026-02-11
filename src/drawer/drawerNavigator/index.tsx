@@ -2,8 +2,7 @@ import { createDrawerNavigator } from '@react-navigation/drawer'
 import { useValues } from '@src/context/valuesContext'
 import { MyTabs } from '@src/myTab'
 import {
-  AddToCartTwo,
-  AddtocartOne,
+
   CategoryScreen,
 
   ProductDetailOne,
@@ -38,8 +37,7 @@ export function CustomDrawerNavigator() {
       <Drawer.Screen name="Home" component={MyTabs} />
       <Drawer.Screen name="CategoryScreen" component={CategoryScreen} />
 
-      <Drawer.Screen name="AddToCartTwo" component={AddToCartTwo} />
-      <Drawer.Screen name="AddtocartOne" component={AddtocartOne} />
+
       <Drawer.Screen name="ProductDetailOne" component={ProductDetailOne} />
     </Drawer.Navigator>
   )

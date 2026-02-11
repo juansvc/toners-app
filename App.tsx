@@ -6,8 +6,7 @@ import { AppProvider, useValues } from '@src/context/valuesContext'
 import { CustomDrawerNavigator } from '@src/drawer/drawerNavigator'
 import {
   AddressScreen,
-  AddToCartTwo,
-  AddtocartOne,
+
   CategoryDetail,
   CategoryScreen,
   ChangeAddressScreen,
@@ -21,7 +20,7 @@ import {
   ProductDetailOne,
   ProfileScreen,
   UserInfoScreen,
-  VoucherScreen,
+
 } from '@src/screens'
 import { ForgotPasswordScreen, RegisterScreen } from '@src/screens/auth'
 import LoginScreen from '@src/screens/auth/LoginScreen'
@@ -92,8 +91,7 @@ function MainNavigator() {
         name="ProductDetailOne"
         component={ProductDetailOne}
       />
-      <MainAppStack.Screen name="AddtocartOne" component={AddtocartOne} />
-      <MainAppStack.Screen name="AddToCartTwo" component={AddToCartTwo} />
+
       <MainAppStack.Screen name="MyWhishList" component={MyWhishList} />
       <MainAppStack.Screen name="CheckoutScreen" component={CheckoutScreen} />
       <MainAppStack.Screen name="PaymentScreen" component={PaymentScreen} />
@@ -106,7 +104,7 @@ function MainNavigator() {
         name="ChangeAddressScreen"
         component={ChangeAddressScreen}
       />
-      <MainAppStack.Screen name="VoucherScreen" component={VoucherScreen} />
+
       <MainAppStack.Screen name="OrdersScreen" component={OrdersScreen} />
       <MainAppStack.Screen name="OrderStatus" component={OrderStatus} />
       <MainAppStack.Screen name="MyBeg" component={MyBeg} />

@@ -1,6 +1,6 @@
 export * from './CongratulationsModal'
 export * from './homeScreen/homeIndex'
-export * from './InmyBegContainer'
+
 export * from './locationContainer'
 export * from './orderStepIndicator'
 export * from './PaymentMethods'

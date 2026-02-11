@@ -1,5 +1,4 @@
-export * from './addtoCartTwo'
-export * from './addtocartOne'
+
 export * from './categoryScreen'
 export * from './categoryScreen/CategoryDetail'
 export * from './changeAddress'
@@ -18,4 +17,4 @@ export * from './productScreen'
 export * from './profileScreen'
 export * from './profileScreen/profile'
 export * from './profileScreen/userInfo'
-export * from './voucherScreen'
+

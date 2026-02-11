@@ -5,8 +5,7 @@ import { CustomDrawerNavigator } from '@src/drawer/drawerNavigator'
 import { MyTabs } from '@src/myTab'
 import {
   AddressScreen,
-  AddToCartTwo,
-  AddtocartOne,
+
   CategoryDetail,
   CategoryScreen,
   ChangeAddressScreen,
@@ -19,7 +18,6 @@ import {
   OrderStatus,
   ProductDetailOne,
   ProfileScreen,
-  VoucherScreen,
 } from '@src/screens'
 import React from 'react'
 
@@ -35,16 +33,15 @@ export function MyStack() {
       <RootStack.Screen name="MyWhishList" component={MyWhishList} />
       <RootStack.Screen name="PaymentScreen" component={PaymentScreen} />
       <RootStack.Screen name="AddressScreen" component={AddressScreen} />
-      <RootStack.Screen name="AddtocartOne" component={AddtocartOne} />
+
       <RootStack.Screen name="MapAddressScreen" component={MapAddressScreen} />
-      <RootStack.Screen name="AddToCartTwo" component={AddToCartTwo} />
       <RootStack.Screen
         name="ChangeAddressScreen"
         component={ChangeAddressScreen}
       />
       <RootStack.Screen name="CheckoutScreen" component={CheckoutScreen} />
       <RootStack.Screen name="ProductDetailOne" component={ProductDetailOne} />
-      <RootStack.Screen name="VoucherScreen" component={VoucherScreen} />
+
 
       <RootStack.Screen name="ProfileScreen" component={ProfileScreen} />
       <RootStack.Screen name="OrdersScreen" component={OrdersScreen} />

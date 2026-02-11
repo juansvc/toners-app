@@ -13,15 +13,14 @@ export type RootStackParamList = {
   MyWhishList: undefined
   PaymentScreen: undefined
   AddressScreen: undefined
-  AddtocartOne: undefined
-  AddToCartTwo: undefined
+
   ChangeAddressScreen: undefined
   CheckoutScreen: undefined
   ProductDetailOne: {
     productId: string
     id?: string // Para compatibilidad
   }
-  VoucherScreen: undefined
+
   OrderStatus: undefined
   CategoryScreen: undefined
 
