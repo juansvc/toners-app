@@ -24,13 +24,13 @@ const FAVORITES_STORAGE_KEY = '@toners_favorites'
 class CartService {
   private cartItems: CartItem[] = []
   private favorites: string[] = []
-  private listeners: Array<(cart: CartItem[]) => void> = []
+  private listeners: Array<(cart: CartItem[], favorites: string[]) => void> = []
 
-  addListener(callback: () => void): void {
+  addListener(callback: (cart: CartItem[], favorites: string[]) => void): void {
     this.listeners.push(callback)
   }
 
-  removeListener(callback: () => void): void {
+  removeListener(callback: (cart: CartItem[], favorites: string[]) => void): void {
     this.listeners = this.listeners.filter(listener => listener !== callback)
   }
 
@@ -84,14 +84,17 @@ class CartService {
     }
   }
 
-  // Notificar a los listeners sobre cambios en el carrito
+  // Notificar a los listeners sobre cambios en el carrito y favoritos
   private notifyListeners(): void {
-    this.listeners.forEach(listener => listener([...this.cartItems]))
+    this.listeners.forEach(listener => listener([...this.cartItems], [...this.favorites]))
   }
 
-  // Suscribirse a cambios del carrito
-  subscribe(listener: (cart: CartItem[]) => void): () => void {
+  // Suscribirse a cambios
+  subscribe(listener: (cart: CartItem[], favorites: string[]) => void): () => void {
     this.listeners.push(listener)
+    // Notificar inmediatamente al nuevo suscriptor
+    listener([...this.cartItems], [...this.favorites])
+
     return () => {
       this.listeners = this.listeners.filter(l => l !== listener)
     }
@@ -302,6 +305,7 @@ class CartService {
       if (!this.favorites.includes(productSku)) {
         this.favorites.push(productSku)
         await this.saveFavorites()
+        this.notifyListeners()
         console.log(`❤️ Added to favorites: ${productSku}`)
         return { success: true, message: 'Agregado a favoritos' }
       }
@@ -321,6 +325,7 @@ class CartService {
 
       if (this.favorites.length < initialLength) {
         await this.saveFavorites()
+        this.notifyListeners()
         console.log(`💔 Removed from favorites: ${productSku}`)
         return { success: true, message: 'Eliminado de favoritos' }
       }
@@ -356,6 +361,7 @@ class CartService {
     try {
       this.favorites = []
       await this.saveFavorites()
+      this.notifyListeners()
       console.log('🧹 Favorites cleared')
     } catch (error) {
       console.error('❌ Error clearing favorites:', error)
@@ -454,6 +460,7 @@ export const cartService = new CartService()
 // Hook personalizado para usar el carrito en componentes React
 export const useCart = () => {
   const [cartItems, setCartItems] = React.useState<CartItem[]>([])
+  const [favorites, setFavorites] = React.useState<string[]>([])
 
   React.useEffect(() => {
     // Inicializar carrito
@@ -461,9 +468,13 @@ export const useCart = () => {
 
     // Obtener estado inicial
     setCartItems(cartService.getCartItems())
+    setFavorites(cartService.getFavorites())
 
     // Suscribirse a cambios
-    const unsubscribe = cartService.subscribe(setCartItems)
+    const unsubscribe = cartService.subscribe((cart, favs) => {
+      setCartItems(cart)
+      setFavorites(favs)
+    })
 
     return unsubscribe
   }, [])
@@ -484,7 +495,7 @@ export const useCart = () => {
     addToFavorites: cartService.addToFavorites.bind(cartService),
     removeFromFavorites: cartService.removeFromFavorites.bind(cartService),
     isFavorite: cartService.isFavorite.bind(cartService),
-    favorites: cartService.getFavorites(),
+    favorites: favorites, // Usar estado local actualizado
 
     // Utilidades
     validateCartStock: cartService.validateCartStock.bind(cartService),

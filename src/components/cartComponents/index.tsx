@@ -481,12 +481,14 @@ interface FavoriteButtonProps {
   productSku: string
   size?: number
   style?: any
+  onToggle?: (isFavorite: boolean) => void
 }
 
 export function FavoriteButton({
   productSku,
   size = 24,
   style,
+  onToggle,
 }: FavoriteButtonProps) {
   const { textColorStyle, linearColorStyle, bgFullStyle } = useValues()
   const { isFavorite, addToFavorites, removeFromFavorites } = useCart()
@@ -496,18 +498,9 @@ export function FavoriteButton({
   useEffect(() => {
     const currentFavorite = isFavorite(productSku)
     setLocalFavorite(currentFavorite)
-    console.log('💖 FavoriteButton state updated:', {
-      productSku,
-      currentFavorite,
-    })
   }, [isFavorite(productSku), productSku])
 
   const handleToggleFavorite = async () => {
-    console.log('💖 Toggle favorite clicked:', {
-      productSku,
-      currentState: localFavorite,
-    })
-
     const newState = !localFavorite
     setLocalFavorite(newState)
 
@@ -515,6 +508,10 @@ export function FavoriteButton({
       await removeFromFavorites(productSku)
     } else {
       await addToFavorites(productSku)
+    }
+
+    if (onToggle) {
+      onToggle(newState)
     }
   }
 

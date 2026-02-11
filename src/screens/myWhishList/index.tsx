@@ -22,6 +22,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native'
+import { Feather } from '@expo/vector-icons'
 
 export function MyWhishList() {
   const navigation = useNavigation<any>()
@@ -38,25 +39,44 @@ export function MyWhishList() {
     navigation.navigate('Drawer', { screen: 'Home' })
   }
 
-  // Cargar productos favoritos desde la API
+  // Cargar productos favoritos desde la API - OPTIMIZADO
   useEffect(() => {
-    const loadFavoriteProducts = async () => {
+    const updateFavorites = async () => {
+      // 1. Si no hay favoritos, limpiar estado
       if (favorites.length === 0) {
-        console.log('📭 No favorites, showing empty state')
         setFavoriteProducts([])
         setIsLoading(false)
         setHasLoadedOnce(true)
         return
       }
 
+      // 2. Filtrar productos existentes y detectar nuevos
+      const existingMap = new Map(favoriteProducts.map(p => [p.name, p]))
+      const productsToKeep: any[] = []
+      const skusToFetch: string[] = []
+
+      favorites.forEach(sku => {
+        if (existingMap.has(sku)) {
+          productsToKeep.push(existingMap.get(sku))
+        } else {
+          skusToFetch.push(sku)
+        }
+      })
+
+      // 3. Si no hay nada nuevo que buscar, actualizar solo con lo que tenemos (maneja remociones inmediatas)
+      if (skusToFetch.length === 0) {
+        setFavoriteProducts(productsToKeep)
+        setIsLoading(false)
+        setHasLoadedOnce(true)
+        return
+      }
+
+      // 4. Buscar nuevos productos
       try {
         setIsLoading(true)
-        setError(null)
+        console.log('🔍 Fetching new favorite products:', skusToFetch)
 
-        console.log('🔍 Loading favorite products:', favorites)
-
-        // Obtener información de cada producto favorito
-        const productPromises = favorites.map(async sku => {
+        const productPromises = skusToFetch.map(async sku => {
           try {
             const productResponse = await tfacturaApiService.getProduct(sku)
             return productResponse.message
@@ -66,24 +86,21 @@ export function MyWhishList() {
           }
         })
 
-        const products = await Promise.all(productPromises)
-        const validProducts = products.filter(product => product !== null)
+        const newProducts = await Promise.all(productPromises)
+        const validNewProducts = newProducts.filter(p => p !== null)
 
-        console.log(`✅ Loaded ${validProducts.length} favorite products`)
-        setFavoriteProducts(validProducts)
+        setFavoriteProducts([...productsToKeep, ...validNewProducts])
       } catch (error) {
-        console.error('❌ Error loading favorite products:', error)
-        setError('Error al cargar productos favoritos')
+        console.error('❌ Error updating favorites:', error)
+        // En caso de error, al menos mostrar lo que ya teníamos
+        setFavoriteProducts(productsToKeep)
       } finally {
         setIsLoading(false)
         setHasLoadedOnce(true)
       }
     }
 
-    // Solo cargar si hay favoritos o si es la primera carga
-    if (favorites.length > 0 || !hasLoadedOnce) {
-      loadFavoriteProducts()
-    }
+    updateFavorites()
   }, [favorites.length, favorites.join(',')])
 
   // Función para limpiar todos los favoritos
@@ -209,7 +226,7 @@ export function MyWhishList() {
             </View>
 
             {/* Información del producto */}
-            <View style={[external.ph_8, external.pv_4]}>
+            <View style={[external.ph_10, { paddingVertical: 4 }]}>
               <Text
                 style={[
                   commonStyles.subtitleText,
@@ -280,6 +297,11 @@ export function MyWhishList() {
                 {/* Botón de favorito */}
                 <FavoriteButton
                   productSku={item.name}
+                  onToggle={(isFav) => {
+                    if (!isFav) {
+                      setFavoriteProducts(prev => prev.filter(p => p.name !== item.name))
+                    }
+                  }}
                   style={{
                     transform: [{ scale: 0.7 }],
                     margin: 0,
@@ -323,37 +345,17 @@ export function MyWhishList() {
           title={`${t('transData.myWishlist')} (${favoriteProducts.length})`}
           text={
             <View style={[external.fd_row, external.ai_center]}>
-              {/* Botón de refresh - solo mostrar si hay favoritos */}
-              {favorites.length > 0 && (
-                <TouchableOpacity
-                  onPress={handleRefresh}
-                  style={{
-                    backgroundColor: textColorStyle + '20',
-                    padding: 8,
-                    borderRadius: 20,
-                    marginRight: 8,
-                  }}
-                  disabled={isLoading}
-                >
-                  <Text style={{ fontSize: 12 }}>🔄</Text>
-                </TouchableOpacity>
-              )}
-
-              {/* Botón de limpiar todo */}
+              {/* Botón de limpiar todo - Reemplazado por icono */}
               {favoriteProducts.length > 0 && (
-                <TouchableOpacity onPress={handleClearAllFavorites}>
-                  <Text
-                    style={[
-                      commonStyles.subtitleText,
-                      {
-                        color: '#FF4444',
-                        fontSize: 14,
-                        fontWeight: 'bold',
-                      },
-                    ]}
-                  >
-                    {t('transData.clearAll')}
-                  </Text>
+                <TouchableOpacity
+                  onPress={handleClearAllFavorites}
+                  style={{
+                    backgroundColor: '#FF4444' + '15', // Fondo rojo muy suave
+                    padding: 8,
+                    borderRadius: 8,
+                  }}
+                >
+                  <Feather name="trash-2" size={20} color="#FF4444" />
                 </TouchableOpacity>
               )}
             </View>
@@ -364,7 +366,7 @@ export function MyWhishList() {
 
       {/* Contenido */}
       {isLoading ? (
-        <View style={[external.fx_1, external.jc_center, external.ai_center]}>
+        <View style={[external.fx_1, external.js_center, external.ai_center]}>
           <ActivityIndicator size="large" color="#1196d4" />
           <Text
             style={[
@@ -382,7 +384,7 @@ export function MyWhishList() {
         <View
           style={[
             external.fx_1,
-            external.jc_center,
+            external.js_center,
             external.ai_center,
             external.mh_20,
           ]}
@@ -431,7 +433,7 @@ export function MyWhishList() {
           renderItem={renderFavoriteItem}
           numColumns={2}
           keyExtractor={item => item.name}
-          contentContainerStyle={[external.pb_20, external.pt_10]}
+          contentContainerStyle={[{ paddingBottom: 20 }, external.pt_10]}
           columnWrapperStyle={{
             justifyContent: 'space-between',
             paddingHorizontal: windowWidth(4),

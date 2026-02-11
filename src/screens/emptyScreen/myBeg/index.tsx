@@ -236,6 +236,7 @@ export function MyBeg({ navigation }: MyBegProps) {
   const {
     items,
     summary,
+    favorites,
     updateQuantity,
     removeFromCart,
     clearCart,
@@ -345,13 +346,12 @@ export function MyBeg({ navigation }: MyBegProps) {
       >
         <View style={[styles.container]}>
           <View
-            style={[external.ai_center, external.js_center, external.as_center]}
+            style={[external.ai_center, external.js_center]}
           >
             <Text
               style={[
                 commonStyles.titleText19,
-                external.ti_center,
-                { color: textColorStyle, marginLeft: '30%' },
+                { color: textColorStyle },
               ]}
             >
               Mi carrito
@@ -359,10 +359,11 @@ export function MyBeg({ navigation }: MyBegProps) {
           </View>
 
           <View style={[external.mh_20]}>
-            <IconBackground
-              value={<Heart />}
+            <TouchableOpacity
               onPress={() => navigation.navigate('MyWhishList')}
-            />
+            >
+              <Heart color={favorites.length > 0 ? '#FF4444' : undefined} />
+            </TouchableOpacity>
           </View>
         </View>
 
@@ -425,7 +426,7 @@ export function MyBeg({ navigation }: MyBegProps) {
 
         <View style={[external.fd_row]}>
           <IconBackground
-            value={<Heart />}
+            value={<Heart color={favorites.length > 0 ? '#FF4444' : undefined} />}
             onPress={() => navigation.navigate('MyWhishList')}
           />
         </View>

@@ -1,6 +1,7 @@
 import { useNavigation } from '@react-navigation/native'
 import { IconBackground } from '@src/commonComponents'
 import { useValues } from '@src/context/valuesContext'
+import { useCart } from '@src/services/cartService'
 import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
 import { windowHeight } from '@src/themes/appConstant'
@@ -16,7 +17,7 @@ interface HeaderContainerProps {
 
 export function HeaderContainer({ onPress }: HeaderContainerProps) {
   const navigation = useNavigation<any>()
-
+  const { favorites } = useCart()
   const { textColorStyle, viewRTLStyle, t } = useValues()
 
   return (
@@ -41,7 +42,7 @@ export function HeaderContainer({ onPress }: HeaderContainerProps) {
       <View style={[external.fd_row, external.ai_center]}>
         <IconBackground
           onPress={() => navigation.navigate('MyWhishList')}
-          value={<Heart />}
+          value={<Heart color={favorites.length > 0 ? '#FF4444' : undefined} />}
         />
       </View>
     </View>
