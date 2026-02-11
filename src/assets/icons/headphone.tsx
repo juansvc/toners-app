@@ -6,21 +6,24 @@ interface HeadphoneIconProps {
   width?: number
   height?: number
   fill?: string
+  strokeWidth?: number
 }
 
 export const HeadphoneIcon: FC<HeadphoneIconProps> = props => {
   return (
     <Svg
-      width={props.width || 28}
-      height={props.height || 28}
+      width={props.width || 24}
+      height={props.height || 24}
       viewBox="0 0 24 24"
       fill="none"
+      stroke={props.color || '#4D66FF'}
+      strokeWidth={props.strokeWidth || 1.5}
+      strokeLinecap="round"
+      strokeLinejoin="round"
       {...props}
     >
-      <Path
-        fill={props.color || '#4D66FF'}
-        d="M3 12v3c0 2 1.3 3.5 3 3.9v-7.8A9 9 0 0 1 12 3a9 9 0 0 1 6 8.1v7.8c1.7-.4 3-1.9 3-3.9v-3c0-5-4-9-9-9s-9 4-9 9zm13 0v7h1c1.7 0 3-1.3 3-3v-4c0-1.7-1.3-3-3-3h-1zm-8 0H7c-1.7 0-3 1.3-3 3v4c0 1.7 1.3 3 3 3h1v-7z"
-      />
+      <Path d="M3 18v-6a9 9 0 0 1 18 0v6" />
+      <Path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
     </Svg>
   )
 }

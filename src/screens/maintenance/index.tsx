@@ -21,7 +21,7 @@ export const MaintenanceScreen = () => {
           <View style={styles.iconContainer}>
             <HeadphoneIcon width={120} height={120} color="#4D66FF" />
             <View style={styles.iconBadge}>
-              <Text style={styles.badgeText}>2.0</Text>
+              <Text style={styles.badgeText}>v2.0</Text>
             </View>
           </View>
 
@@ -80,14 +80,6 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.8)',
-    shadowColor: '#4D66FF',
-    shadowOffset: {
-      width: 0,
-      height: 10,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 20,
-    elevation: 10,
   },
   iconContainer: {
     marginBottom: 30,

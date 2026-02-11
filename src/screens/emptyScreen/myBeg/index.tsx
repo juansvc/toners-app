@@ -1,7 +1,7 @@
 // src/screens/emptyScreen/myBeg/index.tsx - VERSIÓN COMPLETA Y SIMPLE
 
 import { Cart } from '@src/assets/icons/cart'
-import { IconBackground, NavigationButton } from '@src/commonComponents'
+import { NavigationButton } from '@src/commonComponents'
 import { useValues } from '@src/context/valuesContext'
 import { tfacturaApiService } from '@src/services/api'
 // IMPORTS DEL CARRITO
@@ -65,11 +65,14 @@ function CartItemComponent({
         marginBottom: windowHeight(10),
         borderRadius: windowHeight(8),
         elevation: 1.5,
+        padding: 1, // Optional: add small padding to show gradient border if desired, or remove if not needed
       }}
     >
       <View
         style={{
           backgroundColor: 'white',
+          borderRadius: windowHeight(7), // Slightly smaller radius to fit inside
+          overflow: 'hidden',
         }}
       >
         <View style={[external.fd_row]}>
@@ -425,10 +428,13 @@ export function MyBeg({ navigation }: MyBegProps) {
         </View>
 
         <View style={[external.fd_row]}>
-          <IconBackground
-            value={<Heart color={favorites.length > 0 ? '#FF4444' : undefined} />}
+          <TouchableOpacity
             onPress={() => navigation.navigate('MyWhishList')}
-          />
+            activeOpacity={0.7}
+            style={{ padding: 10 }}
+          >
+            <Heart color={favorites.length > 0 ? '#FF4444' : undefined} />
+          </TouchableOpacity>
         </View>
       </View>
 

@@ -8,7 +8,7 @@ import { windowHeight } from '@src/themes/appConstant'
 import { Drawer, Heart, Notification, Offer } from '@src/utils/icon'
 import images from '@src/utils/images'
 import React, { FC } from 'react'
-import { Image, Text, View } from 'react-native'
+import { Image, Text, TouchableOpacity, View } from 'react-native'
 import styles from './style.css'
 
 interface HeaderContainerProps {
@@ -40,10 +40,13 @@ export function HeaderContainer({ onPress }: HeaderContainerProps) {
         <IconBackground value={<Drawer />} onPress={onPress} />
       </View>
       <View style={[external.fd_row, external.ai_center]}>
-        <IconBackground
+        <TouchableOpacity
           onPress={() => navigation.navigate('MyWhishList')}
-          value={<Heart color={favorites.length > 0 ? '#FF4444' : undefined} />}
-        />
+          activeOpacity={0.7}
+          style={{ padding: 10 }}
+        >
+          <Heart color={favorites.length > 0 ? '#FF4444' : undefined} />
+        </TouchableOpacity>
       </View>
     </View>
   )
