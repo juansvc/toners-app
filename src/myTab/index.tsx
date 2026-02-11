@@ -11,7 +11,7 @@ import {
   MaintenanceScreen,
   MyBeg,
   OnboardingTwo,
-  PageListScreen,
+
   ProfileScreen,
 } from '@src/screens'
 import cartService from '@src/services/cartService'
@@ -55,7 +55,7 @@ export default function AppNavigator() {
         <Stack.Screen name="LoaderScreen" component={LoaderScreen} />
         <Stack.Screen name="AuthStack" component={AuthStackScreen} />
         <Stack.Screen name="MainApp" component={CustomDrawerNavigator} />
-        <Stack.Screen name="PageListScreen" component={PageListScreen} />
+
       </Stack.Navigator>
     </NavigationContainer>
   )

@@ -5,7 +5,7 @@ import {
   AddToCartTwo,
   AddtocartOne,
   CategoryScreen,
-  PageListScreen,
+
   ProductDetailOne,
 } from '@src/screens'
 import { windowHeight, windowWidth } from '@src/themes/appConstant'
@@ -37,7 +37,7 @@ export function CustomDrawerNavigator() {
     >
       <Drawer.Screen name="Home" component={MyTabs} />
       <Drawer.Screen name="CategoryScreen" component={CategoryScreen} />
-      <Drawer.Screen name="PageListScreen" component={PageListScreen} />
+
       <Drawer.Screen name="AddToCartTwo" component={AddToCartTwo} />
       <Drawer.Screen name="AddtocartOne" component={AddtocartOne} />
       <Drawer.Screen name="ProductDetailOne" component={ProductDetailOne} />

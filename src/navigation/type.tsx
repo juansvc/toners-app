@@ -24,6 +24,6 @@ export type RootStackParamList = {
   VoucherScreen: undefined
   OrderStatus: undefined
   CategoryScreen: undefined
-  PageListScreen: undefined
+
   ProfileScreen: undefined
 }

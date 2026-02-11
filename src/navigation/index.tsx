@@ -15,6 +15,8 @@ import {
   MyBeg,
   MyWhishList,
   PaymentScreen,
+  OrdersScreen,
+  OrderStatus,
   ProductDetailOne,
   ProfileScreen,
   VoucherScreen,
@@ -45,6 +47,8 @@ export function MyStack() {
       <RootStack.Screen name="VoucherScreen" component={VoucherScreen} />
 
       <RootStack.Screen name="ProfileScreen" component={ProfileScreen} />
+      <RootStack.Screen name="OrdersScreen" component={OrdersScreen} />
+      <RootStack.Screen name="OrderStatus" component={OrderStatus} />
       <RootStack.Screen name="MyBeg" component={MyBeg} />
     </RootStack.Navigator>
   )
