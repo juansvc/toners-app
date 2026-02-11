@@ -22,7 +22,7 @@ interface TopBrandContainerProps {
 export function TopBrandContainer({
   isLoading = false,
 }: TopBrandContainerProps) {
-  const { linearColorStyle, isDark, isRTL, t } = useValues()
+  const { isDark, isRTL } = useValues()
   const navigation = useNavigation<any>()
 
   const _colors = isDark

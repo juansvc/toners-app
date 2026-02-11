@@ -1,10 +1,7 @@
-import { useValues } from '@src/context/valuesContext'
 import appColors from '@src/themes/appColors'
 import Svg, { Circle, Path } from 'react-native-svg'
 
 export function CorrectMark() {
-  const { isDark } = useValues()
-
   return (
     <Svg width="42" height="42" viewBox="0 0 24 24" fill="none">
       {/* Círculo de fondo blanco/oscuro */}

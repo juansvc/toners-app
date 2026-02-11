@@ -1,4 +1,3 @@
-import { useValues } from '@src/context/valuesContext'
 import Svg, { Path } from 'react-native-svg'
 
 interface KeyProps {
@@ -6,9 +5,8 @@ interface KeyProps {
 }
 
 export function EyesHide({ color }: KeyProps) {
-  const { iconColorStyle } = useValues()
   return (
-    <Svg xmlns="http://www.w3.org/2000/svg" width={20} height={20} fill="none">
+    <Svg width={20} height={20} fill="none">
       <Path
         stroke={color}
         strokeLinecap="round"

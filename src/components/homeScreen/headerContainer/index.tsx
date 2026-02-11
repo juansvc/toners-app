@@ -13,7 +13,7 @@ interface HeaderContainerProps {
 export function HeaderContainer({ onPress }: HeaderContainerProps) {
   const navigation = useNavigation<any>()
   const { favorites } = useCart()
-  const { textColorStyle, viewRTLStyle, t } = useValues()
+  const { viewRTLStyle } = useValues()
 
   return (
     <View

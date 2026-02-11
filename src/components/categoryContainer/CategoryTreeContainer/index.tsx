@@ -37,7 +37,7 @@ interface CategoryTreeContainerProps {
 export function CategoryTreeContainer({
   onCategorySelect,
 }: CategoryTreeContainerProps) {
-  const { isDark, iconColorStyle, textColorStyle } = useValues()
+  const { iconColorStyle, textColorStyle } = useValues()
   const navigation = useNavigation<any>()
 
   // State for single expanded category

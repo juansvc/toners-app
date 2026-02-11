@@ -2,7 +2,7 @@ import Svg, { Path } from 'react-native-svg'
 
 export function EyesShow() {
   return (
-    <Svg xmlns="http://www.w3.org/2000/svg" width={20} height={20} fill="none">
+    <Svg width={20} height={20} fill="none">
       <Path
         stroke="#051E47"
         strokeLinecap="round"

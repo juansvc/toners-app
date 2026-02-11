@@ -6,8 +6,6 @@ import styles from './style.css'
 
 interface FullHeaderProps {
   onpressBack?: () => void
-  modelPress?: () => void
-  value?: React.ReactNode
   title?: string
   show?: boolean
   text?: React.ReactNode
@@ -15,19 +13,11 @@ interface FullHeaderProps {
 
 export function FullHeader({
   onpressBack,
-  modelPress,
-  value,
   title,
   show,
   text,
 }: FullHeaderProps) {
-  const {
-    linearColorStyle,
-    textColorStyle,
-    linearColorStyleTwo,
-    viewRTLStyle,
-    imageRTLStyle,
-  } = useValues()
+  const { textColorStyle, viewRTLStyle, imageRTLStyle } = useValues()
 
   return (
     <View style={[styles.container, { flexDirection: viewRTLStyle }]}>

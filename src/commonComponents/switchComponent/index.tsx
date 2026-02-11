@@ -5,14 +5,9 @@ import { styles } from './style.css'
 interface SwitchComponentProps {
   Enable?: boolean
   onPress?: () => void
-  switchOn?: any
 }
 
-export function SwitchComponent({
-  Enable,
-  onPress,
-  switchOn,
-}: SwitchComponentProps) {
+export function SwitchComponent({ Enable, onPress }: SwitchComponentProps) {
   return (
     <View style={{} as ViewStyle}>
       <SwitchToggle

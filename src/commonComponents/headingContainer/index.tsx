@@ -12,7 +12,6 @@ interface HeaderContainerProps {
   show?: boolean
   icon?: string | React.ReactNode
   iconTwo?: string | React.ReactNode
-  onPress?: () => void
   hideBackArrow?: boolean
 }
 
@@ -21,7 +20,6 @@ export function HeaderContainer({
   show,
   icon,
   iconTwo,
-  onPress,
   hideBackArrow,
 }: HeaderContainerProps) {
   const navigation = useNavigation()

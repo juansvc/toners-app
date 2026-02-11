@@ -1,4 +1,3 @@
-import { useNavigation } from '@react-navigation/native'
 import { useValues } from '@src/context/valuesContext'
 import { external } from '@src/style/external.css'
 import {
@@ -12,12 +11,9 @@ import styles from './style.css'
 
 interface HeadingCategoryProps {
   value?: string
-  seeall?: string
-  show?: boolean
 }
 
-export function HeadingCategory({ value, seeall, show }: HeadingCategoryProps) {
-  const _navigation = useNavigation<any>()
+export function HeadingCategory({ value }: HeadingCategoryProps) {
   const { textColorStyle, viewRTLStyle } = useValues()
 
   return (
@@ -32,9 +28,6 @@ export function HeadingCategory({ value, seeall, show }: HeadingCategoryProps) {
       <Text style={[styles.valueText, { color: textColorStyle } as TextStyle]}>
         {value}
       </Text>
-      {/* <TouchableOpacity onPress={() => navigation.navigate('ProductDetailTwo')}>
-        {show ? <View /> : <Text style={[styles.seeAllText]}>{seeall}</Text>}
-      </TouchableOpacity> */}
     </View>
   )
 }

@@ -20,7 +20,7 @@ export function CongratulationsModal({
   orderTotal,
   paymentMethod,
 }: CongratulationsModalProps) {
-  const { textColorStyle, bgFullStyle } = useValues()
+  const { textColorStyle } = useValues()
 
   return (
     <CommonModal

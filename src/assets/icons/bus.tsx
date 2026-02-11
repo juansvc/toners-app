@@ -1,11 +1,7 @@
 import { useValues } from '@src/context/valuesContext'
-import Svg, { Path, type SvgProps } from 'react-native-svg'
+import Svg, { Path } from 'react-native-svg'
 
-interface BusProps extends SvgProps {
-  iconColorStyle?: string
-}
-
-export function Bus({ props }: any) {
+export function Bus({ ...props }: any) {
   const { iconColorStyle }: { iconColorStyle: string } = useValues()
   return (
     <Svg

@@ -4,14 +4,7 @@ import appColors from '@src/themes/appColors'
 import { windowHeight } from '@src/themes/appConstant'
 import { LinearGradient } from 'expo-linear-gradient'
 import { type JSX, useState } from 'react'
-import {
-  type NativeSyntheticEvent,
-  Pressable,
-  Text,
-  TextInput,
-  type TextInputFocusEventData,
-  View,
-} from 'react-native'
+import { Pressable, Text, TextInput, View } from 'react-native'
 import styles from './style.css'
 
 interface TextInputsProps {
@@ -39,12 +32,8 @@ interface TextInputsProps {
     | 'web-search'
     | undefined
   fullWidth?: string | number
-  fullWidthTwo?: string | number
   paddingHorizontalTwo?: number
-  secureTextEntrysecureTextEntry?: boolean
-  onBlur?: (e: NativeSyntheticEvent<TextInputFocusEventData>) => void
   secureTextEntry?: boolean
-  onFocus?: (event: NativeSyntheticEvent<TextInputFocusEventData>) => void
   maxLength?: number
   editable?: boolean
 }
@@ -63,10 +52,7 @@ export function TextInputs({
   keyboardType,
   fullWidth,
   secureTextEntry,
-  fullWidthTwo,
   paddingHorizontalTwo,
-  onBlur,
-  onFocus,
   maxLength,
   editable = true,
 }: TextInputsProps) {

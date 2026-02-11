@@ -1,13 +1,11 @@
 // src/components/categoryContainer/productContainer/index.tsx
 
 import { useNavigation } from '@react-navigation/native'
-import { useValues } from '@src/context/valuesContext'
 import type { CategoryNode } from '@src/services/categories'
 import { View } from 'react-native'
 import { CategoryTreeContainer } from '../CategoryTreeContainer'
 
 export function ProductContainer() {
-  const { textColorStyle } = useValues()
   const navigation = useNavigation<any>()
 
   const handleCategorySelect = (category: CategoryNode) => {

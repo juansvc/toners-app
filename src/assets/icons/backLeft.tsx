@@ -1,22 +1,10 @@
 import { useValues } from '@src/context/valuesContext'
 import Svg, { Path } from 'react-native-svg'
 
-interface BackLeftProps {
-  width?: string
-  height?: string
-  color?: string
-}
-
-export function BackLeft({ color, width, height }: BackLeftProps) {
+export function BackLeft() {
   const { iconColorStyle } = useValues()
   return (
-    <Svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-    >
+    <Svg width="24" height="24" viewBox="0 0 24 24" fill="none">
       <Path
         d="M9.57 5.92969L3.5 11.9997L9.57 18.0697"
         stroke={iconColorStyle}

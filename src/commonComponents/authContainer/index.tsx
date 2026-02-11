@@ -17,12 +17,7 @@ interface AuthContainerProps {
   onPress?: () => void
 }
 
-export function AuthContainer({
-  subtitle,
-  title,
-  value,
-  onPress,
-}: AuthContainerProps) {
+export function AuthContainer({ subtitle, title, value }: AuthContainerProps) {
   const { bgFullStyle, textColorStyle, textRTLStyle, imageRTLStyle, isRTL } =
     useValues()
   const navigation = useNavigation()
