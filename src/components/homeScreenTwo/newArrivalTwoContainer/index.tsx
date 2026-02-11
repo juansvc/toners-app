@@ -36,10 +36,7 @@ export function NewArrivalBigContainer({
 }: NewArrivalBigContainerProps) {
   const navigation = useNavigation<any>()
   const {
-    bgFullStyle,
     textColorStyle,
-    linearColorStyle,
-    linearColorStyleTwo,
     isDark,
     viewRTLStyle,
   } = useValues()

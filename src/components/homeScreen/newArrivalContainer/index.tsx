@@ -74,8 +74,8 @@ export function NewArrivalContainer({
     const descuento =
       item.underlinePrice > item.price
         ? Math.round(
-            ((item.underlinePrice - item.price) / item.underlinePrice) * 100,
-          )
+          ((item.underlinePrice - item.price) / item.underlinePrice) * 100,
+        )
         : 0
 
     return (
@@ -322,7 +322,7 @@ export function NewArrivalContainer({
     )
   }
 
-  const { isRTL } = useValues()
+
 
   return (
     <View style={styles.newArrivalContainer}>

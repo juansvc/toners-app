@@ -34,12 +34,9 @@ export function SearchContainer({
   categoryFilter,
 }: SearchContainerProps) {
   const {
-    linearColorStyle,
-    linearColorStyleTwo,
     textRTLStyle,
     viewRTLStyle,
     textColorStyle,
-    bgFullStyle,
     iconColorStyle,
     t,
   } = useValues()
