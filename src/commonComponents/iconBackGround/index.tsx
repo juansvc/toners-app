@@ -41,7 +41,9 @@ export function IconBackground({
           start={{ x: 0.0, y: 0.0 }}
           end={{ x: 0.0, y: 1.0 }}
           colors={
-            backgroundColor ? [backgroundColor, backgroundColor] : linearColorStyle
+            backgroundColor
+              ? [backgroundColor, backgroundColor]
+              : linearColorStyle
           }
           style={styles.menuItemContent}
         >

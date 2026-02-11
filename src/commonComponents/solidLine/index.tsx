@@ -1,6 +1,5 @@
 import { external } from '@src/style/external.css'
 import appColors from '@src/themes/appColors'
-import React, { FC } from 'react'
 import { View, type ViewStyle } from 'react-native'
 
 interface SolidLineProps {

@@ -3,7 +3,7 @@ import { external } from '@src/style/external.css'
 import appColors from '@src/themes/appColors'
 import { windowHeight } from '@src/themes/appConstant'
 import { LinearGradient } from 'expo-linear-gradient'
-import React, { FC, type JSX, useState } from 'react'
+import { type JSX, useState } from 'react'
 import {
   type NativeSyntheticEvent,
   Pressable,

@@ -1,10 +1,6 @@
 // src/components/productDetail/DiferidoModal.tsx
 
 import { useValues } from '@src/context/valuesContext'
-import { commonStyles } from '@src/style/commonStyle.css'
-import { external } from '@src/style/external.css'
-import { windowHeight, windowWidth } from '@src/themes/appConstant'
-import React from 'react'
 import {
   Modal,
   ScrollView,
@@ -102,7 +98,7 @@ export function DiferidoModal({
                   styles.tableRowData,
                   {
                     backgroundColor:
-                      index % 2 === 0 ? textColorStyle + '05' : 'transparent',
+                      index % 2 === 0 ? `${textColorStyle}05` : 'transparent',
                   },
                 ]}
               >
@@ -122,7 +118,7 @@ export function DiferidoModal({
           {/* Footer */}
           <View style={styles.footer}>
             <Text
-              style={[styles.disclaimerText, { color: textColorStyle + '80' }]}
+              style={[styles.disclaimerText, { color: `${textColorStyle}80` }]}
             >
               *Los valores son cálculos aproximados. Para valores exactos por
               favor consulte con su banco.

@@ -1,16 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import {
   BottomContainer,
-  CommonModal,
   HeaderContainer,
-  NavigationButton,
   RadioButton,
   SolidLine,
-  TextInputs,
 } from '@src/commonComponents'
 import { CongratulationsModal } from '@src/components/CongratulationsModal'
 import { PaymentezCheckoutModal } from '@src/components/PaymentezCheckoutModal'
-import { successfullyReset } from '@src/constant'
 import { useValues } from '@src/context/valuesContext'
 import { tfacturaApiService } from '@src/services/api'
 import cartService, { type CartSummary } from '@src/services/cartService'
@@ -21,24 +17,20 @@ import {
 import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
 import appColors from '@src/themes/appColors'
-import { fontSizes, windowWidth } from '@src/themes/appConstant'
-import { Cross, SendMoney } from '@src/utils/icon'
+import { fontSizes } from '@src/themes/appConstant'
+import { SendMoney } from '@src/utils/icon'
 import images from '@src/utils/images'
 import { navigateToHome } from '@src/utils/navigationHelper'
 import { LinearGradient } from 'expo-linear-gradient'
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   ActivityIndicator,
   Alert,
   Image,
-  Keyboard,
-  KeyboardAvoidingView,
   Linking,
-  Platform,
   ScrollView,
   Text,
   TouchableOpacity,
-  TouchableWithoutFeedback,
   View,
 } from 'react-native'
 import { paymentezService } from '../../services/paymentez'
@@ -88,22 +80,22 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
   useEffect(() => {
     loadUserData()
     loadCartData()
-  }, [])
+  }, [loadCartData, loadUserData])
 
   useEffect(() => {
     loadSelectedAddress()
-  }, [])
+  }, [loadSelectedAddress])
 
   useEffect(() => {
     const unsubscribe = (navigation as any).addListener('focus', () => {
       loadSelectedAddress()
     })
     return unsubscribe
-  }, [navigation])
+  }, [navigation, loadSelectedAddress])
 
   useEffect(() => {
     setCurrentTotal(calculateTotal())
-  }, [deliveryMethod, cartSummary])
+  }, [calculateTotal])
 
   const loadUserData = async () => {
     try {
@@ -253,29 +245,29 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
       const shippingAddressObj =
         deliveryMethod === 'pickup'
           ? {
-            first_name: firstName,
-            last_name: lastName,
-            address_1: 'Tienda Toners',
-            city: 'Loja',
-            state: 'LOJA',
-            postcode: '110101',
-            email: shippingEmail,
-            phone: shippingPhone,
-            type: 'RETIRO EN LOCAL',
-            total: 0,
-          }
+              first_name: firstName,
+              last_name: lastName,
+              address_1: 'Tienda Toners',
+              city: 'Loja',
+              state: 'LOJA',
+              postcode: '110101',
+              email: shippingEmail,
+              phone: shippingPhone,
+              type: 'RETIRO EN LOCAL',
+              total: 0,
+            }
           : {
-            first_name: firstName,
-            last_name: lastName,
-            address_1: shippingAddressLine,
-            city: shippingCity,
-            state: 'LOJA',
-            postcode: shippingZip,
-            email: shippingEmail,
-            phone: shippingPhone,
-            type: 'ENVIO A DOMICILIO',
-            total: (cartSummary?.subtotal || 0) >= 300 ? 0 : 3,
-          }
+              first_name: firstName,
+              last_name: lastName,
+              address_1: shippingAddressLine,
+              city: shippingCity,
+              state: 'LOJA',
+              postcode: shippingZip,
+              email: shippingEmail,
+              phone: shippingPhone,
+              type: 'ENVIO A DOMICILIO',
+              total: (cartSummary?.subtotal || 0) >= 300 ? 0 : 3,
+            }
 
       const orderData: CreateOrderRequest = {
         payment_method: 'TRANSFERENCIA',
@@ -298,7 +290,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
         await cartService.clearCart()
         setShowCongratulations(true)
       } else {
-        Alert.alert('Error', 'Error creando pedido: ' + orderResult.error)
+        Alert.alert('Error', `Error creando pedido: ${orderResult.error}`)
       }
     } catch (error: any) {
       Alert.alert('Error', error.message || 'Error procesando pedido')
@@ -324,7 +316,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
         Alert.alert(
           '⚠️ Stock Insuficiente',
           'Algunos productos ya no tienen stock disponible o la cantidad en tu carrito excede el stock:\n\n' +
-          validation.errors.join('\n\n'),
+            validation.errors.join('\n\n'),
           [{ text: 'OK', style: 'default' }],
         )
         const summary = cartService.getCartSummary()
@@ -395,11 +387,11 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
         setPaymentezReference(reference)
         setPaymentezModalVisible(true)
       } catch (error: any) {
-        Alert.alert('Error', 'No se pudo iniciar el pago: ' + error.message)
+        Alert.alert('Error', `No se pudo iniciar el pago: ${error.message}`)
       }
 
       setLoading(false)
-    } catch (error) {
+    } catch (_error) {
       setLoading(false)
       Alert.alert('Error', 'Error procesando pago. Intenta nuevamente.')
     }
@@ -465,29 +457,29 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
       const shippingAddressObj =
         deliveryMethod === 'pickup'
           ? {
-            first_name: firstName,
-            last_name: lastName,
-            address_1: 'Tienda Toners',
-            city: 'Loja',
-            state: 'LOJA',
-            postcode: '110101',
-            email: shippingEmail,
-            phone: shippingPhone,
-            type: 'RETIRO EN LOCAL',
-            total: 0,
-          }
+              first_name: firstName,
+              last_name: lastName,
+              address_1: 'Tienda Toners',
+              city: 'Loja',
+              state: 'LOJA',
+              postcode: '110101',
+              email: shippingEmail,
+              phone: shippingPhone,
+              type: 'RETIRO EN LOCAL',
+              total: 0,
+            }
           : {
-            first_name: firstName,
-            last_name: lastName,
-            address_1: shippingAddressLine,
-            city: shippingCity,
-            state: 'LOJA',
-            postcode: shippingZip,
-            email: shippingEmail,
-            phone: shippingPhone,
-            type: 'ENVIO A DOMICILIO',
-            total: (cartSummary?.subtotal || 0) >= 300 ? 0 : 3,
-          }
+              first_name: firstName,
+              last_name: lastName,
+              address_1: shippingAddressLine,
+              city: shippingCity,
+              state: 'LOJA',
+              postcode: shippingZip,
+              email: shippingEmail,
+              phone: shippingPhone,
+              type: 'ENVIO A DOMICILIO',
+              total: (cartSummary?.subtotal || 0) >= 300 ? 0 : 3,
+            }
 
       // Crear pedido en la API después del pago exitoso
       const orderData: CreateOrderRequest = {
@@ -512,13 +504,13 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
       } else {
         Alert.alert(
           'Error',
-          'Pago exitoso pero error creando pedido: ' + orderResult.error,
+          `Pago exitoso pero error creando pedido: ${orderResult.error}`,
         )
       }
     } catch (error: any) {
       Alert.alert(
         'Error',
-        'Error procesando pedido tras pago exitoso: ' + error.message,
+        `Error procesando pedido tras pago exitoso: ${error.message}`,
       )
     } finally {
       setLoading(false)
@@ -537,14 +529,14 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
     setShowCongratulations(false)
     const itemsSnapshot = JSON.parse(JSON.stringify(cartSummary?.items || []))
 
-      ; (navigation as any).navigate('OrderStatus', {
-        orderData: createdOrderData,
-        orderId: createdOrderData?.order_id,
-        orderStatus: createdOrderData?.status || 'pending',
-        paymentMethod: paymentMethod,
-        cartItems: itemsSnapshot,
-        totalAmount: cartSummary?.subtotal || 0,
-      })
+    ;(navigation as any).navigate('OrderStatus', {
+      orderData: createdOrderData,
+      orderId: createdOrderData?.order_id,
+      orderStatus: createdOrderData?.status || 'pending',
+      paymentMethod: paymentMethod,
+      cartItems: itemsSnapshot,
+      totalAmount: cartSummary?.subtotal || 0,
+    })
   }
 
   const handleContinueShopping = () => {

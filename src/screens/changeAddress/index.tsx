@@ -1,14 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { useIsFocused } from '@react-navigation/native'
 import {
-  CheckBox,
   CommonModal,
   HeaderContainer,
   IconBackground,
   NavigationButton,
   RadioButton,
-  SolidLine,
-  TextInputs,
 } from '@src/commonComponents'
 import { useValues } from '@src/context/valuesContext'
 import { useTfacturaApi } from '@src/services/api'
@@ -16,20 +13,11 @@ import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
 import appColors from '@src/themes/appColors'
 import { fontSizes, windowHeight } from '@src/themes/appConstant'
-import { Cross, Edit } from '@src/utils/icon'
+import { Edit } from '@src/utils/icon'
 import { validateEmail } from '@src/utils/validation'
 import { LinearGradient } from 'expo-linear-gradient'
-import React, { useEffect, useState } from 'react'
-import {
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native'
+import { useEffect, useState } from 'react'
+import { Alert, ScrollView, Text, TouchableOpacity, View } from 'react-native'
 import { AddressForm } from '../profileScreen/component/addressScreen/AddressForm'
 import { styles } from './style.css'
 
@@ -62,7 +50,7 @@ export function ChangeAddressScreen({ navigation, route }: any) {
     if (isFocused) {
       loadAddresses()
     }
-  }, [isFocused])
+  }, [isFocused, loadAddresses])
 
   // Handle return from Map Screen
   useEffect(() => {
@@ -82,7 +70,11 @@ export function ChangeAddressScreen({ navigation, route }: any) {
       // Clear params
       navigation.setParams({ selectedLocation: undefined })
     }
-  }, [isFocused, route.params])
+  }, [
+    isFocused,
+    route.params, // Clear params
+    navigation,
+  ])
 
   const loadAddresses = async () => {
     try {
@@ -261,7 +253,7 @@ export function ChangeAddressScreen({ navigation, route }: any) {
         isDefault: false,
       })
       Alert.alert('Éxito', 'Dirección guardada y actualizada')
-    } catch (error) {
+    } catch (_error) {
       Alert.alert(
         'Error',
         'No se pudo guardar la dirección en el servidor, pero se guardó localmente.',

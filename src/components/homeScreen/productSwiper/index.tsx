@@ -1,18 +1,15 @@
 import { useNavigation } from '@react-navigation/native'
 import { SolidLine } from '@src/commonComponents/solidLine'
 import { NewArrivalSkeletonList } from '@src/components/common/ProductSkeleton'
-import { NewArrivalContainer } from '../newArrivalContainer'
 import { useValues } from '@src/context/valuesContext'
 import { tfacturaApiService } from '@src/services/api'
-import { tfacturaCategoriesService } from '@src/services/categories'
 import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
 import appColors from '@src/themes/appColors'
-import { SCREEN_WIDTH, windowHeight } from '@src/themes/appConstant'
+import { SCREEN_WIDTH } from '@src/themes/appConstant'
 import { useQuery } from '@tanstack/react-query'
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import {
-  ActivityIndicator,
   FlatList,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
@@ -21,6 +18,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native'
+import { NewArrivalContainer } from '../newArrivalContainer'
 import styles from './style'
 
 export function ProductSwiper() {
@@ -44,7 +42,7 @@ export function ProductSwiper() {
   })
 
   // Extraer categorías únicas de los productos (igual que las marcas)
-  const categoriesWithProducts = useMemo(() => {
+  const _categoriesWithProducts = useMemo(() => {
     if (!productsResponse?.message?.data) return []
 
     const allProducts = productsResponse.message.data
@@ -54,7 +52,7 @@ export function ProductSwiper() {
     const uniqueCategories = new Set<string>()
 
     allProducts.forEach(product => {
-      if (product.item_group && product.item_group.trim()) {
+      if (product.item_group?.trim()) {
         uniqueCategories.add(product.item_group.trim())
       }
     })
@@ -106,7 +104,10 @@ export function ProductSwiper() {
       { name: 'Proyectores', apiValue: 'Proyectores' },
       { name: 'Cámaras de Seguridad', apiValue: 'Cámaras de Seguridad' },
       { name: 'Tabletas Gráficas', apiValue: 'Tabletas Gráficas' },
-      { name: 'Audifonos & Manos Libres', apiValue: 'Audifonos & Manos Libres' },
+      {
+        name: 'Audifonos & Manos Libres',
+        apiValue: 'Audifonos & Manos Libres',
+      },
       { name: 'Teclados', apiValue: 'Teclados' },
       { name: 'Mouse', apiValue: 'Mouse' },
       { name: 'Parlantes / Bocinas', apiValue: 'Parlantes / Bocinas' },
@@ -115,7 +116,10 @@ export function ProductSwiper() {
       { name: 'Routers', apiValue: 'Routers' },
       { name: 'Extensores', apiValue: 'Extensores' },
       { name: 'Mochilas & Estuches', apiValue: 'Mochilas & Estuches' },
-      { name: 'Sistemas de Enfriamiento', apiValue: 'Ventiladores & Sistemas de Enfriamiento' },
+      {
+        name: 'Sistemas de Enfriamiento',
+        apiValue: 'Ventiladores & Sistemas de Enfriamiento',
+      },
       { name: 'Energía & Protección', apiValue: 'Energía & Protección' },
     ]
 
@@ -128,7 +132,7 @@ export function ProductSwiper() {
 
     console.log('📁 Using fixed category order:', items)
     return items
-  }, [categoriesWithProducts])
+  }, [])
 
   // Productos de la categoría seleccionada
   const products = useMemo(() => {
@@ -142,7 +146,7 @@ export function ProductSwiper() {
           if (typeof qty === 'string') {
             if (qty.toLowerCase().includes('mayor')) return total + 20
             const parsed = parseFloat(qty)
-            return total + (isNaN(parsed) ? 0 : parsed)
+            return total + (Number.isNaN(parsed) ? 0 : parsed)
           }
           return total
         }, 0) || 0
@@ -340,7 +344,7 @@ export function ProductSwiper() {
             <Text
               style={[
                 commonStyles.subtitleText,
-                { color: textColorStyle + '80' },
+                { color: `${textColorStyle}80` },
               ]}
             >
               No hay productos disponibles en "{selectedCategory}"

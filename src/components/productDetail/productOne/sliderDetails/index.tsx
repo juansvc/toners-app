@@ -1,15 +1,10 @@
 // PRODUCT PAGE TOP
 
-import { useNavigation } from '@react-navigation/native'
-import { Search } from '@src/assets/icons/search'
 import { IconBackground } from '@src/commonComponents'
-import { FavoriteButton } from '@src/components/cartComponents'
-import { details } from '@src/constant'
 import { useValues } from '@src/context/valuesContext'
 import { commonStyles } from '@src/style/commonStyle.css'
-import { external } from '@src/style/external.css'
 import { windowHeight, windowWidth } from '@src/themes/appConstant'
-import { BackLeft, Heart } from '@src/utils/icon'
+import { BackLeft } from '@src/utils/icon'
 import images from '@src/utils/images'
 import React, { useEffect, useState } from 'react'
 import {
@@ -31,7 +26,6 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated'
-import { sliderData } from '../../../../data/productDetailBrand'
 import { sliderStyles } from './styles.css'
 
 interface SliderDetailsProps {
@@ -162,7 +156,15 @@ export function SliderDetails({ product, onBackPress }: SliderDetailsProps) {
       savedTranslateX.value = 0
       savedTranslateY.value = 0
     }
-  }, [fullscreenVisible])
+  }, [
+    fullscreenVisible,
+    savedScale,
+    savedTranslateX,
+    savedTranslateY,
+    scale,
+    translateX,
+    translateY,
+  ])
 
   useEffect(() => {
     if (productImages.length > 0) {

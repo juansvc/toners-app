@@ -1,11 +1,8 @@
-import { NavigationContainer } from '@react-navigation/native'
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
-import { DrawerScreen } from '@src/drawer'
 import { CustomDrawerNavigator } from '@src/drawer/drawerNavigator'
 import { MyTabs } from '@src/myTab'
 import {
   AddressScreen,
-
   CategoryDetail,
   CategoryScreen,
   ChangeAddressScreen,
@@ -13,13 +10,12 @@ import {
   MapAddressScreen,
   MyBeg,
   MyWhishList,
-  PaymentScreen,
-  OrdersScreen,
   OrderStatus,
+  OrdersScreen,
+  PaymentScreen,
   ProductDetailOne,
   ProfileScreen,
 } from '@src/screens'
-import React from 'react'
 
 const RootStack = createNativeStackNavigator()
 export function MyStack() {
@@ -41,7 +37,6 @@ export function MyStack() {
       />
       <RootStack.Screen name="CheckoutScreen" component={CheckoutScreen} />
       <RootStack.Screen name="ProductDetailOne" component={ProductDetailOne} />
-
 
       <RootStack.Screen name="ProfileScreen" component={ProfileScreen} />
       <RootStack.Screen name="OrdersScreen" component={OrdersScreen} />

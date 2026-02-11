@@ -6,19 +6,13 @@ import { external } from '@src/style/external.css'
 import appColors from '@src/themes/appColors'
 import * as Location from 'expo-location'
 import React, { useEffect, useState } from 'react'
-import {
-  Platform,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native'
+import { Platform, StyleSheet, Text, View } from 'react-native'
 import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps'
 
 export function MapAddressScreen({ route }: any) {
   const navigation = useNavigation<any>()
   const { t, bgFullStyle, textColorStyle } = useValues()
-  const [location, setLocation] = useState<any>(null)
+  const [_location, _setLocation] = useState<any>(null)
   const [region, setRegion] = useState<any>({
     latitude: -4.008091, // Loja, Ecuador defaults
     longitude: -79.210547,
@@ -51,7 +45,7 @@ export function MapAddressScreen({ route }: any) {
         longitude: location.coords.longitude,
       })
     })()
-  }, [])
+  }, [region])
 
   const performReverseGeocoding = async (
     latitude: number,
@@ -171,7 +165,7 @@ export function MapAddressScreen({ route }: any) {
       const data = await response.json()
       console.log('🌍 Nominatim Address:', data)
 
-      if (data && data.address) {
+      if (data?.address) {
         const addr = data.address
         const road =
           addr.road || addr.pedestrian || addr.footway || addr.path || ''

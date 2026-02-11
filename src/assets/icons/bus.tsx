@@ -1,5 +1,4 @@
 import { useValues } from '@src/context/valuesContext'
-import React, { FC } from 'react'
 import Svg, { Path, type SvgProps } from 'react-native-svg'
 
 interface BusProps extends SvgProps {

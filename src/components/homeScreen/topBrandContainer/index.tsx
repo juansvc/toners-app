@@ -6,7 +6,6 @@ import { external } from '@src/style/external.css'
 import appColors from '@src/themes/appColors'
 import { windowHeight } from '@src/themes/appConstant'
 import { LinearGradient } from 'expo-linear-gradient'
-import React from 'react'
 import {
   ActivityIndicator,
   FlatList,
@@ -26,7 +25,7 @@ export function TopBrandContainer({
   const { linearColorStyle, isDark, isRTL, t } = useValues()
   const navigation = useNavigation<any>()
 
-  const colors = isDark
+  const _colors = isDark
     ? (['#3F4146', '#26282D'] as const)
     : ([appColors.screenBg, appColors.screenBg] as const)
 
@@ -85,7 +84,7 @@ export function TopBrandContainer({
         numColumns={3}
         data={topBrandData}
         renderItem={renderItem}
-        inverted={isRTL ? true : false}
+        inverted={!!isRTL}
         keyExtractor={item => item.id.toString()}
         ListEmptyComponent={renderEmpty}
         scrollEnabled={false}

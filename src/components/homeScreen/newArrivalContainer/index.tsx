@@ -1,17 +1,14 @@
 import { useNavigation } from '@react-navigation/native'
 import { Cart } from '@src/assets/icons/cart'
-import { YellowStar } from '@src/assets/icons/yellowStar'
 import { HeadingCategory } from '@src/commonComponents'
 import { useValues } from '@src/context/valuesContext'
 import { tfacturaApiService } from '@src/services/api'
 import { useCart } from '@src/services/cartService'
-import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
 import appColors from '@src/themes/appColors'
 import { windowHeight } from '@src/themes/appConstant'
-import { MinusIcon, Plus, PlusRadial } from '@src/utils/icon'
 import { LinearGradient } from 'expo-linear-gradient'
-import React, { FC } from 'react'
+import React from 'react'
 import {
   Alert,
   Image,
@@ -77,8 +74,8 @@ export function NewArrivalContainer({
     const descuento =
       item.underlinePrice > item.price
         ? Math.round(
-          ((item.underlinePrice - item.price) / item.underlinePrice) * 100,
-        )
+            ((item.underlinePrice - item.price) / item.underlinePrice) * 100,
+          )
         : 0
 
     return (

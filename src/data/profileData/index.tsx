@@ -1,4 +1,4 @@
-import { Cards, Key, Location, LogOut, Profile } from '@src/utils/icon'
+import { Location, LogOut, Profile } from '@src/utils/icon'
 export const profileData = [
   {
     id: 1,

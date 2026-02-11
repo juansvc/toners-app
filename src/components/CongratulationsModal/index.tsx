@@ -1,11 +1,9 @@
 import { CommonModal, NavigationButton } from '@src/commonComponents'
 import { useValues } from '@src/context/valuesContext'
 import { commonStyles } from '@src/style/commonStyle.css'
-import { external } from '@src/style/external.css'
 import appColors from '@src/themes/appColors'
 import images from '@src/utils/images'
-import React from 'react'
-import { Image, Text, TouchableOpacity, View } from 'react-native'
+import { Image, Text, View } from 'react-native'
 
 interface CongratulationsModalProps {
   isVisible: boolean

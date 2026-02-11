@@ -16,7 +16,7 @@ export interface CategoryNode {
   product_count?: number
   level?: number
   iconFamily?: string // Added for Expo Icon support from API
-  iconName?: string   // Added for Expo Icon support from API
+  iconName?: string // Added for Expo Icon support from API
 }
 
 export interface CategoryTreeResponse {
@@ -156,7 +156,7 @@ class TfacturaCategoriesService {
       image: rawCategory.image,
       icon: rawCategory.icon || rawCategory.icono,
       iconFamily: rawCategory.iconFamily, // Map from API
-      iconName: rawCategory.iconName,     // Map from API
+      iconName: rawCategory.iconName, // Map from API
       children: [],
     }
 
@@ -186,7 +186,7 @@ class TfacturaCategoriesService {
     flatCategories.forEach(category => {
       if (category.parent && categoryMap.has(category.parent)) {
         const parent = categoryMap.get(category.parent)!
-        parent.children!.push(category)
+        parent.children?.push(category)
       } else {
         // Es una categoría raíz
         rootCategories.push(category)

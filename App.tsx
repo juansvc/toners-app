@@ -6,7 +6,6 @@ import { AppProvider, useValues } from '@src/context/valuesContext'
 import { CustomDrawerNavigator } from '@src/drawer/drawerNavigator'
 import {
   AddressScreen,
-
   CategoryDetail,
   CategoryScreen,
   ChangeAddressScreen,
@@ -20,14 +19,13 @@ import {
   ProductDetailOne,
   ProfileScreen,
   UserInfoScreen,
-
 } from '@src/screens'
 import { ForgotPasswordScreen, RegisterScreen } from '@src/screens/auth'
 import LoginScreen from '@src/screens/auth/LoginScreen'
 import { OrdersScreen } from '@src/screens/orderScreen/index'
 import { useCustomFonts } from '@src/themes/appFonts'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import React, { type JSX } from 'react'
+import type { JSX } from 'react'
 import { I18nextProvider } from 'react-i18next'
 import { ActivityIndicator, LogBox, StyleSheet, Text, View } from 'react-native'
 import { ThemeProvider } from 'react-native-paper'

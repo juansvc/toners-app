@@ -1,4 +1,4 @@
-import { NavigationProp, useNavigation } from '@react-navigation/native'
+import { useNavigation } from '@react-navigation/native'
 import { useValues } from '@src/context/valuesContext'
 import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
@@ -6,7 +6,6 @@ import appColors from '@src/themes/appColors'
 import { Location } from '@src/utils/icon'
 import { LinearGradient } from 'expo-linear-gradient'
 import type React from 'react'
-import { FC } from 'react'
 import { Text, TouchableOpacity, View } from 'react-native'
 import styles from './style.css'
 
@@ -42,56 +41,54 @@ export function LocationContainer({
   const navigation = useNavigation<any>()
 
   return (
-    <>
+    <LinearGradient
+      start={{ x: 0.0, y: 0.0 }}
+      end={{ x: 0.0, y: 1.0 }}
+      colors={colors}
+      style={[styles.container, { backgroundColor }]}
+    >
       <LinearGradient
         start={{ x: 0.0, y: 0.0 }}
         end={{ x: 0.0, y: 1.0 }}
-        colors={colors}
-        style={[styles.container, { backgroundColor }]}
+        colors={linearColorStyle}
+        style={[
+          styles.menuItemContent,
+          { shadowColor: appColors.shadowColor },
+          { flexDirection: viewRTLStyle },
+        ]}
       >
-        <LinearGradient
-          start={{ x: 0.0, y: 0.0 }}
-          end={{ x: 0.0, y: 1.0 }}
-          colors={linearColorStyle}
+        <View
           style={[
-            styles.menuItemContent,
-            { shadowColor: appColors.shadowColor },
-            { flexDirection: viewRTLStyle },
+            styles.locationIcon,
+            { backgroundColor: locationBg },
+            { borderRadius },
           ]}
         >
-          <View
+          <Location />
+        </View>
+        <View style={[external.mh_8, external.fg_1]}>
+          <Text
+            style={[commonStyles.subtitleText, { textAlign: textRTLStyle }]}
+          >
+            {t('transData.yourDeliveryAddress')}
+          </Text>
+          <Text
             style={[
-              styles.locationIcon,
-              { backgroundColor: locationBg },
-              { borderRadius },
+              commonStyles.titleText19,
+              { color: textColorStyle },
+              { textAlign: textRTLStyle },
             ]}
           >
-            <Location />
-          </View>
-          <View style={[external.mh_8, external.fg_1]}>
-            <Text
-              style={[commonStyles.subtitleText, { textAlign: textRTLStyle }]}
-            >
-              {t('transData.yourDeliveryAddress')}
-            </Text>
-            <Text
-              style={[
-                commonStyles.titleText19,
-                { color: textColorStyle },
-                { textAlign: textRTLStyle },
-              ]}
-            >
-              {t('transData.jodgeHawaii')}
-            </Text>
-          </View>
-          <TouchableOpacity
-            onPress={() => navigation.navigate('ChangeAddressScreen')}
-            style={[external.ai_center]}
-          >
-            {value}
-          </TouchableOpacity>
-        </LinearGradient>
+            {t('transData.jodgeHawaii')}
+          </Text>
+        </View>
+        <TouchableOpacity
+          onPress={() => navigation.navigate('ChangeAddressScreen')}
+          style={[external.ai_center]}
+        >
+          {value}
+        </TouchableOpacity>
       </LinearGradient>
-    </>
+    </LinearGradient>
   )
 }

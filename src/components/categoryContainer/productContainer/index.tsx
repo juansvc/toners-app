@@ -3,9 +3,7 @@
 import { useNavigation } from '@react-navigation/native'
 import { useValues } from '@src/context/valuesContext'
 import type { CategoryNode } from '@src/services/categories'
-import { external } from '@src/style/external.css'
-import React from 'react'
-import { Text, View } from 'react-native'
+import { View } from 'react-native'
 import { CategoryTreeContainer } from '../CategoryTreeContainer'
 
 export function ProductContainer() {

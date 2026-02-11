@@ -1,9 +1,8 @@
 // src/screens/auth/RegisterScreen/index.tsx
 
-import { StackActions, useNavigation } from '@react-navigation/native'
+import { useNavigation } from '@react-navigation/native'
 import { useValues } from '@src/context/valuesContext'
 import { createAccount } from '@src/services/authService'
-import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
 import appColors from '@src/themes/appColors'
 import { BackLeft, EyesHide, EyesShow } from '@src/utils/icon'
@@ -12,7 +11,7 @@ import {
   validateCedula,
   validateEmail,
 } from '@src/utils/validation'
-import React, { useState } from 'react'
+import { useState } from 'react'
 import {
   ActivityIndicator,
   Alert,

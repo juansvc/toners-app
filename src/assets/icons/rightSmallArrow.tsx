@@ -1,8 +1,7 @@
 import { useValues } from '@src/context/valuesContext'
-import React from 'react'
 import Svg, { Path } from 'react-native-svg'
 
-export function RightSmallArrow(props) {
+export function RightSmallArrow(_props) {
   const { iconColorStyle } = useValues()
   return (
     <Svg

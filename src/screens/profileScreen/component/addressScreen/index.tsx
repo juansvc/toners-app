@@ -6,16 +6,6 @@ import {
   IconBackground,
   NavigationButton,
 } from '@src/commonComponents'
-import {
-  addressOne,
-  editAddress,
-  phoneMo,
-  phoneNumber,
-  remove,
-  streetAddress,
-  title,
-  workAddress,
-} from '@src/constant'
 import { useValues } from '@src/context/valuesContext'
 import { useTfacturaApi } from '@src/services/api'
 import { commonStyles } from '@src/style/commonStyle.css'
@@ -26,7 +16,7 @@ import { Cross, Edit } from '@src/utils/icon'
 import images from '@src/utils/images'
 import { validateEmail } from '@src/utils/validation'
 import { LinearGradient } from 'expo-linear-gradient'
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   Alert,
   Image,
@@ -35,7 +25,6 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
 import { AddressForm } from './AddressForm'
 import styles from './style.css'
 
@@ -81,7 +70,7 @@ export function AddressScreen({ route }: any) {
     if (isFocused) {
       loadAddresses()
     }
-  }, [isFocused])
+  }, [isFocused, loadAddresses])
 
   const loadAddresses = async () => {
     try {
@@ -310,7 +299,11 @@ export function AddressScreen({ route }: any) {
       // Clear params to avoid loop/re-triggering
       navigation.setParams({ selectedLocation: undefined })
     }
-  }, [isFocused, route.params])
+  }, [
+    isFocused,
+    route.params, // Clear params to avoid loop/re-triggering
+    navigation,
+  ])
 
   const resetForm = () => {
     setNewAddress({
@@ -326,7 +319,7 @@ export function AddressScreen({ route }: any) {
     setCheckedData(false)
   }
 
-  const paymentData = (index: number) => {
+  const _paymentData = (index: number) => {
     setSelectedItem(index === selectedItem ? null : index)
   }
 

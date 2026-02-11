@@ -1,12 +1,4 @@
-import {
-  addressOne,
-  addressTwo,
-  defaults,
-  homeAddress,
-  makeasadefault,
-  phoneNoOne,
-  phoneNoText,
-} from '../../constant'
+import { addressOne, phoneNoOne, phoneNoText } from '../../constant'
 
 export const addressData = [
   {

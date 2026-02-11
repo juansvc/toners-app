@@ -1,5 +1,4 @@
-import React from 'react'
-import Svg, { ClipPath, Defs, G, Path, Rect } from 'react-native-svg'
+import Svg, { G, Path } from 'react-native-svg'
 
 interface BegIdProps {
   width?: string

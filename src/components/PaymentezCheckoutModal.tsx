@@ -1,14 +1,6 @@
 import { PAYMENTEZ_CONFIG } from '@src/config/paymentez.config'
-import React, { useRef, useState } from 'react'
-import {
-  ActivityIndicator,
-  Modal,
-  Platform,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native'
+import { useState } from 'react'
+import { ActivityIndicator, Modal, StyleSheet, View } from 'react-native'
 import { WebView } from 'react-native-webview'
 
 interface PaymentezCheckoutModalProps {
@@ -27,7 +19,7 @@ export const PaymentezCheckoutModal = ({
   onError,
   reference,
 }: PaymentezCheckoutModalProps) => {
-  const [loading, setLoading] = useState(true)
+  const [_loading, _setLoading] = useState(true)
 
   // Configuración
   const config = PAYMENTEZ_CONFIG.CURRENT

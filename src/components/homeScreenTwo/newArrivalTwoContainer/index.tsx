@@ -2,8 +2,6 @@ import { useNavigation } from '@react-navigation/native'
 import { useValues } from '@src/context/valuesContext'
 import { external } from '@src/style/external.css'
 import { windowWidth } from '@src/themes/appConstant'
-import { LinearGradient } from 'expo-linear-gradient'
-import React from 'react'
 import { FlatList, Image, Text, TouchableOpacity, View } from 'react-native'
 import styles from './style.css'
 
@@ -46,7 +44,7 @@ export function NewArrivalBigContainer({
     viewRTLStyle,
   } = useValues()
 
-  const color: string = isDark ? '#000' : '#F3F5FB'
+  const _color: string = isDark ? '#000' : '#F3F5FB'
 
   console.log('📦 NewArrivalBigContainer received:', {
     dataLength: data?.length,
@@ -80,7 +78,7 @@ export function NewArrivalBigContainer({
   const renderItem = ({ item, index }: { item: any; index: number }) => {
     // Normalizar datos para compatibilidad con diferentes estructuras
     const title = item.item_name || item.title || 'Product'
-    const subtitle = item.marca || item.subtitle || ''
+    const _subtitle = item.marca || item.subtitle || ''
     const price = item.precios?.precio_venta || item.price || 0
     const originalPrice = item.precios?.precio_normal || price * 1.2
     const hasDiscount = originalPrice > price
@@ -171,7 +169,7 @@ export function NewArrivalBigContainer({
                       <Text
                         style={[
                           {
-                            color: textColorStyle + '60',
+                            color: `${textColorStyle}60`,
                             textDecorationLine: 'line-through',
                             fontSize: 12,
                             marginLeft: 4,

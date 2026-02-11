@@ -498,7 +498,7 @@ export function FavoriteButton({
   useEffect(() => {
     const currentFavorite = isFavorite(productSku)
     setLocalFavorite(currentFavorite)
-  }, [isFavorite(productSku), productSku])
+  }, [productSku, isFavorite])
 
   const handleToggleFavorite = async () => {
     const newState = !localFavorite
@@ -715,7 +715,7 @@ export function CartSummaryCard({ onCheckout, style }: CartSummaryCardProps) {
         <View
           style={{
             height: 1,
-            backgroundColor: textColorStyle + '20',
+            backgroundColor: `${textColorStyle}20`,
             marginVertical: windowHeight(12),
           }}
         />

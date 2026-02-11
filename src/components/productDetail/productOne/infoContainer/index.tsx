@@ -2,7 +2,6 @@ import { useValues } from '@src/context/valuesContext'
 import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
 import { fontSizes } from '@src/themes/appConstant'
-import React from 'react'
 import { Text, View } from 'react-native'
 
 export function InfoContainer() {

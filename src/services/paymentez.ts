@@ -43,7 +43,7 @@ export class PaymentezService {
     console.log('🎯 Generando Auth Token - ALGORITMO OFICIAL:', {
       isServerCall,
       appCode,
-      appKey: appKey.substring(0, 20) + '...',
+      appKey: `${appKey.substring(0, 20)}...`,
       timestamp,
     })
 
@@ -73,7 +73,7 @@ export class PaymentezService {
       endpoint,
       isServerCall,
       dataPreview: { ...data },
-      authTokenPreview: authToken.substring(0, 20) + '...',
+      authTokenPreview: `${authToken.substring(0, 20)}...`,
     })
 
     try {

@@ -1,4 +1,3 @@
-import React, { FC } from 'react'
 import Svg, { Path } from 'react-native-svg'
 
 interface PlusProps {

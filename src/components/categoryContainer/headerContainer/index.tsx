@@ -1,16 +1,13 @@
 import { useNavigation } from '@react-navigation/native'
-import { IconBackground } from '@src/commonComponents'
 import { useValues } from '@src/context/valuesContext'
 import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
 import { fontSizes, windowHeight } from '@src/themes/appConstant'
-import { Notification } from '@src/utils/icon'
-import React from 'react'
-import { Text, TouchableOpacity, View } from 'react-native'
+import { Text, View } from 'react-native'
 
 export function HeaderContainer() {
   const { textColorStyle, viewRTLStyle, t } = useValues()
-  const navigation = useNavigation<any>()
+  const _navigation = useNavigation<any>()
   return (
     <View>
       <View

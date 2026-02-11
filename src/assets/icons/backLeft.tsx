@@ -1,5 +1,4 @@
 import { useValues } from '@src/context/valuesContext'
-import React from 'react'
 import Svg, { Path } from 'react-native-svg'
 
 interface BackLeftProps {

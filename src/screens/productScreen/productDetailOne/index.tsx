@@ -2,7 +2,6 @@
 
 import { useNavigation } from '@react-navigation/native'
 import { Cart } from '@src/assets/icons/cart'
-import { BottomContainer, HeadingCategory } from '@src/commonComponents'
 // 🔧 FIX: Importar componentes del carrito desde la ubicación correcta
 import {
   CartButton,
@@ -13,16 +12,14 @@ import { NewArrivalBigContainer } from '@src/components/homeScreenTwo/newArrival
 import { DiferidoModal } from '@src/components/productDetail/DiferidoModal'
 // Importar componentes existentes
 import { SliderDetails } from '@src/components/productDetail/productOne/sliderDetails'
-import { addtoBag, buyNow, writeYourReview } from '@src/constant'
 import { useValues } from '@src/context/valuesContext'
 import { tfacturaApiService } from '@src/services/api'
 import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
-import { Heart, Plus } from '@src/utils/icon'
 import { navigateToCart } from '@src/utils/navigationHelper'
 import { useQuery } from '@tanstack/react-query'
 import { BlurView } from 'expo-blur'
-import React, { useEffect, useState } from 'react'
+import { useState } from 'react'
 import {
   ActivityIndicator,
   Alert,
@@ -31,7 +28,6 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native'
-import styles from './style.css'
 
 // Crear componentes fallback simples para los que faltan
 const InfoContainer = () => {
@@ -102,7 +98,7 @@ const DetailsTextContainer = ({ product }: { product?: any }) => {
   )
 }
 
-const IconProduct = () => <View style={[external.mt_10]} />
+const _IconProduct = () => <View style={[external.mt_10]} />
 
 // Helper para parsear cantidad de stock
 const parseStockQty = (qty: number | string): number => {
@@ -193,7 +189,7 @@ export function ProductDetailOne({ route }: { route: any }) {
   }
 
   // Función para agregar al carrito
-  const handleAddToCart = async () => {
+  const _handleAddToCart = async () => {
     if (!product) {
       Alert.alert('Error', 'Producto no disponible')
       return
@@ -240,7 +236,7 @@ export function ProductDetailOne({ route }: { route: any }) {
   }
 
   // Función para toggle favoritos
-  const handleToggleFavorite = async () => {
+  const _handleToggleFavorite = async () => {
     if (!product) return
 
     if (isProductFavorite) {
@@ -333,7 +329,7 @@ export function ProductDetailOne({ route }: { route: any }) {
         </TouchableOpacity>
         <TouchableOpacity
           style={{
-            backgroundColor: textColorStyle + '20',
+            backgroundColor: `${textColorStyle}20`,
             paddingHorizontal: 24,
             paddingVertical: 12,
             borderRadius: 8,
@@ -386,7 +382,7 @@ export function ProductDetailOne({ route }: { route: any }) {
                   style={[
                     commonStyles.subtitleText,
                     {
-                      color: textColorStyle + '60',
+                      color: `${textColorStyle}60`,
                     },
                   ]}
                 >

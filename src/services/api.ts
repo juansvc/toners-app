@@ -291,7 +291,7 @@ class TfacturaApiService {
         searchFilters
 
       // Verificar si es búsqueda por marca
-      if (searchTerm && searchTerm.startsWith('marca:')) {
+      if (searchTerm?.startsWith('marca:')) {
         const marca = searchTerm.replace('marca:', '').trim()
         console.log('🏷️ Searching by brand:', marca)
 
@@ -500,7 +500,7 @@ class TfacturaApiService {
 
       // Contar todas las marcas
       allProducts.forEach(product => {
-        if (product.marca && product.marca.trim()) {
+        if (product.marca?.trim()) {
           const count = brandMap.get(product.marca) || 0
           brandMap.set(product.marca, count + 1)
         }
@@ -813,11 +813,11 @@ class TfacturaApiService {
 
       const headers: any = {}
       if (token) {
-        headers['tk'] = token
+        headers.tk = token
       } else {
         // Try getting from storage if not provided
         const storedToken = await AsyncStorage.getItem('userToken')
-        if (storedToken) headers['tk'] = storedToken
+        if (storedToken) headers.tk = storedToken
       }
 
       const response = await this.axiosInstance.post<{ message: string }>(

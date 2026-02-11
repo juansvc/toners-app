@@ -1,4 +1,4 @@
-import React, { type FC } from 'react'
+import type { FC } from 'react'
 import Svg, { Path } from 'react-native-svg'
 
 interface HeadphoneIconProps {

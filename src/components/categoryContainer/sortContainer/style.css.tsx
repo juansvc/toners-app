@@ -7,8 +7,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-
-    borderColor: appColors.bgLayout,
     marginTop: windowHeight(10),
     borderRadius: windowHeight(6),
     borderColor: '#EDF0FF',

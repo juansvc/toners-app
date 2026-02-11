@@ -1,12 +1,9 @@
 // src/screens/categoryScreen/CategoryDetail/index.tsx
 
 import { useNavigation } from '@react-navigation/native'
-import { YellowStar } from '@src/assets/icons/yellowStar'
 import { FullHeader } from '@src/commonComponents'
 import { SearchContainer } from '@src/components'
-import { SortContainer } from '@src/components/categoryContainer'
 import { SubcategoryList } from '@src/components/categoryContainer/CategoryTreeContainer'
-import { ProductSkeletonGrid } from '@src/components/common/ProductSkeleton'
 import { useValues } from '@src/context/valuesContext'
 import {
   type Product,
@@ -16,10 +13,9 @@ import {
 import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
 import { windowWidth } from '@src/themes/appConstant'
-import { Notification } from '@src/utils/icon'
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { LinearGradient } from 'expo-linear-gradient'
-import React, { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   ActivityIndicator,
   Alert,
@@ -56,7 +52,7 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
   } = route.params || {}
 
   // UseRef para evitar reset innecesario en primer render
-  const isFirstRun = useRef(true)
+  const _isFirstRun = useRef(true)
 
   // Si tenemos categoryFilter, filtrar por esa categoría específica
   // Si tenemos parentCategory, es una navegación de categorías padre
@@ -95,7 +91,7 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
       }
       // If other params need syncing, add here
     }
-  }, [route.params])
+  }, [route.params, searchText])
 
   const {
     data,
@@ -150,7 +146,7 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
         { text: 'Go Back', onPress: () => navigation.goBack() },
       ])
     }
-  }, [error])
+  }, [error, navigation, refetch])
 
   // Función para manejar búsqueda desde SearchContainer
   const handleSearch = (query: string) => {
@@ -186,7 +182,7 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
     setIsSearchMode(false)
 
     // Restaurar filtros originales (solo categoría si existía)
-    setFilters(prev => ({
+    setFilters(_prev => ({
       oby: 'modified',
       obyd: 'desc',
       ...(categoryToFilter && { cat: categoryToFilter }),
@@ -205,7 +201,7 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
     }
   }
 
-  const color: string = isDark ? '#000' : '#F3F5FB'
+  const _color: string = isDark ? '#000' : '#F3F5FB'
 
   const renderEmpty = () => (
     <View
@@ -393,7 +389,7 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
             // Check for "Mayor a" pattern or just parse number
             if (qty.toLowerCase().includes('mayor')) return total + 20 // Assume at least 20
             const parsed = parseFloat(qty)
-            return total + (isNaN(parsed) ? 0 : parsed)
+            return total + (Number.isNaN(parsed) ? 0 : parsed)
           }
           return total
         }, 0) || 0
@@ -563,7 +559,7 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
           removeClippedSubviews={true}
           maxToRenderPerBatch={10}
           windowSize={10}
-          getItemLayout={(data, index) => ({
+          getItemLayout={(_data, index) => ({
             length: 200, // Altura estimada del item
             offset: 200 * index,
             index,

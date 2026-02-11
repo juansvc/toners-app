@@ -9,8 +9,7 @@ export const navigateToHome = (navigation: any) => {
     const hasHomeScreen = state.routes?.some(
       (route: any) =>
         route.name === 'HomeScreen' ||
-        (route.state &&
-          route.state.routes?.some((r: any) => r.name === 'HomeScreen')),
+        route.state?.routes?.some((r: any) => r.name === 'HomeScreen'),
     )
 
     if (hasHomeScreen) {
@@ -33,7 +32,7 @@ export const navigateToHome = (navigation: any) => {
       setTimeout(() => {
         try {
           navigation.navigate('HomeScreen')
-        } catch (error) {
+        } catch (_error) {
           console.log('Already at home level')
         }
       }, 100)
@@ -58,8 +57,7 @@ export const navigateToCart = (navigation: any) => {
     const hasMyBeg = state.routes?.some(
       (route: any) =>
         route.name === 'MyBeg' ||
-        (route.state &&
-          route.state.routes?.some((r: any) => r.name === 'MyBeg')),
+        route.state?.routes?.some((r: any) => r.name === 'MyBeg'),
     )
 
     if (hasMyBeg) {
@@ -76,7 +74,7 @@ export const navigateToCart = (navigation: any) => {
       setTimeout(() => {
         try {
           navigation.navigate('MyBeg')
-        } catch (error) {
+        } catch (_error) {
           console.log('Navigation to cart failed')
         }
       }, 100)

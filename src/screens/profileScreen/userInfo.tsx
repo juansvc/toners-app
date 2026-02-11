@@ -13,7 +13,7 @@ import appColors from '@src/themes/appColors'
 import { windowHeight } from '@src/themes/appConstant'
 import { Cross } from '@src/utils/icon'
 import { LinearGradient } from 'expo-linear-gradient'
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   ActivityIndicator,
   Alert,
@@ -56,7 +56,7 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
 
   useEffect(() => {
     loadUserInfo()
-  }, [])
+  }, [loadUserInfo])
 
   const loadUserInfo = async () => {
     try {

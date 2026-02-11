@@ -1,6 +1,6 @@
 // src/screens/emptyScreen/myBeg/index.tsx - VERSIÓN COMPLETA Y SIMPLE
 
-import { Cart } from '@src/assets/icons/cart'
+import { Feather } from '@expo/vector-icons'
 import { NavigationButton } from '@src/commonComponents'
 import { useValues } from '@src/context/valuesContext'
 import { tfacturaApiService } from '@src/services/api'
@@ -10,12 +10,12 @@ import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
 import appColors from '@src/themes/appColors'
 import { windowHeight, windowWidth } from '@src/themes/appConstant'
-import { Heart, Notification } from '@src/utils/icon'
+import { Heart } from '@src/utils/icon'
 import images from '@src/utils/images'
 import { navigateToHome } from '@src/utils/navigationHelper'
 import { Image as ExpoImage } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
-import React, { FC, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   Alert,
   FlatList,
@@ -26,7 +26,6 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native'
-import { Feather } from '@expo/vector-icons'
 import styles from './style.css'
 
 interface MyBegProps {
@@ -146,7 +145,7 @@ function CartItemComponent({
 
                 <View
                   style={{
-                    backgroundColor: textColorStyle + '10',
+                    backgroundColor: `${textColorStyle}10`,
                     paddingHorizontal: windowHeight(10),
                     paddingVertical: windowHeight(2),
                     borderRadius: windowHeight(6),
@@ -254,7 +253,7 @@ export function MyBeg({ navigation }: MyBegProps) {
   const darkmode: ImageSourcePropType = isDark ? images.darkBag : images.beg
 
   useEffect(() => {
-    const backAction = () => {
+    const _backAction = () => {
       navigation.navigate('HomeScreen')
       return true
     }
@@ -279,7 +278,7 @@ export function MyBeg({ navigation }: MyBegProps) {
   }
 
   // Función para limpiar carrito
-  const handleClearCart = () => {
+  const _handleClearCart = () => {
     Alert.alert('Limpiar carrito', '¿Eliminar todos los productos?', [
       { text: 'Cancelar', style: 'cancel' },
       {
@@ -334,7 +333,7 @@ export function MyBeg({ navigation }: MyBegProps) {
       }
 
       navigation.navigate('CheckoutScreen')
-    } catch (error) {
+    } catch (_error) {
       Alert.alert('Error', 'No se pudo validar el stock')
     } finally {
       setIsValidatingStock(false)
@@ -348,15 +347,8 @@ export function MyBeg({ navigation }: MyBegProps) {
         style={[commonStyles.commonContainer, { backgroundColor: 'white' }]}
       >
         <View style={[styles.container]}>
-          <View
-            style={[external.ai_center, external.js_center]}
-          >
-            <Text
-              style={[
-                commonStyles.titleText19,
-                { color: textColorStyle },
-              ]}
-            >
+          <View style={[external.ai_center, external.js_center]}>
+            <Text style={[commonStyles.titleText19, { color: textColorStyle }]}>
               Mi carrito
             </Text>
           </View>
@@ -595,8 +587,8 @@ export function MyBeg({ navigation }: MyBegProps) {
                   },
                 ]}
               >
-                {/* ${summary.total.toFixed(2)} */}
-                ${summary.subtotal.toFixed(2)}
+                {/* ${summary.total.toFixed(2)} */}$
+                {summary.subtotal.toFixed(2)}
               </Text>
             </View>
           </View>
@@ -638,7 +630,7 @@ export function MyBeg({ navigation }: MyBegProps) {
           <TouchableOpacity
             style={{
               backgroundColor: isValidatingStock
-                ? appColors.primary + '70'
+                ? `${appColors.primary}70`
                 : appColors.primary,
               flex: 1,
               marginLeft: windowHeight(3),

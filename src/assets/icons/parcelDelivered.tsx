@@ -1,5 +1,4 @@
 import appColors from '@src/themes/appColors'
-import React from 'react'
 import Svg, { Path } from 'react-native-svg'
 
 export function ParcelDelivered() {

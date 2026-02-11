@@ -1,6 +1,5 @@
 import { Plus } from '@src/utils/icon'
 import { LinearGradient } from 'expo-linear-gradient'
-import React from 'react'
 import { View } from 'react-native'
 import styles from './style.css'
 

@@ -1,5 +1,5 @@
 import { useValues } from '@src/context/valuesContext'
-import React, { type FC } from 'react'
+import type { FC } from 'react'
 import Svg, { Path, type SvgProps } from 'react-native-svg'
 
 interface OrderHistoryProps extends SvgProps {

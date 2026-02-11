@@ -8,7 +8,6 @@ import {
 // import { justWatchedData } from '@src/data/homeScreenTwo'
 import { useValues } from '@src/context/valuesContext'
 import { external } from '@src/style/external.css'
-import React from 'react'
 import { ScrollView } from 'react-native'
 import styles from './style.css'
 

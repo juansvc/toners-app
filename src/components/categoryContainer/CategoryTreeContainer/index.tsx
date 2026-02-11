@@ -1,5 +1,14 @@
 // src/components/categoryContainer/CategoryTreeContainer/index.tsx
 
+import {
+  AntDesign,
+  Entypo,
+  Feather,
+  FontAwesome5,
+  Ionicons,
+  MaterialCommunityIcons,
+  MaterialIcons,
+} from '@expo/vector-icons'
 import { useNavigation } from '@react-navigation/native'
 import { useValues } from '@src/context/valuesContext'
 import {
@@ -7,30 +16,18 @@ import {
   tfacturaCategoriesService,
 } from '@src/services/categories'
 import { commonStyles } from '@src/style/commonStyle.css'
-import { external } from '@src/style/external.css'
-import { windowHeight, windowWidth } from '@src/themes/appConstant'
-import appColors from '@src/themes/appColors'
 import { useQuery } from '@tanstack/react-query'
-import React, { useState } from 'react'
+import { useState } from 'react'
 import {
   ActivityIndicator,
   FlatList,
+  ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
-  ScrollView,
 } from 'react-native'
 import { CategoryAccordion } from './CategoryAccordion'
-import {
-  MaterialCommunityIcons,
-  Ionicons,
-  FontAwesome5,
-  MaterialIcons,
-  Feather,
-  Entypo,
-  AntDesign
-} from '@expo/vector-icons'
 
 interface CategoryTreeContainerProps {
   onCategorySelect?: (category: CategoryNode) => void
@@ -44,7 +41,9 @@ export function CategoryTreeContainer({
   const navigation = useNavigation<any>()
 
   // State for single expanded category
-  const [expandedCategoryId, setExpandedCategoryId] = useState<string | null>(null)
+  const [expandedCategoryId, setExpandedCategoryId] = useState<string | null>(
+    null,
+  )
 
   // Use the same query logic as we had in the drawer
   const {
@@ -101,11 +100,13 @@ export function CategoryTreeContainer({
         MaterialIcons,
         Feather,
         Entypo,
-        AntDesign
+        AntDesign,
       }[category.iconFamily]
 
       if (Family) {
-        return <Family name={category.iconName as any} size={size} color={color} />
+        return (
+          <Family name={category.iconName as any} size={size} color={color} />
+        )
       }
     }
 

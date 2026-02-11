@@ -6,7 +6,6 @@ import appColors from '@src/themes/appColors'
 import { fontSizes } from '@src/themes/appConstant'
 import { Battery, Ble, Minus, Plus, Wifi } from '@src/utils/icon'
 import { LinearGradient } from 'expo-linear-gradient'
-import React, { FC } from 'react'
 import { Text, View } from 'react-native'
 import styles from './styles.css'
 

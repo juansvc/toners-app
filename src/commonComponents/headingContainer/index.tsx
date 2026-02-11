@@ -4,7 +4,7 @@ import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
 import { BackLeft } from '@src/utils/icon'
 import type React from 'react'
-import { Alert, Text, TouchableOpacity, View } from 'react-native'
+import { Text, TouchableOpacity, View } from 'react-native'
 import { IconBackground } from '../iconBackGround'
 
 interface HeaderContainerProps {

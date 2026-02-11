@@ -4,11 +4,10 @@ import { useNavigation } from '@react-navigation/native'
 import { useValues } from '@src/context/valuesContext'
 import { tfacturaApiService } from '@src/services/api'
 import { commonStyles } from '@src/style/commonStyle.css'
-import { external } from '@src/style/external.css'
 import appColors from '@src/themes/appColors'
 import { Filter, Search } from '@src/utils/icon'
 import { LinearGradient } from 'expo-linear-gradient'
-import React, { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   Alert,
   ScrollView,
@@ -199,7 +198,7 @@ export function SearchContainer({
             style={[
               styles.filterStyle,
               {
-                backgroundColor: appColors.subtitle + '30',
+                backgroundColor: `${appColors.subtitle}30`,
                 width: 1,
                 marginHorizontal: 8,
               },
@@ -285,12 +284,12 @@ export function SearchContainer({
                 padding: 8,
                 borderTopWidth: 1,
                 borderTopColor: '#eee',
-                backgroundColor: textColorStyle + '10',
+                backgroundColor: `${textColorStyle}10`,
               }}
             >
               <Text
                 style={{
-                  color: textColorStyle + '80',
+                  color: `${textColorStyle}80`,
                   fontSize: 11,
                   textAlign: 'center',
                 }}

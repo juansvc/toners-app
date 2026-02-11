@@ -13,7 +13,6 @@ import { windowHeight } from '@src/themes/appConstant'
 import images from '@src/utils/images'
 import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
-import React from 'react'
 import { ScrollView, Text, View } from 'react-native'
 import styles from './style.css'
 
@@ -115,7 +114,7 @@ export function OrderStatus({ route }: { route: any }) {
                     item.product?.precios?.precio_venta ||
                     parseFloat(item.product?.standard_rate) ||
                     0
-                  const quantity = parseInt(item.quantity) || 1
+                  const quantity = parseInt(item.quantity, 10) || 1
                   const total = productPrice * quantity
 
                   console.log('💰 Item precio:', {

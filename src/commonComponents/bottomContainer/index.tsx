@@ -2,7 +2,6 @@ import { useValues } from '@src/context/valuesContext'
 import appColors from '@src/themes/appColors'
 import { LinearGradient } from 'expo-linear-gradient'
 import type React from 'react'
-import { FC } from 'react'
 import { TouchableOpacity, View } from 'react-native'
 import styles from './style.css'
 
@@ -23,28 +22,23 @@ export function BottomContainer({
     : [appColors.screenBg, appColors.screenBg]
 
   return (
-    <>
+    <LinearGradient
+      start={{ x: 0.0, y: 0.0 }}
+      end={{ x: 0.0, y: 1.0 }}
+      colors={colors}
+      style={[styles.container]}
+    >
       <LinearGradient
         start={{ x: 0.0, y: 0.0 }}
         end={{ x: 0.0, y: 1.0 }}
-        colors={colors}
-        style={[styles.container]}
+        colors={linearColorStyle}
+        style={[styles.menuItemContent, { shadowColor: appColors.shadowColor }]}
       >
-        <LinearGradient
-          start={{ x: 0.0, y: 0.0 }}
-          end={{ x: 0.0, y: 1.0 }}
-          colors={linearColorStyle}
-          style={[
-            styles.menuItemContent,
-            { shadowColor: appColors.shadowColor },
-          ]}
-        >
-          <TouchableOpacity onPress={onPress}>
-            <View>{leftValue}</View>
-          </TouchableOpacity>
-          <View style={styles.valueContainer}>{value}</View>
-        </LinearGradient>
+        <TouchableOpacity onPress={onPress}>
+          <View>{leftValue}</View>
+        </TouchableOpacity>
+        <View style={styles.valueContainer}>{value}</View>
       </LinearGradient>
-    </>
+    </LinearGradient>
   )
 }

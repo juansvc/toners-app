@@ -3,7 +3,6 @@ import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
 import { LinearGradient } from 'expo-linear-gradient'
 import type React from 'react'
-import { FC } from 'react'
 import { Text, TouchableOpacity, View } from 'react-native'
 import styles from './style.css'
 

@@ -1,10 +1,4 @@
 import { NavigationButton, VerticalLine } from '@src/commonComponents'
-import {
-  create_An_Account,
-  discover_New_Upcoming,
-  i_Have_An_Account,
-  skip,
-} from '@src/constant'
 import { useValues } from '@src/context/valuesContext'
 import { productImages, productImagesFront } from '@src/data'
 import { commonStyles } from '@src/style/commonStyle.css'
@@ -12,13 +6,12 @@ import { external } from '@src/style/external.css'
 import appColors from '@src/themes/appColors'
 import { fontSizes, windowHeight } from '@src/themes/appConstant'
 import images from '@src/utils/images'
-import React, { FC, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   Image,
   ImageBackground,
   type ImageSourcePropType,
   Text,
-  TouchableOpacity,
   View,
 } from 'react-native'
 import FlipCard from 'react-native-flip-card'

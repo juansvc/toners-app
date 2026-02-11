@@ -1,7 +1,6 @@
 import { useValues } from '@src/context/valuesContext'
 import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
-import React from 'react'
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native'
 
 interface LoadingComponentProps {

@@ -13,7 +13,7 @@ import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
 import { fontSizes, windowHeight } from '@src/themes/appConstant'
 import { LinearGradient } from 'expo-linear-gradient'
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { Text, TouchableOpacity, View } from 'react-native'
 
 export function SortContainer() {

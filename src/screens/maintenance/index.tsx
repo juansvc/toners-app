@@ -1,7 +1,6 @@
 import { useValues } from '@src/context/valuesContext'
 import { HeadphoneIcon } from '@src/utils/icon'
 import { LinearGradient } from 'expo-linear-gradient'
-import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { Dimensions, StyleSheet, Text, View } from 'react-native'
 

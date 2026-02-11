@@ -1,8 +1,6 @@
 import { useValues } from '@src/context/valuesContext'
 import { BackLeft } from '@src/utils/icon'
-import { LinearGradient } from 'expo-linear-gradient'
 import type React from 'react'
-import { FC } from 'react'
 import { Text, TouchableOpacity, View } from 'react-native'
 import styles from './style.css'
 

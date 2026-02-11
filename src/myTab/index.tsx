@@ -11,7 +11,6 @@ import {
   MaintenanceScreen,
   MyBeg,
   OnboardingTwo,
-
   ProfileScreen,
 } from '@src/screens'
 import cartService from '@src/services/cartService'
@@ -35,7 +34,7 @@ import type React from 'react'
 import { type FC, useEffect, useState } from 'react'
 import { Image, Text, TouchableOpacity, View } from 'react-native'
 
-const HomeStack = createNativeStackNavigator()
+const _HomeStack = createNativeStackNavigator()
 const AuthStack = createNativeStackNavigator()
 
 export function AuthStackScreen() {
@@ -55,7 +54,6 @@ export default function AppNavigator() {
         <Stack.Screen name="LoaderScreen" component={LoaderScreen} />
         <Stack.Screen name="AuthStack" component={AuthStackScreen} />
         <Stack.Screen name="MainApp" component={CustomDrawerNavigator} />
-
       </Stack.Navigator>
     </NavigationContainer>
   )
@@ -95,7 +93,7 @@ const CustomTabBar: FC<CustomTabBarProps> = ({
   descriptors,
   navigation,
 }: any) => {
-  const [activeTab, setActiveTab] = useState<string>(state.routes[0].name)
+  const [_activeTab, setActiveTab] = useState<string>(state.routes[0].name)
 
   const [cartSummary, setCartSummary] = useState(cartService.getCartSummary())
 
@@ -136,7 +134,7 @@ const CustomTabBar: FC<CustomTabBarProps> = ({
       {state.routes.map((route: any, index: number) => {
         const { options } = descriptors[route.key]
 
-        const label =
+        const _label =
           options.tabBarLabel !== undefined
             ? options.tabBarLabel
             : options.title !== undefined

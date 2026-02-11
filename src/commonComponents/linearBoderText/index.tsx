@@ -1,7 +1,6 @@
 import { useValues } from '@src/context/valuesContext'
 import appColors from '@src/themes/appColors'
 import { LinearGradient } from 'expo-linear-gradient'
-import React from 'react'
 import { Text, View } from 'react-native'
 import styles from './style.css'
 

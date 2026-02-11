@@ -1,16 +1,16 @@
 import { Star, UnCheckedStar } from '@src/utils/icon'
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { TouchableOpacity, View } from 'react-native'
 import { styles } from './style.css'
 
 export function CustomRatingBars() {
   const [defaultRating, setDefaultRating] = useState(0)
-  const [maxRating, setMaxRating] = useState([1, 2, 3, 4, 5])
+  const [maxRating, _setMaxRating] = useState([1, 2, 3, 4, 5])
 
   return (
     <View>
       <View style={styles.customRatingBarStyle}>
-        {maxRating.map((item, key) => {
+        {maxRating.map((item, _key) => {
           return (
             <TouchableOpacity
               style={styles.touchableStar}

@@ -11,7 +11,7 @@ import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
 import appColors from '@src/themes/appColors'
 import { Cross } from '@src/utils/icon'
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   Alert,
   Keyboard,
@@ -32,7 +32,7 @@ export function PaymentMethods({
 }: PaymentMethodsProps) {
   const [savedCards, setSavedCards] = useState<any[]>([])
   const [showModal, setShowModal] = useState(false)
-  const [loading, setLoading] = useState(false)
+  const [_loading, setLoading] = useState(false)
   const [newCard, setNewCard] = useState({
     number: '',
     holder_name: '',
@@ -46,13 +46,13 @@ export function PaymentMethods({
 
   useEffect(() => {
     loadSavedCards()
-  }, [])
+  }, [loadSavedCards])
 
   // Función simple para MM/AA
   const handleExpiryChange = (text: string) => {
     let formatted = text.replace(/\D/g, '') // Solo números
     if (formatted.length >= 2) {
-      formatted = formatted.slice(0, 2) + '/' + formatted.slice(2, 4)
+      formatted = `${formatted.slice(0, 2)}/${formatted.slice(2, 4)}`
     }
     return formatted
   }
@@ -120,7 +120,7 @@ export function PaymentMethods({
         JSON.stringify(updatedCards),
       )
       Alert.alert('✅ Eliminada', 'Tarjeta eliminada correctamente')
-    } catch (error) {
+    } catch (_error) {
       Alert.alert('Error', 'No se pudo eliminar la tarjeta')
     }
   }
@@ -254,8 +254,8 @@ export function PaymentMethods({
                       setNewCard({
                         ...newCard,
                         expiry_display: formatted,
-                        expiry_month: parseInt(month) || 12,
-                        expiry_year: parseInt(`20${year}`) || 2026,
+                        expiry_month: parseInt(month, 10) || 12,
+                        expiry_year: parseInt(`20${year}`, 10) || 2026,
                       })
                     }}
                   />

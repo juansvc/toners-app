@@ -1,24 +1,19 @@
 // src/screens/auth/LoginScreen/index.tsx
 
-import AsyncStorage from '@react-native-async-storage/async-storage'
-import { StackActions, useNavigation } from '@react-navigation/native'
+import { useNavigation } from '@react-navigation/native'
 import { useValues } from '@src/context/valuesContext'
 // Import defined application colors for consistency
 import appColors from '@src/themes/appColors'
 import { BackLeft, EyesHide, EyesShow } from '@src/utils/icon' // Import icons
-import React, { useState } from 'react'
+import { useState } from 'react'
 import {
   ActivityIndicator,
   Alert,
-  Button,
-  StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
   View,
 } from 'react-native'
-// Assuming AuthContainer is a shared layout component, otherwise use View
-import { AuthContainer } from '../../../commonComponents'
 // Import authentication service functions
 import { getMe, loginUser } from '../../../services/authService' // Adjust path if needed
 // Import styles from the separate stylesheet

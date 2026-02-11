@@ -1,7 +1,6 @@
 import { useValues } from '@src/context/valuesContext'
 import type { CategoryNode } from '@src/services/categories'
 import { commonStyles } from '@src/style/commonStyle.css'
-import { external } from '@src/style/external.css'
 import { windowHeight, windowWidth } from '@src/themes/appConstant'
 import { DownArrow, Right } from '@src/utils/icon'
 import type React from 'react'
@@ -133,7 +132,7 @@ export function CategoryAccordion({
       {/* Children Section */}
       {expanded && hasChildren && (
         <View style={styles.childrenContainer}>
-          {category.children!.map((child, index) => (
+          {category.children?.map((child, index) => (
             <CategoryAccordion
               key={`cat-${child.id || index}-${child.name}`}
               category={child}

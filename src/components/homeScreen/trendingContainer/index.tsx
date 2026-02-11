@@ -7,7 +7,6 @@ import { external } from '@src/style/external.css'
 import appColors from '@src/themes/appColors'
 import { windowWidth } from '@src/themes/appConstant'
 import { LinearGradient } from 'expo-linear-gradient'
-import React from 'react'
 import {
   ActivityIndicator,
   Image,
@@ -55,7 +54,7 @@ export function TrendingContainer({ isLoading }: TrendingContainerProps) {
         contentContainerStyle={[external.ph_10]}
       >
         {whatsTrendingData.length > 0
-          ? whatsTrendingData.map((item, index) => (
+          ? whatsTrendingData.map((item, _index) => (
               <TouchableOpacity
                 key={item.id.toString()}
                 activeOpacity={0.9}

@@ -78,7 +78,7 @@ export const createAccount = async (
   try {
     console.log('👤 Creating account for user:', user)
 
-    const axiosInstance = tfacturaApiService['axiosInstance']
+    const axiosInstance = tfacturaApiService.axiosInstance
     const tipo = getUserType(user)
     const response = await axiosInstance.post<CreateAccountResponse>(
       '/tfactura_api.cuenta_usuario.create_account',
@@ -172,7 +172,7 @@ export const loginUser = async (
   try {
     console.log('🔐 Logging in user:', user)
 
-    const axiosInstance = tfacturaApiService['axiosInstance']
+    const axiosInstance = tfacturaApiService.axiosInstance
     const tipo = getUserType(user)
     const response = await axiosInstance.post<LoginResponse>(
       '/tfactura_api.cuenta_usuario.login_account',
@@ -222,7 +222,7 @@ export const getMe = async (): Promise<GetMeResponse['message'] | null> => {
   }
 
   try {
-    const axiosInstance = tfacturaApiService['axiosInstance']
+    const axiosInstance = tfacturaApiService.axiosInstance
     const response = await axiosInstance.get<GetMeResponse>(
       '/tfactura_api.cuenta_usuario.get_me',
       {

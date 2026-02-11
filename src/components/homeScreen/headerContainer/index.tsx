@@ -2,14 +2,9 @@ import { useNavigation } from '@react-navigation/native'
 import { IconBackground } from '@src/commonComponents'
 import { useValues } from '@src/context/valuesContext'
 import { useCart } from '@src/services/cartService'
-import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
-import { windowHeight } from '@src/themes/appConstant'
-import { Drawer, Heart, Notification, Offer } from '@src/utils/icon'
-import images from '@src/utils/images'
-import React, { FC } from 'react'
-import { Image, Text, TouchableOpacity, View } from 'react-native'
-import styles from './style.css'
+import { Drawer, Heart } from '@src/utils/icon'
+import { TouchableOpacity, View } from 'react-native'
 
 interface HeaderContainerProps {
   onPress?: () => void

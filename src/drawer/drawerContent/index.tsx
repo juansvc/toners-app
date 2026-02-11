@@ -1,31 +1,15 @@
 // src/drawer/drawerContent/index.tsx
 
 import type { DrawerContentComponentProps } from '@react-navigation/drawer'
-import { useNavigation } from '@react-navigation/native'
 import { useValues } from '@src/context/valuesContext'
-import { CategoryNode } from '@src/services/categories'
-import { commonStyles } from '@src/style/commonStyle.css'
-import { external } from '@src/style/external.css'
-import appColors from '@src/themes/appColors'
 import { windowHeight, windowWidth } from '@src/themes/appConstant'
-import {
-  Category,
-  HomeIcon,
-  MyBegs,
-  PageListIcon,
-  ProfileTab,
-} from '@src/utils/icon'
+import { Category } from '@src/utils/icon'
 import images from '@src/utils/images'
-import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { LinearGradient } from 'expo-linear-gradient'
 import { type JSX, useEffect } from 'react'
 import {
-  ActivityIndicator,
-  BackHandler,
   Image,
   ScrollView,
-  SectionList,
-  StatusBar,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -66,7 +50,7 @@ export function DrawerContent(props: DrawerContentComponentProps) {
   const mainCategories = staticCategories
 
   useEffect(() => {
-    const backAction = () => {
+    const _backAction = () => {
       if (navigation.canGoBack()) {
         navigation.goBack()
         return true

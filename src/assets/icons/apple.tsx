@@ -1,5 +1,4 @@
 import { useValues } from '@src/context/valuesContext'
-import React, { FC } from 'react'
 import Svg, { ClipPath, Defs, G, Path, Rect } from 'react-native-svg'
 
 interface AppleProps {

@@ -1,5 +1,4 @@
 import { windowWidth } from '@src/themes/appConstant'
-import React from 'react'
 import { Text, View } from 'react-native'
 
 interface PlaceholderImageProps {

@@ -1,5 +1,4 @@
 import { useValues } from '@src/context/valuesContext'
-import React, { FC } from 'react'
 import { Modal, View } from 'react-native'
 import { styles } from './style.css'
 
@@ -7,7 +6,7 @@ interface CommonModalProps {
   isVisible?: boolean
   value?: string | any
   animationType?: 'slide' | 'fade' | 'none'
-  closeModal?: () => void | boolean
+  closeModal?: () => undefined | boolean
   title?: string
   subtitle?: string
 }

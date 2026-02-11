@@ -20,7 +20,7 @@ export const validateCedula = (cedula: string): boolean => {
   if (cedula.length !== 10) return false
 
   const digits = cedula.split('').map(Number)
-  const provinceCode = parseInt(cedula.substring(0, 2))
+  const provinceCode = parseInt(cedula.substring(0, 2), 10)
 
   if (provinceCode < 1 || provinceCode > 24) return false
 

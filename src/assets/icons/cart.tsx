@@ -1,4 +1,4 @@
-import React, { type FC, type SVGProps } from 'react'
+import type { FC, SVGProps } from 'react'
 import Svg, { Path } from 'react-native-svg'
 
 interface CartProps extends SVGProps<SVGSVGElement> {}

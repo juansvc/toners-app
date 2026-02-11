@@ -1,7 +1,7 @@
 // src/screens/myWhishList/index.tsx - Pantalla unificada de wishlist
 
+import { Feather } from '@expo/vector-icons'
 import { useNavigation } from '@react-navigation/native'
-import { YellowStar } from '@src/assets/icons/yellowStar'
 import { ErrorContainer, FullHeader } from '@src/commonComponents'
 import { FavoriteButton } from '@src/components/cartComponents'
 import { useValues } from '@src/context/valuesContext'
@@ -9,11 +9,10 @@ import { tfacturaApiService } from '@src/services/api'
 import { useCart } from '@src/services/cartService'
 import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
-import { windowHeight, windowWidth } from '@src/themes/appConstant'
-import { Heart } from '@src/utils/icon'
+import { windowWidth } from '@src/themes/appConstant'
 import images from '@src/utils/images'
 import { LinearGradient } from 'expo-linear-gradient'
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   ActivityIndicator,
   FlatList,
@@ -22,7 +21,6 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native'
-import { Feather } from '@expo/vector-icons'
 
 export function MyWhishList() {
   const navigation = useNavigation<any>()
@@ -32,7 +30,7 @@ export function MyWhishList() {
   const [favoriteProducts, setFavoriteProducts] = useState<any[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [hasLoadedOnce, setHasLoadedOnce] = useState(false)
+  const [_hasLoadedOnce, setHasLoadedOnce] = useState(false)
 
   // Función para navegar al home
   const goToHome = () => {
@@ -101,7 +99,7 @@ export function MyWhishList() {
     }
 
     updateFavorites()
-  }, [favorites.length, favorites.join(',')])
+  }, [favorites.length, favorites, favoriteProducts])
 
   // Función para limpiar todos los favoritos
   const handleClearAllFavorites = async () => {
@@ -246,7 +244,7 @@ export function MyWhishList() {
                 style={[
                   commonStyles.subtitleText,
                   {
-                    color: textColorStyle + '80',
+                    color: `${textColorStyle}80`,
                     fontSize: 11,
                     marginBottom: 6,
                   },
@@ -282,7 +280,7 @@ export function MyWhishList() {
                       style={[
                         commonStyles.subtitleText,
                         {
-                          color: textColorStyle + '80',
+                          color: `${textColorStyle}80`,
                           fontSize: 11,
                           textDecorationLine: 'line-through',
                           marginLeft: 5,
@@ -297,9 +295,11 @@ export function MyWhishList() {
                 {/* Botón de favorito */}
                 <FavoriteButton
                   productSku={item.name}
-                  onToggle={(isFav) => {
+                  onToggle={isFav => {
                     if (!isFav) {
-                      setFavoriteProducts(prev => prev.filter(p => p.name !== item.name))
+                      setFavoriteProducts(prev =>
+                        prev.filter(p => p.name !== item.name),
+                      )
                     }
                   }}
                   style={{

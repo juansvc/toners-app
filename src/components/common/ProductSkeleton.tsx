@@ -3,8 +3,7 @@
 import { useValues } from '@src/context/valuesContext'
 import { external } from '@src/style/external.css'
 import { windowWidth } from '@src/themes/appConstant'
-import { LinearGradient } from 'expo-linear-gradient'
-import React, { useEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { Animated, StyleSheet, View } from 'react-native'
 
 export function ProductCardSkeleton() {
@@ -26,7 +25,7 @@ export function ProductCardSkeleton() {
         }),
       ]),
     ).start()
-  }, [])
+  }, [animatedValue])
 
   const opacity = animatedValue.interpolate({
     inputRange: [0, 1],
@@ -168,7 +167,7 @@ export function NewArrivalSkeleton() {
         }),
       ]),
     ).start()
-  }, [])
+  }, [animatedValue])
 
   const opacity = animatedValue.interpolate({
     inputRange: [0, 1],

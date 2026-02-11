@@ -1,6 +1,5 @@
 import { external } from '@src/style/external.css'
 import { CheckMark, UncheckMark } from '@src/utils/icon'
-import React, { FC, memo } from 'react'
 import { TouchableOpacity, View } from 'react-native'
 
 interface CheckBoxProps {

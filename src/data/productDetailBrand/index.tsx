@@ -1,4 +1,3 @@
-import { adjustableHeadband, callFunction, led } from '../../constant'
 import images from '../../utils/images'
 
 export const sliderData = [

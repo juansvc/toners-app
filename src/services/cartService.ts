@@ -30,7 +30,9 @@ class CartService {
     this.listeners.push(callback)
   }
 
-  removeListener(callback: (cart: CartItem[], favorites: string[]) => void): void {
+  removeListener(
+    callback: (cart: CartItem[], favorites: string[]) => void,
+  ): void {
     this.listeners = this.listeners.filter(listener => listener !== callback)
   }
 
@@ -86,11 +88,15 @@ class CartService {
 
   // Notificar a los listeners sobre cambios en el carrito y favoritos
   private notifyListeners(): void {
-    this.listeners.forEach(listener => listener([...this.cartItems], [...this.favorites]))
+    this.listeners.forEach(listener =>
+      listener([...this.cartItems], [...this.favorites]),
+    )
   }
 
   // Suscribirse a cambios
-  subscribe(listener: (cart: CartItem[], favorites: string[]) => void): () => void {
+  subscribe(
+    listener: (cart: CartItem[], favorites: string[]) => void,
+  ): () => void {
     this.listeners.push(listener)
     // Notificar inmediatamente al nuevo suscriptor
     listener([...this.cartItems], [...this.favorites])
@@ -414,7 +420,7 @@ class CartService {
           try {
             const updatedProduct = await getProductFunction(item.product.name)
             return { index, product: updatedProduct }
-          } catch (error) {
+          } catch (_error) {
             console.warn(`⚠️ Could not refresh stock for ${item.product.name}`)
             return { index, product: item.product }
           }

@@ -34,7 +34,6 @@ const Images = {
   ProductImage1: require('../assets/images/onboarding/ProductImage1.png'),
   ProductImage2: require('../assets/images/onboarding/ProductImage2.png'),
   ProductImage3: require('../assets/images/onboarding/ProductImage3.png'),
-  smallLogo: require('../assets/images/onboarding/smallLogo.png'),
   onboardingTwoDark: require('../assets/images/onboarding/onboardingTwoDark.png'),
   loaderBgDark: require('../assets/images/signUp/loaderBgDark.png'),
   loading: require('../assets/images/signUp/loading.gif'),

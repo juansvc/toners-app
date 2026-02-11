@@ -7,7 +7,6 @@ import { BackLeft } from '@src/utils/icon'
 import images from '@src/utils/images'
 import { Image } from 'expo-image'
 import type React from 'react'
-import { FC } from 'react'
 import { SafeAreaView, Text, TouchableOpacity, View } from 'react-native'
 import styles from './style.css'
 

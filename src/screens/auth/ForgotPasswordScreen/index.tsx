@@ -2,7 +2,7 @@ import { useNavigation } from '@react-navigation/native'
 import { useTfacturaApi } from '@src/services/api'
 import { loginUser } from '@src/services/authService'
 import { BackLeft, EyesHide, EyesShow } from '@src/utils/icon' // Import icons
-import React, { useState } from 'react'
+import { useState } from 'react'
 import {
   ActivityIndicator,
   Alert,

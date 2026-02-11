@@ -1,4 +1,4 @@
-import React, { type SVGProps } from 'react'
+import type { SVGProps } from 'react'
 import Svg, { Path } from 'react-native-svg'
 
 interface DownArrowProps extends SVGProps<SVGSVGElement> {

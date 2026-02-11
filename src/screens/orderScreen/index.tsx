@@ -1,3 +1,4 @@
+import { Feather } from '@expo/vector-icons'
 import { useFocusEffect, useNavigation } from '@react-navigation/native'
 import { SolidLine } from '@src/commonComponents/solidLine'
 import { useValues } from '@src/context/valuesContext'
@@ -23,7 +24,6 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native'
-import { Feather } from '@expo/vector-icons'
 
 // Componente para cada pedido individual (colapsable)
 const OrderCollapsibleItem = ({ order }: { order: Order }) => {
@@ -124,7 +124,10 @@ const OrderCollapsibleItem = ({ order }: { order: Order }) => {
             <Text
               style={[
                 commonStyles.subtitleText,
-                { fontSize: 13, color: isDark ? '#CCCCCC' : appColors.subtitle },
+                {
+                  fontSize: 13,
+                  color: isDark ? '#CCCCCC' : appColors.subtitle,
+                },
               ]}
             >
               {new Date(order.date_created).toLocaleDateString('es-EC', {
@@ -137,7 +140,11 @@ const OrderCollapsibleItem = ({ order }: { order: Order }) => {
               <Text
                 style={[
                   commonStyles.titleText19,
-                  { color: appColors.primary, fontWeight: 'bold', fontSize: 16 },
+                  {
+                    color: appColors.primary,
+                    fontWeight: 'bold',
+                    fontSize: 16,
+                  },
                 ]}
               >
                 ${order.total.toFixed(2)}
@@ -167,7 +174,9 @@ const OrderCollapsibleItem = ({ order }: { order: Order }) => {
                 >
                   <Image
                     source={
-                      item.image?.src ? { uri: item.image.src } : images.placeholder
+                      item.image?.src
+                        ? { uri: item.image.src }
+                        : images.placeholder
                     }
                     style={{
                       width: windowHeight(50),
@@ -252,7 +261,13 @@ export function OrdersScreen() {
   })
 
   // Ordenar pedidos por fecha descendente
-  const sortedOrders = orders ? [...orders].sort((a, b) => new Date(b.date_created).getTime() - new Date(a.date_created).getTime()) : []
+  const sortedOrders = orders
+    ? [...orders].sort(
+        (a, b) =>
+          new Date(b.date_created).getTime() -
+          new Date(a.date_created).getTime(),
+      )
+    : []
 
   const renderContent = () => {
     if (isLoading) {

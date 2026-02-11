@@ -1,4 +1,3 @@
-import * as React from 'react'
 import Svg, { Defs, FeColorMatrix, Filter, Image } from 'react-native-svg'
 
 function Jbl() {
