@@ -4,6 +4,7 @@ import {
   NavigationButton,
   SolidLine,
   TextInputs,
+  KeyboardAwareContainer,
 } from '@src/commonComponents'
 import { useValues } from '@src/context/valuesContext'
 import { tfacturaApiService } from '@src/services/api'
@@ -17,8 +18,6 @@ import { useEffect, useState } from 'react'
 import {
   ActivityIndicator,
   Alert,
-  KeyboardAvoidingView,
-  Platform,
   ScrollView,
   Text,
   TouchableOpacity,
@@ -54,10 +53,6 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
     ? ['#43454A', '#24262C']
     : [appColors.screenBg, appColors.screenBg]
 
-  useEffect(() => {
-    loadUserInfo()
-  }, [loadUserInfo])
-
   const loadUserInfo = async () => {
     try {
       setLoading(true)
@@ -73,6 +68,10 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
       setLoading(false)
     }
   }
+
+  useEffect(() => {
+    loadUserInfo()
+  }, [])
 
   const handleEdit = () => {
     if (userInfo) {
@@ -246,11 +245,7 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
         isVisible={modalVisible}
         closeModal={() => setModalVisible(false)}
         value={
-          <KeyboardAvoidingView
-            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-            style={{ width: '100%', maxHeight: windowHeight(600) }}
-            keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}
-          >
+          <KeyboardAwareContainer>
             <View
               style={[
                 external.fd_row,
@@ -342,7 +337,7 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
                 </View>
               </View>
             </ScrollView>
-          </KeyboardAvoidingView>
+          </KeyboardAwareContainer>
         }
       />
     </View>

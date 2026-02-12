@@ -3,6 +3,7 @@ import {
   NavigationButton,
   SolidLine,
   TextInputs,
+  KeyboardAwareContainer,
 } from '@src/commonComponents'
 import { useValues } from '@src/context/valuesContext'
 import { commonStyles } from '@src/style/commonStyle.css'
@@ -13,8 +14,6 @@ import { Cross } from '@src/utils/icon'
 import { validateEmail } from '@src/utils/validation'
 import type React from 'react'
 import {
-  KeyboardAvoidingView,
-  Platform,
   ScrollView,
   Text,
   TouchableOpacity,
@@ -46,11 +45,7 @@ export const AddressForm: React.FC<AddressFormProps> = ({
     useValues()
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      style={{ width: '100%', maxHeight: windowHeight(600) }}
-      keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}
-    >
+    <KeyboardAwareContainer>
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: 50 }}
@@ -195,6 +190,6 @@ export const AddressForm: React.FC<AddressFormProps> = ({
           </View>
         </View>
       </ScrollView>
-    </KeyboardAvoidingView>
+    </KeyboardAwareContainer>
   )
 }
