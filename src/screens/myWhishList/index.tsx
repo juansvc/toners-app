@@ -90,8 +90,13 @@ export function MyWhishList() {
             try {
               const productResponse = await tfacturaApiService.getProduct(sku)
               return productResponse.message
-            } catch (error) {
+            } catch (error: any) {
               console.warn(`⚠️ Could not load favorite product ${sku}:`, error)
+              // Si el producto no existe o hay error del servidor, eliminarlo de favoritos para evitar bucle
+              if (error?.response?.status === 404 || error?.response?.status === 500 || error?.message?.includes('500')) {
+                console.log(`🗑️ Removing invalid product ${sku} from favorites`)
+                removeFromFavorites(sku)
+              }
               return null
             }
           })

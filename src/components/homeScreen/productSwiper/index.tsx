@@ -107,7 +107,7 @@ export function ProductSwiper() {
   const [selectedCategory, setSelectedCategory] = useState('all')
   const [activeIndex, setActiveIndex] = useState(0)
   const [isTransitioning, setIsTransitioning] = useState(false)
-  const { textColorStyle, t, isDark } = useValues()
+  const { textColorStyle, t, isDark, banners } = useValues()
 
   // Obtener productos (igual que en SearchContainer para extraer categorías)
   const { data: productsResponse, isLoading: productsLoading } = useQuery({
@@ -289,40 +289,7 @@ export function ProductSwiper() {
   )
   const navigation = useNavigation<any>()
 
-  // Mock Data for Banners
-  const banners = useMemo(() => [
-    {
-      id: '1',
-      // Placeholder image or real asset
-      image: 'https://via.placeholder.com/270x430/FF0000/FFFFFF?text=Banner+1',
-      target: 'category' as const,
-      targetId: 'Laptops',
-    },
-    {
-      id: '2',
-      image: 'https://via.placeholder.com/270x430/00FF00/FFFFFF?text=Banner+2',
-      target: 'product' as const,
-      targetId: 'SG-XIACELSMAREDMIA5-BLUE',
-    },
-    {
-      id: '3',
-      image: 'https://via.placeholder.com/270x430/0000FF/FFFFFF?text=Banner+3',
-      target: 'category' as const,
-      targetId: 'Celulares',
-    },
-    {
-      id: '4',
-      image: 'https://via.placeholder.com/270x430/FFFF00/000000?text=Banner+4',
-      target: 'brand' as const,
-      targetId: 'HP',
-    },
-    {
-      id: '5',
-      image: 'https://via.placeholder.com/270x430/00FFFF/000000?text=Banner+5',
-      target: 'category' as const,
-      targetId: 'Tablets',
-    },
-  ], [])
+
 
   // Listener for Tab Press (Home button)
   useEffect(() => {

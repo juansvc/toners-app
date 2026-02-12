@@ -1,3 +1,5 @@
+import { getStoredToken } from './authService'
+
 export interface OrderBilling {
   first_name: string
   last_name: string
@@ -57,13 +59,20 @@ class OrderService {
     try {
       console.log('🔵 Creando pedido en API...', orderData)
 
+      const token = await getStoredToken()
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+      }
+
+      if (token) {
+        headers.tk = token
+      }
+
       const response = await fetch(
         `${this.baseUrl}/api/method/tfactura_api.crear_pedido`,
         {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
+          headers,
           body: JSON.stringify(orderData),
         },
       )

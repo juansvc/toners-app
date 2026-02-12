@@ -112,6 +112,17 @@ export interface OrdersResponse {
   message: Order[]
 }
 
+export interface Banner {
+  id: string
+  image: string
+  target: 'category' | 'product' | 'brand'
+  targetId: string
+}
+
+export interface BannersResponse {
+  message: Banner[]
+}
+
 class TfacturaApiService {
   private axiosInstance: AxiosInstance
 
@@ -161,8 +172,9 @@ class TfacturaApiService {
 
   private handleApiError(error: AxiosError): ApiError {
     if (error.response) {
+      const data = error.response.data as any
       return {
-        message: error.response.data?.message || 'Error del servidor Tfactura',
+        message: data?.message || 'Error del servidor Tfactura',
         status: error.response.status,
         code: error.code,
       }
@@ -358,10 +370,13 @@ class TfacturaApiService {
         if (inStock) {
           products = products.filter(product => {
             const totalStock =
-              product.stocks?.reduce(
-                (total, stock) => total + stock.actual_qty,
-                0,
-              ) || 0
+              product.stocks?.reduce((total, stock) => {
+                const qty =
+                  typeof stock.actual_qty === 'string'
+                    ? parseFloat(stock.actual_qty) || 0
+                    : stock.actual_qty
+                return total + qty
+              }, 0) || 0
             return totalStock > 0
           })
         }
@@ -400,10 +415,13 @@ class TfacturaApiService {
       if (inStock) {
         products = products.filter(product => {
           const totalStock =
-            product.stocks?.reduce(
-              (total, stock) => total + stock.actual_qty,
-              0,
-            ) || 0
+            product.stocks?.reduce((total, stock) => {
+              const qty =
+                typeof stock.actual_qty === 'string'
+                  ? parseFloat(stock.actual_qty) || 0
+                  : stock.actual_qty
+              return total + qty
+            }, 0) || 0
           return totalStock > 0
         })
       }
@@ -557,19 +575,19 @@ class TfacturaApiService {
 
       const relatedProducts = new Map<string, Product>()
 
-      // Agregar productos de la misma categoría
-      ;(categoryProducts?.message?.data || []).forEach(p => {
-        if (p.name !== product.name) {
-          relatedProducts.set(p.name, p)
-        }
-      })
+        // Agregar productos de la misma categoría
+        ; (categoryProducts?.message?.data || []).forEach(p => {
+          if (p.name !== product.name) {
+            relatedProducts.set(p.name, p)
+          }
+        })
 
-      // Agregar productos de la misma marca
-      ;(brandProducts?.message?.data || []).forEach(p => {
-        if (p.name !== product.name) {
-          relatedProducts.set(p.name, p)
-        }
-      })
+        // Agregar productos de la misma marca
+        ; (brandProducts?.message?.data || []).forEach(p => {
+          if (p.name !== product.name) {
+            relatedProducts.set(p.name, p)
+          }
+        })
 
       const result = Array.from(relatedProducts.values()).slice(0, limit)
       console.log(`✅ Found ${result.length} related products`)
@@ -860,6 +878,31 @@ class TfacturaApiService {
       return []
     }
   }
+
+  async getBanners(): Promise<Banner[]> {
+    try {
+      console.log('🖼️ Fetching banners from Tfactura...')
+
+      const response = await this.axiosInstance.get<BannersResponse>(
+        '/tfactura_api.banners',
+        {
+          timeout: 8000,
+        },
+      )
+
+      if (!response.data || !response.data.message) {
+        console.warn('⚠️ No banners found or invalid response format')
+        return []
+      }
+
+      const banners = response.data.message
+      console.log(`✅ Found ${banners.length} banners`)
+      return banners
+    } catch (error) {
+      console.error('❌ Error fetching banners:', error)
+      return []
+    }
+  }
 }
 
 export const tfacturaApiService = new TfacturaApiService()
@@ -885,6 +928,7 @@ export const useTfacturaApi = () => {
     changePassword: tfacturaApiService.changePassword.bind(tfacturaApiService),
     updateMe: tfacturaApiService.updateMe.bind(tfacturaApiService),
     getMe: tfacturaApiService.getMe.bind(tfacturaApiService),
+    getBanners: tfacturaApiService.getBanners.bind(tfacturaApiService),
   }
 }
 

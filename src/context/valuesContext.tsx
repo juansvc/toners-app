@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import { tfacturaApiService } from '@src/services/api'
+import { type Banner, tfacturaApiService } from '@src/services/api'
 import cartService from '@src/services/cartService'
 import {
   bgFullStyle,
@@ -46,6 +46,7 @@ interface CommonContextType {
   setIsAuthenticated: React.Dispatch<React.SetStateAction<boolean | null>>
   hasOnboarded: boolean | null // null = loading, true = seen, false = not seen
   setHasOnboarded: React.Dispatch<React.SetStateAction<boolean | null>>
+  banners: Banner[]
 }
 
 export const valuesContext = createContext<CommonContextType | null>(null)
@@ -64,6 +65,7 @@ export function AppProvider({ children }: AppProviderProps): JSX.Element {
   //  auth/onboarding globally accessible via context
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null)
   const [hasOnboarded, setHasOnboarded] = useState<boolean | null>(null)
+  const [banners, setBanners] = useState<Banner[]>([])
 
   // Effect to check storage on initial load
   useEffect(() => {
@@ -111,6 +113,21 @@ export function AppProvider({ children }: AppProviderProps): JSX.Element {
     initializeCart()
   }, [])
 
+  // Fetch banners on app load
+  useEffect(() => {
+    const fetchBanners = async () => {
+      try {
+        const fetchedBanners = await tfacturaApiService.getBanners()
+        if (fetchedBanners.length > 0) {
+          setBanners(fetchedBanners)
+        }
+      } catch (error) {
+        console.error('❌ Error fetching banners in context:', error)
+      }
+    }
+    fetchBanners()
+  }, [])
+
   const contextValue: CommonContextType = {
     isRTL,
     setIsRTL,
@@ -137,6 +154,7 @@ export function AppProvider({ children }: AppProviderProps): JSX.Element {
     setIsAuthenticated,
     hasOnboarded,
     setHasOnboarded,
+    banners,
   }
 
   return (
