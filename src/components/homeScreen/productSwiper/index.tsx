@@ -8,7 +8,7 @@ import { external } from '@src/style/external.css'
 import appColors from '@src/themes/appColors'
 import { SCREEN_WIDTH, windowHeight } from '@src/themes/appConstant'
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   FlatList,
   Image,
@@ -333,22 +333,65 @@ export function ProductSwiper() {
     isTransitioning
   )
 
+  const fallbackBanners = useMemo(() => [
+    { id: 'fb1', image: '', target: 'category', targetId: 'Laptops', title: 'Laptops' },
+    { id: 'fb2', image: '', target: 'category', targetId: 'Celulares', title: 'Celulares' },
+    { id: 'fb3', image: '', target: 'category', targetId: 'Tablets', title: 'Tablets' },
+    { id: 'fb4', image: '', target: 'category', targetId: 'Impresoras', title: 'Impresoras' },
+  ], [])
+
+  const displayBanners = banners.length > 0 ? banners : fallbackBanners
+
+  /* Auto-scroll logic for banners */
+  const bannerListRef = useRef<FlatList>(null)
+  const [bannerIndex, setBannerIndex] = useState(0)
+
+  useEffect(() => {
+    if (displayBanners.length <= 1) return
+
+    const intervalId = setInterval(() => {
+      const nextIndex = (bannerIndex + 1) % displayBanners.length
+      setBannerIndex(nextIndex)
+
+      bannerListRef.current?.scrollToIndex({
+        index: nextIndex,
+        animated: true,
+        viewPosition: 0,
+      })
+    }, 6500)
+
+    return () => clearInterval(intervalId)
+  }, [bannerIndex, displayBanners.length])
+
   const renderBanners = () => (
-    <ScrollView
+    <FlatList
+      ref={bannerListRef}
+      data={displayBanners as any[]}
       horizontal
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={{ paddingHorizontal: 20, gap: 15, paddingBottom: 20 }}
-    >
-      {banners.map((item) => (
+      keyExtractor={(item) => item.id}
+      getItemLayout={(data, index) => ({
+        length: 270 + 15, // item width + gap
+        offset: (270 + 15) * index,
+        index,
+      })}
+      onMomentumScrollEnd={(event) => {
+        // Update index when user scrolls manually
+        const newIndex = Math.round(
+          event.nativeEvent.contentOffset.x / (270 + 15)
+        )
+        setBannerIndex(newIndex)
+      }}
+      renderItem={({ item }) => (
         <TouchableOpacity
-          key={item.id}
           onPress={() => {
             console.log('Banner pressed:', item.id, item.target);
             // Handle navigation based on target
             if (item.target === 'category') {
               navigation.navigate('CategoryDetail', {
                 categoryFilter: item.targetId,
-                categoryName: item.targetId, // Should probably map to real name
+                categoryName: item.targetId,
               })
             } else if (item.target === 'product') {
               // Navigate to product detail
@@ -357,7 +400,6 @@ export function ProductSwiper() {
                 id: item.targetId,
               })
             }
-            // Handle brand etc...
           }}
           activeOpacity={0.9}
         >
@@ -367,23 +409,35 @@ export function ProductSwiper() {
               height: 430,
               borderRadius: 15,
               overflow: 'hidden',
-              backgroundColor: isDark ? '#333' : '#eee', // Skeleton-like bg
+              backgroundColor: isDark ? '#333' : '#e0e0e0',
+              justifyContent: 'center',
+              alignItems: 'center',
             }}
           >
-            <Image
-              source={{ uri: item.image }}
-              style={{ width: '100%', height: '100%', resizeMode: 'cover' }}
-            />
-            {/* Overlay Text example */}
-            <View style={{ position: 'absolute', bottom: 20, left: 15 }}>
-              <Text style={{ color: 'white', fontWeight: 'bold', fontSize: 18, textShadowColor: 'rgba(0,0,0,0.7)', textShadowRadius: 5 }}>
-                Banner {item.id}
-              </Text>
-            </View>
+            {item.image ? (
+              <Image
+                source={{ uri: item.image }}
+                style={{ width: '100%', height: '100%', resizeMode: 'cover' }}
+              />
+            ) : (
+              <View style={{ alignItems: 'center', opacity: 0.5 }}>
+                <Text style={{ fontSize: 24, fontWeight: 'bold', color: isDark ? '#555' : '#ccc' }}>
+                  {item.title || 'Cargando...'}
+                </Text>
+              </View>
+            )}
+
+            {item.image && (
+              <View style={{ position: 'absolute', bottom: 20, left: 15 }}>
+                <Text style={{ color: 'white', fontWeight: 'bold', fontSize: 18, textShadowColor: 'rgba(0,0,0,0.7)', textShadowRadius: 5 }}>
+                  {/* Banner {item.id} */}
+                </Text>
+              </View>
+            )}
           </View>
         </TouchableOpacity>
-      ))}
-    </ScrollView>
+      )}
+    />
   );
 
   return (
