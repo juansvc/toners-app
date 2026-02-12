@@ -39,18 +39,25 @@ function CartItemComponent({
   item,
   onUpdateQuantity,
   onRemove,
+  onPressItem,
 }: {
   item: CartItem
   onUpdateQuantity: (newQuantity: number) => void
   onRemove: () => void
+  onPressItem: () => void
 }) {
   const { textColorStyle, bgFullStyle, linearColorStyle } = useValues()
 
   const stockAvailable =
-    item.product.stocks?.reduce(
-      (total, stock) => total + stock.actual_qty,
-      0,
-    ) || 0
+    item.product.stocks?.reduce((total, stock) => {
+      if (typeof stock.actual_qty === 'number') return total + stock.actual_qty
+      if (
+        typeof stock.actual_qty === 'string' &&
+        stock.actual_qty.toLowerCase().includes('mayor')
+      )
+        return total + 20
+      return total
+    }, 0) || 0
   const productImage = item.product.image || item.product.imagenes?.[0] || null
   const price = item.product.precios?.precio_venta || 0
   const itemTotal = price * item.quantity
@@ -66,12 +73,14 @@ function CartItemComponent({
         padding: 1, // Optional: add small padding to show gradient border if desired, or remove if not needed
       }}
     >
-      <View
+      <TouchableOpacity
         style={{
           backgroundColor: 'white',
           borderRadius: windowHeight(7), // Slightly smaller radius to fit inside
           overflow: 'hidden',
         }}
+        onPress={onPressItem}
+        activeOpacity={0.9}
       >
         <View style={[external.fd_row]}>
           {/* Imagen del producto */}
@@ -225,7 +234,7 @@ function CartItemComponent({
             </View>
           </View>
         </View>
-      </View>
+      </TouchableOpacity>
     </LinearGradient>
   )
 }
@@ -336,6 +345,12 @@ export function MyBeg({ navigation }: MyBegProps) {
     } finally {
       setIsValidatingStock(false)
     }
+  }
+
+  // Función para ir al detalle del producto
+  const handleItemPress = (productSku: string) => {
+    // @ts-ignore
+    navigation.navigate('ProductDetailOne', { productId: productSku, id: productSku })
   }
 
   // Si el carrito está vacío
@@ -507,6 +522,7 @@ export function MyBeg({ navigation }: MyBegProps) {
             onRemove={() =>
               handleRemoveItem(item.product.name, item.product.item_name)
             }
+            onPressItem={() => handleItemPress(item.product.name)}
           />
         )}
         keyExtractor={(item, index) =>
