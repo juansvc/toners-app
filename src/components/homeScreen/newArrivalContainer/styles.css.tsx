@@ -6,7 +6,6 @@ import { StyleSheet } from 'react-native'
 
 const styles = StyleSheet.create({
   container: {
-    marginTop: windowHeight(7),
     flexDirection: 'row',
     padding: windowHeight(1),
     borderRadius: windowHeight(10),
@@ -32,6 +31,8 @@ const styles = StyleSheet.create({
     width: '75%',
     color: appColors.titleText,
     fontSize: fontSizes.FONT19,
+    lineHeight: fontSizes.FONT19 * 1.3,
+    height: fontSizes.FONT19 * 1.3 * 3,
   },
   ratingContainer: {
     ...external.fd_row,

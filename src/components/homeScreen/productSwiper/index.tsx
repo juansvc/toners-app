@@ -6,13 +6,14 @@ import { tfacturaApiService } from '@src/services/api'
 import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
 import appColors from '@src/themes/appColors'
-import { SCREEN_WIDTH } from '@src/themes/appConstant'
+import { SCREEN_WIDTH, windowHeight } from '@src/themes/appConstant'
 import { useQuery } from '@tanstack/react-query'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   FlatList,
-  type NativeScrollEvent,
-  type NativeSyntheticEvent,
+  Image,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
   ScrollView,
   Text,
   TouchableOpacity,
@@ -21,9 +22,91 @@ import {
 import { NewArrivalContainer } from '../newArrivalContainer'
 import styles from './style'
 
+/**
+ * Componente de paginación para el swiper de productos
+ */
+function SwiperPagination({
+  chunkedProducts,
+  activeIndex,
+  isDark,
+  navigation,
+  selectedCategory,
+}: {
+  chunkedProducts: any[][]
+  activeIndex: number
+  isDark: boolean
+  navigation: any
+  selectedCategory: string
+}) {
+  if (chunkedProducts.length === 0) return null
+
+  return (
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        marginTop: 5,
+        marginHorizontal: 25,
+      }}
+    >
+      {/* Puntos de paginación */}
+      {chunkedProducts.length > 1 && (
+        <View style={{ flexDirection: 'row', marginRight: 15 }}>
+          {chunkedProducts.map((_, index) => (
+            <View
+              key={index}
+              style={{
+                width: 8,
+                height: 8,
+                borderRadius: 4,
+                backgroundColor:
+                  index === activeIndex
+                    ? appColors.primary
+                    : isDark
+                      ? '#555'
+                      : '#ccc',
+                marginHorizontal: 4,
+              }}
+            />
+          ))}
+        </View>
+      )}
+
+      {/* Botón Ver todos */}
+      <TouchableOpacity
+        onPress={() => {
+          navigation.navigate('CategoryDetail', {
+            categoryFilter:
+              selectedCategory === 'all' ? undefined : selectedCategory,
+            categoryName:
+              selectedCategory === 'all'
+                ? 'Todos los productos'
+                : selectedCategory,
+          })
+        }}
+      >
+        <Text
+          style={[
+            commonStyles.subtitleText,
+            {
+              color: '#1196d4',
+              fontSize: 14,
+              fontWeight: '600',
+            },
+          ]}
+        >
+          Ver todos →
+        </Text>
+      </TouchableOpacity>
+    </View>
+  )
+}
+
 export function ProductSwiper() {
   const [selectedCategory, setSelectedCategory] = useState('all')
   const [activeIndex, setActiveIndex] = useState(0)
+  const [isTransitioning, setIsTransitioning] = useState(false)
   const { textColorStyle, t, isDark } = useValues()
 
   // Obtener productos (igual que en SearchContainer para extraer categorías)
@@ -65,28 +148,31 @@ export function ProductSwiper() {
   }, [productsResponse])
 
   // Obtener productos de la categoría seleccionada
-  const { data: categoryProductsResponse, isLoading: isCategoryLoading } =
-    useQuery({
-      queryKey: ['category-products', selectedCategory],
-      queryFn: () => {
-        const filters = {
-          lpl: 20,
-          lps: 0,
-          oby: 'modified' as const,
-          obyd: 'desc' as const,
-        }
+  const {
+    data: categoryProductsResponse,
+    isLoading: isCategoryLoading,
+    isFetching: isCategoryFetching,
+  } = useQuery({
+    queryKey: ['category-products', selectedCategory],
+    queryFn: () => {
+      const filters = {
+        lpl: 20,
+        lps: 0,
+        oby: 'modified' as const,
+        obyd: 'desc' as const,
+      }
 
-        if (selectedCategory === 'all') {
-          return tfacturaApiService.getProducts(filters)
-        } else {
-          return tfacturaApiService.getProductsByCategory(
-            selectedCategory,
-            filters,
-          )
-        }
-      },
-      enabled: !!selectedCategory,
-    })
+      if (selectedCategory === 'all') {
+        return tfacturaApiService.getProducts(filters)
+      } else {
+        return tfacturaApiService.getProductsByCategory(
+          selectedCategory,
+          filters,
+        )
+      }
+    },
+    enabled: !!selectedCategory,
+  })
 
   // Preparar categorías para mostrar
   const categoryItems = useMemo(() => {
@@ -123,7 +209,7 @@ export function ProductSwiper() {
       { name: 'Energía & Protección', apiValue: 'Energía & Protección' },
     ]
 
-    const items = [{ id: 'all', name: 'Todo' }]
+    const items = [{ id: 'all', name: 'Inicio' }]
 
     // Agregar categorías fijas en el orden especificado
     fixedCategories.forEach(cat => {
@@ -171,17 +257,25 @@ export function ProductSwiper() {
     setActiveIndex(currentIndex)
   }
 
+  const handleCategoryPress = (item: any) => {
+    console.log('📁 Category selected:', item.name)
+    // Only trigger transition if changing categories
+    if (selectedCategory !== item.id) {
+      setIsTransitioning(true)
+      // Safety timeout in case query is instant (stale) and doesn't trigger loading/fetching state change
+      setTimeout(() => setIsTransitioning(false), 200)
+    }
+    setSelectedCategory(item.id)
+    setActiveIndex(0) // Reset pagination
+  }
+
   const renderCategoryItem = (item: any) => (
     <TouchableOpacity
       style={[
         styles.container,
         item.id === selectedCategory ? styles.selectedMenuItem : null,
       ]}
-      onPress={() => {
-        console.log('📁 Category selected:', item.name)
-        setSelectedCategory(item.id)
-        setActiveIndex(0) // Reset pagination
-      }}
+      onPress={() => handleCategoryPress(item)}
     >
       <Text
         style={[
@@ -195,6 +289,70 @@ export function ProductSwiper() {
   )
   const navigation = useNavigation<any>()
 
+  // Mock Data for Banners
+  const banners = useMemo(() => [
+    {
+      id: '1',
+      // Placeholder image or real asset
+      image: 'https://via.placeholder.com/270x430/FF0000/FFFFFF?text=Banner+1',
+      target: 'category' as const,
+      targetId: 'Laptops',
+    },
+    {
+      id: '2',
+      image: 'https://via.placeholder.com/270x430/00FF00/FFFFFF?text=Banner+2',
+      target: 'product' as const,
+      targetId: 'SG-XIACELSMAREDMIA5-BLUE',
+    },
+    {
+      id: '3',
+      image: 'https://via.placeholder.com/270x430/0000FF/FFFFFF?text=Banner+3',
+      target: 'category' as const,
+      targetId: 'Celulares',
+    },
+    {
+      id: '4',
+      image: 'https://via.placeholder.com/270x430/FFFF00/000000?text=Banner+4',
+      target: 'brand' as const,
+      targetId: 'HP',
+    },
+    {
+      id: '5',
+      image: 'https://via.placeholder.com/270x430/00FFFF/000000?text=Banner+5',
+      target: 'category' as const,
+      targetId: 'Tablets',
+    },
+  ], [])
+
+  // Listener for Tab Press (Home button)
+  useEffect(() => {
+    // We attach the listener to the navigation object.
+    // Ensure we are targeting the 'HomeScreen' route in the Tab navigator.
+    // If navigation is local to this component, it bubbles up.
+
+    // Using simple navigation.addListener('tabPress') might work if this component is rendered inside a screen of the tab navigator.
+    const unsubscribe = navigation.addListener('tabPress', (e: any) => {
+      // Prevent default behavior if needed, or just execute logic
+      console.log('🏠 Home Tab Pressed - Resetting ProductSwiper');
+      if (selectedCategory !== 'all') {
+        setIsTransitioning(true);
+        setTimeout(() => setIsTransitioning(false), 200);
+      }
+      setSelectedCategory('all');
+      setActiveIndex(0);
+    });
+
+    return unsubscribe;
+  }, [navigation, selectedCategory]);
+
+  // Handle transition state to prevent flash of empty content
+  // We only turn off transition when the query is DONE loading/fetching
+  useEffect(() => {
+    if (!isCategoryLoading && !isCategoryFetching) {
+      setIsTransitioning(false)
+    }
+  }, [isCategoryLoading, isCategoryFetching])
+
   console.log(
     '📁 ProductSwiper render - categories:',
     categoryItems.length,
@@ -202,10 +360,67 @@ export function ProductSwiper() {
     products.length,
     'loading:',
     productsLoading,
+    'fetching:',
+    isCategoryFetching,
+    'transitioning:',
+    isTransitioning
   )
 
+  const renderBanners = () => (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={{ paddingHorizontal: 20, gap: 15, paddingBottom: 20 }}
+    >
+      {banners.map((item) => (
+        <TouchableOpacity
+          key={item.id}
+          onPress={() => {
+            console.log('Banner pressed:', item.id, item.target);
+            // Handle navigation based on target
+            if (item.target === 'category') {
+              navigation.navigate('CategoryDetail', {
+                categoryFilter: item.targetId,
+                categoryName: item.targetId, // Should probably map to real name
+              })
+            } else if (item.target === 'product') {
+              // Navigate to product detail
+              navigation.navigate('ProductDetailOne', {
+                productId: item.targetId,
+                id: item.targetId,
+              })
+            }
+            // Handle brand etc...
+          }}
+          activeOpacity={0.9}
+        >
+          <View
+            style={{
+              width: 270,
+              height: 430,
+              borderRadius: 15,
+              overflow: 'hidden',
+              backgroundColor: isDark ? '#333' : '#eee', // Skeleton-like bg
+            }}
+          >
+            <Image
+              source={{ uri: item.image }}
+              style={{ width: '100%', height: '100%', resizeMode: 'cover' }}
+            />
+            {/* Overlay Text example */}
+            <View style={{ position: 'absolute', bottom: 20, left: 15 }}>
+              <Text style={{ color: 'white', fontWeight: 'bold', fontSize: 18, textShadowColor: 'rgba(0,0,0,0.7)', textShadowRadius: 5 }}>
+                Banner {item.id}
+              </Text>
+            </View>
+          </View>
+        </TouchableOpacity>
+      ))}
+    </ScrollView>
+  );
+
   return (
-    <View style={[external.mt_5]}>
+    <View>
       <View style={[external.mh_20]}>
         <SolidLine />
         <ScrollView
@@ -219,128 +434,77 @@ export function ProductSwiper() {
             </View>
           ))}
         </ScrollView>
-        <SolidLine />
+        <SolidLine marginVertical={0} />
       </View>
 
-      {/* Mostrar productos de la categoría seleccionada */}
-      {isCategoryLoading ? (
-        // Skeleton mientras carga (with margin)
-        <View style={[external.mh_20]}>
-          <NewArrivalSkeletonList count={4} />
-        </View>
-      ) : products.length > 0 ? (
-        // Mostrar productos
-        <View>
-          {/* Header con título y botón Ver Todos */}
-          <View
-            style={[
-              external.fd_row,
-              external.js_space,
-              external.ai_center,
-              external.ph_20,
-            ]}
-          >
-            <Text style={[commonStyles.titleText19, { color: textColorStyle }]}>
-              {`Productos ${selectedCategory === 'all' ? '' : `- ${selectedCategory}`}`}
-            </Text>
-            <TouchableOpacity
-              onPress={() => {
-                navigation.navigate('CategoryDetail', {
-                  categoryFilter:
-                    selectedCategory === 'all' ? undefined : selectedCategory,
-                  categoryName:
-                    selectedCategory === 'all'
-                      ? 'Todos los productos'
-                      : selectedCategory,
-                })
-              }}
-            >
-              <Text
-                style={[
-                  commonStyles.subtitleText,
-                  { color: '#1196d4', fontSize: 14 },
-                ]}
-              >
-                Ver todos →
-              </Text>
-            </TouchableOpacity>
-          </View>
-
-          <FlatList
-            data={chunkedProducts}
-            horizontal
-            pagingEnabled
-            showsHorizontalScrollIndicator={false}
-            onMomentumScrollEnd={onMomentumScrollEnd}
-            renderItem={({ item: chunk }) => (
-              <View style={{ width: SCREEN_WIDTH }}>
-                <NewArrivalContainer
-                  data={chunk.map(product => {
-                    // Revertir orden de imágenes del API
-                    const imagenes =
-                      product.imagenes?.length > 0
-                        ? [...product.imagenes].reverse()
-                        : []
-                    return {
-                      img: imagenes[0]
-                        ? { uri: imagenes[0] }
-                        : require('@src/assets/images/placeholder.png'),
-                      title: product.item_name || 'Producto',
-                      subtitle: product.marca || '',
-                      rating: 4.5,
-                      price: product.precios?.precio_venta || 0,
-                      underlinePrice:
-                        product.precios?.precio_normal ||
-                        (product.precios?.precio_venta || 0) * 1.2,
-                      name: product.name,
-                      id: product.name,
-                      showCartButton: true,
-                      product: product,
-                    }
-                  })}
-                  value=""
-                  show={false}
-                  marginTop={0}
-                />
-              </View>
-            )}
-            keyExtractor={(_, index) => `chunk-${index}`}
-          />
-
-          {/* Pagination Indicators */}
-          {chunkedProducts.length > 1 && (
-            <View
-              style={{
-                flexDirection: 'row',
-                justifyContent: 'center',
-                marginTop: 10,
-                marginBottom: 10,
-              }}
-            >
-              {chunkedProducts.map((_, index) => (
-                <View
-                  key={index}
-                  style={{
-                    width: 8,
-                    height: 8,
-                    borderRadius: 4,
-                    backgroundColor:
-                      index === activeIndex
-                        ? appColors.primary
-                        : isDark
-                          ? '#555'
-                          : '#ccc',
-                    marginHorizontal: 4,
-                  }}
-                />
-              ))}
-            </View>
-          )}
+      {/* Logic for "ALL" vs Categories */}
+      {selectedCategory === 'all' ? (
+        <View style={{ marginTop: 15 }}>
+          {/* Render Banners Only */}
+          {renderBanners()}
         </View>
       ) : (
-        // Mensaje solo si no hay productos
-        selectedCategory !== 'all' && (
-          <View style={{ padding: 20, alignItems: 'center' }}>
+        isTransitioning || isCategoryLoading || (isCategoryFetching && products.length === 0) ? (
+          // Skeleton mientras carga (with margin)
+          <View style={[external.mh_20]}>
+            <NewArrivalSkeletonList count={4} />
+          </View>
+        ) : products.length > 0 ? (
+          // Mostrar productos
+          <View>
+            <FlatList
+              data={chunkedProducts}
+              horizontal
+              pagingEnabled
+              showsHorizontalScrollIndicator={false}
+              onMomentumScrollEnd={onMomentumScrollEnd}
+              renderItem={({ item: chunk }) => (
+                <View style={{ width: SCREEN_WIDTH }}>
+                  <NewArrivalContainer
+                    data={chunk.map(product => {
+                      // Revertir orden de imágenes del API
+                      const imagenes =
+                        product.imagenes?.length > 0
+                          ? [...product.imagenes].reverse()
+                          : []
+                      return {
+                        img: imagenes[0]
+                          ? { uri: imagenes[0] }
+                          : require('@src/assets/images/placeholder.png'),
+                        title: product.item_name || 'Producto',
+                        subtitle: product.marca || '',
+                        rating: 4.5,
+                        price: product.precios?.precio_venta || 0,
+                        underlinePrice:
+                          product.precios?.precio_normal ||
+                          (product.precios?.precio_venta || 0) * 1.2,
+                        name: product.name,
+                        id: product.name,
+                        showCartButton: true,
+                        product: product,
+                      }
+                    })}
+                    value=""
+                    show={false}
+                    marginTop={0}
+                    itemMarginTop={0}
+                    containerPaddingVertical={windowHeight(1)}
+                  />
+                </View>
+              )}
+              keyExtractor={(_, index) => `chunk-${index}`}
+            />
+            <SwiperPagination
+              chunkedProducts={chunkedProducts}
+              activeIndex={activeIndex}
+              isDark={isDark}
+              navigation={navigation}
+              selectedCategory={selectedCategory}
+            />
+          </View>
+        ) : (
+          // Mensaje solo si no hay productos
+          <View style={{ padding: 20, alignItems: 'center', minHeight: 200, justifyContent: 'center' }}>
             <Text
               style={[
                 commonStyles.subtitleText,

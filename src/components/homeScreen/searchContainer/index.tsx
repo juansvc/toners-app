@@ -4,6 +4,7 @@ import { useNavigation } from '@react-navigation/native'
 import { useValues } from '@src/context/valuesContext'
 import { tfacturaApiService } from '@src/services/api'
 import { commonStyles } from '@src/style/commonStyle.css'
+import { windowHeight } from '@src/themes/appConstant'
 import appColors from '@src/themes/appColors'
 import { Filter, Search } from '@src/utils/icon'
 import { LinearGradient } from 'expo-linear-gradient'
@@ -24,6 +25,7 @@ interface SearchContainerProps {
   searchQuery?: string
   editable?: boolean
   categoryFilter?: string
+  isHeaderSearch?: boolean
 }
 
 export function SearchContainer({
@@ -32,6 +34,7 @@ export function SearchContainer({
   searchQuery = '',
   editable = true,
   categoryFilter,
+  isHeaderSearch = false,
 }: SearchContainerProps) {
   const {
     textRTLStyle,
@@ -137,13 +140,27 @@ export function SearchContainer({
         start={{ x: 0.0, y: 0.0 }}
         end={{ x: 0.0, y: 1.0 }}
         colors={['#fff', '#fff']}
-        style={[styles.container, { flexDirection: viewRTLStyle }]}
+        style={[
+          styles.container,
+          { flexDirection: viewRTLStyle },
+          isHeaderSearch && {
+            marginTop: 0,
+            marginHorizontal: 0,
+            flex: 1,
+            height: windowHeight(30),
+            borderWidth: windowHeight(0.4),
+          },
+        ]}
       >
         <LinearGradient
           start={{ x: 0.0, y: 0.0 }}
           end={{ x: 0.0, y: 1.0 }}
           colors={['#fff', '#fff']}
-          style={[styles.menuItemContent, { flexDirection: viewRTLStyle }]}
+          style={[
+            styles.menuItemContent,
+            { flexDirection: viewRTLStyle },
+            isHeaderSearch && { height: windowHeight(30) },
+          ]}
         >
           {/* Contenedor del input que ocupa todo el espacio disponible */}
           <TouchableOpacity

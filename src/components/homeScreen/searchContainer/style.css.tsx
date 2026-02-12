@@ -6,7 +6,6 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     height: windowHeight(38),
-    marginTop: windowHeight(15),
     borderRadius: windowHeight(5),
     marginHorizontal: windowHeight(14),
     elevation: 1.5,

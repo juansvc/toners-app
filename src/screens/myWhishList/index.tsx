@@ -1,7 +1,7 @@
 // src/screens/myWhishList/index.tsx - Pantalla unificada de wishlist
 
 import { Feather } from '@expo/vector-icons'
-import { useNavigation } from '@react-navigation/native'
+import { useFocusEffect, useNavigation } from '@react-navigation/native'
 import { ErrorContainer, FullHeader } from '@src/commonComponents'
 import { FavoriteButton } from '@src/components/cartComponents'
 import { useValues } from '@src/context/valuesContext'
@@ -12,7 +12,7 @@ import { external } from '@src/style/external.css'
 import { windowWidth } from '@src/themes/appConstant'
 import images from '@src/utils/images'
 import { LinearGradient } from 'expo-linear-gradient'
-import { useEffect, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import {
   ActivityIndicator,
   FlatList,
@@ -38,68 +38,81 @@ export function MyWhishList() {
   }
 
   // Cargar productos favoritos desde la API - OPTIMIZADO
-  useEffect(() => {
-    const updateFavorites = async () => {
-      // 1. Si no hay favoritos, limpiar estado
-      if (favorites.length === 0) {
-        setFavoriteProducts([])
-        setIsLoading(false)
-        setHasLoadedOnce(true)
-        return
-      }
+  // Ref para tener acceso al estado actual sin agregarlo a dependencias
+  const favoriteProductsRef = useRef(favoriteProducts)
+  favoriteProductsRef.current = favoriteProducts
 
-      // 2. Filtrar productos existentes y detectar nuevos
-      const existingMap = new Map(favoriteProducts.map(p => [p.name, p]))
-      const productsToKeep: any[] = []
-      const skusToFetch: string[] = []
-
-      favorites.forEach(sku => {
-        if (existingMap.has(sku)) {
-          productsToKeep.push(existingMap.get(sku))
-        } else {
-          skusToFetch.push(sku)
+  // Cargar productos favoritos cuando la pantalla gana foco o cambian los favoritos
+  useFocusEffect(
+    useCallback(() => {
+      const updateFavorites = async () => {
+        // 1. Si no hay favoritos en el contexto, limpiar estado
+        if (favorites.length === 0) {
+          if (favoriteProductsRef.current.length > 0) {
+            setFavoriteProducts([])
+          }
+          setIsLoading(false)
+          setHasLoadedOnce(true)
+          return
         }
-      })
 
-      // 3. Si no hay nada nuevo que buscar, actualizar solo con lo que tenemos (maneja remociones inmediatas)
-      if (skusToFetch.length === 0) {
-        setFavoriteProducts(productsToKeep)
-        setIsLoading(false)
-        setHasLoadedOnce(true)
-        return
-      }
+        // 2. Filtrar productos existentes y detectar nuevos
+        // Usamos el ref para no depender de la variable de estado y evitar loops
+        const currentProducts = favoriteProductsRef.current
+        const existingMap = new Map(currentProducts.map(p => [p.name, p]))
+        const productsToKeep: any[] = []
+        const skusToFetch: string[] = []
 
-      // 4. Buscar nuevos productos
-      try {
-        setIsLoading(true)
-        console.log('🔍 Fetching new favorite products:', skusToFetch)
-
-        const productPromises = skusToFetch.map(async sku => {
-          try {
-            const productResponse = await tfacturaApiService.getProduct(sku)
-            return productResponse.message
-          } catch (error) {
-            console.warn(`⚠️ Could not load favorite product ${sku}:`, error)
-            return null
+        favorites.forEach(sku => {
+          if (existingMap.has(sku)) {
+            productsToKeep.push(existingMap.get(sku))
+          } else {
+            skusToFetch.push(sku)
           }
         })
 
-        const newProducts = await Promise.all(productPromises)
-        const validNewProducts = newProducts.filter(p => p !== null)
+        // 3. Si no hay nada nuevo que buscar, actualizar solo si hay cambios en la cantidad
+        if (skusToFetch.length === 0) {
+          if (productsToKeep.length !== currentProducts.length) {
+            setFavoriteProducts(productsToKeep)
+          }
+          setIsLoading(false)
+          setHasLoadedOnce(true)
+          return
+        }
 
-        setFavoriteProducts([...productsToKeep, ...validNewProducts])
-      } catch (error) {
-        console.error('❌ Error updating favorites:', error)
-        // En caso de error, al menos mostrar lo que ya teníamos
-        setFavoriteProducts(productsToKeep)
-      } finally {
-        setIsLoading(false)
-        setHasLoadedOnce(true)
+        // 4. Buscar nuevos productos
+        try {
+          setIsLoading(true)
+          console.log('🔍 Fetching new favorite products:', skusToFetch)
+
+          const productPromises = skusToFetch.map(async sku => {
+            try {
+              const productResponse = await tfacturaApiService.getProduct(sku)
+              return productResponse.message
+            } catch (error) {
+              console.warn(`⚠️ Could not load favorite product ${sku}:`, error)
+              return null
+            }
+          })
+
+          const newProducts = await Promise.all(productPromises)
+          const validNewProducts = newProducts.filter(p => p !== null)
+
+          setFavoriteProducts([...productsToKeep, ...validNewProducts])
+        } catch (error) {
+          console.error('❌ Error updating favorites:', error)
+          // En caso de error, al menos mostrar lo que ya teníamos
+          setFavoriteProducts(productsToKeep)
+        } finally {
+          setIsLoading(false)
+          setHasLoadedOnce(true)
+        }
       }
-    }
 
-    updateFavorites()
-  }, [favorites.length, favorites, favoriteProducts])
+      updateFavorites()
+    }, [favorites]), // Solo dependemos de la lista de IDs de favoritos
+  )
 
   // Función para limpiar todos los favoritos
   const handleClearAllFavorites = async () => {
