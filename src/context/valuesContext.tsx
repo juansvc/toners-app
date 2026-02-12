@@ -47,6 +47,7 @@ interface CommonContextType {
   hasOnboarded: boolean | null // null = loading, true = seen, false = not seen
   setHasOnboarded: React.Dispatch<React.SetStateAction<boolean | null>>
   banners: Banner[]
+  subanners: Banner[]
 }
 
 export const valuesContext = createContext<CommonContextType | null>(null)
@@ -66,6 +67,7 @@ export function AppProvider({ children }: AppProviderProps): JSX.Element {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null)
   const [hasOnboarded, setHasOnboarded] = useState<boolean | null>(null)
   const [banners, setBanners] = useState<Banner[]>([])
+  const [subanners, setSubanners] = useState<Banner[]>([])
 
   // Effect to check storage on initial load
   useEffect(() => {
@@ -113,19 +115,22 @@ export function AppProvider({ children }: AppProviderProps): JSX.Element {
     initializeCart()
   }, [])
 
-  // Fetch banners on app load
+  // Fetch home config on app load
   useEffect(() => {
-    const fetchBanners = async () => {
+    const fetchHomeConfig = async () => {
       try {
-        const fetchedBanners = await tfacturaApiService.getBanners()
-        if (fetchedBanners.length > 0) {
-          setBanners(fetchedBanners)
+        const config = await tfacturaApiService.getHomeConfig()
+        if (config.banners?.length > 0) {
+          setBanners(config.banners)
+        }
+        if (config.subanners?.length > 0) {
+          setSubanners(config.subanners)
         }
       } catch (error) {
-        console.error('❌ Error fetching banners in context:', error)
+        console.error('❌ Error fetching home config in context:', error)
       }
     }
-    fetchBanners()
+    fetchHomeConfig()
   }, [])
 
   const contextValue: CommonContextType = {
@@ -155,6 +160,7 @@ export function AppProvider({ children }: AppProviderProps): JSX.Element {
     hasOnboarded,
     setHasOnboarded,
     banners,
+    subanners,
   }
 
   return (

@@ -47,6 +47,7 @@ function SwiperPagination({
         alignItems: 'center',
         justifyContent: 'space-between',
         marginTop: 5,
+        marginBottom: 20,
         marginHorizontal: 25,
       }}
     >
@@ -107,7 +108,7 @@ export function ProductSwiper() {
   const [selectedCategory, setSelectedCategory] = useState('all')
   const [activeIndex, setActiveIndex] = useState(0)
   const [isTransitioning, setIsTransitioning] = useState(false)
-  const { textColorStyle, t, isDark, banners } = useValues()
+  const { textColorStyle, t, isDark, banners, subanners } = useValues()
 
   // Obtener productos (igual que en SearchContainer para extraer categorías)
   const { data: productsResponse, isLoading: productsLoading } = useQuery({
@@ -370,7 +371,7 @@ export function ProductSwiper() {
       horizontal
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={{ paddingHorizontal: 20, gap: 15, paddingBottom: 20 }}
-      keyExtractor={(item) => item.id}
+      keyExtractor={(item, index) => item.id || `banner-${index}`}
       getItemLayout={(data, index) => ({
         length: 270 + 15, // item width + gap
         offset: (270 + 15) * index,
@@ -440,6 +441,75 @@ export function ProductSwiper() {
     />
   );
 
+  const renderSubBanners = () => {
+    if (subanners.length === 0) return null
+
+    return (
+      <View >
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ paddingHorizontal: 20, gap: 7 }}
+        >
+          {subanners.map((item, index) => (
+            <TouchableOpacity
+              key={item.id || `sub-${index}`}
+              activeOpacity={0.9}
+              onPress={() => {
+                console.log('Sub-banner pressed:', item.targetId);
+                if (item.target === 'category') {
+                  navigation.navigate('CategoryDetail', { categoryFilter: item.targetId, categoryName: item.targetId });
+                } else if (item.target === 'product') {
+                  navigation.navigate('ProductDetailOne', { productId: item.targetId, id: item.targetId });
+                } else if (item.target === 'brand') {
+                  navigation.navigate('BrandDetail', { brandName: item.targetId });
+                }
+              }}
+            >
+              <View
+                style={{
+                  width: 140,
+                  height: 175,
+                  backgroundColor: isDark ? '#2a2a2a' : '#fff',
+                  borderRadius: 12,
+                  padding: 10,
+                  alignItems: 'center',
+                  justifyContent: 'space-around',
+                  // Shadow
+                  shadowColor: "#000",
+                  shadowOffset: {
+                    width: 0,
+                    height: 2,
+                  },
+                  shadowOpacity: 0.1,
+                  shadowRadius: 3.84,
+                  elevation: 5,
+                }}
+              >
+                <Text
+                  numberOfLines={2}
+                  style={{
+                    fontSize: 14,
+                    fontWeight: 'bold',
+                    color: textColorStyle,
+                    textAlign: 'center',
+                  }}
+                >
+                  {item.title || item.targetId}
+                </Text>
+
+                <Image
+                  source={{ uri: item.image }}
+                  style={{ width: 120, height: 120, borderRadius: 8, resizeMode: 'contain', backgroundColor: 'transparent' }}
+                />
+              </View>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+      </View>
+    )
+  }
+
   return (
     <View>
       <View style={[external.mh_20]}>
@@ -460,7 +530,7 @@ export function ProductSwiper() {
 
       {/* Logic for "ALL" vs Categories */}
       {selectedCategory === 'all' ? (
-        <View style={{ marginTop: 15 }}>
+        <View>
           {/* Render Banners Only */}
           {renderBanners()}
         </View>
@@ -537,6 +607,9 @@ export function ProductSwiper() {
           </View>
         )
       )}
+
+      {/* Render Sub-Banners always (as requested) */}
+      {renderSubBanners()}
     </View>
   )
 }

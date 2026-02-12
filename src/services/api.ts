@@ -113,14 +113,20 @@ export interface OrdersResponse {
 }
 
 export interface Banner {
-  id: string
+  id?: string
   image: string
-  target: 'category' | 'product' | 'brand'
+  target: 'category' | 'product' | 'brand' | 'search'
   targetId: string
+  title?: string
 }
 
-export interface BannersResponse {
-  message: Banner[]
+export interface HomeConfig {
+  banners: Banner[]
+  subanners: Banner[]
+}
+
+export interface HomeConfigResponse {
+  message: HomeConfig
 }
 
 class TfacturaApiService {
@@ -879,28 +885,30 @@ class TfacturaApiService {
     }
   }
 
-  async getBanners(): Promise<Banner[]> {
+  async getHomeConfig(): Promise<HomeConfig> {
     try {
-      console.log('🖼️ Fetching banners from Tfactura...')
+      console.log('🖼️ Fetching home config from Tfactura...')
 
-      const response = await this.axiosInstance.get<BannersResponse>(
-        '/tfactura_api.banners',
+      const response = await this.axiosInstance.get<HomeConfigResponse>(
+        '/tfactura_api.home_config',
         {
           timeout: 8000,
         },
       )
 
       if (!response.data || !response.data.message) {
-        console.warn('⚠️ No banners found or invalid response format')
-        return []
+        console.warn('⚠️ No home config found or invalid response format')
+        return { banners: [], subanners: [] }
       }
 
-      const banners = response.data.message
-      console.log(`✅ Found ${banners.length} banners`)
-      return banners
+      const config = response.data.message
+      console.log(
+        `✅ Found ${config.banners?.length || 0} banners and ${config.subanners?.length || 0} subanners`,
+      )
+      return config
     } catch (error) {
-      console.error('❌ Error fetching banners:', error)
-      return []
+      console.error('❌ Error fetching home config:', error)
+      return { banners: [], subanners: [] }
     }
   }
 }
@@ -928,7 +936,7 @@ export const useTfacturaApi = () => {
     changePassword: tfacturaApiService.changePassword.bind(tfacturaApiService),
     updateMe: tfacturaApiService.updateMe.bind(tfacturaApiService),
     getMe: tfacturaApiService.getMe.bind(tfacturaApiService),
-    getBanners: tfacturaApiService.getBanners.bind(tfacturaApiService),
+    getHomeConfig: tfacturaApiService.getHomeConfig.bind(tfacturaApiService),
   }
 }
 

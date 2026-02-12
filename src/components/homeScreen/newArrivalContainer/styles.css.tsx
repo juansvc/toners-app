@@ -12,17 +12,18 @@ const styles = StyleSheet.create({
     borderWidth: windowHeight(0.6),
     borderColor: '#EDF0FF',
     backgroundColor: '#fff',
+    marginBottom: windowHeight(3),
   },
   imageContainer: {
-    height: windowHeight(70),
-    width: windowWidth(108),
+    height: windowHeight(75),
+    width: windowWidth(75),
     alignItems: 'center',
     justifyContent: 'center',
   },
   image: {
-    width: windowWidth(120),
-    height: windowHeight(80),
-    resizeMode: 'cover',
+    width: windowWidth(75),
+    height: windowHeight(75),
+    resizeMode: 'contain',
   },
   textContainer: {
     ...external.mh_8,
