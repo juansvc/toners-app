@@ -63,6 +63,10 @@ export function NewArrivalContainer({
     ? (['#3D3F45', '#45474B', '#2A2C32'] as const)
     : ([appColors.screenBg, appColors.screenBg] as const)
 
+  const cardBgColors = isDark
+    ? (['#2B2D33', '#2B2D33'] as const)
+    : (['#FFFFFF', '#FFFFFF'] as const)
+
   const renderItem = (item: {
     img: ImageSourcePropType
     title: string
@@ -108,7 +112,7 @@ export function NewArrivalContainer({
           <LinearGradient
             start={{ x: 0.0, y: 0.0 }}
             end={{ x: 0.0, y: 1.0 }}
-            colors={['#FFFFFF', '#FFFFFF']}
+            colors={cardBgColors}
             style={[
               styles.menuItemContent,
               { flexDirection: viewRTLStyle },

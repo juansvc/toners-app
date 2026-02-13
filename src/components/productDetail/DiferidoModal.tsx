@@ -67,7 +67,15 @@ export function DiferidoModal({
       <View style={styles.overlay}>
         <View style={[styles.modalContainer, { backgroundColor: bgFullStyle }]}>
           {/* Header */}
-          <View style={styles.header}>
+          <View
+            style={[
+              styles.header,
+              {
+                backgroundColor: bgFullStyle,
+                borderBottomColor: isDark ? '#333' : '#E0E0E0',
+              },
+            ]}
+          >
             <Text style={[styles.title, { color: textColorStyle }]}>
               Cálculo de Cuotas Diferido
             </Text>
@@ -78,8 +86,18 @@ export function DiferidoModal({
             </TouchableOpacity>
           </View>
           {/* Payment Table */}
-          <ScrollView style={styles.tableContainer}>
-            <View style={styles.tableHeaderRow}>
+          <ScrollView
+            style={[styles.tableContainer, { backgroundColor: bgFullStyle }]}
+          >
+            <View
+              style={[
+                styles.tableHeaderRow,
+                {
+                  backgroundColor: isDark ? '#333' : '#E9ECEF',
+                  borderBottomColor: isDark ? '#444' : '#DEE2E6',
+                },
+              ]}
+            >
               <Text style={[styles.headerText, { color: textColorStyle }]}>
                 Tiempo
               </Text>
@@ -99,6 +117,7 @@ export function DiferidoModal({
                   {
                     backgroundColor:
                       index % 2 === 0 ? `${textColorStyle}05` : 'transparent',
+                    borderBottomColor: isDark ? '#444' : '#E9ECEF',
                   },
                 ]}
               >
@@ -116,7 +135,15 @@ export function DiferidoModal({
           </ScrollView>
 
           {/* Footer */}
-          <View style={styles.footer}>
+          <View
+            style={[
+              styles.footer,
+              {
+                backgroundColor: isDark ? bgFullStyle : '#F8F9FA',
+                borderTopColor: isDark ? '#333' : '#E0E0E0',
+              },
+            ]}
+          >
             <Text
               style={[styles.disclaimerText, { color: `${textColorStyle}80` }]}
             >

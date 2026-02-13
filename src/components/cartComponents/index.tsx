@@ -98,7 +98,7 @@ export function CartButton({
           }}
           onPress={handleAddToCart}
         >
-          <Cart color={appColors.textOnPrimary} size={16} />
+          <Cart color={appColors.textOnPrimary} width={16} height={16} />
           {showQuantity && currentQuantity > 0 && (
             <Text
               style={[
@@ -137,9 +137,9 @@ export function CartButton({
           style={[
             external.fd_row,
             external.ai_center,
-            external.jc_sb,
+            { justifyContent: 'space-between' },
             {
-              backgroundColor: 'white',
+              backgroundColor: bgFullStyle,
               borderRadius: windowHeight(8),
               padding: windowHeight(12),
             },
@@ -180,7 +180,7 @@ export function CartButton({
             <Text
               style={[
                 commonStyles.subtitleText,
-                { color: 'black' },
+                { color: textColorStyle },
                 { fontSize: 12 },
               ]}
             >
@@ -294,7 +294,7 @@ export function CartIcon({ onPress, style, showBadge = true }: CartIconProps) {
         }}
         onPress={onPress}
       >
-        <Cart color={iconColorStyle} size={24} />
+        <Cart color={iconColorStyle} width={24} height={24} />
 
         {showBadge && summary.totalItems > 0 && (
           <View
@@ -453,7 +453,7 @@ export function QuickAddToCart({
           <ActivityIndicator size="small" color={appColors.primary} />
         ) : (
           <View style={[external.fd_row, external.ai_center]}>
-            <Cart color={appColors.primary} size={14} />
+            <Cart color={appColors.primary} width={14} height={14} />
             {currentQuantity > 0 && (
               <Text
                 style={[
@@ -585,7 +585,7 @@ export function CartFloatingButton() {
           alignItems: 'center',
         }}
       >
-        <Cart color={appColors.primary} size={20} />
+        <Cart color={appColors.primary} width={20} height={20} />
 
         <LinearGradient
           colors={[appColors.primary, appColors.primaryDark]}
@@ -677,7 +677,7 @@ export function CartSummaryCard({ onCheckout, style }: CartSummaryCardProps) {
           Resumen del Pedido
         </Text>
 
-        <View style={[external.fd_row, external.mb_8]}>
+        <View style={[external.fd_row, { marginBottom: 8 }]}>
           <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
             Productos ({summary.totalItems}):
           </Text>
@@ -687,7 +687,7 @@ export function CartSummaryCard({ onCheckout, style }: CartSummaryCardProps) {
         </View>
 
         {summary.discount > 0 && (
-          <View style={[external.fd_row, external.mb_8]}>
+          <View style={[external.fd_row, { marginBottom: 8 }]}>
             <Text
               style={[commonStyles.subtitleText, { color: appColors.success }]}
             >
@@ -701,7 +701,7 @@ export function CartSummaryCard({ onCheckout, style }: CartSummaryCardProps) {
           </View>
         )}
 
-        <View style={[external.fd_row, external.mb_8]}>
+        <View style={[external.fd_row, { marginBottom: 8 }]}>
           <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>
             Envío:
           </Text>
@@ -720,7 +720,7 @@ export function CartSummaryCard({ onCheckout, style }: CartSummaryCardProps) {
           }}
         />
 
-        <View style={[external.fd_row, external.mb_16]}>
+        <View style={[external.fd_row, { marginBottom: 16 }]}>
           <Text style={[commonStyles.titleText19, { color: textColorStyle }]}>
             Total:
           </Text>

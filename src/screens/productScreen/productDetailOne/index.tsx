@@ -115,7 +115,7 @@ export function ProductDetailOne({ route }: { route: any }) {
     id: route?.params?.id,
   })
   const navigation = useNavigation()
-  const { bgFullStyle, textColorStyle, iconColorStyle, viewRTLStyle } =
+  const { bgFullStyle, textColorStyle, iconColorStyle, viewRTLStyle, isDark } =
     useValues()
 
   // Obtener el SKU del producto desde los parámetros de navegación
@@ -344,7 +344,7 @@ export function ProductDetailOne({ route }: { route: any }) {
 
   return (
     <View
-      style={[commonStyles.commonContainer, { backgroundColor: 'bgFullStyle' }]}
+      style={[commonStyles.commonContainer, { backgroundColor: bgFullStyle }]}
     >
       <ScrollView
         contentContainerStyle={[
@@ -353,7 +353,7 @@ export function ProductDetailOne({ route }: { route: any }) {
           },
         ]}
         showsVerticalScrollIndicator={false}
-        style={{ backgroundColor: 'white' }}
+        style={{ backgroundColor: bgFullStyle }}
       >
         {/* Slider de imágenes y controles superiores */}
         <SliderDetails product={product} onBackPress={back} />
@@ -361,7 +361,7 @@ export function ProductDetailOne({ route }: { route: any }) {
         {/* Información principal del producto */}
         <View style={[external.ph_20, external.mt_20]}>
           {/* Header con nombre, precio y favorito */}
-          <View style={[external.fd_row, external.ai_start]}>
+          <View style={[external.fd_row, { alignItems: 'flex-start' }]}>
             <View style={{ flex: 1, marginRight: 16 }}>
               <Text
                 style={[
@@ -407,7 +407,7 @@ export function ProductDetailOne({ route }: { route: any }) {
 
                 {product.precios?.precio_normal &&
                   product.precios.precio_normal >
-                    product.precios.precio_venta && (
+                  product.precios.precio_venta && (
                     <Text
                       style={[
                         commonStyles.miniText,
@@ -424,33 +424,33 @@ export function ProductDetailOne({ route }: { route: any }) {
                 {/* Badge de Descuento */}
                 {product.precios?.precio_normal >
                   product.precios?.precio_venta && (
-                  <View
-                    style={{
-                      marginLeft: 16,
-                      alignContent: 'center',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      alignSelf: 'center',
-                    }}
-                  >
-                    <Text
+                    <View
                       style={{
-                        color: '#FF5252',
-                        fontSize: 12,
-                        fontWeight: 'bold',
+                        marginLeft: 16,
+                        alignContent: 'center',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        alignSelf: 'center',
                       }}
                     >
-                      -
-                      {Math.round(
-                        ((product.precios.precio_normal -
-                          product.precios.precio_venta) /
-                          product.precios.precio_normal) *
+                      <Text
+                        style={{
+                          color: '#FF5252',
+                          fontSize: 12,
+                          fontWeight: 'bold',
+                        }}
+                      >
+                        -
+                        {Math.round(
+                          ((product.precios.precio_normal -
+                            product.precios.precio_venta) /
+                            product.precios.precio_normal) *
                           100,
-                      )}
-                      % de Descuento
-                    </Text>
-                  </View>
-                )}
+                        )}
+                        % de Descuento
+                      </Text>
+                    </View>
+                  )}
               </View>
 
               {/* Botón de diferido - SOLO para productos > $100  */}
@@ -497,7 +497,7 @@ export function ProductDetailOne({ route }: { route: any }) {
 
                       const displayQty =
                         typeof stock.actual_qty === 'string' &&
-                        stock.actual_qty.toLowerCase().includes('mayor')
+                          stock.actual_qty.toLowerCase().includes('mayor')
                           ? 'Más de 20'
                           : stock.actual_qty
 
@@ -562,7 +562,7 @@ export function ProductDetailOne({ route }: { route: any }) {
             <View
               style={[
                 external.mt_15,
-                external.p_12,
+                { padding: 12 },
                 {
                   backgroundColor: '#E3F2FD',
                   borderRadius: 8,
@@ -625,8 +625,8 @@ export function ProductDetailOne({ route }: { route: any }) {
 
       {/* Footer con botones de acción */}
       <BlurView
-        intensity={27} // Más intensidad en modo oscuro
-        tint={'light'} // Dinámico según el tema
+        intensity={isDark ? 50 : 27}
+        tint={isDark ? 'dark' : 'light'}
         experimentalBlurMethod="dimezisBlurView" // Para Android
         style={[
           external.ph_10,
@@ -637,7 +637,9 @@ export function ProductDetailOne({ route }: { route: any }) {
             right: 0,
             paddingVertical: 25,
             paddingBottom: 35, // Más espacio para el área segura
-            backgroundColor: 'rgba(255, 255, 255, 0.3)', // Fallback para Android
+            backgroundColor: isDark
+              ? 'rgba(28, 28, 30, 0.85)'
+              : 'rgba(255, 255, 255, 0.85)', // Fallback para Android y efecto glass
           },
         ]}
       >

@@ -1,4 +1,4 @@
-import { Location, LogOut, Profile } from '@src/utils/icon'
+import { Location, LogOut, Profile, Setting } from '@src/utils/icon'
 export const profileData = [
   {
     id: 1,
@@ -18,6 +18,13 @@ export const profileData = [
     title: 'Mis Pedidos',
     icon: <Profile />,
     screenName: 'OrdersScreen',
+  },
+  {
+    id: 3,
+    title: 'Modo Obscuro',
+    icon: <Setting />,
+    screenName: null,
+    isDarkMode: true,
   },
   {
     id: 99,

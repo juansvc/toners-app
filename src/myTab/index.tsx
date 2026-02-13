@@ -123,7 +123,7 @@ const CustomTabBar: FC<CustomTabBarProps> = ({
     navigation.navigate(routeName)
   }
 
-  const { linearColorStyle, viewRTLStyle } = useValues()
+  const { linearColorStyle, viewRTLStyle, isDark } = useValues()
 
   return (
     <LinearGradient
@@ -132,9 +132,9 @@ const CustomTabBar: FC<CustomTabBarProps> = ({
       colors={linearColorStyle}
       style={{
         flexDirection: viewRTLStyle,
-        backgroundColor: '#ffffff',
+        backgroundColor: isDark ? '#1C1C1E' : '#ffffff',
         height: windowHeight(40),
-        borderColor: '#E9E9E9',
+        borderColor: isDark ? '#333' : '#E9E9E9',
         elevation: 10,
       }}
     >

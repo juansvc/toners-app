@@ -5,7 +5,7 @@ import { logoutUser } from '@src/services/authService'
 import { external } from '@src/style/external.css'
 import appColors from '@src/themes/appColors'
 import { LinearGradient } from 'expo-linear-gradient'
-import { Alert, Pressable, ScrollView, Text, View } from 'react-native'
+import { Alert, Pressable, ScrollView, Switch, Text, View } from 'react-native'
 import styles from './style.css'
 
 export function ProfileScreen({ navigation }: any) {
@@ -19,6 +19,7 @@ export function ProfileScreen({ navigation }: any) {
     imageRTLStyle,
     t,
     setIsAuthenticated,
+    setIsDark,
   } = useValues()
 
   const colors: any = isDark
@@ -67,7 +68,10 @@ export function ProfileScreen({ navigation }: any) {
       <ScrollView showsVerticalScrollIndicator={false}>
         <View style={[external.mt_10]}>
           {profileData.map((item, index) => (
-            <Pressable key={index} onPress={() => handleItemPress(item)}>
+            <Pressable
+              key={index}
+              onPress={() => item.isDarkMode ? setIsDark(!isDark) : handleItemPress(item)}
+            >
               <LinearGradient
                 start={{ x: 0.0, y: 0.0 }}
                 end={{ x: 0.0, y: 1.0 }}
@@ -96,11 +100,21 @@ export function ProfileScreen({ navigation }: any) {
                           { textAlign: textRTLStyle },
                         ]}
                       >
-                        {t(item.title)}
+                        {item.title ? t(item.title) : item.title}
                       </Text>
                     </View>
                     <View style={{ transform: [{ scale: imageRTLStyle }] }}>
-                      <RightArrow />
+                      {item.isDarkMode ? (
+                        <Switch
+                          value={isDark}
+                          style={{ width: '100%', marginLeft: -45 }}
+                          onValueChange={(val) => setIsDark(val)}
+                          trackColor={{ false: '#767577', true: appColors.primary }}
+                          thumbColor={isDark ? '#fff' : '#f4f3f4'}
+                        />
+                      ) : (
+                        <RightArrow />
+                      )}
                     </View>
                   </View>
                 </LinearGradient>
