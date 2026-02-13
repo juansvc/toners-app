@@ -6,22 +6,18 @@ import { StyleSheet } from 'react-native'
 
 const styles = StyleSheet.create({
   container: {
-    borderWidth: 0.3,
     marginHorizontal: windowWidth(25),
     marginTop: windowHeight(10),
     borderRadius: 8,
-    borderColor: appColors.cardBorder,
     backgroundColor: appColors.screenBg,
     paddingHorizontal: windowWidth(20),
     paddingTop: windowHeight(10),
   },
   viewContainer: {
     borderRadius: 10,
-    borderColor: appColors.solideLine,
     backgroundColor: appColors.screenBg,
-    padding: 1,
+    padding: 0,
     overflow: 'hidden',
-    elevation: 2,
   },
   payNowText: {
     ...commonStyles.titleText19,
@@ -52,7 +48,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 1,
     overflow: 'hidden',
-    elevation: 2,
   },
   imgContainer: {
     width: 35,
