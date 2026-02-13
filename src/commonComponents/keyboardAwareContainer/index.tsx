@@ -12,6 +12,8 @@ interface KeyboardAwareContainerProps {
     style?: StyleProp<ViewStyle>
     maxHeight?: number
     verticalOffset?: number
+    behavior?: 'height' | 'padding' | 'position'
+    keyboardVerticalOffset?: number
 }
 
 export const KeyboardAwareContainer: React.FC<KeyboardAwareContainerProps> = ({
@@ -19,12 +21,16 @@ export const KeyboardAwareContainer: React.FC<KeyboardAwareContainerProps> = ({
     style,
     maxHeight = 600,
     verticalOffset = 100,
+    behavior,
+    keyboardVerticalOffset,
 }) => {
     return (
         <KeyboardAvoidingView
-            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            behavior={behavior ?? (Platform.OS === 'ios' ? 'padding' : 'height')}
             style={[{ width: '100%', maxHeight: windowHeight(maxHeight) }, style]}
-            keyboardVerticalOffset={Platform.OS === 'ios' ? verticalOffset : 0}
+            keyboardVerticalOffset={
+                keyboardVerticalOffset ?? (Platform.OS === 'ios' ? verticalOffset : 0)
+            }
         >
             {children}
         </KeyboardAvoidingView>
