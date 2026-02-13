@@ -107,10 +107,10 @@ export function ProfileScreen({ navigation }: any) {
                       {item.isDarkMode ? (
                         <Switch
                           value={isDark}
+                          style={{ width: '100%', marginLeft: -45 }}
                           onValueChange={(val) => setIsDark(val)}
                           trackColor={{ false: '#767577', true: appColors.primary }}
                           thumbColor={isDark ? '#fff' : '#f4f3f4'}
-                          ios_backgroundColor="#3e3e3e"
                         />
                       ) : (
                         <RightArrow />

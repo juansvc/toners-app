@@ -25,7 +25,7 @@ import {
 export function MyWhishList() {
   const navigation = useNavigation<any>()
   const { favorites, removeFromFavorites } = useCart()
-  const { t, bgFullStyle, textColorStyle } = useValues()
+  const { t, bgFullStyle, textColorStyle, isDark } = useValues()
 
   const [favoriteProducts, setFavoriteProducts] = useState<any[]>([])
   const [isLoading, setIsLoading] = useState(false)
@@ -197,7 +197,7 @@ export function MyWhishList() {
           <LinearGradient
             start={{ x: 0.0, y: 0.0 }}
             end={{ x: 0.0, y: 1.0 }}
-            colors={['#fff', '#fff']}
+            colors={isDark ? ['#2B2D33', '#2B2D33'] : ['#fff', '#fff']}
             style={[
               {
                 borderRadius: 12,
