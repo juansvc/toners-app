@@ -14,6 +14,7 @@ import { Cross } from '@src/utils/icon'
 import { validateEmail } from '@src/utils/validation'
 import type React from 'react'
 import {
+  Platform,
   ScrollView,
   Text,
   TouchableOpacity,
@@ -45,7 +46,10 @@ export const AddressForm: React.FC<AddressFormProps> = ({
     useValues()
 
   return (
-    <KeyboardAwareContainer>
+    <KeyboardAwareContainer
+      behavior={Platform.OS === 'android' ? 'padding' : undefined}
+      keyboardVerticalOffset={Platform.OS === 'android' ? 100 : undefined}
+    >
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: 50 }}
