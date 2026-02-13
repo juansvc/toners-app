@@ -69,6 +69,21 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
   const [isPaymentezModalVisible, setPaymentezModalVisible] = useState(false)
   const [paymentezReference, setPaymentezReference] = useState('')
 
+  const isUserInfoComplete = typeof userData !== 'undefined' ? (() => {
+    if (!userData) return false
+    // Check required fields: Name, Email, Phone/Mobile, Address (Street), ID
+    const hasName = userData.name && userData.name.trim().length > 0
+    const hasEmail = userData.email && userData.email.trim().length > 0
+    const hasPhone =
+      (userData.phone && userData.phone.trim().length >= 10) ||
+      (userData.mobile && userData.mobile.trim().length >= 10)
+    const hasStreet = userData.street && userData.street.trim().length > 0
+    // Identification is usually important for billing
+    const hasId = userData.tax_id && userData.tax_id.trim().length >= 10
+
+    return !!(hasName && hasEmail && hasPhone && hasStreet && hasId)
+  })() : false
+
   const {
     bgFullStyle,
     textColorStyle,
@@ -95,6 +110,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
   useEffect(() => {
     const unsubscribe = (navigation as any).addListener('focus', () => {
       loadSelectedAddress()
+      loadUserData()
     })
     return unsubscribe
   }, [navigation])
@@ -105,12 +121,23 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
 
   const loadUserData = async () => {
     try {
-      const jsonValue = await AsyncStorage.getItem('userData')
-      if (jsonValue != null) {
-        setUserData(JSON.parse(jsonValue))
+      // Intentar obtener datos frescos de la API para la validación
+      const apiUser = await tfacturaApiService.getMe()
+      if (apiUser) {
+        setUserData(apiUser)
+        // Sincronizar almacenamiento local
+        await AsyncStorage.setItem('userData', JSON.stringify(apiUser))
       }
     } catch (e) {
-      console.error('Error loading user data', e)
+      console.log('Error cargando usuario de API, usando caché local', e)
+      try {
+        const jsonValue = await AsyncStorage.getItem('userData')
+        if (jsonValue != null) {
+          setUserData(JSON.parse(jsonValue))
+        }
+      } catch (storageError) {
+        console.error('Error loading user data from storage', storageError)
+      }
     }
   }
 
@@ -185,7 +212,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
     // Si es recogida en local, no hay envío
     let shipping = 0
     if (deliveryMethod === 'shipping') {
-      shipping = subtotal >= 300 ? 0 : 3
+      shipping = 3
     }
 
     const total = subtotal - discount + shipping
@@ -265,7 +292,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
             email: shippingEmail,
             phone: shippingPhone,
             type: 'ENVIO A DOMICILIO',
-            total: (cartSummary?.subtotal || 0) >= 300 ? 0 : 3,
+            total: 3,
           }
 
       const orderData: CreateOrderRequest = {
@@ -475,7 +502,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
             email: shippingEmail,
             phone: shippingPhone,
             type: 'ENVIO A DOMICILIO',
-            total: (cartSummary?.subtotal || 0) >= 300 ? 0 : 3,
+            total: 3,
           }
 
       // Crear pedido en la API después del pago exitoso
@@ -553,6 +580,51 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
         showsVerticalScrollIndicator={false}
       >
         <HeaderContainer value={t('transData.checkout')} />
+
+        {!isUserInfoComplete && (
+          <TouchableOpacity
+            onPress={() => (navigation as any).navigate('UserInfoScreen')}
+            style={[
+              external.mh_20,
+              external.mt_10,
+              external.mb_15,
+              {
+                backgroundColor: '#FFEBEE',
+                borderColor: '#ea6464ff',
+                borderWidth: 1,
+                borderRadius: 8,
+                padding: 12,
+                flexDirection: 'row',
+                alignItems: 'center',
+              },
+            ]}
+          >
+            <View style={{ flex: 1 }}>
+              <Text
+                style={[
+                  commonStyles.subtitleText,
+                  { color: '#D32F2F', fontWeight: 'bold' },
+                ]}
+              >
+                ⚠️ Información Incompleta
+              </Text>
+              <Text style={{ color: '#D32F2F', marginTop: 4 }}>
+                Completa la información de usuario en la sección de usuario antes
+                de continuar.
+              </Text>
+            </View>
+            <Text
+              style={{
+                fontSize: 24,
+                color: '#D32F2F',
+                fontWeight: 'bold',
+                marginLeft: 10,
+              }}
+            >
+              ›
+            </Text>
+          </TouchableOpacity>
+        )}
         {/* Método de Entrega */}
         <LinearGradient
           start={{ x: 0.0, y: 0.0 }}
@@ -617,9 +689,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
                   Envío a Domicilio
                 </Text>
                 <Text style={[commonStyles.subtitleText]}>
-                  {cartSummary && cartSummary.subtotal >= 300
-                    ? 'Gratis'
-                    : '+ $3.00'}
+                  {'+ $3.00'}
                 </Text>
               </View>
               <RadioButton
@@ -1273,50 +1343,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
           backgroundColor: bgFullStyle,
         }}
       >
-        {deliveryMethod === 'shipping' &&
-          cartSummary &&
-          cartSummary.subtotal < 300 &&
-          cartSummary.subtotal > 0 && (
-            <View
-              style={[
-                external.mh_15,
-                external.p_15,
-                external.mb_5,
-                {
-                  backgroundColor: '#FFF3CD',
-                  borderRadius: 8,
-                  borderLeftWidth: 4,
-                  borderLeftColor: '#F0AD4E',
-                },
-              ]}
-            >
-              <Text style={[commonStyles.subtitleText, { color: '#856404' }]}>
-                💡 Agrega ${(300 - cartSummary.subtotal).toFixed(2)} más para
-                obtener envío gratis
-              </Text>
-            </View>
-          )}
 
-        {deliveryMethod === 'shipping' &&
-          cartSummary &&
-          cartSummary.subtotal >= 300 && (
-            <View
-              style={[
-                external.mh_20,
-                external.p_15,
-                {
-                  backgroundColor: '#D4F6D4',
-                  borderRadius: 8,
-                  borderLeftWidth: 4,
-                  borderLeftColor: appColors.primary,
-                },
-              ]}
-            >
-              <Text style={[commonStyles.subtitleText, { color: '#155724' }]}>
-                🎉 ¡Felicidades! Tienes envío gratis
-              </Text>
-            </View>
-          )}
         <BottomContainer
           leftValue={
             <View style={{ marginLeft: 20 }}>
@@ -1335,8 +1362,17 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
           value={
             <TouchableOpacity
               onPress={handlePayment}
-              style={[external.fd_row, external.ai_center, external.pt_4]}
-              disabled={loading}
+              style={[
+                external.fd_row,
+                external.ai_center,
+                external.pt_4,
+                (deliveryMethod === 'shipping' && !selectedAddress) || !isUserInfoComplete
+                  ? { opacity: 0.5 }
+                  : {},
+              ]}
+              disabled={
+                loading || (deliveryMethod === 'shipping' && !selectedAddress) || !isUserInfoComplete
+              }
             >
               {loading ? (
                 <>
