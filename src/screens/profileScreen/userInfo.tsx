@@ -18,6 +18,7 @@ import { useEffect, useState } from 'react'
 import {
   ActivityIndicator,
   Alert,
+  Platform,
   ScrollView,
   Text,
   TouchableOpacity,
@@ -391,7 +392,10 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
         isVisible={modalVisible}
         closeModal={() => setModalVisible(false)}
         value={
-          <KeyboardAwareContainer>
+          <KeyboardAwareContainer
+            behavior={Platform.OS === 'android' ? 'padding' : undefined}
+            keyboardVerticalOffset={Platform.OS === 'android' ? 100 : undefined}
+          >
             <View
               style={[
                 external.fd_row,
