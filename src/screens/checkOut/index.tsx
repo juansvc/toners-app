@@ -21,7 +21,7 @@ import { fontSizes } from '@src/themes/appConstant'
 import { SendMoney } from '@src/utils/icon'
 import images from '@src/utils/images'
 import { navigateToHome } from '@src/utils/navigationHelper'
-import { LinearGradient } from 'expo-linear-gradient'
+
 import { useEffect, useState } from 'react'
 import {
   ActivityIndicator,
@@ -87,16 +87,13 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
   const {
     bgFullStyle,
     textColorStyle,
-    linearColorStyle,
     isDark,
     t,
     viewRTLStyle,
     textRTLStyle,
   } = useValues()
 
-  const colors: [string, string, ...string[]] = isDark
-    ? ['#3D3F45', '#45474B', '#2A2C32']
-    : [appColors.screenBg, appColors.screenBg]
+
 
   useEffect(() => {
     loadUserData()
@@ -590,8 +587,6 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
               external.mb_15,
               {
                 backgroundColor: '#FFEBEE',
-                borderColor: '#ea6464ff',
-                borderWidth: 1,
                 borderRadius: 8,
                 padding: 12,
                 flexDirection: 'row',
@@ -626,16 +621,10 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
           </TouchableOpacity>
         )}
         {/* Método de Entrega */}
-        <LinearGradient
-          start={{ x: 0.0, y: 0.0 }}
-          end={{ x: 0.0, y: 1.0 }}
-          colors={colors}
-          style={[styles.viewContainer, { borderRadius: 6 }]}
+        <View
+          style={[styles.viewContainer, { borderRadius: 6, backgroundColor: isDark ? '#2B2D33' : '#FFFFFF' }]}
         >
-          <LinearGradient
-            start={{ x: 0.0, y: 0.0 }}
-            end={{ x: 0.0, y: 1.0 }}
-            colors={linearColorStyle}
+          <View
             style={[styles.menuItemContent]}
           >
             <Text
@@ -897,20 +886,14 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
                 </TouchableOpacity>
               </View>
             )}
-          </LinearGradient>
-        </LinearGradient>
+          </View>
+        </View>
 
         {/* Método de Pago */}
-        <LinearGradient
-          start={{ x: 0.0, y: 0.0 }}
-          end={{ x: 0.0, y: 1.0 }}
-          colors={colors}
-          style={[styles.viewContainer, { borderRadius: 6 }]}
+        <View
+          style={[styles.viewContainer, { borderRadius: 6, backgroundColor: isDark ? '#2B2D33' : '#FFFFFF' }]}
         >
-          <LinearGradient
-            start={{ x: 0.0, y: 0.0 }}
-            end={{ x: 0.0, y: 1.0 }}
-            colors={linearColorStyle}
+          <View
             style={[styles.menuItemContent]}
           >
             <Text
@@ -1021,21 +1004,15 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
                 checked={paymentMethod === 'transfer'}
               />
             </View>
-          </LinearGradient>
-        </LinearGradient>
+          </View>
+        </View>
 
         {/* Datos Bancarios - mostrar solo si selecciona transferencia */}
         {showBankDetails && (
-          <LinearGradient
-            start={{ x: 0.0, y: 0.0 }}
-            end={{ x: 0.0, y: 1.0 }}
-            colors={colors}
-            style={[styles.viewContainer, { borderRadius: 6 }]}
+          <View
+            style={[styles.viewContainer, { borderRadius: 6, backgroundColor: isDark ? '#2B2D33' : '#FFFFFF' }]}
           >
-            <LinearGradient
-              start={{ x: 0.0, y: 0.0 }}
-              end={{ x: 0.0, y: 1.0 }}
-              colors={linearColorStyle}
+            <View
               style={[styles.menuItemContent, external.p_15]}
             >
               <Text
@@ -1284,21 +1261,15 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
                   Enviar comprobante por Email
                 </Text>
               </TouchableOpacity>
-            </LinearGradient>
-          </LinearGradient>
+            </View>
+          </View>
         )}
 
         {paymentMethod === 'card' && (
-          <LinearGradient
-            start={{ x: 0.0, y: 0.0 }}
-            end={{ x: 0.0, y: 1.0 }}
-            colors={colors}
-            style={[styles.viewContainer, { borderRadius: 6 }]}
+          <View
+            style={[styles.viewContainer, { borderRadius: 6, backgroundColor: isDark ? '#2B2D33' : '#FFFFFF' }]}
           >
-            <LinearGradient
-              start={{ x: 0.0, y: 0.0 }}
-              end={{ x: 0.0, y: 1.0 }}
-              colors={linearColorStyle}
+            <View
               style={[styles.menuItemContent]}
             >
               <View style={[external.p_15, external.ai_center]}>
@@ -1329,8 +1300,8 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
                   />
                 </View>
               </View>
-            </LinearGradient>
-          </LinearGradient>
+            </View>
+          </View>
         )}
       </ScrollView>
 
