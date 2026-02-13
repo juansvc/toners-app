@@ -9,7 +9,7 @@ import { type CartItem, useCart } from '@src/services/cartService'
 import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
 import appColors from '@src/themes/appColors'
-import { windowHeight, windowWidth } from '@src/themes/appConstant'
+import { fontSizes, windowHeight, windowWidth } from '@src/themes/appConstant'
 import images from '@src/utils/images'
 import { navigateToHome } from '@src/utils/navigationHelper'
 import { Image as ExpoImage } from 'expo-image'
@@ -67,7 +67,7 @@ function CartItemComponent({
       colors={linearColorStyle}
       style={{
         marginHorizontal: windowHeight(10),
-        marginBottom: windowHeight(10),
+        marginBottom: windowHeight(4),
         borderRadius: windowHeight(8),
         elevation: 1.5,
         padding: 1, // Optional: add small padding to show gradient border if desired, or remove if not needed
@@ -86,9 +86,9 @@ function CartItemComponent({
           {/* Imagen del producto */}
           <View
             style={{
-              width: windowWidth(100),
-              height: windowHeight(100),
-              marginRight: windowHeight(12),
+              width: windowWidth(130),
+              height: windowHeight(95),
+              marginRight: windowHeight(8),
               alignItems: 'center',
               justifyContent: 'center',
             }}
@@ -96,10 +96,10 @@ function CartItemComponent({
             <ExpoImage
               source={productImage ? { uri: productImage } : images.placeholder}
               style={{
-                width: windowWidth(100),
-                height: windowHeight(100),
+                width: windowWidth(130),
+                height: windowHeight(95),
               }}
-              contentFit="cover"
+              contentFit="contain"
             />
           </View>
 
@@ -108,7 +108,7 @@ function CartItemComponent({
             <Text
               style={[
                 commonStyles.titleText19,
-                { color: textColorStyle, marginBottom: windowHeight(4) },
+                { color: textColorStyle, marginBottom: windowHeight(4), lineHeight: windowHeight(16), fontSize: fontSizes.FONT18, marginTop: windowHeight(4) },
               ]}
               numberOfLines={2}
             >
@@ -117,18 +117,19 @@ function CartItemComponent({
 
             {/* Fila con marca y controles de cantidad */}
             <View style={[external.fd_row, external.ai_center]}>
-              {/* Marca */}
               <View style={{ flex: 1 }}>
-                {item.product.marca && (
-                  <Text
-                    style={[
-                      commonStyles.subtitleText,
-                      { marginBottom: windowHeight(4) },
-                    ]}
-                  >
-                    {item.product.marca}
-                  </Text>
-                )}
+                <Text
+                  style={[
+                    commonStyles.titleText19,
+                    {
+                      color: appColors.primary,
+                      fontWeight: 'bold',
+                    },
+                  ]}
+                >
+                  ${price.toFixed(2)}
+                </Text>
+
               </View>
 
               {/* Controles de cantidad */}
@@ -191,6 +192,7 @@ function CartItemComponent({
                   </Text>
                 </TouchableOpacity>
               </View>
+
             </View>
 
             {/* Fila con precio y total */}
@@ -198,21 +200,20 @@ function CartItemComponent({
               style={[
                 external.fd_row,
                 external.ai_center,
-                external.mt_8,
+                external.mt_5,
                 { justifyContent: 'space-between', alignItems: 'flex-start' },
               ]}
             >
+
               <Text
                 style={[
-                  commonStyles.titleText19,
-                  {
-                    color: appColors.primary,
-                    fontWeight: 'bold',
-                  },
+                  commonStyles.subtitleText,
+                  { marginBottom: windowHeight(4) },
                 ]}
               >
-                ${price.toFixed(2)}
+                {item.product.marca}
               </Text>
+
 
               <View style={[external.fd_row, external.ai_center]}>
                 <Text
@@ -228,7 +229,7 @@ function CartItemComponent({
                   onPress={onRemove}
                   style={{ marginLeft: windowHeight(8) }}
                 >
-                  <Feather name="trash-2" size={20} color={appColors.error} />
+                  <Feather name="trash-2" size={19} color={appColors.error} />
                 </TouchableOpacity>
               </View>
             </View>
@@ -282,21 +283,6 @@ export function MyBeg({ navigation }: MyBegProps) {
     } finally {
       setIsRefreshing(false)
     }
-  }
-
-  // Función para limpiar carrito
-  const _handleClearCart = () => {
-    Alert.alert('Limpiar carrito', '¿Eliminar todos los productos?', [
-      { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Limpiar',
-        style: 'destructive',
-        onPress: async () => {
-          await clearCart()
-          Alert.alert('✅', 'Carrito limpiado')
-        },
-      },
-    ])
   }
 
   // Función para actualizar cantidad
@@ -434,7 +420,7 @@ export function MyBeg({ navigation }: MyBegProps) {
         <View
           style={{
             marginHorizontal: windowHeight(10),
-            marginBottom: windowHeight(8),
+            marginBottom: windowHeight(5),
           }}
         >
           {summary.subtotal < 300 ? (
@@ -559,24 +545,12 @@ export function MyBeg({ navigation }: MyBegProps) {
               { justifyContent: 'space-between', alignItems: 'center' },
             ]}
           >
-            {/* <View style={[external.fd_row]}>
-              <Text
-                style={[commonStyles.subtitleText, { color: textColorStyle }]}
-              >
-                Subtotal:
-              </Text>
-              <Text
-                style={[commonStyles.subtitleText, { color: textColorStyle }]}
-              >
-                ${summary.subtotal.toFixed(2)}
-              </Text>
-            </View> */}
 
             <View style={[external.fd_row]}>
               <Text
                 style={[commonStyles.titleText19, { color: textColorStyle }]}
               >
-                Total:
+                Total:{` `}
               </Text>
               <Text
                 style={[
@@ -587,26 +561,10 @@ export function MyBeg({ navigation }: MyBegProps) {
                   },
                 ]}
               >
-                {/* ${summary.total.toFixed(2)} */}$
                 {summary.subtotal.toFixed(2)}
               </Text>
             </View>
           </View>
-
-          {/* <View style={[external.fd_row]}>
-            <Text
-              style={[commonStyles.subtitleText, { color: textColorStyle }]}
-            >
-              Envío:
-            </Text>
-            <Text
-              style={[commonStyles.subtitleText, { color: textColorStyle }]}
-            >
-              {summary.shipping === 0
-                ? 'Gratis'
-                : `$${summary.shipping.toFixed(2)} (mayor a $300 envío gratis)`}
-            </Text>
-          </View> */}
         </View>
 
         {/* Botones */}

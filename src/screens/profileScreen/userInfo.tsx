@@ -12,7 +12,7 @@ import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
 import appColors from '@src/themes/appColors'
 import { windowHeight } from '@src/themes/appConstant'
-import { Cross } from '@src/utils/icon'
+import { Cross, DownArrow } from '@src/utils/icon'
 import { LinearGradient } from 'expo-linear-gradient'
 import { useEffect, useState } from 'react'
 import {
@@ -24,6 +24,137 @@ import {
   View,
 } from 'react-native'
 import styles from './style.css'
+
+interface DropdownInputProps {
+  title: string
+  value: string
+  onSelect: (val: string) => void
+  values: string[]
+}
+
+function DropdownInput({ title, value, onSelect, values }: DropdownInputProps) {
+  const {
+    isDark,
+    textColorStyle,
+    linearColorStyle,
+    textRTLStyle,
+    viewRTLStyle,
+  } = useValues()
+  const [isOpen, setIsOpen] = useState(false)
+
+  const colors: any = isDark
+    ? ['#808184', '#2E3036']
+    : [appColors.screenBg, appColors.screenBg]
+
+  return (
+    <View style={[external.mt_10]}>
+      <View style={[external.mb_5]}>
+        <Text
+          style={[
+            commonStyles.titleText19,
+            { color: textColorStyle, textAlign: textRTLStyle },
+          ]}
+        >
+          {title}
+        </Text>
+        <TouchableOpacity
+          activeOpacity={0.9}
+          onPress={() => setIsOpen(!isOpen)}
+        >
+          <LinearGradient
+            start={{ x: 0.0, y: 0.0 }}
+            end={{ x: 1.0, y: 1.0 }}
+            colors={colors}
+            style={{
+              width: '100%',
+              backgroundColor: 'white',
+              marginTop: windowHeight(6),
+              borderRadius: windowHeight(5),
+              ...external.fd_row,
+              ...external.ai_center,
+              ...external.js_space,
+              shadowColor: '#EDF0FF',
+              elevation: 1,
+              borderWidth: windowHeight(1.5),
+              borderColor: isOpen ? appColors.primary : '#EDF0FF',
+              height: windowHeight(40), // Standard height
+            }}
+          >
+            <LinearGradient
+              start={{ x: 0.0, y: 0.0 }}
+              end={{ x: 0.0, y: 1.0 }}
+              colors={linearColorStyle}
+              style={{
+                borderRadius: 6,
+                alignItems: 'center',
+                flexDirection: viewRTLStyle,
+                width: '100%',
+                paddingHorizontal: windowHeight(10),
+                height: '100%',
+                justifyContent: 'space-between',
+              }}
+            >
+              <Text
+                style={{
+                  color: textColorStyle,
+                  flex: 1,
+                  textAlign: textRTLStyle,
+                }}
+              >
+                {value || 'Seleccione'}
+              </Text>
+              <View
+                style={{
+                  transform: [{ rotate: isOpen ? '180deg' : '0deg' }],
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  width: 20,
+                  height: 20,
+                }}
+              >
+                <DownArrow color={textColorStyle} />
+              </View>
+            </LinearGradient>
+          </LinearGradient>
+        </TouchableOpacity>
+        {isOpen && (
+          <View
+            style={{
+              backgroundColor: isDark ? '#2E3036' : '#fff',
+              borderRadius: 5,
+              marginTop: 5,
+              borderWidth: 1,
+              borderColor: '#EDF0FF',
+              elevation: 3,
+              shadowColor: '#000',
+              shadowOffset: { width: 0, height: 2 },
+              shadowOpacity: 0.1,
+              shadowRadius: 2,
+              zIndex: 1000,
+            }}
+          >
+            {values.map((item: string, index) => (
+              <TouchableOpacity
+                key={item}
+                style={{
+                  padding: 15,
+                  borderBottomWidth: index === values.length - 1 ? 0 : 1,
+                  borderBottomColor: isDark ? '#43454A' : '#f0f0f0',
+                }}
+                onPress={() => {
+                  onSelect(item)
+                  setIsOpen(false)
+                }}
+              >
+                <Text style={{ color: textColorStyle }}>{item}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        )}
+      </View>
+    </View>
+  )
+}
 
 interface UserInfoScreenProps {
   navigation: {
@@ -101,6 +232,8 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
     // 1. Validate fields (no empty or whitespace only)
     if (
       !editData.name.trim() ||
+      !editData.type_document ||
+      !editData.tax_id.trim() ||
       !editData.email.trim() ||
       !editData.phone.trim() ||
       !editData.mobile.trim() ||
@@ -111,6 +244,19 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
         'Por favor completa todos los campos requeridos y asegúrate de no dejar espacios vacíos.',
       )
       return
+    }
+
+    // Validate Tax ID
+    if (editData.type_document === 'Cédula') {
+      if (!/^\d{10}$/.test(editData.tax_id)) {
+        Alert.alert('Error', 'La cédula debe tener exactamente 10 dígitos')
+        return
+      }
+    } else if (editData.type_document === 'RUC') {
+      if (!/^\d{13}$/.test(editData.tax_id)) {
+        Alert.alert('Error', 'El RUC debe tener exactamente 13 dígitos')
+        return
+      }
     }
 
     if (!validateEmail(editData.email)) {
@@ -267,15 +413,38 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
               keyboardShouldPersistTaps="handled"
             >
               <TextInputs
-                title="Nombre Completo"
+                title="Nombre Completo*"
                 value={editData.name}
                 onChangeText={(t: string) =>
                   setEditData({ ...editData, name: t })
                 }
                 placeHolder="Nombre Completo"
               />
+              <DropdownInput
+                title="Tipo de Documento*"
+                value={editData.type_document}
+                onSelect={(val) =>
+                  setEditData({ ...editData, type_document: val, tax_id: '' })
+                }
+                values={['Cédula', 'RUC']}
+              />
               <TextInputs
-                title="Email"
+                title="Identificación*"
+                value={editData.tax_id}
+                onChangeText={(text: string) => {
+                  const clean = text.replace(/[^0-9]/g, '')
+                  setEditData({ ...editData, tax_id: clean })
+                }}
+                placeHolder={
+                  editData.type_document === 'RUC'
+                    ? '1799999999001'
+                    : '1799999999'
+                }
+                keyboardType="numeric"
+                maxLength={editData.type_document === 'RUC' ? 13 : 10}
+              />
+              <TextInputs
+                title="Email*"
                 value={editData.email}
                 onChangeText={(t: string) =>
                   setEditData({ ...editData, email: t })
@@ -284,7 +453,7 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
                 keyboardType="email-address"
               />
               <TextInputs
-                title="Teléfono"
+                title="Teléfono*"
                 value={editData.phone}
                 onChangeText={(text: string) => {
                   const clean = text.replace(/[^0-9]/g, '')
@@ -295,7 +464,7 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
                 maxLength={10}
               />
               <TextInputs
-                title="Celular"
+                title="Celular*"
                 value={editData.mobile}
                 onChangeText={(text: string) => {
                   const clean = text.replace(/[^0-9]/g, '')
@@ -306,7 +475,7 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
                 maxLength={10}
               />
               <TextInputs
-                title="Dirección"
+                title="Dirección*"
                 value={editData.street}
                 onChangeText={(t: string) =>
                   setEditData({ ...editData, street: t })
