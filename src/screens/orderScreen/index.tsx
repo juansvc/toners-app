@@ -126,7 +126,7 @@ const OrderCollapsibleItem = ({ order }: { order: Order }) => {
                 commonStyles.subtitleText,
                 {
                   fontSize: 13,
-                  color: isDark ? '#CCCCCC' : appColors.subtitle,
+                  color: isDark ? '#CCCCCC' : appColors.textSecondary,
                 },
               ]}
             >
@@ -147,12 +147,12 @@ const OrderCollapsibleItem = ({ order }: { order: Order }) => {
                   },
                 ]}
               >
-                ${order.total.toFixed(2)}
+                ${(order.total || 0).toFixed(2)}
               </Text>
               <Feather
                 name={isExpanded ? 'chevron-up' : 'chevron-down'}
                 size={20}
-                color={isDark ? '#CCCCCC' : appColors.subtitle}
+                color={isDark ? '#CCCCCC' : appColors.textSecondary}
                 style={{ marginLeft: 8 }}
               />
             </View>
@@ -212,7 +212,7 @@ const OrderCollapsibleItem = ({ order }: { order: Order }) => {
                           { fontSize: 12, color: isDark ? '#AAAAAA' : '#888' },
                         ]}
                       >
-                        Cant: {item.quantity} x ${item.price.toFixed(2)}
+                        Cant: {item.quantity} x ${(item.price || 0).toFixed(2)}
                       </Text>
                       <Text
                         style={[
@@ -224,7 +224,7 @@ const OrderCollapsibleItem = ({ order }: { order: Order }) => {
                           },
                         ]}
                       >
-                        ${(item.price * item.quantity).toFixed(2)}
+                        ${((item.price || 0) * (item.quantity || 1)).toFixed(2)}
                       </Text>
                     </View>
                   </View>
@@ -263,10 +263,10 @@ export function OrdersScreen() {
   // Ordenar pedidos por fecha descendente
   const sortedOrders = orders
     ? [...orders].sort(
-        (a, b) =>
-          new Date(b.date_created).getTime() -
-          new Date(a.date_created).getTime(),
-      )
+      (a, b) =>
+        new Date(b.date_created).getTime() -
+        new Date(a.date_created).getTime(),
+    )
     : []
 
   const renderContent = () => {
