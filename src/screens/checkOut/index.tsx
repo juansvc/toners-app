@@ -705,7 +705,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
                   external.mh_20,
                   external.mb_15,
                   {
-                    backgroundColor: '#F5F5F5',
+                    backgroundColor: isDark ? '#2B2D33' : '#F5F5F5',
                     padding: 15,
                     borderRadius: 8,
                     borderLeftWidth: 4,
@@ -718,7 +718,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
                     <Text
                       style={[
                         commonStyles.subtitleText,
-                        { color: '#333', fontWeight: 'bold', marginBottom: 5 },
+                        { color: isDark ? textColorStyle : '#333', fontWeight: 'bold', marginBottom: 5 },
                       ]}
                     >
                       📍 Enviando a: {selectedAddress.title}
@@ -726,7 +726,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
                     <Text
                       style={[
                         commonStyles.subtitleText,
-                        { color: '#555', marginBottom: 5 },
+                        { color: isDark ? textColorStyle : '#555', marginBottom: 5 },
                       ]}
                     >
                       {selectedAddress.address}
@@ -734,7 +734,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
                     <Text
                       style={[
                         commonStyles.subtitleText,
-                        { color: '#555', marginBottom: 10 },
+                        { color: isDark ? textColorStyle : '#555', marginBottom: 10 },
                       ]}
                     >
                       Tel: {selectedAddress.phoneNumber}
@@ -764,7 +764,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
                     <Text
                       style={[
                         commonStyles.subtitleText,
-                        { color: '#333', marginBottom: 10 },
+                        { color: isDark ? textColorStyle : '#333', marginBottom: 10 },
                       ]}
                     >
                       No has seleccionado una dirección de envío.

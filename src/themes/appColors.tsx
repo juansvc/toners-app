@@ -65,6 +65,9 @@ const appColors = {
   lightScreenBg: '#F2F2F7',
   cardBorder: '#E5E5EA',
   solideLine: '#C6C6C8',
+  modelBg: 'rgba(0,0,0,0.5)',
+  subtitle: '#86868B',
+  bgLayer: 'rgba(0,0,0,0.5)',
 }
 
 export default appColors

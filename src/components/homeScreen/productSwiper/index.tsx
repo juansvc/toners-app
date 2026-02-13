@@ -281,7 +281,9 @@ export function ProductSwiper() {
       <Text
         style={[
           commonStyles.subtitleText,
-          item.id === selectedCategory ? styles.selectedMenuItemText : null,
+          item.id === selectedCategory
+            ? styles.selectedMenuItemText
+            : { color: textColorStyle },
         ]}
       >
         {item.name}

@@ -15,7 +15,9 @@ interface HeaderContainerProps {
 
 export function HeaderContainer({ onPress }: HeaderContainerProps) {
   const navigation = useNavigation<any>()
-  const { viewRTLStyle } = useValues()
+  const { viewRTLStyle, isDark } = useValues()
+
+  const buttonBg = isDark ? '#2B2D33' : '#ffffff'
 
   return (
     <View
@@ -37,7 +39,7 @@ export function HeaderContainer({ onPress }: HeaderContainerProps) {
         <IconBackground
           value={<Drawer />}
           onPress={onPress}
-          backgroundColor="#ffffff"
+          backgroundColor={buttonBg}
         />
         <View style={{ flex: 1, marginLeft: 10 }}>
           <SearchContainer show={true} isHeaderSearch={true} />

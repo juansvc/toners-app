@@ -58,7 +58,7 @@ interface AppProviderProps {
 
 export function AppProvider({ children }: AppProviderProps): JSX.Element {
   const [isRTL, setIsRTL] = useState<boolean>(false)
-  const [isDark, setIsDark] = useState<boolean>(false)
+  const [isDark, setIsDarkState] = useState<boolean>(false)
   const [currSymbol, setCurrSymbol] = useState<string>('$')
   const [currPrice, setCurrPrice] = useState<number>(1)
   const { t } = useTranslation()
@@ -69,15 +69,24 @@ export function AppProvider({ children }: AppProviderProps): JSX.Element {
   const [banners, setBanners] = useState<Banner[]>([])
   const [subanners, setSubanners] = useState<Banner[]>([])
 
+  const setIsDark = (value: boolean) => {
+    setIsDarkState(value)
+    AsyncStorage.setItem('isDark', value ? 'true' : 'false')
+  }
+
   // Effect to check storage on initial load
   useEffect(() => {
     const checkInitialStatus = async () => {
       try {
         const token = await AsyncStorage.getItem('userToken')
         const onboarded = await AsyncStorage.getItem('hasOnboarded')
+        const theme = await AsyncStorage.getItem('isDark')
 
         setIsAuthenticated(!!token)
         setHasOnboarded(onboarded === 'true')
+        if (theme !== null) {
+          setIsDarkState(theme === 'true')
+        }
 
         console.log('Initial Check - Token exists:', !!token)
         console.log('Initial Check - Has onboarded:', onboarded === 'true')

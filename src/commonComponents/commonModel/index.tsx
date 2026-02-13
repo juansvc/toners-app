@@ -1,3 +1,4 @@
+import { useValues } from '@src/context/valuesContext'
 import { Modal, View } from 'react-native'
 import { styles } from './style.css'
 
@@ -12,6 +13,8 @@ export function CommonModal({
   value,
   animationType,
 }: CommonModalProps) {
+  const { bgFullStyle } = useValues()
+
   return (
     <Modal
       visible={isVisible}
@@ -19,7 +22,7 @@ export function CommonModal({
       animationType={animationType || 'slide'}
     >
       <View style={styles.container}>
-        <View style={[styles.valueBar, { backgroundColor: 'white' }]}>
+        <View style={[styles.valueBar, { backgroundColor: bgFullStyle }]}>
           <View>{value}</View>
         </View>
       </View>
