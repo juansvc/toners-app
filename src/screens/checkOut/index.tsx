@@ -300,10 +300,15 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
         billing: billingAddress,
         shipping: shippingAddressObj,
         line_items:
-          cartSummary?.items.map(item => ({
-            product_id: item.product.name,
-            quantity: item.quantity,
-          })) || [],
+          cartSummary?.items.map(item => {
+            const price = item.product.precios.precio_venta || 0
+            return {
+              product_id: item.product.name,
+              quantity: item.quantity,
+              price: price,
+              total: price * item.quantity,
+            }
+          }) || [],
       }
 
       const orderResult = await orderService.createOrder(orderData)
@@ -511,10 +516,15 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
         billing: billingAddress,
         shipping: shippingAddressObj,
         line_items:
-          cartSummary?.items.map(item => ({
-            product_id: item.product.name,
-            quantity: item.quantity,
-          })) || [],
+          cartSummary?.items.map(item => {
+            const price = item.product.precios.precio_venta || 0
+            return {
+              product_id: item.product.name,
+              quantity: item.quantity,
+              price: price,
+              total: price * item.quantity,
+            }
+          }) || [],
         pago_nuvei: transaction,
       }
 

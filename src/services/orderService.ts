@@ -12,15 +12,22 @@ export interface OrderBilling {
   type?: string
 }
 
+export interface OrderShipping extends OrderBilling {
+  type?: string
+  total?: number
+}
+
 export interface OrderLineItem {
   product_id: string
   quantity: number
+  price: number
+  total: number
 }
 
 export interface CreateOrderRequest {
   payment_method: string
   billing: OrderBilling
-  shipping: OrderBilling
+  shipping: OrderShipping
   line_items: OrderLineItem[]
   pago_nuvei?: {
     amount: number
