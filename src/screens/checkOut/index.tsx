@@ -64,6 +64,8 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
   const [createdOrderData, setCreatedOrderData] = useState<any>(null)
   const [selectedAddress, setSelectedAddress] = useState<any>(null)
   const [userData, setUserData] = useState<any>(null)
+  const [loadingUserData, setLoadingUserData] = useState(true)
+  const [finalOrderTotal, setFinalOrderTotal] = useState('0.00')
 
   // Paymentez new flow state
   const [isPaymentezModalVisible, setPaymentezModalVisible] = useState(false)
@@ -121,6 +123,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
 
   const loadUserData = async () => {
     try {
+      setLoadingUserData(true)
       // Intentar obtener datos frescos de la API para la validación
       const apiUser = await tfacturaApiService.getMe()
       if (apiUser) {
@@ -138,6 +141,8 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
       } catch (storageError) {
         console.error('Error loading user data from storage', storageError)
       }
+    } finally {
+      setLoadingUserData(false)
     }
   }
 
@@ -318,6 +323,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
           order_id: (orderResult.message as any)?.id || orderResult.order_id,
           status: (orderResult.message as any)?.status || 'pending',
         })
+        setFinalOrderTotal(calculateTotal());
         await clearCart()
         setShowCongratulations(true)
       } else {
@@ -533,6 +539,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
       if (orderResult.success) {
         console.log('✅ Pedido creado exitosamente')
         setCreatedOrderData(orderResult)
+        setFinalOrderTotal(calculateTotal());
         await clearCart()
         setShowCongratulations(true)
       } else {
@@ -591,7 +598,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
       >
         <HeaderContainer value={t('transData.checkout')} />
 
-        {!isUserInfoComplete && (
+        {!loadingUserData && !isUserInfoComplete && (
           <TouchableOpacity
             onPress={() => (navigation as any).navigate('UserInfoScreen')}
             style={[
@@ -1408,7 +1415,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
         isVisible={showCongratulations}
         onViewOrder={handleViewOrder}
         onContinueShopping={handleContinueShopping}
-        orderTotal={parseFloat(calculateTotal())}
+        orderTotal={parseFloat(finalOrderTotal)}
         paymentMethod={paymentMethod}
       />
       <PaymentezCheckoutModal
