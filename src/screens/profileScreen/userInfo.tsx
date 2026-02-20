@@ -163,6 +163,19 @@ interface UserInfoScreenProps {
   }
 }
 
+const formatEcuadorPhone = (text: string) => {
+  if (!text) return '';
+  const clean = text.replace(/[^0-9]/g, '');
+  if (clean.length > 6) {
+    return `(${clean.slice(0, 3)}) ${clean.slice(3, 6)}-${clean.slice(6, 10)}`;
+  } else if (clean.length > 3) {
+    return `(${clean.slice(0, 3)}) ${clean.slice(3)}`;
+  } else if (clean.length > 0) {
+    return `(${clean}`;
+  }
+  return clean;
+}
+
 export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
   const { textColorStyle, linearColorStyle, bgFullStyle, isDark } = useValues()
 
@@ -209,10 +222,10 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
     if (userInfo) {
       setEditData({
         name: userInfo.name || '',
-        type_document: userInfo.type_document || '',
+        type_document: userInfo.type_document?.includes('dula') ? 'Cedula' : (userInfo.type_document || ''),
         tax_id: userInfo.tax_id || '',
         email: userInfo.email || '',
-        phone: userInfo.phone || '',
+        phone: formatEcuadorPhone(userInfo.phone || ''),
         mobile: userInfo.mobile || '',
         street: userInfo.street || '',
       })
@@ -248,7 +261,7 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
     }
 
     // Validate Tax ID
-    if (editData.type_document === 'Cédula') {
+    if (editData.type_document === 'Cedula') {
       if (!/^\d{10}$/.test(editData.tax_id)) {
         Alert.alert('Error', 'La cédula debe tener exactamente 10 dígitos')
         return
@@ -265,21 +278,29 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
       return
     }
 
-    // Validate Phone (exactly 10 digits)
-    if (!/^\d{10}$/.test(editData.phone)) {
-      Alert.alert('Error', 'El teléfono debe tener exactamente 10 números')
+    const phoneClean = editData.phone.replace(/[^0-9]/g, '');
+    const mobileClean = editData.mobile.replace(/[^0-9]/g, '');
+
+    // Validate Phone (9 or 10 digits for Ecuador)
+    if (!/^\d{9,10}$/.test(phoneClean)) {
+      Alert.alert('Error', 'El teléfono debe tener 9 o 10 números')
       return
     }
 
     // Validate Mobile (exactly 10 digits)
-    if (!/^\d{10}$/.test(editData.mobile)) {
+    if (!/^\d{10}$/.test(mobileClean)) {
       Alert.alert('Error', 'El celular debe tener exactamente 10 números')
       return
     }
 
     try {
       setUpdating(true)
-      await tfacturaApiService.updateMe(editData)
+      const payload = {
+        ...editData,
+        phone: phoneClean,
+        mobile: mobileClean
+      };
+      await tfacturaApiService.updateMe(payload)
       Alert.alert('Éxito', 'Información actualizada correctamente')
       setModalVisible(false)
       loadUserInfo() // Refresh data
@@ -430,7 +451,7 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
                 onSelect={(val) =>
                   setEditData({ ...editData, type_document: val, tax_id: '' })
                 }
-                values={['Cédula', 'RUC']}
+                values={['Cedula', 'RUC']}
               />
               <TextInputs
                 title="Identificación*"
@@ -460,12 +481,11 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
                 title="Teléfono*"
                 value={editData.phone}
                 onChangeText={(text: string) => {
-                  const clean = text.replace(/[^0-9]/g, '')
-                  setEditData({ ...editData, phone: clean })
+                  setEditData({ ...editData, phone: formatEcuadorPhone(text) })
                 }}
-                placeHolder="0999999999"
+                placeHolder="(072) 575-847"
                 keyboardType="phone-pad"
-                maxLength={10}
+                maxLength={14}
               />
               <TextInputs
                 title="Celular*"
