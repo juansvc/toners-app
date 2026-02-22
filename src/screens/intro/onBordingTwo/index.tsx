@@ -110,7 +110,7 @@ export function OnboardingTwo({ navigation }: OnboardingTwoProps) {
   const imageBg: ImageSourcePropType = isDark
     ? images.onboardingTwoDark
     : images.onboardingTwo
-  const imageBgSmall = images.smallLogo
+  const imageBgSmall = images.logo
 
   return (
     <View style={[commonStyles.commonContainer, { backgroundColor: bgFullStyle }]}>
