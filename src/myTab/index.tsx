@@ -8,8 +8,8 @@ import {
   CategoryScreen,
   HomeScreen,
   LoaderScreen,
-  MaintenanceScreen,
   MyBeg,
+  MyWhishList,
   OnboardingTwo,
   ProfileScreen,
 } from '@src/screens'
@@ -19,8 +19,8 @@ import { windowHeight, windowWidth } from '@src/themes/appConstant'
 import {
   Category,
   CategoryLight,
-  HeadphoneIcon,
-  HeadphoneLight,
+  HeartActive,
+  HeartLight,
   HomeIcon,
   HomeLight,
   MyBegDis,
@@ -94,15 +94,22 @@ const CustomTabBar: FC<CustomTabBarProps> = ({
   navigation,
 }: any) => {
   const [_activeTab, setActiveTab] = useState<string>(state.routes[0].name)
-
   const [cartSummary, setCartSummary] = useState(cartService.getCartSummary())
+  const [favoritesCount, setFavoritesCount] = useState(
+    cartService.getFavorites().length,
+  )
 
   useEffect(() => {
-    const updateCartSummary = () => {
+    const updateCartSummary = (_cart: any, favorites: string[]) => {
       setCartSummary(cartService.getCartSummary())
+      setFavoritesCount(favorites.length)
     }
 
-    // Suscribirse a cambios del carrito
+    // Suscribirse a cambios del carrito y favoritos
+    // Nota: el listener recibe (cartItems, favorites)
+    // Nos aseguramos de inicializar con el estado actual
+    setFavoritesCount(cartService.getFavorites().length)
+
     cartService.addListener(updateCartSummary)
 
     // Cleanup al desmontar
@@ -126,7 +133,7 @@ const CustomTabBar: FC<CustomTabBarProps> = ({
       style={{
         flexDirection: viewRTLStyle,
         backgroundColor: '#ffffff',
-        height: windowHeight(55),
+        height: windowHeight(40),
         borderColor: '#E9E9E9',
         elevation: 10,
       }}
@@ -164,7 +171,8 @@ const CustomTabBar: FC<CustomTabBarProps> = ({
           >
             <View>
               {isFocused ? <ActiveIcon /> : <IconComponent />}
-              {/* AGREGAR: Indicador del carrito */}
+
+              {/* Indicador del carrito */}
               {route.name === 'MyBeg' && cartSummary.totalItems > 0 && (
                 <View
                   style={{
@@ -191,6 +199,35 @@ const CustomTabBar: FC<CustomTabBarProps> = ({
                     {cartSummary.totalItems > 99
                       ? '99+'
                       : cartSummary.totalItems}
+                  </Text>
+                </View>
+              )}
+
+              {/* Indicador de wishlist (Nuevo) */}
+              {route.name === 'MyWhishList' && favoritesCount > 0 && (
+                <View
+                  style={{
+                    position: 'absolute',
+                    top: -8,
+                    right: -8,
+                    backgroundColor: '#FF4444',
+                    borderRadius: 10,
+                    minWidth: 20,
+                    height: 20,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    borderWidth: 2,
+                    borderColor: '#FFF',
+                  }}
+                >
+                  <Text
+                    style={{
+                      color: '#FFF',
+                      fontSize: 12,
+                      fontWeight: 'bold',
+                    }}
+                  >
+                    {favoritesCount > 99 ? '99+' : favoritesCount}
                   </Text>
                 </View>
               )}
@@ -232,12 +269,12 @@ export function MyTabs() {
   return (
     <Tab.Navigator
       initialRouteName="HomeScreen"
-      screenOptions={{ headerShown: false }}
-      tabBar={props => <CustomTabBar {...props} />}
-      tabBarOptions={{
-        activeTintColor: '#000000',
-        inactiveTintColor: '#808080',
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: '#000000',
+        tabBarInactiveTintColor: '#808080',
       }}
+      tabBar={props => <CustomTabBar {...props} />}
     >
       <Tab.Screen
         name="HomeScreen"
@@ -274,16 +311,15 @@ export function MyTabs() {
           ),
         }}
       />
+
       <Tab.Screen
-        name="MaintenanceScreen"
-        component={MaintenanceScreen}
+        name="MyWhishList"
+        component={MyWhishList}
         options={{
-          tabBarLabel: 'Soporte',
-          tabBarIcon: () => (
-            <HeadphoneLight width={ICON_SIZE} height={ICON_SIZE} />
-          ),
+          tabBarLabel: 'Wishlist',
+          tabBarIcon: () => <HeartLight width={ICON_SIZE} height={ICON_SIZE} />,
           activeTabBarIcon: () => (
-            <HeadphoneIcon width={ICON_SIZE} height={ICON_SIZE} />
+            <HeartActive width={ICON_SIZE} height={ICON_SIZE} />
           ),
         }}
       />

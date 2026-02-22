@@ -9,8 +9,7 @@ import { type CartItem, useCart } from '@src/services/cartService'
 import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
 import appColors from '@src/themes/appColors'
-import { fontSizes, windowHeight, windowWidth } from '@src/themes/appConstant'
-import { Heart } from '@src/utils/icon'
+import { windowHeight, windowWidth } from '@src/themes/appConstant'
 import images from '@src/utils/images'
 import { navigateToHome } from '@src/utils/navigationHelper'
 import { Image as ExpoImage } from 'expo-image'
@@ -248,7 +247,6 @@ export function MyBeg({ navigation }: MyBegProps) {
   const {
     items,
     summary,
-    favorites,
     updateQuantity,
     removeFromCart,
     clearCart,
@@ -354,13 +352,7 @@ export function MyBeg({ navigation }: MyBegProps) {
             </Text>
           </View>
 
-          <View style={[external.mh_20]}>
-            <TouchableOpacity
-              onPress={() => navigation.navigate('MyWhishList')}
-            >
-              <Heart color={favorites.length > 0 ? '#FF4444' : undefined} />
-            </TouchableOpacity>
-          </View>
+          <View style={[external.mh_20]} />
         </View>
 
         <View style={styles.flexView}>
@@ -420,15 +412,7 @@ export function MyBeg({ navigation }: MyBegProps) {
           </View>
         </View>
 
-        <View style={[external.fd_row]}>
-          <TouchableOpacity
-            onPress={() => navigation.navigate('MyWhishList')}
-            activeOpacity={0.7}
-            style={{ padding: 10 }}
-          >
-            <Heart color={favorites.length > 0 ? '#FF4444' : undefined} />
-          </TouchableOpacity>
-        </View>
+        <View style={[external.fd_row]} />
       </View>
 
       {/* Mensaje de Envío Gratis */}
