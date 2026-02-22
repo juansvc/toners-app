@@ -156,20 +156,54 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
       if (addressJson) {
         const selectedAddress = JSON.parse(addressJson)
 
-        // Verify if the address still exists in the saved list
-        const exists = allAddresses.find(
-          (a: any) => a.id === selectedAddress.id,
-        )
-
-        if (exists) {
-          setSelectedAddress(exists)
-          return // Keep the manually selected address
+        if (selectedAddress.id === 'billing_address') {
+          const useBillingAsShipping = await AsyncStorage.getItem('useBillingAsShipping') === 'true'
+          if (useBillingAsShipping) {
+            setSelectedAddress(selectedAddress)
+            return
+          } else {
+            await AsyncStorage.removeItem('@toners_selected_address')
+          }
         } else {
-          await AsyncStorage.removeItem('@toners_selected_address')
+          // Verify if the address still exists in the saved list
+          const exists = allAddresses.find(
+            (a: any) => a.id === selectedAddress.id,
+          )
+
+          if (exists) {
+            setSelectedAddress(exists)
+            return // Keep the manually selected address
+          } else {
+            await AsyncStorage.removeItem('@toners_selected_address')
+          }
         }
       }
 
-      // Fallback: If no valid selection, look for Default
+      // Fallback 1: Use billing info if enabled
+      const useBillingAsShipping = await AsyncStorage.getItem('useBillingAsShipping') === 'true'
+      if (useBillingAsShipping) {
+        let uData = userData
+        if (!uData) {
+          const jsonValue = await AsyncStorage.getItem('userData')
+          if (jsonValue) uData = JSON.parse(jsonValue)
+        }
+        if (uData) {
+          const billingAddr = {
+            id: 'billing_address',
+            title: 'Mi Información de Facturación',
+            address: uData.street || '',
+            city: 'Loja', // Default city or extracted
+            phoneNumber: uData.mobile || uData.phone || '',
+            email: uData.email || '',
+            zipCode: '110101'
+          }
+          setSelectedAddress(billingAddr)
+          await AsyncStorage.setItem('@toners_selected_address', JSON.stringify(billingAddr))
+          return
+        }
+      }
+
+      // Fallback 2: If no valid selection, look for Default
       if (allAddresses.length > 0) {
         const defaultAddr = allAddresses.find((a: any) => a.isDefault)
         if (defaultAddr) {

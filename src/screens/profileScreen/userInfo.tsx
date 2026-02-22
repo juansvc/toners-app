@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage'
 import {
   CommonModal,
   HeaderContainer,
@@ -5,6 +6,7 @@ import {
   SolidLine,
   TextInputs,
   KeyboardAwareContainer,
+  CheckBox,
 } from '@src/commonComponents'
 import { useValues } from '@src/context/valuesContext'
 import { tfacturaApiService } from '@src/services/api'
@@ -193,6 +195,7 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
     street: '',
   })
   const [updating, setUpdating] = useState(false)
+  const [useAsShipping, setUseAsShipping] = useState(false)
 
   const colors: any = isDark
     ? ['#43454A', '#24262C']
@@ -203,6 +206,8 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
       setLoading(true)
       const data = await tfacturaApiService.getMe()
       setUserInfo(data)
+      const useBilling = await AsyncStorage.getItem('useBillingAsShipping')
+      setUseAsShipping(useBilling === 'true')
     } catch (error: any) {
       Alert.alert(
         'Error',
@@ -301,6 +306,40 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
         mobile: mobileClean
       };
       await tfacturaApiService.updateMe(payload)
+      await AsyncStorage.setItem('useBillingAsShipping', useAsShipping ? 'true' : 'false')
+
+      if (useAsShipping) {
+        // Create/Update shipping address based on this info
+        await tfacturaApiService.updateAddress({
+          city: 'Loja', // Default value fallback
+          phone: mobileClean || phoneClean,
+          address_1: editData.street,
+          email: editData.email,
+          postcode: '110101', // Ecuador generic postal code
+        })
+
+        const billingAddr = {
+          id: 'billing_address',
+          title: 'Mi Información de Facturación',
+          address: editData.street || '',
+          city: 'Loja',
+          phoneNumber: mobileClean || phoneClean || '',
+          email: editData.email || '',
+          zipCode: '110101'
+        }
+        await AsyncStorage.setItem('@toners_selected_address', JSON.stringify(billingAddr))
+      } else {
+        const currentAddrStr = await AsyncStorage.getItem('@toners_selected_address')
+        if (currentAddrStr) {
+          try {
+            const currentAddr = JSON.parse(currentAddrStr)
+            if (currentAddr && currentAddr.id === 'billing_address') {
+              await AsyncStorage.removeItem('@toners_selected_address')
+            }
+          } catch (e) { }
+        }
+      }
+
       Alert.alert('Éxito', 'Información actualizada correctamente')
       setModalVisible(false)
       loadUserInfo() // Refresh data
@@ -336,8 +375,7 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
     >
       <View style={[external.ph_20]}>
         <HeaderContainer
-          value="Información de Usuario"
-          onPress={() => navigation.goBack()}
+          value="Información de Facturación"
         />
       </View>
 
@@ -364,7 +402,7 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
               start={{ x: 0.0, y: 0.0 }}
               end={{ x: 0.0, y: 1.0 }}
               colors={colors}
-              style={[styles.container, { marginTop: 20, borderRadius: 8 }]}
+              style={[styles.container, { borderRadius: 8, marginBottom: -15 }]}
             >
               <LinearGradient
                 start={{ x: 0.0, y: 0.0 }}
@@ -375,7 +413,7 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
                   { borderRadius: 8, alignItems: 'flex-start' },
                 ]}
               >
-                <Text
+                {/* <Text
                   style={[
                     {
                       color: '#3d70c2ff',
@@ -386,7 +424,7 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
                   ]}
                 >
                   *Esta información será usada para facturación
-                </Text>
+                </Text> */}
                 {renderInfoRow('Nombre Completo', userInfo.name)}
                 {renderInfoRow('Tipo de Documento', userInfo.type_document)}
                 {renderInfoRow('Cédula/RUC', userInfo.tax_id)}
@@ -396,6 +434,30 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
                 {renderInfoRow('Dirección', userInfo.street)}
               </LinearGradient>
             </LinearGradient>
+
+            <View
+              style={[
+                external.p_10,
+                {
+                  backgroundColor: useAsShipping ? '#E8F5E9' : '#F5F5F5',
+                  borderRadius: 8,
+                  marginTop: -10,
+                },
+              ]}
+            >
+              <Text
+                style={{
+                  color: useAsShipping ? '#2E7D32' : '#757575',
+                  textAlign: 'center',
+                  fontSize: 13,
+                  fontWeight: '500',
+                }}
+              >
+                {useAsShipping
+                  ? '✅ Esta información se está utilizando como dirección de envío principal.'
+                  : 'ℹ️ Esta información no se está utilizando como dirección de envío.'}
+              </Text>
+            </View>
 
             <View style={[external.mt_20]}>
               <NavigationButton
@@ -411,7 +473,6 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
 
       <CommonModal
         isVisible={modalVisible}
-        closeModal={() => setModalVisible(false)}
         value={
           <KeyboardAwareContainer
             behavior={Platform.OS === 'android' ? 'padding' : undefined}
@@ -426,7 +487,7 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
               ]}
             >
               <Text style={[commonStyles.hederH2, { color: textColorStyle }]}>
-                Editar Información
+                Editar Información de Facturación
               </Text>
               <TouchableOpacity onPress={() => setModalVisible(false)}>
                 <Cross />
@@ -506,6 +567,23 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
                 }
                 placeHolder="Dirección"
               />
+
+              <View style={[external.fd_row, external.ai_center, external.mt_10, external.mb_10]}>
+                <CheckBox
+                  onPress={() => setUseAsShipping(!useAsShipping)}
+                  checked={useAsShipping}
+                />
+                <Text
+                  style={[
+                    commonStyles.subtitleText,
+                    external.ph_5,
+                    { color: textColorStyle, flex: 1 },
+                  ]}
+                  onPress={() => setUseAsShipping(!useAsShipping)}
+                >
+                  Utilizar esta información como dirección de envío
+                </Text>
+              </View>
 
               <View
                 style={[external.mt_20, external.fd_row, external.js_space]}

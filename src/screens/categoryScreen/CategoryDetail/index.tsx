@@ -81,17 +81,12 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
 
   // Sync params when navigation updates them
   useEffect(() => {
-    if (route.params) {
-      if (
-        route.params.searchQuery !== undefined &&
-        route.params.searchQuery !== searchText
-      ) {
-        setSearchText(route.params.searchQuery)
-        setIsSearchMode(true)
-      }
-      // If other params need syncing, add here
+    if (route.params?.searchQuery !== undefined) {
+      setSearchText(route.params.searchQuery)
+      setIsSearchMode(true)
     }
-  }, [route.params, searchText])
+    // If other params need syncing, add here
+  }, [route.params?.searchQuery])
 
   const {
     data,
@@ -478,45 +473,45 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
         {(filters.marca ||
           isSearchMode ||
           (filters.cat && filters.cat !== categoryToFilter)) && (
-          <View
-            style={[
-              external.mt_10,
-              external.p_10,
-              {
-                backgroundColor: '#E3F2FD',
-                borderRadius: 8,
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-              },
-            ]}
-          >
-            <Text
-              style={[commonStyles.subtitleText, { color: '#1976D2', flex: 1 }]}
+            <View
+              style={[
+                external.mt_10,
+                external.p_10,
+                {
+                  backgroundColor: '#E3F2FD',
+                  borderRadius: 8,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                },
+              ]}
             >
-              {filters.marca
-                ? `Marca: ${filters.marca}`
-                : isSearchMode && searchText
-                  ? `Buscar: "${searchText}"`
-                  : `Categoría: ${filters.cat}`}
-            </Text>
-            <TouchableOpacity
-              onPress={() => {
-                console.log('🧹 Clearing all filters')
-                clearSearch()
-                setTimeout(() => refetch(), 100) // Small delay to ensure state update
-              }}
-              style={{
-                backgroundColor: '#1976D2',
-                paddingHorizontal: 8,
-                paddingVertical: 4,
-                borderRadius: 4,
-              }}
-            >
-              <Text style={{ color: 'white', fontSize: 12 }}>Limpiar</Text>
-            </TouchableOpacity>
-          </View>
-        )}
+              <Text
+                style={[commonStyles.subtitleText, { color: '#1976D2', flex: 1 }]}
+              >
+                {filters.marca
+                  ? `Marca: ${filters.marca}`
+                  : isSearchMode && searchText
+                    ? `Buscar: "${searchText}"`
+                    : `Categoría: ${filters.cat}`}
+              </Text>
+              <TouchableOpacity
+                onPress={() => {
+                  console.log('🧹 Clearing all filters')
+                  clearSearch()
+                  setTimeout(() => refetch(), 100) // Small delay to ensure state update
+                }}
+                style={{
+                  backgroundColor: '#1976D2',
+                  paddingHorizontal: 8,
+                  paddingVertical: 4,
+                  borderRadius: 4,
+                }}
+              >
+                <Text style={{ color: 'white', fontSize: 12 }}>Limpiar</Text>
+              </TouchableOpacity>
+            </View>
+          )}
       </View>
     </View>
   )
