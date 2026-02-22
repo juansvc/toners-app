@@ -20,24 +20,24 @@ export function CongratulationsModal({
   orderTotal,
   paymentMethod,
 }: CongratulationsModalProps) {
-  const { textColorStyle } = useValues()
+  const { isDark, textColorStyle, bgFullStyle } = useValues()
 
   return (
     <CommonModal
       isVisible={isVisible}
-      closeModal={() => {}} // No permitir cerrar tocando fuera
+      closeModal={() => { }} // No permitir cerrar tocando fuera
       value={
         <View
           style={{
             alignItems: 'center',
             padding: 20,
-            backgroundColor: 'white',
+            backgroundColor: bgFullStyle,
             borderRadius: 20,
             marginBottom: 15,
           }}
         >
           <Image
-            source={images.successfull}
+            source={isDark ? images.Successfull : images.successfull}
             style={{ width: 120, height: 120, marginBottom: 20 }}
             resizeMode="contain"
           />
@@ -95,7 +95,7 @@ export function CongratulationsModal({
             />
 
             <NavigationButton
-              backgroundColor={appColors.screenBg}
+              backgroundColor={bgFullStyle}
               title="Continuar Comprando"
               color={appColors.primary}
               borderWidth={1}

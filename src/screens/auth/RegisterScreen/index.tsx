@@ -42,7 +42,7 @@ export function RegisterScreen() {
   const [isLoading, setIsLoading] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
-  const { setIsAuthenticated } = useValues()
+  const { setIsAuthenticated, isDark, bgFullStyle, textColorStyle } = useValues()
 
   // Validar contraseña
   const validatePassword = (password: string): string => {
@@ -173,13 +173,13 @@ export function RegisterScreen() {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: appColors.background }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: bgFullStyle }}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={{ flex: 1 }}
       >
         <ScrollView
-          contentContainerStyle={[external.ph_20, external.pt_20]}
+          contentContainerStyle={[external.ph_20, external.pt_15]}
           showsVerticalScrollIndicator={false}
         >
           <TouchableOpacity
@@ -189,7 +189,7 @@ export function RegisterScreen() {
             <BackLeft />
           </TouchableOpacity>
 
-          <Text style={[styles.title, { marginBottom: 8 }]}>Crear cuenta</Text>
+          <Text style={[styles.title, { marginBottom: 8, color: textColorStyle }]}>Crear cuenta</Text>
           <Text style={[styles.linkText, { marginBottom: 32, marginTop: 0 }]}>
             Completa los datos para registrarte
           </Text>
@@ -199,7 +199,11 @@ export function RegisterScreen() {
             style={[
               styles.input,
               errors.cedula && { borderColor: '#FF6B6B', borderWidth: 2 },
-              { color: '#000000' },
+              {
+                color: textColorStyle,
+                backgroundColor: isDark ? appColors.darkBackground : appColors.white,
+                borderColor: isDark ? '#333' : '#DDD',
+              },
             ]}
             placeholder="Cédula o correo electrónico"
             placeholderTextColor="#888"
@@ -227,7 +231,11 @@ export function RegisterScreen() {
               style={[
                 styles.input,
                 errors.password && { borderColor: '#FF6B6B', borderWidth: 2 },
-                { color: '#000000' },
+                {
+                  color: textColorStyle,
+                  backgroundColor: isDark ? appColors.darkBackground : appColors.white,
+                  borderColor: isDark ? '#333' : '#DDD',
+                },
               ]}
               placeholder="Contraseña (mínimo 6 caracteres)"
               placeholderTextColor="#888"
@@ -269,7 +277,11 @@ export function RegisterScreen() {
                   borderColor: '#FF6B6B',
                   borderWidth: 2,
                 },
-                { color: '#000000' },
+                {
+                  color: textColorStyle,
+                  backgroundColor: isDark ? appColors.darkBackground : appColors.white,
+                  borderColor: isDark ? '#333' : '#DDD',
+                },
               ]}
               placeholder="Confirmar contraseña"
               placeholderTextColor="#888"
@@ -320,7 +332,7 @@ export function RegisterScreen() {
             style={[
               external.fd_row,
               external.ai_center,
-              external.jc_center,
+              external.js_center,
               external.mt_20,
             ]}
           >

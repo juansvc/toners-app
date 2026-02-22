@@ -12,10 +12,13 @@ import {
   View,
 } from 'react-native'
 import { styles } from './styles'
+import { useValues } from '@src/context/valuesContext'
+import appColors from '@src/themes/appColors'
 
 const ForgotPasswordScreen = () => {
   const navigation = useNavigation()
   const { lostPassword, changePassword } = useTfacturaApi()
+  const { isDark, bgFullStyle, textColorStyle } = useValues()
 
   const [step, setStep] = useState(1)
   const [loading, setLoading] = useState(false)
@@ -105,7 +108,7 @@ const ForgotPasswordScreen = () => {
   }
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: bgFullStyle }]}>
       <TouchableOpacity
         onPress={() => navigation.goBack()}
         style={{
@@ -119,19 +122,26 @@ const ForgotPasswordScreen = () => {
         <BackLeft />
       </TouchableOpacity>
 
-      <Text style={styles.title}>
+      <Text style={[styles.title, { color: textColorStyle }]}>
         {step === 1 ? 'Recuperar Contraseña' : 'Actualizar Contraseña'}
       </Text>
 
       {step === 1 ? (
         <>
-          <Text style={styles.subtitle}>
+          <Text style={[styles.subtitle, { color: textColorStyle }]}>
             Ingresa tu número de cédula o correo electrónico para recibir una
             contraseña temporal.
           </Text>
 
           <TextInput
-            style={[styles.input, { color: '#000000' }]} // Force black text
+            style={[
+              styles.input,
+              {
+                color: textColorStyle,
+                backgroundColor: isDark ? appColors.darkBackground : appColors.white,
+                borderColor: isDark ? '#333' : '#DDD',
+              }
+            ]}
             placeholder="Cédula o Correo"
             value={user}
             onChangeText={setUser}
@@ -157,15 +167,15 @@ const ForgotPasswordScreen = () => {
         </>
       ) : (
         <>
-          <Text style={styles.subtitle}>
+          <Text style={[styles.subtitle, { color: textColorStyle }]}>
             Ingresa la contraseña temporal que recibiste y crea una nueva
             contraseña.
           </Text>
 
           {/* Temp Password */}
-          <View style={styles.passwordContainer}>
+          <View style={[styles.passwordContainer, { backgroundColor: isDark ? appColors.darkBackground : appColors.white, borderColor: isDark ? '#333' : '#DDD' }]}>
             <TextInput
-              style={[styles.passwordInput, { color: '#000000' }]} // Force black text
+              style={[styles.passwordInput, { color: textColorStyle }]}
               placeholder="Contraseña Temporal"
               value={tempPass}
               onChangeText={setTempPass}
@@ -181,9 +191,9 @@ const ForgotPasswordScreen = () => {
           </View>
 
           {/* New Password */}
-          <View style={styles.passwordContainer}>
+          <View style={[styles.passwordContainer, { backgroundColor: isDark ? appColors.darkBackground : appColors.white, borderColor: isDark ? '#333' : '#DDD' }]}>
             <TextInput
-              style={[styles.passwordInput, { color: '#000000' }]} // Force black text
+              style={[styles.passwordInput, { color: textColorStyle }]}
               placeholder="Nueva Contraseña"
               value={newPass}
               onChangeText={setNewPass}
@@ -199,9 +209,9 @@ const ForgotPasswordScreen = () => {
           </View>
 
           {/* Confirm Password */}
-          <View style={styles.passwordContainer}>
+          <View style={[styles.passwordContainer, { backgroundColor: isDark ? appColors.darkBackground : appColors.white, borderColor: isDark ? '#333' : '#DDD' }]}>
             <TextInput
-              style={[styles.passwordInput, { color: '#000000' }]} // Force black text
+              style={[styles.passwordInput, { color: textColorStyle }]}
               placeholder="Confirmar Nueva Contraseña"
               value={confirmPass}
               onChangeText={setConfirmPass}
