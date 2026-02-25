@@ -112,7 +112,7 @@ function DropdownInput({ title, value, onSelect, values }: DropdownInputProps) {
                   justifyContent: 'center',
                   alignItems: 'center',
                   width: 20,
-                  height: 20,
+                  height: 0,
                 }}
               >
                 <DownArrow color={textColorStyle} />
@@ -193,6 +193,9 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
     phone: '',
     mobile: '',
     street: '',
+    ciudad: '',
+    codigo_postal: '',
+    referencia: '',
   })
   const [updating, setUpdating] = useState(false)
   const [useAsShipping, setUseAsShipping] = useState(false)
@@ -233,6 +236,9 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
         phone: formatEcuadorPhone(userInfo.phone || ''),
         mobile: userInfo.mobile || '',
         street: userInfo.street || '',
+        ciudad: userInfo.ciudad || '',
+        codigo_postal: userInfo.codigo_postal || '',
+        referencia: userInfo.referencia || '',
       })
       setModalVisible(true)
     }
@@ -256,7 +262,10 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
       !editData.email.trim() ||
       !editData.phone.trim() ||
       !editData.mobile.trim() ||
-      !editData.street.trim()
+      !editData.street.trim() ||
+      !editData.ciudad.trim() ||
+      !editData.codigo_postal.trim() ||
+      !editData.referencia.trim()
     ) {
       Alert.alert(
         'Error',
@@ -311,21 +320,21 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
       if (useAsShipping) {
         // Create/Update shipping address based on this info
         await tfacturaApiService.updateAddress({
-          city: 'Loja', // Default value fallback
+          city: editData.ciudad, // Mapeado a ciudad
           phone: mobileClean || phoneClean,
           address_1: editData.street,
           email: editData.email,
-          postcode: '110101', // Ecuador generic postal code
+          postcode: editData.codigo_postal, // Mapeado a código postal
         })
 
         const billingAddr = {
           id: 'billing_address',
           title: 'Mi Información de Facturación',
           address: editData.street || '',
-          city: 'Loja',
+          city: editData.ciudad || 'Loja',
           phoneNumber: mobileClean || phoneClean || '',
           email: editData.email || '',
-          zipCode: '110101'
+          zipCode: editData.codigo_postal || '110101'
         }
         await AsyncStorage.setItem('@toners_selected_address', JSON.stringify(billingAddr))
       } else {
@@ -350,8 +359,8 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
     }
   }
 
-  const renderInfoRow = (label: string, value: string) => (
-    <View>
+  const renderInfoRow = (label: string, value: string, hideLine: boolean = false) => (
+    <View style={{ width: '100%' }}>
       <View style={[external.p_15]}>
         <Text style={[commonStyles.subtitleText, { color: '#9BA6B8' }]}>
           {label}
@@ -365,7 +374,25 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
           {value || 'N/A'}
         </Text>
       </View>
-      <SolidLine />
+      {!hideLine && <SolidLine />}
+    </View>
+  )
+
+  const renderInfoRowHalf = (label: string, value: string) => (
+    <View style={{ width: '50%' }}>
+      <View style={[external.p_15]}>
+        <Text style={[commonStyles.subtitleText, { color: '#9BA6B8' }]}>
+          {label}
+        </Text>
+        <Text
+          style={[
+            commonStyles.titleText19,
+            { color: textColorStyle, marginTop: 4 },
+          ]}
+        >
+          {value || 'N/A'}
+        </Text>
+      </View>
     </View>
   )
 
@@ -426,12 +453,24 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
                   *Esta información será usada para facturación
                 </Text> */}
                 {renderInfoRow('Nombre Completo', userInfo.name)}
-                {renderInfoRow('Tipo de Documento', userInfo.type_document)}
-                {renderInfoRow('Cédula/RUC', userInfo.tax_id)}
+                <View style={[external.fd_row, { width: '100%' }]}>
+                  {renderInfoRowHalf('Tipo Doc.', userInfo.type_document)}
+                  {renderInfoRowHalf('Cédula/RUC', userInfo.tax_id)}
+                </View>
+                <SolidLine />
                 {renderInfoRow('Email', userInfo.email)}
-                {renderInfoRow('Teléfono', userInfo.phone)}
-                {renderInfoRow('Celular', userInfo.mobile)}
+                <View style={[external.fd_row, { width: '100%' }]}>
+                  {renderInfoRowHalf('Teléfono', userInfo.phone)}
+                  {renderInfoRowHalf('Celular', userInfo.mobile)}
+                </View>
+                <SolidLine />
                 {renderInfoRow('Dirección', userInfo.street)}
+                <View style={[external.fd_row, { width: '100%' }]}>
+                  {renderInfoRowHalf('Ciudad', userInfo.ciudad)}
+                  {renderInfoRowHalf('Cód. Postal', userInfo.codigo_postal)}
+                </View>
+                <SolidLine />
+                {renderInfoRow('Referencia', userInfo.referencia, true)}
               </LinearGradient>
             </LinearGradient>
 
@@ -483,7 +522,7 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
                 external.fd_row,
                 external.ai_center,
                 external.js_space,
-                external.mb_20,
+
               ]}
             >
               <Text style={[commonStyles.hederH2, { color: textColorStyle }]}>
@@ -506,29 +545,35 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
                 }
                 placeHolder="Nombre Completo"
               />
-              <DropdownInput
-                title="Tipo de Documento*"
-                value={editData.type_document}
-                onSelect={(val) =>
-                  setEditData({ ...editData, type_document: val, tax_id: '' })
-                }
-                values={['Cedula', 'RUC']}
-              />
-              <TextInputs
-                title="Identificación*"
-                value={editData.tax_id}
-                onChangeText={(text: string) => {
-                  const clean = text.replace(/[^0-9]/g, '')
-                  setEditData({ ...editData, tax_id: clean })
-                }}
-                placeHolder={
-                  editData.type_document === 'RUC'
-                    ? '1799999999001'
-                    : '1799999999'
-                }
-                keyboardType="numeric"
-                maxLength={editData.type_document === 'RUC' ? 13 : 10}
-              />
+              <View style={[external.fd_row, external.js_space]}>
+                <View style={{ width: '48%' }}>
+                  <DropdownInput
+                    title="Tipo Doc.*"
+                    value={editData.type_document}
+                    onSelect={(val) =>
+                      setEditData({ ...editData, type_document: val, tax_id: '' })
+                    }
+                    values={['Cedula', 'RUC']}
+                  />
+                </View>
+                <View style={{ width: '48%' }}>
+                  <TextInputs
+                    title="Identificación*"
+                    value={editData.tax_id}
+                    onChangeText={(text: string) => {
+                      const clean = text.replace(/[^0-9]/g, '')
+                      setEditData({ ...editData, tax_id: clean })
+                    }}
+                    placeHolder={
+                      editData.type_document === 'RUC'
+                        ? '1799999999001'
+                        : '1799999999'
+                    }
+                    keyboardType="numeric"
+                    maxLength={editData.type_document === 'RUC' ? 13 : 10}
+                  />
+                </View>
+              </View>
               <TextInputs
                 title="Email*"
                 value={editData.email}
@@ -538,27 +583,33 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
                 placeHolder="correo@ejemplo.com"
                 keyboardType="email-address"
               />
-              <TextInputs
-                title="Teléfono*"
-                value={editData.phone}
-                onChangeText={(text: string) => {
-                  setEditData({ ...editData, phone: formatEcuadorPhone(text) })
-                }}
-                placeHolder="(072) 575-847"
-                keyboardType="phone-pad"
-                maxLength={14}
-              />
-              <TextInputs
-                title="Celular*"
-                value={editData.mobile}
-                onChangeText={(text: string) => {
-                  const clean = text.replace(/[^0-9]/g, '')
-                  setEditData({ ...editData, mobile: clean })
-                }}
-                placeHolder="0999999999"
-                keyboardType="phone-pad"
-                maxLength={10}
-              />
+              <View style={[external.fd_row, external.js_space]}>
+                <View style={{ width: '48%' }}>
+                  <TextInputs
+                    title="Teléfono*"
+                    value={editData.phone}
+                    onChangeText={(text: string) => {
+                      setEditData({ ...editData, phone: formatEcuadorPhone(text) })
+                    }}
+                    placeHolder="(072) 575-847"
+                    keyboardType="phone-pad"
+                    maxLength={14}
+                  />
+                </View>
+                <View style={{ width: '48%' }}>
+                  <TextInputs
+                    title="Celular*"
+                    value={editData.mobile}
+                    onChangeText={(text: string) => {
+                      const clean = text.replace(/[^0-9]/g, '')
+                      setEditData({ ...editData, mobile: clean })
+                    }}
+                    placeHolder="0999999999"
+                    keyboardType="phone-pad"
+                    maxLength={10}
+                  />
+                </View>
+              </View>
               <TextInputs
                 title="Dirección*"
                 value={editData.street}
@@ -566,6 +617,36 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
                   setEditData({ ...editData, street: t })
                 }
                 placeHolder="Dirección"
+              />
+              <View style={[external.fd_row, external.js_space]}>
+                <View style={{ width: '48%' }}>
+                  <TextInputs
+                    title="Ciudad*"
+                    value={editData.ciudad}
+                    onChangeText={(t: string) =>
+                      setEditData({ ...editData, ciudad: t })
+                    }
+                    placeHolder="Quito"
+                  />
+                </View>
+                <View style={{ width: '48%' }}>
+                  <TextInputs
+                    title="Cód. Postal*"
+                    value={editData.codigo_postal}
+                    onChangeText={(t: string) =>
+                      setEditData({ ...editData, codigo_postal: t })
+                    }
+                    placeHolder="170101"
+                  />
+                </View>
+              </View>
+              <TextInputs
+                title="Referencia*"
+                value={editData.referencia}
+                onChangeText={(t: string) =>
+                  setEditData({ ...editData, referencia: t })
+                }
+                placeHolder="Junto a la farmacia"
               />
 
               <View style={[external.fd_row, external.ai_center, external.mt_10, external.mb_10]}>
