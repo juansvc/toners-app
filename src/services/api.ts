@@ -557,19 +557,19 @@ class TfacturaApiService {
 
       const relatedProducts = new Map<string, Product>()
 
-      // Agregar productos de la misma categoría
-      ;(categoryProducts?.message?.data || []).forEach(p => {
-        if (p.name !== product.name) {
-          relatedProducts.set(p.name, p)
-        }
-      })
+        // Agregar productos de la misma categoría
+        ; (categoryProducts?.message?.data || []).forEach(p => {
+          if (p.name !== product.name) {
+            relatedProducts.set(p.name, p)
+          }
+        })
 
-      // Agregar productos de la misma marca
-      ;(brandProducts?.message?.data || []).forEach(p => {
-        if (p.name !== product.name) {
-          relatedProducts.set(p.name, p)
-        }
-      })
+        // Agregar productos de la misma marca
+        ; (brandProducts?.message?.data || []).forEach(p => {
+          if (p.name !== product.name) {
+            relatedProducts.set(p.name, p)
+          }
+        })
 
       const result = Array.from(relatedProducts.values()).slice(0, limit)
       console.log(`✅ Found ${result.length} related products`)
@@ -726,6 +726,9 @@ class TfacturaApiService {
     street: string
     email: string
     tax_id: string
+    ciudad: string
+    codigo_postal: string
+    referencia: string
   }> {
     try {
       const token = await AsyncStorage.getItem('userToken')
@@ -758,6 +761,9 @@ class TfacturaApiService {
     street?: string
     email?: string
     tax_id?: string
+    ciudad?: string
+    codigo_postal?: string
+    referencia?: string
   }): Promise<any> {
     try {
       const token = await AsyncStorage.getItem('userToken')
