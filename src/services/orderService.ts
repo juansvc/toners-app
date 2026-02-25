@@ -10,6 +10,7 @@ export interface OrderBilling {
   email: string
   phone: string
   type?: string
+  referencia?: string
 }
 
 export interface OrderShipping extends OrderBilling {
