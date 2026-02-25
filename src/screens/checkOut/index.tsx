@@ -195,10 +195,11 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
             id: 'billing_address',
             title: 'Mi Información de Facturación',
             address: uData.street || '',
-            city: 'Loja', // Default city or extracted
+            city: uData.ciudad || 'Loja', // Default city or extracted
             phoneNumber: uData.mobile || uData.phone || '',
             email: uData.email || '',
-            zipCode: '110101'
+            zipCode: uData.codigo_postal || '110101',
+            reference: uData.referencia || ''
           }
           setSelectedAddress(billingAddr)
           await AsyncStorage.setItem('@toners_selected_address', JSON.stringify(billingAddr))
@@ -282,7 +283,9 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
       const billingEmail = userData?.email || selectedAddress?.email || ''
       const billingAddressLine =
         userData?.street || selectedAddress?.address || ''
-      const billingCity = 'Loja' // Default or from user if available
+      const billingCity = userData?.ciudad || 'Loja' // Default or from user if available
+      const billingZip = userData?.codigo_postal || '110101'
+      const billingReference = userData?.referencia || ''
 
       const billingAddress = {
         first_name: firstName,
@@ -290,9 +293,10 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
         address_1: billingAddressLine,
         city: billingCity,
         state: 'LOJA',
-        postcode: '110101',
+        postcode: billingZip,
         email: billingEmail,
         phone: billingPhone,
+        referencia: billingReference,
       }
 
       // Shipping Data (Selected Address Priority)
@@ -304,8 +308,9 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
       const shippingEmail = selectedAddress?.email || userData?.email || ''
       const shippingAddressLine =
         selectedAddress?.address || userData?.street || ''
-      const shippingCity = selectedAddress?.city || 'Loja'
-      const shippingZip = selectedAddress?.zipCode || '110101'
+      const shippingCity = selectedAddress?.city || userData?.ciudad || 'Loja'
+      const shippingZip = selectedAddress?.zipCode || userData?.codigo_postal || '110101'
+      const shippingReference = selectedAddress?.reference || userData?.referencia || ''
 
       const shippingAddressObj =
         deliveryMethod === 'pickup'
@@ -318,6 +323,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
             postcode: '110101',
             email: shippingEmail,
             phone: shippingPhone,
+            referencia: '',
             type: 'RETIRO EN LOCAL',
             total: 0,
           }
@@ -330,6 +336,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
             postcode: shippingZip,
             email: shippingEmail,
             phone: shippingPhone,
+            referencia: shippingReference,
             type: 'ENVIO A DOMICILIO',
             total: 3,
           }
@@ -497,7 +504,9 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
         userData?.email || selectedAddress?.email || user.email || ''
       const billingAddressLine =
         userData?.street || selectedAddress?.address || ''
-      const billingCity = 'Loja'
+      const billingCity = userData?.ciudad || 'Loja'
+      const billingZip = userData?.codigo_postal || '110101'
+      const billingReference = userData?.referencia || ''
 
       const billingAddress = {
         first_name: firstName,
@@ -505,9 +514,10 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
         address_1: billingAddressLine,
         city: billingCity,
         state: 'LOJA',
-        postcode: '110101',
+        postcode: billingZip,
         email: billingEmail,
         phone: billingPhone,
+        referencia: billingReference,
       }
 
       // Shipping Data (Selected Priority)
@@ -520,8 +530,9 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
         selectedAddress?.email || userData?.email || user.email || ''
       const shippingAddressLine =
         selectedAddress?.address || userData?.street || ''
-      const shippingCity = selectedAddress?.city || 'Loja'
-      const shippingZip = selectedAddress?.zipCode || '110101'
+      const shippingCity = selectedAddress?.city || userData?.ciudad || 'Loja'
+      const shippingZip = selectedAddress?.zipCode || userData?.codigo_postal || '110101'
+      const shippingReference = selectedAddress?.reference || userData?.referencia || ''
 
       const shippingAddressObj =
         deliveryMethod === 'pickup'
@@ -534,6 +545,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
             postcode: '110101',
             email: shippingEmail,
             phone: shippingPhone,
+            referencia: '',
             type: 'RETIRO EN LOCAL',
             total: 0,
           }
@@ -546,6 +558,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
             postcode: shippingZip,
             email: shippingEmail,
             phone: shippingPhone,
+            referencia: shippingReference,
             type: 'ENVIO A DOMICILIO',
             total: 3,
           }
