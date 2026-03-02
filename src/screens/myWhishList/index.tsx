@@ -11,6 +11,7 @@ import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
 import { windowWidth } from '@src/themes/appConstant'
 import images from '@src/utils/images'
+import { navigateToHome } from '@src/utils/navigationHelper'
 import { LinearGradient } from 'expo-linear-gradient'
 import { useCallback, useRef, useState } from 'react'
 import {
@@ -34,7 +35,7 @@ export function MyWhishList() {
 
   // Función para navegar al home
   const goToHome = () => {
-    navigation.navigate('Drawer', { screen: 'Home' })
+    navigateToHome(navigation)
   }
 
   // Cargar productos favoritos desde la API - OPTIMIZADO
