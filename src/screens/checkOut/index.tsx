@@ -249,7 +249,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
     // Si es recogida en local, no hay envío
     let shipping = 0
     if (deliveryMethod === 'shipping') {
-      shipping = 3
+      shipping = subtotal >= 300 ? 0 : 3
     }
 
     const total = subtotal - discount + shipping
@@ -335,7 +335,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
             phone: shippingPhone,
             referencia: shippingReference,
             type: 'ENVIO A DOMICILIO',
-            total: 3,
+            total: (cartSummary?.subtotal || 0) >= 300 ? 0 : 3,
           }
 
       const orderData: CreateOrderRequest = {
@@ -557,7 +557,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
             phone: shippingPhone,
             referencia: shippingReference,
             type: 'ENVIO A DOMICILIO',
-            total: 3,
+            total: (cartSummary?.subtotal || 0) >= 300 ? 0 : 3,
           }
 
       // Crear pedido en la API después del pago exitoso
@@ -742,7 +742,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
                   Envío a Domicilio
                 </Text>
                 <Text style={[commonStyles.subtitleText]}>
-                  {'+ $3.00'}
+                  {(cartSummary?.subtotal || 0) >= 300 ? 'Envío Gratis' : '+ $3.00'}
                 </Text>
               </View>
               <RadioButton

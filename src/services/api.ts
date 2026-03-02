@@ -100,7 +100,9 @@ export interface Order {
     [key: string]: any
   }
   shipping: {
-    [key: string]: any
+    type?: string;
+    total?: number;
+    [key: string]: any;
   }
   date_created: string
   total: number
