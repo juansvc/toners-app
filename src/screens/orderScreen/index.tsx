@@ -161,8 +161,46 @@ const OrderCollapsibleItem = ({ order }: { order: Order }) => {
 
         {isExpanded && (
           <View>
-            <SolidLine />
-            <View style={{ padding: windowHeight(12) }}>
+            <View style={{ padding: windowHeight(12), paddingTop: 0 }}>
+              {/* Información de envío */}
+              {(order.shipping?.type || order.tipo) && (
+                <>
+                  <View style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: windowWidth(5) }}>
+                    <Text
+                      style={[
+                        commonStyles.titleText19,
+                        { color: textColorStyle, fontSize: 14, fontWeight: 'bold' },
+                      ]}
+                    >
+                      Costo de envío:
+                    </Text>
+                    {(order.shipping?.type === 'RETIRO EN LOCAL' || order.tipo === 'RETIRO EN LOCAL') ? (
+                      <Text
+                        style={[
+                          commonStyles.subtitleText,
+                          { color: isDark ? '#CCCCCC' : appColors.textSecondary, fontSize: 14 },
+                        ]}
+                      >
+                        Gratis
+                      </Text>
+                    ) : (
+                      <Text
+                        style={[
+                          commonStyles.subtitleText,
+                          { color: isDark ? '#CCCCCC' : appColors.textSecondary, fontSize: 14 },
+                        ]}
+                      >
+                        {order.shipping?.total && order.shipping.total > 0
+                          ? `$${Number(order.shipping.total).toFixed(2)}`
+                          : 'Gratis'}
+                      </Text>
+                    )}
+                  </View>
+                  <SolidLine />
+                  <View />
+                </>
+              )}
+              {/* Fin Información de envío */}
               {order.line_items.map((item: LineItem, index: number) => (
                 <View
                   key={item.id}

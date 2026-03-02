@@ -96,11 +96,11 @@ export interface Order {
   status: string
   line_items: LineItem[]
   name: string // ID del Pedido
-  billing: {
-    /* ... interfaz de billing ... */
-  }
+  billing: any;
   shipping: {
-    /* ... interfaz de shipping ... */
+    type?: string;
+    total?: number;
+    [key: string]: any;
   }
   date_created: string
   total: number
@@ -162,7 +162,7 @@ class TfacturaApiService {
   private handleApiError(error: AxiosError): ApiError {
     if (error.response) {
       return {
-        message: error.response.data?.message || 'Error del servidor Tfactura',
+        message: (error.response.data as any)?.message || 'Error del servidor Tfactura',
         status: error.response.status,
         code: error.code,
       }
@@ -359,7 +359,7 @@ class TfacturaApiService {
           products = products.filter(product => {
             const totalStock =
               product.stocks?.reduce(
-                (total, stock) => total + stock.actual_qty,
+                (total, stock) => total + (typeof stock.actual_qty === 'string' ? parseFloat(stock.actual_qty) || 0 : stock.actual_qty),
                 0,
               ) || 0
             return totalStock > 0
@@ -401,7 +401,7 @@ class TfacturaApiService {
         products = products.filter(product => {
           const totalStock =
             product.stocks?.reduce(
-              (total, stock) => total + stock.actual_qty,
+              (total, stock) => total + (typeof stock.actual_qty === 'string' ? parseFloat(stock.actual_qty) || 0 : stock.actual_qty),
               0,
             ) || 0
           return totalStock > 0
