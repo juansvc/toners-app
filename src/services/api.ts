@@ -112,6 +112,23 @@ export interface OrdersResponse {
   message: Order[]
 }
 
+export interface HomeBanner {
+  targetId: string
+  image: string
+  subtitle: string | null
+  target: 'product' | 'category' | 'brand' | 'search'
+  title: string
+}
+
+export interface HomeConfig {
+  subanners: HomeBanner[]
+  banners: HomeBanner[]
+}
+
+export interface HomeConfigResponse {
+  message: HomeConfig
+}
+
 class TfacturaApiService {
   private axiosInstance: AxiosInstance
 
@@ -176,6 +193,20 @@ class TfacturaApiService {
         message: error.message || 'Error inesperado al conectar con Tfactura',
         code: error.code || 'UNKNOWN_ERROR',
       }
+    }
+  }
+
+  // Obtener configuración del home (banners y subanners)
+  async getHomeConfig(): Promise<HomeConfigResponse> {
+    try {
+      console.log('🏠 Fetching home config...')
+      const response = await this.axiosInstance.get<HomeConfigResponse>(
+        '/tfactura_api.home_config',
+      )
+      return response.data
+    } catch (error) {
+      console.error('❌ Error fetching home config:', error)
+      throw error instanceof Error ? error : new Error('Failed to fetch home config')
     }
   }
 
