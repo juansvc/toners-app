@@ -343,6 +343,34 @@ class CartService {
     }
   }
 
+  // Remover múltiples productos de favoritos (batch)
+  async removeMultipleFromFavorites(
+    skus: string[],
+  ): Promise<{ success: boolean; message: string }> {
+    try {
+      if (!skus || skus.length === 0) {
+        return { success: true, message: 'Nada que eliminar' }
+      }
+
+      const initialLength = this.favorites.length
+      this.favorites = this.favorites.filter(sku => !skus.includes(sku))
+
+      if (this.favorites.length < initialLength) {
+        await this.saveFavorites()
+        this.notifyListeners()
+        console.log(
+          `💔 Removed ${initialLength - this.favorites.length} items from favorites`,
+        )
+        return { success: true, message: 'Favoritos actualizados' }
+      }
+
+      return { success: false, message: 'No se encontraron los productos' }
+    } catch (error) {
+      console.error('❌ Error removing multiple from favorites:', error)
+      return { success: false, message: 'Error al actualizar favoritos' }
+    }
+  }
+
   // Limpiar todo el carrito
   async clearCart(): Promise<void> {
     try {
@@ -500,6 +528,8 @@ export const useCart = () => {
     // Favoritos
     addToFavorites: cartService.addToFavorites.bind(cartService),
     removeFromFavorites: cartService.removeFromFavorites.bind(cartService),
+    removeMultipleFromFavorites:
+      cartService.removeMultipleFromFavorites.bind(cartService),
     isFavorite: cartService.isFavorite.bind(cartService),
     favorites: favorites, // Usar estado local actualizado
 
