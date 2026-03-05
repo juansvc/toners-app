@@ -58,7 +58,8 @@ interface AppProviderProps {
 
 export function AppProvider({ children }: AppProviderProps): JSX.Element {
   const [isRTL, setIsRTL] = useState<boolean>(false)
-  const [isDark, setIsDarkState] = useState<boolean>(false)
+  const [storedIsDark, setIsDarkState] = useState<boolean>(false)
+  const isDark = false // storedIsDark
   const [currSymbol, setCurrSymbol] = useState<string>('$')
   const [currPrice, setCurrPrice] = useState<number>(1)
   const { t } = useTranslation()
