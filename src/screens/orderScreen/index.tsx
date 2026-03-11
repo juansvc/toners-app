@@ -1,21 +1,20 @@
-import { Feather } from '@expo/vector-icons'
+import AsyncStorage from '@react-native-async-storage/async-storage'
+import {
+  Feather,
+  MaterialCommunityIcons,
+} from '@expo/vector-icons'
 import { useFocusEffect, useNavigation } from '@react-navigation/native'
 import { SolidLine } from '@src/commonComponents/solidLine'
 import { useValues } from '@src/context/valuesContext'
-import {
-  type LineItem,
-  type Order,
-  tfacturaApiService,
-} from '@src/services/api'
+import { type LineItem, type Order, tfacturaApiService } from '@src/services/api'
 import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
 import appColors from '@src/themes/appColors'
 import { windowHeight, windowWidth } from '@src/themes/appConstant'
-import { BackLeft } from '@src/utils/icon'
 import images from '@src/utils/images'
+import { BackLeft } from '@src/utils/icon'
 import { useQuery } from '@tanstack/react-query'
-import { LinearGradient } from 'expo-linear-gradient'
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import {
   ActivityIndicator,
   FlatList,
@@ -23,256 +22,361 @@ import {
   Text,
   TouchableOpacity,
   View,
+  Modal,
+  ScrollView,
+  Platform,
+  Alert
 } from 'react-native'
 
-// Componente para cada pedido individual (colapsable)
-const OrderCollapsibleItem = ({ order }: { order: Order }) => {
-  const [isExpanded, setIsExpanded] = useState(false)
-  const { isDark, textColorStyle, linearColorStyle } = useValues()
-
-  const getStatusStyle = (status: string) => {
-    const s = status.toLowerCase()
-    if (s === 'completed' || s === 'completado') {
-      return { bg: '#D4F6D4', text: '#155724' }
-    } else if (s === 'processing' || s === 'procesando') {
-      return { bg: '#FFF3CD', text: '#856404' }
-    } else if (s === 'cancelled' || s === 'cancelado') {
-      return { bg: '#F8D7DA', text: '#721C24' }
-    }
-    return { bg: '#E2E3E5', text: '#383D41' }
+// Función para mapear estado a colores y textos
+const getStatusInfo = (status: string) => {
+  const s = status ? status.toLowerCase() : ''
+  if (s === 'completed' || s === 'completado' || s === 'entregado') {
+    return { bg: '#4ade80', text: '#ffffff', label: 'Entregado' } // Verde
   }
-
-  const getStatusText = (status: string) => {
-    const s = status.toLowerCase()
-    if (s === 'completed') return 'Completado'
-    if (s === 'processing') return 'Procesando'
-    if (s === 'cancelled') return 'Cancelado'
-    return status
+  if (s === 'processing' || s === 'procesando' || s === 'en espera' || s === 'pending') {
+    return { bg: '#fbbf24', text: '#ffff', label: 'En espera' } // Amarillo
   }
+  if (s === 'cancelled' || s === 'cancelado' || s === 'expirado' || s === 'failed') {
+    return { bg: '#fecdd3', text: '#9f1239', label: 'Expirado' } // Rojo/Rosa
+  }
+  if (s === 'refunded' || s === 'reembolsado') {
+    return { bg: '#e2e8f0', text: '#475569', label: 'Reembolsado' }
+  }
+  return { bg: '#e2e3e5', text: '#383d41', label: status || 'Desconocido' }
+}
 
-  const { bg, text } = getStatusStyle(order.status)
+// Componente para una tarjeta en la lista
+const OrderCardItem = ({
+  order,
+  onPress,
+}: {
+  order: Order
+  onPress: () => void
+}) => {
+  const { isDark, textColorStyle } = useValues()
+  const { bg, text, label } = getStatusInfo(order.status)
+
+  const isPickup = (order.shipping?.type?.toLowerCase().includes('local') || order.tipo?.toLowerCase().includes('local'))
+  const shippingTypeStr = isPickup ? 'Recogida en el local' : (order.shipping?.type || order.tipo || 'A domicilio')
+
+  // Determinar pago seguro
+  const paymentMethod = order.payment_method_title || order.billing?.payment_method_title || 'Tarjeta Crédito / Débito'
+
+  // Sumar todos los items
+  const productsCount = order.line_items?.reduce((acc, curr) => acc + (curr.quantity || 1), 0) || 0
 
   return (
-    <LinearGradient
-      colors={linearColorStyle}
+    <TouchableOpacity
+      activeOpacity={0.8}
+      onPress={onPress}
       style={{
-        marginBottom: windowHeight(12),
-        borderRadius: windowHeight(8),
+        backgroundColor: isDark ? '#2C2C2C' : '#FFFFFF',
+        borderRadius: 8,
         marginHorizontal: windowWidth(20),
+        marginBottom: windowHeight(15),
+        padding: windowWidth(15),
+        flexDirection: 'row',
+        alignItems: 'center',
+        borderWidth: isDark ? 0 : 1,
+        borderColor: '#e5e7eb',
         elevation: 2,
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 1 },
         shadowOpacity: 0.1,
         shadowRadius: 2,
-        padding: 1,
       }}
     >
-      <View
-        style={{
-          backgroundColor: isDark ? '#2C2C2C' : 'white',
-          borderRadius: windowHeight(7),
-          overflow: 'hidden',
-          flex: 1,
-        }}
-      >
-        <TouchableOpacity
-          activeOpacity={0.7}
-          onPress={() => setIsExpanded(!isExpanded)}
-          style={{
-            padding: windowHeight(12),
-          }}
-        >
-          {/* Header Row 1: ID & Status */}
-          <View
-            style={{
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              marginBottom: windowHeight(8),
-            }}
-          >
-            <Text
-              style={[
-                commonStyles.titleText19,
-                { color: textColorStyle, fontSize: 16, fontWeight: 'bold' },
-              ]}
-            >
-              Pedido #{order.name}
-            </Text>
-            <View
-              style={{
-                backgroundColor: bg,
-                paddingHorizontal: 8,
-                paddingVertical: 4,
-                borderRadius: 4,
-              }}
-            >
-              <Text style={{ color: text, fontSize: 12, fontWeight: 'bold' }}>
-                {getStatusText(order.status)}
-              </Text>
-            </View>
-          </View>
+      <View style={{ width: 40, alignItems: 'flex-start', justifyContent: 'center' }}>
+        <MaterialCommunityIcons
+          name={isPickup ? "store-outline" : "truck-outline"}
+          size={32}
+          color={isDark ? "#FFF" : "#2C2C2C"}
+        />
+      </View>
 
-          {/* Header Row 2: Date & Total */}
-          <View
-            style={{
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-            }}
-          >
-            <Text
-              style={[
-                commonStyles.subtitleText,
-                {
-                  fontSize: 13,
-                  color: isDark ? '#CCCCCC' : appColors.textSecondary,
-                },
-              ]}
-            >
-              {new Date(order.date_created).toLocaleDateString('es-EC', {
-                year: 'numeric',
-                month: 'short',
-                day: 'numeric',
-              })}
-            </Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <Text
-                style={[
-                  commonStyles.titleText19,
-                  {
-                    color: appColors.primary,
-                    fontWeight: 'bold',
-                    fontSize: 16,
-                  },
-                ]}
-              >
-                ${(order.total || 0).toFixed(2)}
-              </Text>
-              <Feather
-                name={isExpanded ? 'chevron-up' : 'chevron-down'}
-                size={20}
-                color={isDark ? '#CCCCCC' : appColors.textSecondary}
-                style={{ marginLeft: 8 }}
-              />
-            </View>
+      <View style={{ flex: 1, marginLeft: 10 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 6 }}>
+          <Text style={[commonStyles.titleText19, { color: textColorStyle, fontSize: 15, fontWeight: 'bold' }]}>
+            PEDIDO #{order.name}
+          </Text>
+          <View style={{ backgroundColor: bg, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, marginLeft: 8 }}>
+            <Text style={{ color: text, fontSize: 10, fontWeight: '700' }}>{label}</Text>
           </View>
+        </View>
+
+        <Text style={{ fontSize: 13, color: isDark ? '#CCC' : '#666', marginBottom: 2 }}>
+          <Text style={{ fontWeight: '600' }}>Generado el:</Text> {new Date(order.date_created).toLocaleDateString('es-EC')}
+        </Text>
+        <Text style={{ fontSize: 13, color: isDark ? '#CCC' : '#666', marginBottom: 2 }}>
+          <Text style={{ fontWeight: '600' }}>Productos:</Text> {productsCount}
+        </Text>
+        <Text style={{ fontSize: 13, color: isDark ? '#CCC' : '#666', marginBottom: 2 }}>
+          <Text style={{ fontWeight: '600' }}>Pago:</Text> {paymentMethod}
+        </Text>
+        <Text style={{ fontSize: 13, color: isDark ? '#CCC' : '#666' }}>
+          <Text style={{ fontWeight: '600' }}>Envío:</Text> {shippingTypeStr}
+        </Text>
+      </View>
+
+      <View style={{ alignItems: 'center', justifyContent: 'center', width: 60 }}>
+        <View style={{
+          backgroundColor: '#e0f2fe',
+          width: 32,
+          height: 32,
+          borderRadius: 16,
+          alignItems: 'center',
+          justifyContent: 'center',
+          marginBottom: 4
+        }}>
+          <Feather name="info" size={18} color="#0284c7" />
+        </View>
+        <Text style={{ fontSize: 11, fontWeight: '800', color: '#0284c7' }}>TOTAL</Text>
+        <Text style={{ fontSize: 12, fontWeight: '800', color: '#0284c7', marginTop: 2 }}>
+          ${(order.total || 0).toFixed(2)}
+        </Text>
+      </View>
+    </TouchableOpacity>
+  )
+}
+
+// Modal para confirmar eliminación del historial
+const DeleteConfirmationModal = ({
+  visible,
+  orderName,
+  onClose,
+  onConfirm
+}: {
+  visible: boolean
+  orderName: string
+  onClose: () => void
+  onConfirm: () => void
+}) => {
+  return (
+    <Modal visible={visible} transparent animationType="fade">
+      <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', alignItems: 'center' }}>
+        <View style={{ backgroundColor: '#fff', borderRadius: 16, width: '85%', padding: 20 }}>
+          <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#ef4444', textAlign: 'center', marginBottom: 10 }}>
+            ¿Está seguro que desea eliminar el pedido #{orderName} de su historial?
+          </Text>
+          <Text style={{ fontSize: 14, color: '#4b5563', textAlign: 'center', marginBottom: 20, fontWeight: '500' }}>
+            Esta opción no se puede deshacer
+          </Text>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 10 }}>
+            <TouchableOpacity
+              onPress={onClose}
+              style={{ flex: 1, backgroundColor: '#4ade80', padding: 12, borderRadius: 8, marginRight: 10, alignItems: 'center' }}
+            >
+              <Text style={{ color: '#fff', fontWeight: 'bold', fontSize: 15 }}>NO</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={onConfirm}
+              style={{ flex: 1, backgroundColor: '#f97316', padding: 12, borderRadius: 8, marginLeft: 10, alignItems: 'center' }}
+            >
+              <Text style={{ color: '#fff', fontWeight: 'bold', fontSize: 15 }}>SI</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </View>
+    </Modal>
+  )
+}
+
+// Pantalla de Detalle de Pedido
+const OrderDetailScreen = ({
+  order,
+  onBack,
+  onDeleteRequest
+}: {
+  order: Order
+  onBack: () => void
+  onDeleteRequest: () => void
+}) => {
+  const { isDark, textColorStyle, bgFullStyle } = useValues()
+  const { bg, text, label } = getStatusInfo(order.status)
+
+  const isPickup = (order.shipping?.type?.toLowerCase().includes('local') || order.tipo?.toLowerCase().includes('local'))
+  const shippingCost = order.shipping?.total || 0
+
+  const productsCount = order.line_items?.length || 0
+  const totalAmount = order.total || 0
+  const subTotal = totalAmount - shippingCost
+
+
+
+  return (
+    <View style={{ flex: 1, backgroundColor: bgFullStyle }}>
+      {/* Header */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', padding: 20, paddingTop: Platform.OS === 'ios' ? 50 : 20 }}>
+        <TouchableOpacity onPress={onBack} style={{ backgroundColor: '#e0f2fe', width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' }}>
+          <Feather name="arrow-left" size={20} color="#0284c7" />
         </TouchableOpacity>
-
-        {isExpanded && (
-          <View>
-            <View style={{ padding: windowHeight(12), paddingTop: 0 }}>
-              {/* Información de envío */}
-              {(order.shipping?.type || order.tipo) && (
-                <>
-                  <View style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: windowWidth(5) }}>
-                    <Text
-                      style={[
-                        commonStyles.titleText19,
-                        { color: textColorStyle, fontSize: 14, fontWeight: 'bold' },
-                      ]}
-                    >
-                      Costo de envío:
-                    </Text>
-                    {(order.shipping?.type === 'RETIRO EN LOCAL' || order.tipo === 'RETIRO EN LOCAL') ? (
-                      <Text
-                        style={[
-                          commonStyles.subtitleText,
-                          { color: isDark ? '#CCCCCC' : appColors.textSecondary, fontSize: 14 },
-                        ]}
-                      >
-                        Gratis
-                      </Text>
-                    ) : (
-                      <Text
-                        style={[
-                          commonStyles.subtitleText,
-                          { color: isDark ? '#CCCCCC' : appColors.textSecondary, fontSize: 14 },
-                        ]}
-                      >
-                        {order.shipping?.total && order.shipping.total > 0
-                          ? `$${Number(order.shipping.total).toFixed(2)}`
-                          : 'Gratis'}
-                      </Text>
-                    )}
-                  </View>
-                  <SolidLine />
-                  <View />
-                </>
-              )}
-              {/* Fin Información de envío */}
-              {order.line_items.map((item: LineItem, index: number) => (
-                <View
-                  key={item.id}
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    marginTop: index === 0 ? 0 : windowHeight(12),
-                  }}
-                >
-                  <Image
-                    source={
-                      item.image?.src
-                        ? { uri: item.image.src }
-                        : images.placeholder
-                    }
-                    style={{
-                      width: windowHeight(50),
-                      height: windowHeight(50),
-                      borderRadius: 6,
-                      backgroundColor: '#f0f0f0',
-                    }}
-                    resizeMode="cover"
-                  />
-                  <View style={{ flex: 1, marginLeft: windowWidth(10) }}>
-                    <Text
-                      numberOfLines={2}
-                      style={[
-                        commonStyles.titleText19,
-                        {
-                          color: textColorStyle,
-                          fontSize: 14,
-                          marginBottom: 2,
-                        },
-                      ]}
-                    >
-                      {item.name}
-                    </Text>
-                    <View
-                      style={{
-                        flexDirection: 'row',
-                        justifyContent: 'space-between',
-                      }}
-                    >
-                      <Text
-                        style={[
-                          commonStyles.subtitleText,
-                          { fontSize: 12, color: isDark ? '#AAAAAA' : '#888' },
-                        ]}
-                      >
-                        Cant: {item.quantity} x ${(item.price || 0).toFixed(2)}
-                      </Text>
-                      <Text
-                        style={[
-                          commonStyles.titleText19,
-                          {
-                            fontSize: 14,
-                            color: appColors.primary,
-                            fontWeight: '600',
-                          },
-                        ]}
-                      >
-                        ${((item.price || 0) * (item.quantity || 1)).toFixed(2)}
-                      </Text>
-                    </View>
-                  </View>
-                </View>
-              ))}
-            </View>
-          </View>
+        <Text style={[commonStyles.titleText19, { flex: 1, textAlign: 'center', color: textColorStyle, fontSize: 20, fontWeight: 'bold' }]}>
+          PEDIDO #{order.name}
+        </Text>
+        {label === 'Expirado' ? (
+          <TouchableOpacity onPress={onDeleteRequest} style={{ width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }}>
+            <Feather name="trash-2" size={24} color="#ef4444" />
+          </TouchableOpacity>
+        ) : (
+          <View style={{ width: 36, height: 36 }} />
         )}
       </View>
-    </LinearGradient>
+
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 40 }}>
+
+        {/* Info Box */}
+        <View style={{ paddingHorizontal: 20, marginBottom: 15 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 6 }}>
+            <Text style={{ fontSize: 16, fontWeight: '700', color: textColorStyle }}>Estado del pedido:</Text>
+            <View style={{ backgroundColor: bg, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 4, marginLeft: 10 }}>
+              <Text style={{ color: text, fontSize: 12, fontWeight: '700' }}>{label}</Text>
+            </View>
+          </View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 6 }}>
+            <Text style={{ fontSize: 16, fontWeight: '700', color: textColorStyle }}>Generado el:</Text>
+            <Text style={{ fontSize: 15, color: isDark ? '#CCC' : '#555', marginLeft: 10 }}>
+              {new Date(order.date_created).toLocaleDateString('es-EC')}
+            </Text>
+          </View>
+          {label === 'Expirado' && (
+            <View style={{ flexDirection: 'row', marginTop: 5 }}>
+              <Text style={{ fontSize: 15, fontWeight: '700', color: '#ef4444' }}>Motivo:</Text>
+              <Text style={{ fontSize: 14, color: '#ef4444', marginLeft: 8, flex: 1, lineHeight: 20 }}>
+                {order.status_reason || 'No se adjuntó el pago en el plazo establecido para el pedido.'}
+              </Text>
+            </View>
+          )}
+        </View>
+
+        <View style={{ height: 6, backgroundColor: isDark ? '#333' : '#e5e7eb', marginBottom: 15 }} />
+
+        {/* Productos */}
+        <View style={{ paddingHorizontal: 20 }}>
+          <Text style={{ fontSize: 16, fontWeight: '700', color: textColorStyle, marginBottom: 12 }}>
+            {productsCount} Artículo(s):
+          </Text>
+
+          {order.line_items?.map((item, index) => (
+            <View
+              key={index}
+              style={{
+                flexDirection: 'row',
+                backgroundColor: isDark ? '#2c2c2c' : '#ffffff',
+                borderWidth: 1,
+                borderColor: isDark ? '#444' : '#e5e7eb',
+                borderRadius: 8,
+                padding: 12,
+                marginBottom: 10
+              }}
+            >
+              <Image
+                source={item.image?.src ? { uri: item.image.src } : images.placeholder}
+                style={{ width: 60, height: 60, resizeMode: 'contain', backgroundColor: '#f9fafb', borderRadius: 4 }}
+              />
+              <View style={{ flex: 1, marginLeft: 12 }}>
+                <Text style={{ fontSize: 14, fontWeight: '600', color: textColorStyle, marginBottom: 4 }} numberOfLines={2}>
+                  {item.name} <Text style={{ color: '#ef4444', fontWeight: 'bold' }}>(x {item.quantity || 1})</Text>
+                </Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
+                  <Text style={{ fontSize: 12, fontWeight: '700', color: isDark ? '#ccc' : '#4b5563' }}>SKU: </Text>
+                  <Text style={{ fontSize: 12, color: isDark ? '#aaa' : '#6b7280', marginRight: 4 }}>{item.sku || 'N/A'}</Text>
+                </View>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <Text style={{ fontSize: 13, fontWeight: '700', color: isDark ? '#ccc' : '#4b5563' }}>
+                    P. Unidad: <Text style={{ fontWeight: '400' }}>${(item.price || 0).toFixed(2)}</Text>
+                  </Text>
+                  <Text style={{ fontSize: 13, fontWeight: '700', color: '#0284c7' }}>
+                    TOTAL: ${((item.price || 0) * (item.quantity || 1)).toFixed(2)}
+                  </Text>
+                </View>
+              </View>
+            </View>
+          ))}
+        </View>
+
+        {/* Totales Resumen */}
+        <View style={{ paddingHorizontal: 20, marginVertical: 15, alignItems: 'flex-end' }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
+            <Text style={{ fontSize: 15, fontWeight: '700', color: textColorStyle, width: 90, textAlign: 'right' }}>TOTAL:</Text>
+            <Text style={{ fontSize: 15, fontWeight: '700', color: textColorStyle, width: 90, textAlign: 'right' }}>${subTotal.toFixed(2)}</Text>
+          </View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', width: 140, justifyContent: 'flex-end' }}>
+              <MaterialCommunityIcons name="truck-outline" size={20} color={isDark ? '#ccc' : '#4b5563'} style={{ marginRight: 6 }} />
+              <Text style={{ fontSize: 14, fontWeight: '700', color: '#ef4444' }}>{isPickup ? 'Recogida en el local:' : (shippingCost === 0 ? 'Envío Gratuito:' : 'Costo de Envío:')}</Text>
+            </View>
+            <Text style={{ fontSize: 14, fontWeight: '700', color: '#ef4444', width: 90, textAlign: 'right' }}>${shippingCost.toFixed(2)}</Text>
+          </View>
+          <View style={{ width: 180, height: 1.5, backgroundColor: isDark ? '#555' : '#111', marginVertical: 6 }} />
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <Text style={{ fontSize: 16, fontWeight: '800', color: '#0ea5e9', textAlign: 'right', marginRight: 10 }}>TOTAL DEL PEDIDO:</Text>
+            <Text style={{ fontSize: 16, fontWeight: '800', color: '#0ea5e9', width: 90, textAlign: 'right' }}>${totalAmount.toFixed(2)}</Text>
+          </View>
+        </View>
+
+        <View style={{ height: 6, backgroundColor: isDark ? '#333' : '#e5e7eb', marginVertical: 10 }} />
+
+        {/* Facturación */}
+        <View style={{ paddingHorizontal: 20 }}>
+          <Text style={{ fontSize: 16, fontWeight: '800', color: textColorStyle, marginBottom: 15 }}>Facturación:</Text>
+          {Object.entries({
+            'Cliente': order.cliente || order.billing?.first_name ? `${order.billing?.first_name || ''} ${order.billing?.last_name || ''}` : '',
+            'Identificación': order.billing?.tax_id || order.billing?.cedula || '',
+            'Celular': order.billing?.phone || '',
+            'Correo': order.billing?.email || '',
+            'Ciudad': order.billing?.city || '',
+            'Dirección': order.billing?.address_1 || '',
+            'Referencia': order.billing?.reference || order.billing?.address_2 || '',
+          }).map(([key, value]) => {
+            if (!value) return null;
+            return (
+              <View key={key} style={{ flexDirection: 'row', marginBottom: 6 }}>
+                <Text style={{ fontSize: 14, fontWeight: '700', color: isDark ? '#ccc' : '#4b5563', width: 110 }}>{key}:</Text>
+                <Text style={{ fontSize: 14, color: isDark ? '#aaa' : '#6b7280', flex: 1 }}>{value}</Text>
+              </View>
+            )
+          })}
+        </View>
+
+        <View style={{ height: 6, backgroundColor: isDark ? '#333' : '#e5e7eb', marginVertical: 15 }} />
+
+        {/* Método de Pago */}
+        <View style={{ paddingHorizontal: 20 }}>
+          <Text style={{ fontSize: 16, fontWeight: '800', color: textColorStyle, marginBottom: 10 }}>Método de pago:</Text>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            <Text style={{ fontSize: 15, color: isDark ? '#aaa' : '#4b5563' }}>
+              {order.payment_method_title || order.billing?.payment_method_title || 'Transferencia Bancaria'}
+            </Text>
+          </View>
+        </View>
+
+        {/* Envío */}
+        {!isPickup && (
+          <>
+            <View style={{ height: 6, backgroundColor: isDark ? '#333' : '#e5e7eb', marginVertical: 15 }} />
+            <View style={{ paddingHorizontal: 20 }}>
+              <Text style={{ fontSize: 16, fontWeight: '800', color: textColorStyle, marginBottom: 15 }}>Envío:</Text>
+              {Object.entries({
+                'Cliente': order.shipping?.first_name ? `${order.shipping?.first_name || ''} ${order.shipping?.last_name || ''}` : '',
+                'Identificación': order.shipping?.tax_id || '',
+                'Celular': order.shipping?.phone || '',
+                'Dirección': order.shipping?.address_1 || '',
+              }).map(([key, value]) => {
+                if (!value) return null;
+                return (
+                  <View key={key} style={{ flexDirection: 'row', marginBottom: 6 }}>
+                    <Text style={{ fontSize: 14, fontWeight: '700', color: isDark ? '#ccc' : '#4b5563', width: 110 }}>{key}:</Text>
+                    <Text style={{ fontSize: 14, color: isDark ? '#aaa' : '#6b7280', flex: 1 }}>{value}</Text>
+                  </View>
+                )
+              })}
+            </View>
+          </>
+        )}
+
+      </ScrollView>
+    </View>
   )
 }
 
@@ -280,13 +384,41 @@ export function OrdersScreen() {
   const { textColorStyle, bgFullStyle } = useValues()
   const navigation = useNavigation()
   const [refetchKey, setRefetchKey] = useState(0)
+  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null)
 
-  // useFocusEffect para recargar los datos cada vez que la pantalla se enfoca
+  const [deletedOrders, setDeletedOrders] = useState<string[]>([])
+  const [showDeleteModal, setShowDeleteModal] = useState(false)
+
   useFocusEffect(
     React.useCallback(() => {
       setRefetchKey(prev => prev + 1)
+      loadDeletedOrders()
     }, []),
   )
+
+  const loadDeletedOrders = async () => {
+    try {
+      const stored = await AsyncStorage.getItem('@deleted_orders')
+      if (stored) {
+        setDeletedOrders(JSON.parse(stored))
+      }
+    } catch (e) {
+      console.log('Error loading deleted orders', e)
+    }
+  }
+
+  const handleDeleteOrder = async () => {
+    if (!selectedOrder) return
+    try {
+      const updated = [...deletedOrders, selectedOrder.name.toString()]
+      await AsyncStorage.setItem('@deleted_orders', JSON.stringify(updated))
+      setDeletedOrders(updated)
+      setShowDeleteModal(false)
+      setSelectedOrder(null)
+    } catch (e) {
+      console.log('Error deleting order', e)
+    }
+  }
 
   const {
     data: orders,
@@ -298,14 +430,34 @@ export function OrdersScreen() {
     staleTime: 2 * 60 * 1000,
   })
 
-  // Ordenar pedidos por fecha descendente
-  const sortedOrders = orders
-    ? [...orders].sort(
-      (a, b) =>
-        new Date(b.date_created).getTime() -
-        new Date(a.date_created).getTime(),
-    )
+  // Ordenar pedidos por fecha descendente y filtrar los eliminados
+  const activeOrders = orders
+    ? [...orders].filter(o => !deletedOrders.includes(o.name.toString()))
     : []
+
+  const sortedOrders = activeOrders.sort(
+    (a, b) =>
+      new Date(b.date_created).getTime() -
+      new Date(a.date_created).getTime(),
+  )
+
+  if (selectedOrder) {
+    return (
+      <>
+        <OrderDetailScreen
+          order={selectedOrder}
+          onBack={() => setSelectedOrder(null)}
+          onDeleteRequest={() => setShowDeleteModal(true)}
+        />
+        <DeleteConfirmationModal
+          visible={showDeleteModal}
+          orderName={selectedOrder.name}
+          onClose={() => setShowDeleteModal(false)}
+          onConfirm={handleDeleteOrder}
+        />
+      </>
+    )
+  }
 
   const renderContent = () => {
     if (isLoading) {
@@ -365,8 +517,8 @@ export function OrdersScreen() {
     return (
       <FlatList
         data={sortedOrders}
-        renderItem={({ item }) => <OrderCollapsibleItem order={item} />}
-        keyExtractor={item => item.name}
+        renderItem={({ item }) => <OrderCardItem order={item} onPress={() => setSelectedOrder(item)} />}
+        keyExtractor={item => item.name.toString()}
         contentContainerStyle={{ paddingVertical: windowHeight(20) }}
         showsVerticalScrollIndicator={false}
       />
@@ -380,7 +532,7 @@ export function OrdersScreen() {
       <View
         style={{
           paddingHorizontal: windowWidth(20),
-          paddingTop: windowHeight(10),
+          paddingTop: Platform.OS === 'ios' ? 50 : windowHeight(10),
           paddingBottom: windowHeight(10),
           flexDirection: 'row',
           alignItems: 'center',
@@ -395,10 +547,10 @@ export function OrdersScreen() {
         <Text
           style={[
             commonStyles.titleText19,
-            { color: textColorStyle, marginLeft: 15, fontSize: 20 },
+            { color: textColorStyle, marginLeft: 15, fontSize: 20, fontWeight: '600' },
           ]}
         >
-          Mis Pedidos
+          MIS PEDIDOS
         </Text>
       </View>
       {renderContent()}

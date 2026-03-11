@@ -92,7 +92,7 @@ export function ProfileScreen({ navigation }: any) {
                     ]}
                   >
                     {item.icon}
-                    <View style={{ width: '86%' }}>
+                    <View style={{ flex: 1 }}>
                       <Text
                         style={[
                           styles.titleText,
@@ -103,17 +103,25 @@ export function ProfileScreen({ navigation }: any) {
                         {item.title ? t(item.title) : item.title}
                       </Text>
                     </View>
-                    <View style={{ transform: [{ scale: imageRTLStyle }] }}>
+                    <View style={{
+                      minWidth: 24,
+                      height: 24,
+                      alignItems: 'flex-end',
+                      justifyContent: 'center'
+                    }}>
                       {item.isDarkMode ? (
-                        <Switch
-                          value={isDark}
-                          style={{ width: '100%', marginLeft: -45 }}
-                          onValueChange={(val) => setIsDark(val)}
-                          trackColor={{ false: '#767577', true: appColors.primary }}
-                          thumbColor={isDark ? '#fff' : '#f4f3f4'}
-                        />
+                        <View style={{ transform: [{ scale: imageRTLStyle * 0.9 }] }}>
+                          <Switch
+                            value={isDark}
+                            onValueChange={(val) => setIsDark(val)}
+                            trackColor={{ false: '#767577', true: appColors.primary }}
+                            thumbColor={isDark ? '#fff' : '#f4f3f4'}
+                          />
+                        </View>
                       ) : (
-                        <RightArrow />
+                        <View style={{ transform: [{ scale: imageRTLStyle }] }}>
+                          <RightArrow />
+                        </View>
                       )}
                     </View>
                   </View>

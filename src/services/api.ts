@@ -108,6 +108,8 @@ export interface Order {
   total: number
   cliente: string | null
   tipo: string
+  payment_method_title?: string
+  status_reason?: string
 }
 
 export interface OrdersResponse {
