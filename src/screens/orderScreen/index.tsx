@@ -27,6 +27,7 @@ import {
   Platform,
   Alert
 } from 'react-native'
+import * as Clipboard from 'expo-clipboard'
 
 // Función para mapear estado a colores y textos
 const getStatusInfo = (status: string) => {
@@ -202,7 +203,10 @@ const OrderDetailScreen = ({
   const totalAmount = order.total || 0
   const subTotal = totalAmount - shippingCost
 
-
+  const copyToClipboard = async (textToCopy: string) => {
+    await Clipboard.setStringAsync(textToCopy)
+    Alert.alert('Copiado', 'SKU copiado al portapapeles', [{ text: 'OK' }], { cancelable: true })
+  }
 
   return (
     <View style={{ flex: 1, backgroundColor: bgFullStyle }}>
@@ -276,12 +280,13 @@ const OrderDetailScreen = ({
               />
               <View style={{ flex: 1, marginLeft: 12 }}>
                 <Text style={{ fontSize: 14, fontWeight: '600', color: textColorStyle, marginBottom: 4 }} numberOfLines={2}>
-                  {item.name} <Text style={{ color: '#ef4444', fontWeight: 'bold' }}>(x {item.quantity || 1})</Text>
+                  {item.name} <Text style={{ fontWeight: 'bold' }}>(x {item.quantity || 1})</Text>
                 </Text>
-                <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
+                <TouchableOpacity onPress={() => item.product_id && copyToClipboard(String(item.product_id))} style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
                   <Text style={{ fontSize: 12, fontWeight: '700', color: isDark ? '#ccc' : '#4b5563' }}>SKU: </Text>
-                  <Text style={{ fontSize: 12, color: isDark ? '#aaa' : '#6b7280', marginRight: 4 }}>{item.sku || 'N/A'}</Text>
-                </View>
+                  <Text style={{ fontSize: 12, color: isDark ? '#aaa' : '#6b7280', marginRight: 4 }}>{item.product_id || 'N/A'}</Text>
+                  <Feather name="copy" size={12} color={isDark ? '#aaa' : '#6b7280'} />
+                </TouchableOpacity>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                   <Text style={{ fontSize: 13, fontWeight: '700', color: isDark ? '#ccc' : '#4b5563' }}>
                     P. Unidad: <Text style={{ fontWeight: '400' }}>${(item.price || 0).toFixed(2)}</Text>
@@ -304,14 +309,14 @@ const OrderDetailScreen = ({
           <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', width: 140, justifyContent: 'flex-end' }}>
               <MaterialCommunityIcons name="truck-outline" size={20} color={isDark ? '#ccc' : '#4b5563'} style={{ marginRight: 6 }} />
-              <Text style={{ fontSize: 14, fontWeight: '700', color: '#ef4444' }}>{isPickup ? 'Recogida en el local:' : (shippingCost === 0 ? 'Envío Gratuito:' : 'Costo de Envío:')}</Text>
+              <Text style={{ fontSize: 14, fontWeight: '700' }}>{isPickup ? 'Recogida en el local:' : (shippingCost === 0 ? 'Envío Gratuito:' : 'Costo de Envío:')}</Text>
             </View>
-            <Text style={{ fontSize: 14, fontWeight: '700', color: '#ef4444', width: 90, textAlign: 'right' }}>${shippingCost.toFixed(2)}</Text>
+            <Text style={{ fontSize: 14, fontWeight: '700', width: 90, textAlign: 'right' }}>${shippingCost.toFixed(2)}</Text>
           </View>
           <View style={{ width: 180, height: 1.5, backgroundColor: isDark ? '#555' : '#111', marginVertical: 6 }} />
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <Text style={{ fontSize: 16, fontWeight: '800', color: '#0ea5e9', textAlign: 'right', marginRight: 10 }}>TOTAL DEL PEDIDO:</Text>
-            <Text style={{ fontSize: 16, fontWeight: '800', color: '#0ea5e9', width: 90, textAlign: 'right' }}>${totalAmount.toFixed(2)}</Text>
+            <Text style={{ fontSize: 16, fontWeight: '800', textAlign: 'right', marginRight: 10 }}>TOTAL DEL PEDIDO:</Text>
+            <Text style={{ fontSize: 16, fontWeight: '800', width: 90, textAlign: 'right' }}>${totalAmount.toFixed(2)}</Text>
           </View>
         </View>
 

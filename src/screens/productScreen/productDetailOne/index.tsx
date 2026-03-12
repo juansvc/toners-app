@@ -28,6 +28,8 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native'
+import * as Clipboard from 'expo-clipboard'
+import { Feather } from '@expo/vector-icons'
 
 // Crear componentes fallback simples para los que faltan
 const InfoContainer = () => {
@@ -134,6 +136,11 @@ export function ProductDetailOne({ route }: { route: any }) {
 
   // Estado para el modal de diferido
   const [showDiferidoModal, setShowDiferidoModal] = useState(false)
+
+  const copyToClipboard = async (textToCopy: string) => {
+    await Clipboard.setStringAsync(textToCopy)
+    Alert.alert('Copiado', 'SKU copiado al portapapeles', [{ text: 'OK' }], { cancelable: true })
+  }
 
   // Query para obtener el producto desde la API
   const {
@@ -378,16 +385,20 @@ export function ProductDetailOne({ route }: { route: any }) {
 
               {/* SKU */}
               {product.name && (
-                <Text
-                  style={[
-                    commonStyles.subtitleText,
-                    {
-                      color: `${textColorStyle}60`,
-                    },
-                  ]}
-                >
-                  SKU: {product.name}
-                </Text>
+                <TouchableOpacity onPress={() => copyToClipboard(product.name)} style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 12 }}>
+                  <Text
+                    style={[
+                      commonStyles.subtitleText,
+                      {
+                        color: `${textColorStyle}60`,
+                        marginRight: 6
+                      },
+                    ]}
+                  >
+                    SKU: {product.name}
+                  </Text>
+                  <Feather name="copy" size={14} color={`${textColorStyle}60`} />
+                </TouchableOpacity>
               )}
 
               {/* Precios */}
