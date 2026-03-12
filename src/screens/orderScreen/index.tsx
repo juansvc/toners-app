@@ -3,7 +3,7 @@ import {
   Feather,
   MaterialCommunityIcons,
 } from '@expo/vector-icons'
-import { useFocusEffect, useNavigation } from '@react-navigation/native'
+import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native'
 import { SolidLine } from '@src/commonComponents/solidLine'
 import { useValues } from '@src/context/valuesContext'
 import { type LineItem, type Order, tfacturaApiService } from '@src/services/api'
@@ -14,7 +14,7 @@ import { windowHeight, windowWidth } from '@src/themes/appConstant'
 import images from '@src/utils/images'
 import { BackLeft } from '@src/utils/icon'
 import { useQuery } from '@tanstack/react-query'
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import {
   ActivityIndicator,
   FlatList,
@@ -388,6 +388,7 @@ const OrderDetailScreen = ({
 export function OrdersScreen() {
   const { textColorStyle, bgFullStyle } = useValues()
   const navigation = useNavigation()
+  const route = useRoute<any>()
   const [refetchKey, setRefetchKey] = useState(0)
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null)
 
@@ -445,6 +446,21 @@ export function OrdersScreen() {
       new Date(b.date_created).getTime() -
       new Date(a.date_created).getTime(),
   )
+
+  const hasAutoOpenedRef = useRef(false)
+
+  useEffect(() => {
+    if (route.params?.openOrderId && sortedOrders.length > 0 && !hasAutoOpenedRef.current) {
+      const targetId = String(route.params.openOrderId)
+      const targetOrder = sortedOrders.find(
+        o => String(o.name) === targetId,
+      )
+      if (targetOrder && !selectedOrder) {
+        hasAutoOpenedRef.current = true
+        setSelectedOrder(targetOrder)
+      }
+    }
+  }, [route.params?.openOrderId, sortedOrders, selectedOrder])
 
   if (selectedOrder) {
     return (

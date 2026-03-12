@@ -89,7 +89,7 @@ export function CongratulationsModal({
           <View style={{ width: '100%', gap: 15 }}>
             <NavigationButton
               backgroundColor={appColors.primary}
-              title="Ver Estado del Pedido"
+              title="Ver Pedido"
               color={appColors.screenBg}
               onPress={onViewOrder}
             />

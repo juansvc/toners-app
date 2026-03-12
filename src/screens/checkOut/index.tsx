@@ -612,16 +612,9 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
 
   const handleViewOrder = () => {
     setShowCongratulations(false)
-    const itemsSnapshot = JSON.parse(JSON.stringify(cartSummary?.items || []))
-
-      ; (navigation as any).navigate('OrderStatus', {
-        orderData: createdOrderData,
-        orderId: createdOrderData?.order_id,
-        orderStatus: createdOrderData?.status || 'pending',
-        paymentMethod: paymentMethod,
-        cartItems: itemsSnapshot,
-        totalAmount: cartSummary?.subtotal || 0,
-      })
+    ; (navigation as any).navigate('OrdersScreen', {
+      openOrderId: createdOrderData?.order_id || createdOrderData?.name
+    })
   }
 
   const handleContinueShopping = () => {
