@@ -20,8 +20,8 @@ import appColors from '@src/themes/appColors'
 import { fontSizes } from '@src/themes/appConstant'
 import { SendMoney } from '@src/utils/icon'
 import images from '@src/utils/images'
-import { navigateToHome } from '@src/utils/navigationHelper'
 
+import { CommonActions } from '@react-navigation/native'
 import { useEffect, useState } from 'react'
 import {
   ActivityIndicator,
@@ -612,14 +612,36 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
 
   const handleViewOrder = () => {
     setShowCongratulations(false)
-    ; (navigation as any).navigate('OrdersScreen', {
-      openOrderId: createdOrderData?.order_id || createdOrderData?.name
-    })
+    ; (navigation as any).dispatch(
+      CommonActions.reset({
+        index: 0,
+        routes: [{ name: 'Drawer' }]
+      })
+    )
+    
+    setTimeout(() => {
+      // Ir explícitamente al Tab ProfileScreen dentro de la ruta Home (Drawer)
+      ;(navigation as any).navigate('Home', { screen: 'ProfileScreen' })
+      
+      setTimeout(() => {
+        ;(navigation as any).navigate('OrdersScreen', {
+          openOrderId: createdOrderData?.order_id || createdOrderData?.name
+        })
+      }, 100)
+    }, 100)
   }
 
   const handleContinueShopping = () => {
     setShowCongratulations(false)
-    navigateToHome(navigation)
+    ; (navigation as any).dispatch(
+      CommonActions.reset({
+        index: 0,
+        routes: [{ name: 'Drawer' }]
+      })
+    )
+    setTimeout(() => {
+      ;(navigation as any).navigate('Home', { screen: 'HomeScreen' })
+    }, 100)
   }
 
   return (
