@@ -105,9 +105,11 @@ export interface Order {
     [key: string]: any;
   }
   date_created: string
+  date_updated?: string
   total: number
   cliente: string | null
   tipo: string
+  payment_method?: string
   payment_method_title?: string
   status_reason?: string
 }

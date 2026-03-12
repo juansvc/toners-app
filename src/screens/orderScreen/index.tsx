@@ -62,7 +62,7 @@ const OrderCardItem = ({
   const shippingTypeStr = isPickup ? 'Recogida en el local' : (order.shipping?.type || order.tipo || 'A domicilio')
 
   // Determinar pago seguro
-  const paymentMethod = order.payment_method_title || order.billing?.payment_method_title || 'Tarjeta Crédito / Débito'
+  const paymentMethod = order.payment_method || order.payment_method_title || order.billing?.payment_method_title || 'Transferencia Bancaria'
 
   // Sumar todos los items
   const productsCount = order.line_items?.reduce((acc, curr) => acc + (curr.quantity || 1), 0) || 0
@@ -332,7 +332,7 @@ const OrderDetailScreen = ({
             'Correo': order.billing?.email || '',
             'Ciudad': order.billing?.city || '',
             'Dirección': order.billing?.address_1 || '',
-            'Referencia': order.billing?.reference || order.billing?.address_2 || '',
+            'Referencia': order.billing?.reference || order.billing?.referencia || order.billing?.address_2 || '',
           }).map(([key, value]) => {
             if (!value) return null;
             return (
@@ -351,7 +351,7 @@ const OrderDetailScreen = ({
           <Text style={{ fontSize: 16, fontWeight: '800', color: textColorStyle, marginBottom: 10 }}>Método de pago:</Text>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
             <Text style={{ fontSize: 15, color: isDark ? '#aaa' : '#4b5563' }}>
-              {order.payment_method_title || order.billing?.payment_method_title || 'Transferencia Bancaria'}
+              {order.payment_method || order.payment_method_title || order.billing?.payment_method_title || 'Transferencia Bancaria'}
             </Text>
           </View>
         </View>
@@ -367,6 +367,7 @@ const OrderDetailScreen = ({
                 'Identificación': order.shipping?.tax_id || '',
                 'Celular': order.shipping?.phone || '',
                 'Dirección': order.shipping?.address_1 || '',
+                'Referencia': order.shipping?.referencia || order.shipping?.reference || '',
               }).map(([key, value]) => {
                 if (!value) return null;
                 return (
