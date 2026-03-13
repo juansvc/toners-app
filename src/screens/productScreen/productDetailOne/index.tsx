@@ -1,5 +1,6 @@
 // PRODUCT PAGE BOTTOM
 
+import { Feather } from '@expo/vector-icons'
 import { useNavigation } from '@react-navigation/native'
 import { Cart } from '@src/assets/icons/cart'
 // 🔧 FIX: Importar componentes del carrito desde la ubicación correcta
@@ -19,7 +20,9 @@ import { external } from '@src/style/external.css'
 import { navigateToCart } from '@src/utils/navigationHelper'
 import { useQuery } from '@tanstack/react-query'
 import { BlurView } from 'expo-blur'
-import { useState } from 'react'
+import * as Clipboard from 'expo-clipboard'
+import { usePostHog } from 'posthog-react-native'
+import { useEffect, useState } from 'react'
 import {
   ActivityIndicator,
   Alert,
@@ -28,8 +31,6 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native'
-import * as Clipboard from 'expo-clipboard'
-import { Feather } from '@expo/vector-icons'
 
 // Crear componentes fallback simples para los que faltan
 const InfoContainer = () => {
@@ -134,12 +135,16 @@ export function ProductDetailOne({ route }: { route: any }) {
     removeFromFavorites,
   } = useCart()
 
+  const posthog = usePostHog()
+
   // Estado para el modal de diferido
   const [showDiferidoModal, setShowDiferidoModal] = useState(false)
 
   const copyToClipboard = async (textToCopy: string) => {
     await Clipboard.setStringAsync(textToCopy)
-    Alert.alert('Copiado', 'SKU copiado al portapapeles', [{ text: 'OK' }], { cancelable: true })
+    Alert.alert('Copiado', 'SKU copiado al portapapeles', [{ text: 'OK' }], {
+      cancelable: true,
+    })
   }
 
   // Query para obtener el producto desde la API
@@ -178,6 +183,19 @@ export function ProductDetailOne({ route }: { route: any }) {
     enabled: !!product, // Solo ejecutar cuando tenemos el producto
     staleTime: 2000 * 60 * 10, // 20 minutos
   })
+
+  // Track product view when product data is available
+  useEffect(() => {
+    if (product) {
+      posthog.capture('product_viewed', {
+        product_sku: product.name,
+        product_name: product.item_name,
+        product_category: product.item_group,
+        product_brand: product.marca,
+        product_price: product.precios?.precio_venta,
+      })
+    }
+  }, [product?.name, product, posthog])
 
   // Función para regresar
   const back = () => {
@@ -236,6 +254,15 @@ export function ProductDetailOne({ route }: { route: any }) {
         Alert.alert('Error', result.message)
         return
       }
+      posthog.capture('product_added_to_cart', {
+        product_sku: product.name,
+        product_name: product.item_name,
+        product_category: product.item_group,
+        product_brand: product.marca,
+        product_price: product.precios?.precio_venta,
+        quantity: 1,
+        source: 'buy_now',
+      })
     }
 
     // Navegar directamente al checkout
@@ -250,6 +277,13 @@ export function ProductDetailOne({ route }: { route: any }) {
       await removeFromFavorites(product.name)
     } else {
       await addToFavorites(product.name)
+      posthog.capture('product_added_to_wishlist', {
+        product_sku: product.name,
+        product_name: product.item_name,
+        product_category: product.item_group,
+        product_brand: product.marca,
+        product_price: product.precios?.precio_venta,
+      })
     }
   }
 
@@ -385,19 +419,30 @@ export function ProductDetailOne({ route }: { route: any }) {
 
               {/* SKU */}
               {product.name && (
-                <TouchableOpacity onPress={() => copyToClipboard(product.name)} style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 12 }}>
+                <TouchableOpacity
+                  onPress={() => copyToClipboard(product.name)}
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    marginBottom: 12,
+                  }}
+                >
                   <Text
                     style={[
                       commonStyles.subtitleText,
                       {
                         color: `${textColorStyle}60`,
-                        marginRight: 6
+                        marginRight: 6,
                       },
                     ]}
                   >
                     SKU: {product.name}
                   </Text>
-                  <Feather name="copy" size={14} color={`${textColorStyle}60`} />
+                  <Feather
+                    name="copy"
+                    size={14}
+                    color={`${textColorStyle}60`}
+                  />
                 </TouchableOpacity>
               )}
 
@@ -418,7 +463,7 @@ export function ProductDetailOne({ route }: { route: any }) {
 
                 {product.precios?.precio_normal &&
                   product.precios.precio_normal >
-                  product.precios.precio_venta && (
+                    product.precios.precio_venta && (
                     <Text
                       style={[
                         commonStyles.miniText,
@@ -435,33 +480,33 @@ export function ProductDetailOne({ route }: { route: any }) {
                 {/* Badge de Descuento */}
                 {product.precios?.precio_normal >
                   product.precios?.precio_venta && (
-                    <View
+                  <View
+                    style={{
+                      marginLeft: 16,
+                      alignContent: 'center',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      alignSelf: 'center',
+                    }}
+                  >
+                    <Text
                       style={{
-                        marginLeft: 16,
-                        alignContent: 'center',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        alignSelf: 'center',
+                        color: '#FF5252',
+                        fontSize: 12,
+                        fontWeight: 'bold',
                       }}
                     >
-                      <Text
-                        style={{
-                          color: '#FF5252',
-                          fontSize: 12,
-                          fontWeight: 'bold',
-                        }}
-                      >
-                        -
-                        {Math.round(
-                          ((product.precios.precio_normal -
-                            product.precios.precio_venta) /
-                            product.precios.precio_normal) *
+                      -
+                      {Math.round(
+                        ((product.precios.precio_normal -
+                          product.precios.precio_venta) /
+                          product.precios.precio_normal) *
                           100,
-                        )}
-                        % de Descuento
-                      </Text>
-                    </View>
-                  )}
+                      )}
+                      % de Descuento
+                    </Text>
+                  </View>
+                )}
               </View>
 
               {/* Botón de diferido - SOLO para productos > $100  */}
@@ -508,7 +553,7 @@ export function ProductDetailOne({ route }: { route: any }) {
 
                       const displayQty =
                         typeof stock.actual_qty === 'string' &&
-                          stock.actual_qty.toLowerCase().includes('mayor')
+                        stock.actual_qty.toLowerCase().includes('mayor')
                           ? 'Más de 20'
                           : stock.actual_qty
 

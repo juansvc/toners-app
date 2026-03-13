@@ -1,6 +1,10 @@
 // App.tsx - Versión con lógica de navegación condicional
 
-import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native'
+import {
+  DarkTheme,
+  DefaultTheme,
+  NavigationContainer,
+} from '@react-navigation/native'
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
 import { AppProvider, useValues } from '@src/context/valuesContext'
 import { CustomDrawerNavigator } from '@src/drawer/drawerNavigator'
@@ -25,12 +29,14 @@ import LoginScreen from '@src/screens/auth/LoginScreen'
 import { OrdersScreen } from '@src/screens/orderScreen/index'
 import { useCustomFonts } from '@src/themes/appFonts'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { PostHogProvider } from 'posthog-react-native'
 import type { JSX } from 'react'
 import { I18nextProvider } from 'react-i18next'
 import { ActivityIndicator, LogBox, StyleSheet, Text, View } from 'react-native'
 import { ThemeProvider } from 'react-native-paper'
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
 import i18n from './src/assets/language/index'
+import { posthog } from './src/config/posthog'
 import { tonersTheme } from './src/themes/tonersTheme'
 
 const queryClient = new QueryClient()
@@ -165,7 +171,16 @@ function RootNavigator() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: bgFullStyle }}>
       <NavigationContainer theme={customTheme}>
-        {isAuthenticated ? <MainNavigator /> : <AuthNavigator />}
+        <PostHogProvider
+          client={posthog}
+          autocapture={{
+            captureScreens: false,
+            captureTouches: true,
+            propsToCapture: ['testID'],
+          }}
+        >
+          {isAuthenticated ? <MainNavigator /> : <AuthNavigator />}
+        </PostHogProvider>
       </NavigationContainer>
     </SafeAreaView>
   )

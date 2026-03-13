@@ -11,6 +11,7 @@ import {
   validateCedula,
   validateEmail,
 } from '@src/utils/validation'
+import { usePostHog } from 'posthog-react-native'
 import { useState } from 'react'
 import {
   ActivityIndicator,
@@ -42,7 +43,9 @@ export function RegisterScreen() {
   const [isLoading, setIsLoading] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
-  const { setIsAuthenticated, isDark, bgFullStyle, textColorStyle } = useValues()
+  const { setIsAuthenticated, isDark, bgFullStyle, textColorStyle } =
+    useValues()
+  const posthog = usePostHog()
 
   // Validar contraseña
   const validatePassword = (password: string): string => {
@@ -116,6 +119,14 @@ export function RegisterScreen() {
       const result = await createAccount(formData.cedula, formData.password)
 
       if (result.success) {
+        posthog.identify(formData.cedula, {
+          $set: {
+            name: result.userData?.name,
+            email: result.userData?.email,
+          },
+          $set_once: { signup_date: new Date().toISOString() },
+        })
+        posthog.capture('user_signed_up')
         Alert.alert('✅ ¡Registro exitoso!', result.message, [
           {
             text: 'Continuar',
@@ -189,7 +200,11 @@ export function RegisterScreen() {
             <BackLeft />
           </TouchableOpacity>
 
-          <Text style={[styles.title, { marginBottom: 8, color: textColorStyle }]}>Crear cuenta</Text>
+          <Text
+            style={[styles.title, { marginBottom: 8, color: textColorStyle }]}
+          >
+            Crear cuenta
+          </Text>
           <Text style={[styles.linkText, { marginBottom: 32, marginTop: 0 }]}>
             Completa los datos para registrarte
           </Text>
@@ -201,7 +216,9 @@ export function RegisterScreen() {
               errors.cedula && { borderColor: '#FF6B6B', borderWidth: 2 },
               {
                 color: textColorStyle,
-                backgroundColor: isDark ? appColors.darkBackground : appColors.white,
+                backgroundColor: isDark
+                  ? appColors.darkBackground
+                  : appColors.white,
                 borderColor: isDark ? '#333' : '#DDD',
               },
             ]}
@@ -233,7 +250,9 @@ export function RegisterScreen() {
                 errors.password && { borderColor: '#FF6B6B', borderWidth: 2 },
                 {
                   color: textColorStyle,
-                  backgroundColor: isDark ? appColors.darkBackground : appColors.white,
+                  backgroundColor: isDark
+                    ? appColors.darkBackground
+                    : appColors.white,
                   borderColor: isDark ? '#333' : '#DDD',
                 },
               ]}
@@ -279,7 +298,9 @@ export function RegisterScreen() {
                 },
                 {
                   color: textColorStyle,
-                  backgroundColor: isDark ? appColors.darkBackground : appColors.white,
+                  backgroundColor: isDark
+                    ? appColors.darkBackground
+                    : appColors.white,
                   borderColor: isDark ? '#333' : '#DDD',
                 },
               ]}

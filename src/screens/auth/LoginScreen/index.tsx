@@ -5,6 +5,7 @@ import { useValues } from '@src/context/valuesContext'
 // Import defined application colors for consistency
 import appColors from '@src/themes/appColors'
 import { BackLeft, EyesHide, EyesShow } from '@src/utils/icon' // Import icons
+import { usePostHog } from 'posthog-react-native'
 import { useState } from 'react'
 import {
   ActivityIndicator,
@@ -32,7 +33,9 @@ const LoginScreen = () => {
   const [showPassword, setShowPassword] = useState(false)
   // Navigation hook
   const navigation = useNavigation()
-  const { setIsAuthenticated, isDark, bgFullStyle, textColorStyle } = useValues()
+  const { setIsAuthenticated, isDark, bgFullStyle, textColorStyle } =
+    useValues()
+  const posthog = usePostHog()
 
   // Handles the login button press action
   const handleLogin = async () => {
@@ -49,8 +52,18 @@ const LoginScreen = () => {
       await loginUser(user, passwd)
 
       // Optionally, fetch user data immediately after successful login
-      await getMe()
+      const userData = await getMe()
       setIsAuthenticated(true)
+
+      posthog.identify(user, {
+        $set: {
+          name: userData?.cliente,
+          email: userData?.email,
+          dni: userData?.dni,
+        },
+        $set_once: { first_login_date: new Date().toISOString() },
+      })
+      posthog.capture('user_logged_in')
 
       // Notify user of success
       Alert.alert('¡Bienvenido!', 'Inicio de sesión correcto.')
@@ -103,7 +116,9 @@ const LoginScreen = () => {
         <BackLeft />
       </TouchableOpacity>
       {/* Screen Title */}
-      <Text style={[styles.title, { color: textColorStyle }]}>Iniciar Sesión</Text>
+      <Text style={[styles.title, { color: textColorStyle }]}>
+        Iniciar Sesión
+      </Text>
 
       {/* Username/DNI Input */}
       <TextInput
@@ -114,7 +129,9 @@ const LoginScreen = () => {
           styles.input,
           {
             color: textColorStyle,
-            backgroundColor: isDark ? appColors.darkBackground : appColors.white,
+            backgroundColor: isDark
+              ? appColors.darkBackground
+              : appColors.white,
             borderColor: isDark ? '#333' : '#DDD',
           },
         ]}
@@ -135,7 +152,9 @@ const LoginScreen = () => {
             styles.input,
             {
               color: textColorStyle,
-              backgroundColor: isDark ? appColors.darkBackground : appColors.white,
+              backgroundColor: isDark
+                ? appColors.darkBackground
+                : appColors.white,
               borderColor: isDark ? '#333' : '#DDD',
             },
           ]}
