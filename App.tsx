@@ -4,6 +4,10 @@ import { NavigationContainer } from '@react-navigation/native'
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
 import { AppProvider, useValues } from '@src/context/valuesContext'
 import { CustomDrawerNavigator } from '@src/drawer/drawerNavigator'
+import { vexo } from 'vexo-analytics'
+
+vexo('fdae93b5-b2ff-4052-b2ec-feba06f7b778')
+
 import {
   AddressScreen,
   CategoryDetail,

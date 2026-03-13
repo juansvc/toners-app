@@ -3,6 +3,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { getUserType } from '../utils/validation'
 import { tfacturaApiService } from './api'
+import { identifyDevice } from 'vexo-analytics'
 
 // ==================== INTERFACES ====================
 
@@ -108,6 +109,12 @@ export const createAccount = async (
 
       console.log('✅ Account created successfully:', userData.name)
 
+      if (userData.email) {
+        identifyDevice(userData.email)
+      } else if (user) {
+        identifyDevice(user)
+      }
+
       return {
         success: true,
         message: `¡Bienvenido ${userData.name}!`,
@@ -189,6 +196,9 @@ export const loginUser = async (
     await AsyncStorage.setItem('userInfo', JSON.stringify({ user }))
 
     console.log('✅ Login successful, token stored')
+    
+    identifyDevice(user)
+    
     return token
   } catch (error: any) {
     console.error('❌ Error in loginUser:', error)
@@ -242,6 +252,10 @@ export const getMe = async (): Promise<GetMeResponse['message'] | null> => {
         dni: response.data.message.dni,
       }),
     )
+
+    if (response.data.message.email) {
+      identifyDevice(response.data.message.email)
+    }
 
     return response.data.message
   } catch (error: any) {
