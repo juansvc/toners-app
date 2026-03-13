@@ -105,10 +105,10 @@ export function NewArrivalBigContainer({
               horizontal && { width: width - windowWidth(12) },
             ]}
           >
-            <View style={styles.menuItemContent}>
+            <View style={[styles.menuItemContent, { backgroundColor: isDark ? '#2C2C2C' : '#FFFFFF', borderColor: isDark ? '#444' : '#efefef' }]}>
               {/* Imagen del producto */}
-              <View style={[styles.imgContainer, { backgroundColor: '#fff' }]}>
-                <Image style={styles.img} source={image} resizeMode="cover" />
+              <View style={[styles.imgContainer, { backgroundColor: isDark ? '#FFF' : '#FFF' }]}>
+                <Image style={styles.img} source={image} resizeMode="contain" />
                 {hasDiscount && (
                   <View
                     style={{

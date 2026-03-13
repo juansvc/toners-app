@@ -1,13 +1,9 @@
 // App.tsx - Versión con lógica de navegación condicional
 
-import { NavigationContainer } from '@react-navigation/native'
+import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native'
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
 import { AppProvider, useValues } from '@src/context/valuesContext'
 import { CustomDrawerNavigator } from '@src/drawer/drawerNavigator'
-import { vexo } from 'vexo-analytics'
-
-vexo('fdae93b5-b2ff-4052-b2ec-feba06f7b778')
-
 import {
   AddressScreen,
   CategoryDetail,
@@ -139,12 +135,7 @@ export default function App(): JSX.Element {
             {' '}
             {/* Provider now contains auth state logic */}
             <SafeAreaProvider>
-              <SafeAreaView style={{ flex: 1 }}>
-                <NavigationContainer>
-                  {/* Consume context within a component */}
-                  <RootNavigator />
-                </NavigationContainer>
-              </SafeAreaView>
+              <RootNavigator />
             </SafeAreaProvider>
           </AppProvider>
         </I18nextProvider>
@@ -153,17 +144,31 @@ export default function App(): JSX.Element {
   )
 }
 
-// New component to consume context and decide which navigator to show
 function RootNavigator() {
-  const { isAuthenticated, hasOnboarded } = useValues()
+  const { isAuthenticated, hasOnboarded, isDark, bgFullStyle } = useValues()
 
   // Show loader while checking auth/onboarding status
   if (isAuthenticated === null || hasOnboarded === null) {
     return <SimpleLoader message="Verificando sesión..." />
   }
 
+  const navTheme = isDark ? DarkTheme : DefaultTheme
+  const customTheme = {
+    ...navTheme,
+    colors: {
+      ...navTheme.colors,
+      background: bgFullStyle,
+    },
+  }
+
   // Render Auth stack if not authenticated, otherwise render Main stack
-  return isAuthenticated ? <MainNavigator /> : <AuthNavigator />
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: bgFullStyle }}>
+      <NavigationContainer theme={customTheme}>
+        {isAuthenticated ? <MainNavigator /> : <AuthNavigator />}
+      </NavigationContainer>
+    </SafeAreaView>
+  )
 }
 
 // Styles for the loader

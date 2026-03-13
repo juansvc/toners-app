@@ -1,7 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { type Banner, tfacturaApiService } from '@src/services/api'
 import cartService from '@src/services/cartService'
-import { identifyDevice } from 'vexo-analytics'
 import {
   bgFullStyle,
   iconColorStyle,
@@ -82,25 +81,6 @@ export function AppProvider({ children }: AppProviderProps): JSX.Element {
         const token = await AsyncStorage.getItem('userToken')
         const onboarded = await AsyncStorage.getItem('hasOnboarded')
         const theme = await AsyncStorage.getItem('isDark')
-        const userDataString = await AsyncStorage.getItem('userData')
-        const userInfoString = await AsyncStorage.getItem('userInfo')
-
-        if (token) {
-          let identifier = null
-          if (userDataString) {
-            try {
-              const userData = JSON.parse(userDataString)
-              identifier = userData.email || userData.name
-            } catch (e) {}
-          }
-          if (!identifier && userInfoString) {
-            try {
-              const userInfo = JSON.parse(userInfoString)
-              identifier = userInfo.user
-            } catch (e) {}
-          }
-          if (identifier) identifyDevice(identifier)
-        }
 
         setIsAuthenticated(!!token)
         setHasOnboarded(onboarded === 'true')

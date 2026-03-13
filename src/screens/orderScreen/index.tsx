@@ -107,16 +107,16 @@ const OrderCardItem = ({
         </View>
 
         <Text style={{ fontSize: 13, color: isDark ? '#CCC' : '#666', marginBottom: 2 }}>
-          <Text style={{ fontWeight: '600' }}>Generado el:</Text> {new Date(order.date_created).toLocaleDateString('es-EC')}
+          <Text style={{ fontWeight: '600', color: isDark ? '#FFF' : '#333' }}>Generado el:</Text> {new Date(order.date_created).toLocaleDateString('es-EC')}
         </Text>
         <Text style={{ fontSize: 13, color: isDark ? '#CCC' : '#666', marginBottom: 2 }}>
-          <Text style={{ fontWeight: '600' }}>Productos:</Text> {productsCount}
+          <Text style={{ fontWeight: '600', color: isDark ? '#FFF' : '#333' }}>Productos:</Text> {productsCount}
         </Text>
         <Text style={{ fontSize: 13, color: isDark ? '#CCC' : '#666', marginBottom: 2 }}>
-          <Text style={{ fontWeight: '600' }}>Pago:</Text> {paymentMethod}
+          <Text style={{ fontWeight: '600', color: isDark ? '#FFF' : '#333' }}>Pago:</Text> {paymentMethod}
         </Text>
         <Text style={{ fontSize: 13, color: isDark ? '#CCC' : '#666' }}>
-          <Text style={{ fontWeight: '600' }}>Envío:</Text> {shippingTypeStr}
+          <Text style={{ fontWeight: '600', color: isDark ? '#FFF' : '#333' }}>Envío:</Text> {shippingTypeStr}
         </Text>
       </View>
 
@@ -309,14 +309,14 @@ const OrderDetailScreen = ({
           <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', width: 140, justifyContent: 'flex-end' }}>
               <MaterialCommunityIcons name="truck-outline" size={20} color={isDark ? '#ccc' : '#4b5563'} style={{ marginRight: 6 }} />
-              <Text style={{ fontSize: 14, fontWeight: '700' }}>{isPickup ? 'Recogida en el local:' : (shippingCost === 0 ? 'Envío Gratuito:' : 'Costo de Envío:')}</Text>
+              <Text style={{ fontSize: 14, fontWeight: '700', color: textColorStyle }}>{isPickup ? 'Recogida en el local:' : (shippingCost === 0 ? 'Envío Gratuito:' : 'Costo de Envío:')}</Text>
             </View>
-            <Text style={{ fontSize: 14, fontWeight: '700', width: 90, textAlign: 'right' }}>${shippingCost.toFixed(2)}</Text>
+            <Text style={{ fontSize: 14, fontWeight: '700', width: 90, textAlign: 'right', color: textColorStyle }}>${shippingCost.toFixed(2)}</Text>
           </View>
           <View style={{ width: 180, height: 1.5, backgroundColor: isDark ? '#555' : '#111', marginVertical: 6 }} />
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <Text style={{ fontSize: 16, fontWeight: '800', textAlign: 'right', marginRight: 10 }}>TOTAL DEL PEDIDO:</Text>
-            <Text style={{ fontSize: 16, fontWeight: '800', width: 90, textAlign: 'right' }}>${totalAmount.toFixed(2)}</Text>
+            <Text style={{ fontSize: 16, fontWeight: '800', textAlign: 'right', marginRight: 10, color: textColorStyle }}>TOTAL DEL PEDIDO:</Text>
+            <Text style={{ fontSize: 16, fontWeight: '800', width: 90, textAlign: 'right', color: textColorStyle }}>${totalAmount.toFixed(2)}</Text>
           </View>
         </View>
 
@@ -354,6 +354,13 @@ const OrderDetailScreen = ({
               {order.payment_method || order.payment_method_title || order.billing?.payment_method_title || 'Transferencia Bancaria'}
             </Text>
           </View>
+          {!!order.payment_method_info && (
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 }}>
+              <Text style={{ fontSize: 13, color: isDark ? '#888' : '#888' }}>
+                {order.payment_method_info}
+              </Text>
+            </View>
+          )}
         </View>
 
         {/* Envío */}

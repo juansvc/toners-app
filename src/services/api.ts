@@ -111,6 +111,7 @@ export interface Order {
   tipo: string
   payment_method?: string
   payment_method_title?: string
+  payment_method_info?: string
   status_reason?: string
 }
 
