@@ -390,17 +390,30 @@ export function OrdersScreen() {
   const { textColorStyle, bgFullStyle } = useValues()
   const navigation = useNavigation()
   const route = useRoute<any>()
-  const [refetchKey, setRefetchKey] = useState(0)
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null)
 
   const [deletedOrders, setDeletedOrders] = useState<string[]>([])
   const [showDeleteModal, setShowDeleteModal] = useState(false)
 
+  const {
+    data: orders,
+    isLoading,
+    error,
+    refetch,
+  } = useQuery({
+    queryKey: ['user-orders'],
+    queryFn: () => tfacturaApiService.getOrders(),
+    staleTime: 0,
+    gcTime: 0,
+    refetchOnMount: true,
+    refetchOnWindowFocus: true,
+  })
+
   useFocusEffect(
     React.useCallback(() => {
-      setRefetchKey(prev => prev + 1)
+      refetch()
       loadDeletedOrders()
-    }, []),
+    }, [refetch]),
   )
 
   const loadDeletedOrders = async () => {
@@ -426,16 +439,6 @@ export function OrdersScreen() {
       console.log('Error deleting order', e)
     }
   }
-
-  const {
-    data: orders,
-    isLoading,
-    error,
-  } = useQuery({
-    queryKey: ['user-orders', refetchKey],
-    queryFn: () => tfacturaApiService.getOrders(),
-    staleTime: 2 * 60 * 1000,
-  })
 
   // Ordenar pedidos por fecha descendente y filtrar los eliminados
   const activeOrders = orders
