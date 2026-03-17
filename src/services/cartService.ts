@@ -358,7 +358,9 @@ class CartService {
       if (this.favorites.length < initialLength) {
         await this.saveFavorites()
         this.notifyListeners()
-        console.log(`💔 Removed ${initialLength - this.favorites.length} items from favorites`)
+        console.log(
+          `💔 Removed ${initialLength - this.favorites.length} items from favorites`,
+        )
         return { success: true, message: 'Favoritos actualizados' }
       }
 

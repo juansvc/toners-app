@@ -37,7 +37,7 @@ export function SliderDetails({ product, onBackPress }: SliderDetailsProps) {
   const [selected, setSelected] = useState(0)
   const [productImage, setProductImage] = useState(images.placeholder)
   const [fullscreenVisible, setFullscreenVisible] = useState(false)
-  const { isDark, textColorStyle, iconColorStyle } = useValues()
+  const { isDark, textColorStyle, iconColorStyle, bgFullStyle } = useValues()
 
   // Zoom logic
   const scale = useSharedValue(1)
@@ -189,9 +189,9 @@ export function SliderDetails({ product, onBackPress }: SliderDetailsProps) {
           style={
             isSelected
               ? [
-                  sliderStyles.sliderItemSelected,
-                  { backgroundColor: '#1196d4' },
-                ]
+                sliderStyles.sliderItemSelected,
+                { backgroundColor: '#1196d4' },
+              ]
               : [sliderStyles.sliderItemUnselected]
           }
         >
@@ -216,7 +216,7 @@ export function SliderDetails({ product, onBackPress }: SliderDetailsProps) {
   }
 
   return (
-    <View style={[sliderStyles.container, { backgroundColor: 'white' }]}>
+    <View style={[sliderStyles.container, { backgroundColor: bgFullStyle }]}>
       {/* Header */}
       <View style={[sliderStyles.header]}>
         <TouchableOpacity

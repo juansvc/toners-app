@@ -6,7 +6,7 @@ import { external } from '@src/style/external.css'
 import appColors from '@src/themes/appColors'
 import { fontSizes, windowHeight } from '@src/themes/appConstant'
 import images from '@src/utils/images'
-import { useEffect, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import {
   Image,
   ImageBackground,
@@ -34,13 +34,13 @@ export function OnboardingTwo({ navigation }: OnboardingTwoProps) {
     return () => clearInterval(flipInterval)
   }, [])
 
-  const renderFlipCards = (): JSX.Element[] => {
+  const renderFlipCards = (): React.JSX.Element[] => {
     const numberOfCards: number = 2
-    const cards: JSX.Element[] = []
+    const cards: React.JSX.Element[] = []
     const numberOfRows: number = Math.ceil(productImages.length / numberOfCards)
 
     for (let i: number = 0; i < numberOfRows; i++) {
-      const row: JSX.Element[] = []
+      const row: React.JSX.Element[] = []
       for (let j: number = 0; j < numberOfCards; j++) {
         const index: number = i * numberOfCards + j
         if (index < productImages.length) {
@@ -77,7 +77,7 @@ export function OnboardingTwo({ navigation }: OnboardingTwoProps) {
               flipVertical={false}
               flip={isFlipped}
               clickable={true}
-              onFlipEnd={() => {}}
+              onFlipEnd={() => { }}
               useNativeDriver={true}
             >
               <View style={styles.face}>
@@ -106,14 +106,14 @@ export function OnboardingTwo({ navigation }: OnboardingTwoProps) {
     return cards
   }
 
-  const { isDark, textColorStyle } = useValues()
+  const { isDark, textColorStyle, bgFullStyle } = useValues()
   const imageBg: ImageSourcePropType = isDark
     ? images.onboardingTwoDark
     : images.onboardingTwo
   const imageBgSmall = images.logo
 
   return (
-    <View style={[commonStyles.commonContainer, { backgroundColor: 'white' }]}>
+    <View style={[commonStyles.commonContainer, { backgroundColor: bgFullStyle }]}>
       <View style={[external.fd_row, external.ai_center, external.js_center]}>
         <View style={[external.fg_8]}>
           <Image style={styles.smallLogo} source={imageBgSmall} />

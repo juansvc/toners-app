@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import { tfacturaApiService } from '@src/services/api'
+import { type Banner, tfacturaApiService } from '@src/services/api'
 import cartService from '@src/services/cartService'
 import {
   bgFullStyle,
@@ -46,6 +46,8 @@ interface CommonContextType {
   setIsAuthenticated: React.Dispatch<React.SetStateAction<boolean | null>>
   hasOnboarded: boolean | null // null = loading, true = seen, false = not seen
   setHasOnboarded: React.Dispatch<React.SetStateAction<boolean | null>>
+  banners: Banner[]
+  subanners: Banner[]
 }
 
 export const valuesContext = createContext<CommonContextType | null>(null)
@@ -56,7 +58,7 @@ interface AppProviderProps {
 
 export function AppProvider({ children }: AppProviderProps): JSX.Element {
   const [isRTL, setIsRTL] = useState<boolean>(false)
-  const [isDark, setIsDark] = useState<boolean>(false)
+  const [isDark, setIsDarkState] = useState<boolean>(false)
   const [currSymbol, setCurrSymbol] = useState<string>('$')
   const [currPrice, setCurrPrice] = useState<number>(1)
   const { t } = useTranslation()
@@ -64,6 +66,13 @@ export function AppProvider({ children }: AppProviderProps): JSX.Element {
   //  auth/onboarding globally accessible via context
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null)
   const [hasOnboarded, setHasOnboarded] = useState<boolean | null>(null)
+  const [banners, setBanners] = useState<Banner[]>([])
+  const [subanners, setSubanners] = useState<Banner[]>([])
+
+  const setIsDark = (value: boolean) => {
+    setIsDarkState(value)
+    AsyncStorage.setItem('isDark', value ? 'true' : 'false')
+  }
 
   // Effect to check storage on initial load
   useEffect(() => {
@@ -71,9 +80,13 @@ export function AppProvider({ children }: AppProviderProps): JSX.Element {
       try {
         const token = await AsyncStorage.getItem('userToken')
         const onboarded = await AsyncStorage.getItem('hasOnboarded')
+        const theme = await AsyncStorage.getItem('isDark')
 
         setIsAuthenticated(!!token)
         setHasOnboarded(onboarded === 'true')
+        if (theme !== null) {
+          setIsDarkState(theme === 'true')
+        }
 
         console.log('Initial Check - Token exists:', !!token)
         console.log('Initial Check - Has onboarded:', onboarded === 'true')
@@ -111,6 +124,24 @@ export function AppProvider({ children }: AppProviderProps): JSX.Element {
     initializeCart()
   }, [])
 
+  // Fetch home config on app load
+  useEffect(() => {
+    const fetchHomeConfig = async () => {
+      try {
+        const config = await tfacturaApiService.getHomeConfig()
+        if (config.banners?.length > 0) {
+          setBanners(config.banners)
+        }
+        if (config.subanners?.length > 0) {
+          setSubanners(config.subanners)
+        }
+      } catch (error) {
+        console.error('❌ Error fetching home config in context:', error)
+      }
+    }
+    fetchHomeConfig()
+  }, [])
+
   const contextValue: CommonContextType = {
     isRTL,
     setIsRTL,
@@ -137,6 +168,8 @@ export function AppProvider({ children }: AppProviderProps): JSX.Element {
     setIsAuthenticated,
     hasOnboarded,
     setHasOnboarded,
+    banners,
+    subanners,
   }
 
   return (

@@ -46,7 +46,7 @@ function CartItemComponent({
   onRemove: () => void
   onPressItem: () => void
 }) {
-  const { textColorStyle, bgFullStyle, linearColorStyle } = useValues()
+  const { textColorStyle, linearColorStyle, isDark } = useValues()
 
   const stockAvailable =
     item.product.stocks?.reduce((total, stock) => {
@@ -62,6 +62,8 @@ function CartItemComponent({
   const price = item.product.precios?.precio_venta || 0
   const itemTotal = price * item.quantity
 
+  const cardBg = isDark ? '#2B2D33' : 'white'
+  // ...
   return (
     <LinearGradient
       colors={linearColorStyle}
@@ -70,13 +72,13 @@ function CartItemComponent({
         marginBottom: windowHeight(4),
         borderRadius: windowHeight(8),
         elevation: 1.5,
-        padding: 1, // Optional: add small padding to show gradient border if desired, or remove if not needed
+        padding: 1,
       }}
     >
       <TouchableOpacity
         style={{
-          backgroundColor: 'white',
-          borderRadius: windowHeight(7), // Slightly smaller radius to fit inside
+          backgroundColor: cardBg,
+          borderRadius: windowHeight(7),
           overflow: 'hidden',
         }}
         onPress={onPressItem}
@@ -343,7 +345,7 @@ export function MyBeg({ navigation }: MyBegProps) {
   if (items.length === 0) {
     return (
       <View
-        style={[commonStyles.commonContainer, { backgroundColor: 'white' }]}
+        style={[commonStyles.commonContainer, { backgroundColor: bgFullStyle }]}
       >
         <View style={[styles.container]}>
           <View style={[external.ai_center, external.js_center]}>
@@ -532,7 +534,7 @@ export function MyBeg({ navigation }: MyBegProps) {
           bottom: 0,
           left: 0,
           right: 0,
-          backgroundColor: '#fff',
+          backgroundColor: bgFullStyle,
           paddingHorizontal: windowHeight(20),
           paddingVertical: windowHeight(8),
         }}

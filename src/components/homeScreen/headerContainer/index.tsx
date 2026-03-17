@@ -3,7 +3,10 @@ import { IconBackground } from '@src/commonComponents'
 import { useValues } from '@src/context/valuesContext'
 import { useCart } from '@src/services/cartService'
 import { external } from '@src/style/external.css'
-import { Drawer, Heart } from '@src/utils/icon'
+import { Drawer } from '@src/utils/icon'
+import { SearchContainer } from '../searchContainer'
+import { StyleSheet } from 'react-native'
+import { windowHeight } from '@src/themes/appConstant'
 import { TouchableOpacity, View } from 'react-native'
 
 interface HeaderContainerProps {
@@ -12,8 +15,9 @@ interface HeaderContainerProps {
 
 export function HeaderContainer({ onPress }: HeaderContainerProps) {
   const navigation = useNavigation<any>()
-  const { favorites } = useCart()
-  const { viewRTLStyle } = useValues()
+  const { viewRTLStyle, isDark } = useValues()
+
+  const buttonBg = isDark ? '#2B2D33' : '#ffffff'
 
   return (
     <View
@@ -26,27 +30,30 @@ export function HeaderContainer({ onPress }: HeaderContainerProps) {
       ]}
     >
       <View
-        style={[
-          external.fd_row,
-          external.ai_center,
-          { flexDirection: viewRTLStyle },
-        ]}
+        style={{
+          flexDirection: viewRTLStyle,
+          alignItems: 'center',
+          flex: 1,
+        }}
       >
         <IconBackground
           value={<Drawer />}
           onPress={onPress}
-          backgroundColor="#ffffff"
+          backgroundColor={buttonBg}
         />
-      </View>
-      <View style={[external.fd_row, external.ai_center]}>
-        <TouchableOpacity
-          onPress={() => navigation.navigate('MyWhishList')}
-          activeOpacity={0.7}
-          style={{ padding: 10 }}
-        >
-          <Heart color={favorites.length > 0 ? '#FF4444' : undefined} />
-        </TouchableOpacity>
+        <View style={{ flex: 1, marginLeft: 10 }}>
+          <SearchContainer show={true} isHeaderSearch={true} />
+        </View>
       </View>
     </View>
   )
 }
+
+const headerStyles = StyleSheet.create({
+  searchContainerOverride: {
+    height: windowHeight(38),
+    marginTop: 0,
+    marginHorizontal: 0,
+    flex: 1,
+  }
+})

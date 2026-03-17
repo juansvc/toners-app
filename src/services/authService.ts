@@ -189,6 +189,7 @@ export const loginUser = async (
     await AsyncStorage.setItem('userInfo', JSON.stringify({ user }))
 
     console.log('✅ Login successful, token stored')
+    
     return token
   } catch (error: any) {
     console.error('❌ Error in loginUser:', error)

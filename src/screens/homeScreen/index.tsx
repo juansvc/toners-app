@@ -26,7 +26,6 @@ export function HomeScreen() {
       showsVerticalScrollIndicator={false}
     >
       <HeaderContainer onPress={openDrawer} />
-      <SearchContainer show={true} />
       <ProductSwiper />
       <TopBrandContainer />
     </ScrollView>

@@ -1,5 +1,6 @@
 // PRODUCT PAGE BOTTOM
 
+import { Feather } from '@expo/vector-icons'
 import { useNavigation } from '@react-navigation/native'
 import { Cart } from '@src/assets/icons/cart'
 // 🔧 FIX: Importar componentes del carrito desde la ubicación correcta
@@ -19,7 +20,9 @@ import { external } from '@src/style/external.css'
 import { navigateToCart } from '@src/utils/navigationHelper'
 import { useQuery } from '@tanstack/react-query'
 import { BlurView } from 'expo-blur'
-import { useState } from 'react'
+import * as Clipboard from 'expo-clipboard'
+import { usePostHog } from 'posthog-react-native'
+import { useEffect, useState } from 'react'
 import {
   ActivityIndicator,
   Alert,
@@ -115,7 +118,7 @@ export function ProductDetailOne({ route }: { route: any }) {
     id: route?.params?.id,
   })
   const navigation = useNavigation()
-  const { bgFullStyle, textColorStyle, iconColorStyle, viewRTLStyle } =
+  const { bgFullStyle, textColorStyle, iconColorStyle, viewRTLStyle, isDark } =
     useValues()
 
   // Obtener el SKU del producto desde los parámetros de navegación
@@ -132,8 +135,17 @@ export function ProductDetailOne({ route }: { route: any }) {
     removeFromFavorites,
   } = useCart()
 
+  const posthog = usePostHog()
+
   // Estado para el modal de diferido
   const [showDiferidoModal, setShowDiferidoModal] = useState(false)
+
+  const copyToClipboard = async (textToCopy: string) => {
+    await Clipboard.setStringAsync(textToCopy)
+    Alert.alert('Copiado', 'SKU copiado al portapapeles', [{ text: 'OK' }], {
+      cancelable: true,
+    })
+  }
 
   // Query para obtener el producto desde la API
   const {
@@ -171,6 +183,19 @@ export function ProductDetailOne({ route }: { route: any }) {
     enabled: !!product, // Solo ejecutar cuando tenemos el producto
     staleTime: 2000 * 60 * 10, // 20 minutos
   })
+
+  // Track product view when product data is available
+  useEffect(() => {
+    if (product) {
+      posthog.capture('product_viewed', {
+        product_sku: product.name,
+        product_name: product.item_name,
+        product_category: product.item_group,
+        product_brand: product.marca,
+        product_price: product.precios?.precio_venta,
+      })
+    }
+  }, [product?.name, product, posthog])
 
   // Función para regresar
   const back = () => {
@@ -229,6 +254,15 @@ export function ProductDetailOne({ route }: { route: any }) {
         Alert.alert('Error', result.message)
         return
       }
+      posthog.capture('product_added_to_cart', {
+        product_sku: product.name,
+        product_name: product.item_name,
+        product_category: product.item_group,
+        product_brand: product.marca,
+        product_price: product.precios?.precio_venta,
+        quantity: 1,
+        source: 'buy_now',
+      })
     }
 
     // Navegar directamente al checkout
@@ -243,6 +277,13 @@ export function ProductDetailOne({ route }: { route: any }) {
       await removeFromFavorites(product.name)
     } else {
       await addToFavorites(product.name)
+      posthog.capture('product_added_to_wishlist', {
+        product_sku: product.name,
+        product_name: product.item_name,
+        product_category: product.item_group,
+        product_brand: product.marca,
+        product_price: product.precios?.precio_venta,
+      })
     }
   }
 
@@ -344,7 +385,7 @@ export function ProductDetailOne({ route }: { route: any }) {
 
   return (
     <View
-      style={[commonStyles.commonContainer, { backgroundColor: 'bgFullStyle' }]}
+      style={[commonStyles.commonContainer, { backgroundColor: bgFullStyle }]}
     >
       <ScrollView
         contentContainerStyle={[
@@ -353,7 +394,7 @@ export function ProductDetailOne({ route }: { route: any }) {
           },
         ]}
         showsVerticalScrollIndicator={false}
-        style={{ backgroundColor: 'white' }}
+        style={{ backgroundColor: bgFullStyle }}
       >
         {/* Slider de imágenes y controles superiores */}
         <SliderDetails product={product} onBackPress={back} />
@@ -361,7 +402,7 @@ export function ProductDetailOne({ route }: { route: any }) {
         {/* Información principal del producto */}
         <View style={[external.ph_20, external.mt_20]}>
           {/* Header con nombre, precio y favorito */}
-          <View style={[external.fd_row, external.ai_start]}>
+          <View style={[external.fd_row, { alignItems: 'flex-start' }]}>
             <View style={{ flex: 1, marginRight: 16 }}>
               <Text
                 style={[
@@ -378,16 +419,31 @@ export function ProductDetailOne({ route }: { route: any }) {
 
               {/* SKU */}
               {product.name && (
-                <Text
-                  style={[
-                    commonStyles.subtitleText,
-                    {
-                      color: `${textColorStyle}60`,
-                    },
-                  ]}
+                <TouchableOpacity
+                  onPress={() => copyToClipboard(product.name)}
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    marginBottom: 12,
+                  }}
                 >
-                  SKU: {product.name}
-                </Text>
+                  <Text
+                    style={[
+                      commonStyles.subtitleText,
+                      {
+                        color: `${textColorStyle}60`,
+                        marginRight: 6,
+                      },
+                    ]}
+                  >
+                    SKU: {product.name}
+                  </Text>
+                  <Feather
+                    name="copy"
+                    size={14}
+                    color={`${textColorStyle}60`}
+                  />
+                </TouchableOpacity>
               )}
 
               {/* Precios */}
@@ -562,7 +618,7 @@ export function ProductDetailOne({ route }: { route: any }) {
             <View
               style={[
                 external.mt_15,
-                external.p_12,
+                { padding: 12 },
                 {
                   backgroundColor: '#E3F2FD',
                   borderRadius: 8,
@@ -625,8 +681,8 @@ export function ProductDetailOne({ route }: { route: any }) {
 
       {/* Footer con botones de acción */}
       <BlurView
-        intensity={27} // Más intensidad en modo oscuro
-        tint={'light'} // Dinámico según el tema
+        intensity={isDark ? 50 : 27}
+        tint={isDark ? 'dark' : 'light'}
         experimentalBlurMethod="dimezisBlurView" // Para Android
         style={[
           external.ph_10,
@@ -637,7 +693,9 @@ export function ProductDetailOne({ route }: { route: any }) {
             right: 0,
             paddingVertical: 25,
             paddingBottom: 35, // Más espacio para el área segura
-            backgroundColor: 'rgba(255, 255, 255, 0.3)', // Fallback para Android
+            backgroundColor: isDark
+              ? 'rgba(28, 28, 30, 0.85)'
+              : 'rgba(255, 255, 255, 0.85)', // Fallback para Android y efecto glass
           },
         ]}
       >

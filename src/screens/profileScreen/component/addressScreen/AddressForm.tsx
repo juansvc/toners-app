@@ -175,12 +175,12 @@ export const AddressForm: React.FC<AddressFormProps> = ({
         >
           <View style={{ width: 170 }}>
             <NavigationButton
-              backgroundColor={isDark ? linearColorStyle : 'white'}
+              backgroundColor={isDark ? appColors.screenBg : 'white'}
               title={'Cancelar'}
-              color={isDark ? appColors.screenBg : appColors.titleText}
+              color={isDark ? appColors.textPrimary : appColors.titleText}
               borderWidth={0.3}
               onPress={() => setEditModal(false)}
-              borderColor={linearColorStyleTwo}
+              borderColor={linearColorStyleTwo} // This is usually an array too? Check NavigationButton prop type
             />
           </View>
           <View style={{ width: windowHeight(142) }}>

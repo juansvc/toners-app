@@ -5,7 +5,8 @@ import { logoutUser } from '@src/services/authService'
 import { external } from '@src/style/external.css'
 import appColors from '@src/themes/appColors'
 import { LinearGradient } from 'expo-linear-gradient'
-import { Alert, Pressable, ScrollView, Text, View } from 'react-native'
+import { usePostHog } from 'posthog-react-native'
+import { Alert, Pressable, ScrollView, Switch, Text, View } from 'react-native'
 import styles from './style.css'
 
 export function ProfileScreen({ navigation }: any) {
@@ -19,7 +20,10 @@ export function ProfileScreen({ navigation }: any) {
     imageRTLStyle,
     t,
     setIsAuthenticated,
+    setIsDark,
   } = useValues()
+
+  const posthog = usePostHog()
 
   const colors: any = isDark
     ? ['#43454A', '#24262C']
@@ -39,6 +43,8 @@ export function ProfileScreen({ navigation }: any) {
           text: 'Sí, cerrar sesión',
           onPress: async () => {
             console.log('Cerrando sesión...')
+            posthog.capture('user_logged_out')
+            posthog.reset()
             await logoutUser() // Llama a la función para limpiar AsyncStorage
             setIsAuthenticated(false) // Actualiza el estado global para indicar que ya no está autenticado
             console.log('Estado de autenticación actualizado a false.')
@@ -67,7 +73,12 @@ export function ProfileScreen({ navigation }: any) {
       <ScrollView showsVerticalScrollIndicator={false}>
         <View style={[external.mt_10]}>
           {profileData.map((item, index) => (
-            <Pressable key={index} onPress={() => handleItemPress(item)}>
+            <Pressable
+              key={index}
+              onPress={() =>
+                item.isDarkMode ? setIsDark(!isDark) : handleItemPress(item)
+              }
+            >
               <LinearGradient
                 start={{ x: 0.0, y: 0.0 }}
                 end={{ x: 0.0, y: 1.0 }}
@@ -88,7 +99,7 @@ export function ProfileScreen({ navigation }: any) {
                     ]}
                   >
                     {item.icon}
-                    <View style={{ width: '86%' }}>
+                    <View style={{ flex: 1 }}>
                       <Text
                         style={[
                           styles.titleText,
@@ -96,11 +107,38 @@ export function ProfileScreen({ navigation }: any) {
                           { textAlign: textRTLStyle },
                         ]}
                       >
-                        {t(item.title)}
+                        {item.title ? t(item.title) : item.title}
                       </Text>
                     </View>
-                    <View style={{ transform: [{ scale: imageRTLStyle }] }}>
-                      <RightArrow />
+                    <View
+                      style={{
+                        minWidth: 24,
+                        height: 24,
+                        alignItems: 'flex-end',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      {item.isDarkMode ? (
+                        <View
+                          style={{
+                            transform: [{ scale: imageRTLStyle * 0.9 }],
+                          }}
+                        >
+                          <Switch
+                            value={isDark}
+                            onValueChange={val => setIsDark(val)}
+                            trackColor={{
+                              false: '#767577',
+                              true: appColors.primary,
+                            }}
+                            thumbColor={isDark ? '#fff' : '#f4f3f4'}
+                          />
+                        </View>
+                      ) : (
+                        <View style={{ transform: [{ scale: imageRTLStyle }] }}>
+                          <RightArrow />
+                        </View>
+                      )}
                     </View>
                   </View>
                 </LinearGradient>
