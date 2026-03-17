@@ -7,7 +7,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: appColors.lightScreenBg,
     paddingBottom: windowHeight(14),
-    paddingTop: windowHeight(24),
+    paddingTop: windowHeight(10),
   },
 })
 

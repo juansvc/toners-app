@@ -27,7 +27,7 @@ export function MyWhishList() {
   const navigation = useNavigation<any>()
   const { favorites, removeFromFavorites, removeMultipleFromFavorites } =
     useCart()
-  const { t, bgFullStyle, textColorStyle } = useValues()
+  const { t, bgFullStyle, textColorStyle, isDark } = useValues()
 
   const [favoriteProducts, setFavoriteProducts] = useState<any[]>([])
   const [isLoading, setIsLoading] = useState(false)
@@ -92,15 +92,20 @@ export function MyWhishList() {
             skusToFetch.map(async sku => {
               try {
                 const productResponse = await tfacturaApiService.getProduct(sku)
-                return { sku, product: productResponse.message, isNotFound: false }
+                return {
+                  sku,
+                  product: productResponse.message,
+                  isNotFound: false,
+                }
               } catch (error: any) {
                 console.warn(`⚠️ Could not load favorite product ${sku}:`, error)
-                // Determinar si el error es porque el producto no existe o por otro motivo (red, timeout)
-                // status 404 o el mensaje específico de "no encontrado"
+                // Solo eliminar si el servidor confirma que el producto no existe (404)
+                // O el mensaje de error indica explícitamente que no se encontró
+                const status = error?.response?.status || error?.status
                 const isNotFound =
-                  error.status === 404 ||
-                  error.message?.toLowerCase().includes('no encontrado') ||
-                  error.message?.toLowerCase().includes('not found')
+                  status === 404 ||
+                  error?.message?.toLowerCase().includes('no encontrado') ||
+                  error?.message?.toLowerCase().includes('not found')
 
                 return { sku, product: null, isNotFound }
               }
@@ -111,14 +116,14 @@ export function MyWhishList() {
             .filter(r => r.product !== null)
             .map(r => r.product)
 
-          const invalidSkus = fetchedResults
+          const skusToRemove = fetchedResults
             .filter(r => r.product === null && r.isNotFound)
             .map(r => r.sku)
 
-          if (invalidSkus.length > 0) {
-            console.log('🧹 Removing invalid favorite SKUs:', invalidSkus)
-            // Usar removeMultipleFromFavorites para actualizar el estado global y persistencia
-            await removeMultipleFromFavorites(invalidSkus)
+          if (skusToRemove.length > 0) {
+            console.log('🧹 Removing invalid products in batch:', skusToRemove)
+            // Sincronizar estado global y persistencia en una sola llamada
+            await removeMultipleFromFavorites(skusToRemove)
           }
 
           setFavoriteProducts([...productsToKeep, ...validNewProducts])
@@ -214,7 +219,7 @@ export function MyWhishList() {
           <LinearGradient
             start={{ x: 0.0, y: 0.0 }}
             end={{ x: 0.0, y: 1.0 }}
-            colors={['#fff', '#fff']}
+            colors={isDark ? ['#2B2D33', '#2B2D33'] : ['#fff', '#fff']}
             style={[
               {
                 borderRadius: 12,

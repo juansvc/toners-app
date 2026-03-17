@@ -1,33 +1,64 @@
 import { useValues } from '@src/context/valuesContext'
+import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
-import {
-  type StyleProp,
-  Text,
-  type TextStyle,
-  View,
-  type ViewStyle,
-} from 'react-native'
+import appColors from '@src/themes/appColors'
+import { windowHeight } from '@src/themes/appConstant'
+import { Text, TouchableOpacity, View } from 'react-native'
 import styles from './style.css'
 
 interface HeadingCategoryProps {
-  value?: string
+  value: string
+  seeall?: string
+  show?: boolean
+  hideSeeAll?: boolean
+  onSeeAllPress?: () => void
 }
 
-export function HeadingCategory({ value }: HeadingCategoryProps) {
-  const { textColorStyle, viewRTLStyle } = useValues()
+export function HeadingCategory({
+  value,
+  seeall,
+  show = true,
+  hideSeeAll = false,
+  onSeeAllPress,
+}: HeadingCategoryProps) {
+  const { textRTLStyle, viewRTLStyle, textColorStyle, t, isDark } = useValues()
 
   return (
     <View
       style={[
-        styles.container,
         external.fd_row,
         external.js_space,
-        { flexDirection: viewRTLStyle } as StyleProp<ViewStyle>,
+        external.ai_center,
+        external.mh_20,
+        { flexDirection: viewRTLStyle },
       ]}
     >
-      <Text style={[styles.valueText, { color: textColorStyle } as TextStyle]}>
-        {value}
-      </Text>
+      <View style={{ flex: 1 }}>
+        <Text
+          style={[
+            commonStyles.hederH2,
+            { color: textColorStyle, textAlign: textRTLStyle },
+          ]}
+        >
+          {t(value)}
+        </Text>
+      </View>
+      {show && !hideSeeAll ? (
+        <TouchableOpacity onPress={onSeeAllPress}>
+          <Text
+            style={[
+              commonStyles.subtitleText,
+              {
+                color: appColors.primary,
+                fontSize: windowHeight(14),
+                fontWeight: '600',
+              },
+            ]}
+          >
+            {seeall ? t(seeall) : ''}
+          </Text>
+        </TouchableOpacity>
+      ) : null}
     </View>
   )
 }

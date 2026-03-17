@@ -35,6 +35,8 @@ interface NewArrivalContainerProps {
   value: string
   show: boolean
   marginTop?: number
+  itemMarginTop?: number
+  containerPaddingVertical?: number
 }
 
 export function NewArrivalContainer({
@@ -42,6 +44,8 @@ export function NewArrivalContainer({
   value,
   show,
   marginTop,
+  itemMarginTop,
+  containerPaddingVertical,
 }: NewArrivalContainerProps) {
   const {
     textColorStyle,
@@ -58,6 +62,10 @@ export function NewArrivalContainer({
   const colors = isDark
     ? (['#3D3F45', '#45474B', '#2A2C32'] as const)
     : ([appColors.screenBg, appColors.screenBg] as const)
+
+  const cardBgColors = isDark
+    ? (['#2B2D33', '#2B2D33'] as const)
+    : (['#FFFFFF', '#FFFFFF'] as const)
 
   const renderItem = (item: {
     img: ImageSourcePropType
@@ -98,13 +106,20 @@ export function NewArrivalContainer({
             styles.container,
             { shadowColor: appColors.shadowColor },
             { flexDirection: viewRTLStyle },
+            itemMarginTop !== undefined ? { marginTop: itemMarginTop } : null,
           ]}
         >
           <LinearGradient
             start={{ x: 0.0, y: 0.0 }}
             end={{ x: 0.0, y: 1.0 }}
-            colors={['#FFFFFF', '#FFFFFF']}
-            style={[styles.menuItemContent, { flexDirection: viewRTLStyle }]}
+            colors={cardBgColors}
+            style={[
+              styles.menuItemContent,
+              { flexDirection: viewRTLStyle },
+              containerPaddingVertical !== undefined
+                ? { paddingVertical: containerPaddingVertical }
+                : null,
+            ]}
           >
             <View style={[styles.imageContainer]}>
               <Image style={styles.image} source={item.img} />
@@ -326,11 +341,11 @@ export function NewArrivalContainer({
 
   return (
     <View style={styles.newArrivalContainer}>
-      <View style={{ marginTop: marginTop || windowHeight(14) }}>
-        {show && (
+      {show && (
+        <View style={{ marginTop: marginTop !== undefined ? marginTop : windowHeight(14) }}>
           <HeadingCategory value={value} seeall={t('transData.seeAll')} />
-        )}
-      </View>
+        </View>
+      )}
       <View>
         {data.map((item, index) => (
           <React.Fragment key={index}>{renderItem(item)}</React.Fragment>

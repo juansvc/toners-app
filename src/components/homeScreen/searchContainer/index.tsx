@@ -4,6 +4,7 @@ import { useNavigation } from '@react-navigation/native'
 import { useValues } from '@src/context/valuesContext'
 import { tfacturaApiService } from '@src/services/api'
 import { commonStyles } from '@src/style/commonStyle.css'
+import { windowHeight } from '@src/themes/appConstant'
 import appColors from '@src/themes/appColors'
 import { Filter, Search } from '@src/utils/icon'
 import { LinearGradient } from 'expo-linear-gradient'
@@ -24,6 +25,7 @@ interface SearchContainerProps {
   searchQuery?: string
   editable?: boolean
   categoryFilter?: string
+  isHeaderSearch?: boolean
 }
 
 export function SearchContainer({
@@ -32,6 +34,7 @@ export function SearchContainer({
   searchQuery = '',
   editable = true,
   categoryFilter,
+  isHeaderSearch = false,
 }: SearchContainerProps) {
   const {
     textRTLStyle,
@@ -39,7 +42,16 @@ export function SearchContainer({
     textColorStyle,
     iconColorStyle,
     t,
+    isDark, // Add isDark
   } = useValues()
+
+  const bgColors = isDark
+    ? (['#2B2D33', '#2B2D33'] as const)
+    : (['#fff', '#fff'] as const)
+
+  const inputBg = isDark ? '#2B2D33' : '#fff'
+  const dropdownBg = isDark ? '#3D3F45' : '#fff'
+  const dropdownBorder = isDark ? '#45474B' : '#E0E0E0'
 
   const navigation = useNavigation<any>()
   const [localQuery, setLocalQuery] = useState(searchQuery)
@@ -136,14 +148,30 @@ export function SearchContainer({
       <LinearGradient
         start={{ x: 0.0, y: 0.0 }}
         end={{ x: 0.0, y: 1.0 }}
-        colors={['#fff', '#fff']}
-        style={[styles.container, { flexDirection: viewRTLStyle }]}
+        colors={bgColors}
+        style={[
+          styles.container,
+          { flexDirection: viewRTLStyle },
+          isHeaderSearch && {
+            marginTop: 0,
+            marginHorizontal: 0,
+            flex: 1,
+            height: windowHeight(30),
+            borderWidth: windowHeight(0.4),
+            backgroundColor: inputBg,
+            borderColor: dropdownBorder,
+          },
+        ]}
       >
         <LinearGradient
           start={{ x: 0.0, y: 0.0 }}
           end={{ x: 0.0, y: 1.0 }}
-          colors={['#fff', '#fff']}
-          style={[styles.menuItemContent, { flexDirection: viewRTLStyle }]}
+          colors={bgColors}
+          style={[
+            styles.menuItemContent,
+            { flexDirection: viewRTLStyle },
+            isHeaderSearch && { height: windowHeight(30) },
+          ]}
         >
           {/* Contenedor del input que ocupa todo el espacio disponible */}
           <TouchableOpacity
@@ -226,7 +254,7 @@ export function SearchContainer({
             position: 'absolute',
             top: 75,
             right: 10,
-            backgroundColor: 'white',
+            backgroundColor: dropdownBg,
             borderRadius: 8,
             shadowColor: '#000',
             shadowOffset: { width: 0, height: 2 },
@@ -237,7 +265,7 @@ export function SearchContainer({
             maxHeight: 300,
             width: 180,
             borderWidth: 1,
-            borderColor: '#E0E0E0',
+            borderColor: dropdownBorder,
           }}
         >
           <ScrollView>
@@ -245,9 +273,9 @@ export function SearchContainer({
               style={{
                 padding: 12,
                 borderBottomWidth: 1,
-                borderBottomColor: '#eee',
+                borderBottomColor: isDark ? '#45474B' : '#eee',
                 backgroundColor:
-                  selectedBrand === '' ? '#E3F2FD' : 'transparent',
+                  selectedBrand === '' ? (isDark ? '#1196d440' : '#E3F2FD') : 'transparent',
               }}
               onPress={() => handleBrandSelect('')}
             >
@@ -261,9 +289,9 @@ export function SearchContainer({
                 style={{
                   padding: 12,
                   borderBottomWidth: index < brands.length - 1 ? 1 : 0,
-                  borderBottomColor: '#eee',
+                  borderBottomColor: isDark ? '#45474B' : '#eee',
                   backgroundColor:
-                    selectedBrand === brand ? '#E3F2FD' : 'transparent',
+                    selectedBrand === brand ? (isDark ? '#1196d440' : '#E3F2FD') : 'transparent',
                 }}
                 onPress={() => handleBrandSelect(brand)}
               >
@@ -280,8 +308,8 @@ export function SearchContainer({
               style={{
                 padding: 8,
                 borderTopWidth: 1,
-                borderTopColor: '#eee',
-                backgroundColor: `${textColorStyle}10`,
+                borderTopColor: isDark ? '#45474B' : '#eee',
+                backgroundColor: isDark ? '#2B2D33' : `${textColorStyle}10`,
               }}
             >
               <Text

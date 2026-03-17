@@ -74,20 +74,20 @@ export interface ApiError {
 }
 
 export interface LineItem {
-  sku: string
-  total_tax: string
-  product_id: number
-  parent_name: null
+  sku?: string
+  total_tax?: string
+  product_id: number | string
+  parent_name?: string | null
   price: number
-  tax_class: string
-  variation_id: number
-  taxes: { id: number; total: string; subtotal: string }[]
-  id: number
-  meta_data: any[]
-  subtotal_tax: string
-  total: string
-  subtotal: string
-  image: { src: string; id: string }
+  tax_class?: string
+  variation_id?: number
+  taxes?: { id: number; total: string; subtotal: string }[]
+  id?: number
+  meta_data?: any[]
+  subtotal_tax?: string
+  total: number | string
+  subtotal?: string | number
+  image?: { src: string; id?: string }
   quantity: number
   name: string
 }
@@ -96,33 +96,40 @@ export interface Order {
   status: string
   line_items: LineItem[]
   name: string // ID del Pedido
-  billing: any;
+  billing: {
+    [key: string]: any
+  }
   shipping: {
     type?: string;
     total?: number;
     [key: string]: any;
   }
   date_created: string
+  date_updated?: string
   total: number
-  cliente: string
+  cliente: string | null
   tipo: string
+  payment_method?: string
+  payment_method_title?: string
+  payment_method_info?: string
+  status_reason?: string
 }
 
 export interface OrdersResponse {
   message: Order[]
 }
 
-export interface HomeBanner {
-  targetId: string
+export interface Banner {
+  id?: string
   image: string
-  subtitle: string | null
-  target: 'product' | 'category' | 'brand' | 'search'
-  title: string
+  target: 'category' | 'product' | 'brand' | 'search'
+  targetId: string
+  title?: string
 }
 
 export interface HomeConfig {
-  subanners: HomeBanner[]
-  banners: HomeBanner[]
+  banners: Banner[]
+  subanners: Banner[]
 }
 
 export interface HomeConfigResponse {
@@ -178,8 +185,9 @@ class TfacturaApiService {
 
   private handleApiError(error: AxiosError): ApiError {
     if (error.response) {
+      const data = error.response.data as any
       return {
-        message: (error.response.data as any)?.message || 'Error del servidor Tfactura',
+        message: data?.message || 'Error del servidor Tfactura',
         status: error.response.status,
         code: error.code,
       }
@@ -256,23 +264,54 @@ class TfacturaApiService {
 
       console.log('🛒 Fetching user orders...')
 
-      const response = await this.axiosInstance.get<OrdersResponse>(
+      const response = await this.axiosInstance.get<any>(
         '/tfactura_api.cuenta_usuario.get_pedidos',
         {
           headers: {
             tk: token,
+            'Cache-Control': 'no-cache', // ✅ Evita caché en el cliente
+            Pragma: 'no-cache',
           },
+          params: {
+            _t: new Date().getTime(), // ✅ Rompe caché del dispositivo móvil
+          }
         },
       )
 
-      if (!response.data || !response.data.message) {
+      let resultData = response.data
+      if (typeof resultData === 'string') {
+        try {
+          // A veces la respuesta puede venir como string aunque sea JSON
+          resultData = JSON.parse(resultData.trim())
+        } catch (e) {
+          console.error('Error parseando JSON:', e)
+        }
+      }
+
+      // ✅ Si la API devuelve un objeto vacío, significa 0 pedidos
+      if (
+        resultData &&
+        typeof resultData === 'object' &&
+        !Array.isArray(resultData) &&
+        Object.keys(resultData).length === 0
+      ) {
+        console.log('✅ API retornó objeto vacío {}. Asumimos 0 pedidos.');
+        return [] as Order[];
+      }
+
+      if (!resultData || typeof resultData !== 'object' || !resultData.message) {
+        console.error('RESPUESTA API INVÁLIDA:', JSON.stringify(resultData))
         throw new Error('Formato de respuesta inválido para los pedidos')
       }
 
+      const orders = Array.isArray(resultData.message)
+        ? resultData.message
+        : [resultData.message]
+
       console.log(
-        `✅ Successfully fetched ${response.data.message.length} orders`,
+        `✅ Successfully fetched ${orders.length} orders`,
       )
-      return response.data.message
+      return orders as Order[]
     } catch (error) {
       console.error('❌ Error fetching orders:', error)
       throw error instanceof Error ? error : new Error('Failed to fetch orders')
@@ -389,10 +428,13 @@ class TfacturaApiService {
         if (inStock) {
           products = products.filter(product => {
             const totalStock =
-              product.stocks?.reduce(
-                (total, stock) => total + (typeof stock.actual_qty === 'string' ? parseFloat(stock.actual_qty) || 0 : stock.actual_qty),
-                0,
-              ) || 0
+              product.stocks?.reduce((total, stock) => {
+                const qty =
+                  typeof stock.actual_qty === 'string'
+                    ? parseFloat(stock.actual_qty) || 0
+                    : stock.actual_qty
+                return total + qty
+              }, 0) || 0
             return totalStock > 0
           })
         }
@@ -431,10 +473,13 @@ class TfacturaApiService {
       if (inStock) {
         products = products.filter(product => {
           const totalStock =
-            product.stocks?.reduce(
-              (total, stock) => total + (typeof stock.actual_qty === 'string' ? parseFloat(stock.actual_qty) || 0 : stock.actual_qty),
-              0,
-            ) || 0
+            product.stocks?.reduce((total, stock) => {
+              const qty =
+                typeof stock.actual_qty === 'string'
+                  ? parseFloat(stock.actual_qty) || 0
+                  : stock.actual_qty
+              return total + qty
+            }, 0) || 0
           return totalStock > 0
         })
       }
@@ -897,6 +942,33 @@ class TfacturaApiService {
       return []
     }
   }
+
+  async getHomeConfig(): Promise<HomeConfig> {
+    try {
+      console.log('🖼️ Fetching home config from Tfactura...')
+
+      const response = await this.axiosInstance.get<HomeConfigResponse>(
+        '/tfactura_api.home_config',
+        {
+          timeout: 8000,
+        },
+      )
+
+      if (!response.data || !response.data.message) {
+        console.warn('⚠️ No home config found or invalid response format')
+        return { banners: [], subanners: [] }
+      }
+
+      const config = response.data.message
+      console.log(
+        `✅ Found ${config.banners?.length || 0} banners and ${config.subanners?.length || 0} subanners`,
+      )
+      return config
+    } catch (error) {
+      console.error('❌ Error fetching home config:', error)
+      return { banners: [], subanners: [] }
+    }
+  }
 }
 
 export const tfacturaApiService = new TfacturaApiService()
@@ -922,6 +994,7 @@ export const useTfacturaApi = () => {
     changePassword: tfacturaApiService.changePassword.bind(tfacturaApiService),
     updateMe: tfacturaApiService.updateMe.bind(tfacturaApiService),
     getMe: tfacturaApiService.getMe.bind(tfacturaApiService),
+    getHomeConfig: tfacturaApiService.getHomeConfig.bind(tfacturaApiService),
   }
 }
 

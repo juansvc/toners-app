@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
+import { CommonActions } from '@react-navigation/native'
 import {
   BottomContainer,
   HeaderContainer,
@@ -9,6 +10,7 @@ import { CongratulationsModal } from '@src/components/CongratulationsModal'
 import { PaymentezCheckoutModal } from '@src/components/PaymentezCheckoutModal'
 import { useValues } from '@src/context/valuesContext'
 import { tfacturaApiService } from '@src/services/api'
+import { useCart } from '@src/services/cartService'
 import {
   type CreateOrderRequest,
   orderService,
@@ -20,8 +22,7 @@ import appColors from '@src/themes/appColors'
 import { fontSizes } from '@src/themes/appConstant'
 import { SendMoney } from '@src/utils/icon'
 import images from '@src/utils/images'
-import { navigateToHome } from '@src/utils/navigationHelper'
-import { LinearGradient } from 'expo-linear-gradient'
+import { usePostHog } from 'posthog-react-native'
 import { useEffect, useState } from 'react'
 import {
   ActivityIndicator,
@@ -71,39 +72,43 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
   const [isPaymentezModalVisible, setPaymentezModalVisible] = useState(false)
   const [paymentezReference, setPaymentezReference] = useState('')
 
-  const isUserInfoComplete = typeof userData !== 'undefined' ? (() => {
-    if (!userData) return false
-    // Check required fields: Name, Email, Phone/Mobile, Address (Street), ID
-    const hasName = userData.name && userData.name.trim().length > 0
-    const hasEmail = userData.email && userData.email.trim().length > 0
-    const hasPhone =
-      (userData.phone && userData.phone.trim().length >= 10) ||
-      (userData.mobile && userData.mobile.trim().length >= 10)
-    const hasStreet = userData.street && userData.street.trim().length > 0
-    // Identification is usually important for billing
-    const hasId = userData.tax_id && userData.tax_id.trim().length >= 10
+  const isUserInfoComplete =
+    typeof userData !== 'undefined'
+      ? (() => {
+          if (!userData) return false
+          // Check required fields: Name, Email, Phone/Mobile, Address (Street), ID
+          const hasName = userData.name && userData.name.trim().length > 0
+          const hasEmail = userData.email && userData.email.trim().length > 0
+          const hasPhone =
+            (userData.phone && userData.phone.trim().length >= 10) ||
+            (userData.mobile && userData.mobile.trim().length >= 10)
+          const hasStreet = userData.street && userData.street.trim().length > 0
+          // Identification is usually important for billing
+          const hasId = userData.tax_id && userData.tax_id.trim().length >= 10
 
-    return !!(hasName && hasEmail && hasPhone && hasStreet && hasId)
-  })() : false
+          return !!(hasName && hasEmail && hasPhone && hasStreet && hasId)
+        })()
+      : false
 
-  const {
-    bgFullStyle,
-    textColorStyle,
-    linearColorStyle,
-    isDark,
-    t,
-    viewRTLStyle,
-    textRTLStyle,
-  } = useValues()
+  const { bgFullStyle, textColorStyle, isDark, t, viewRTLStyle, textRTLStyle } =
+    useValues()
 
-  const colors: [string, string, ...string[]] = isDark
-    ? ['#3D3F45', '#45474B', '#2A2C32']
-    : [appColors.screenBg, appColors.screenBg]
+  const posthog = usePostHog()
 
   useEffect(() => {
     loadUserData()
     handleRefreshStock()
-  }, [])
+    posthog.capture('checkout_started', {
+      total_items: cartSummary?.totalItems,
+      subtotal: cartSummary?.subtotal,
+    })
+  }, [
+    cartSummary?.subtotal,
+    cartSummary?.totalItems,
+    handleRefreshStock,
+    loadUserData,
+    posthog,
+  ])
 
   useEffect(() => {
     loadSelectedAddress()
@@ -115,11 +120,11 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
       loadUserData()
     })
     return unsubscribe
-  }, [navigation])
+  }, [navigation, loadSelectedAddress, loadUserData])
 
   useEffect(() => {
     setCurrentTotal(calculateTotal())
-  }, [cartSummary, deliveryMethod]) // Recalculate when cart or delivery method changes
+  }, [calculateTotal]) // Recalculate when cart or delivery method changes
 
   const loadUserData = async () => {
     try {
@@ -160,7 +165,8 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
         const selectedAddress = JSON.parse(addressJson)
 
         if (selectedAddress.id === 'billing_address') {
-          const useBillingAsShipping = await AsyncStorage.getItem('useBillingAsShipping') === 'true'
+          const useBillingAsShipping =
+            (await AsyncStorage.getItem('useBillingAsShipping')) === 'true'
           if (useBillingAsShipping) {
             setSelectedAddress(selectedAddress)
             return
@@ -183,7 +189,8 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
       }
 
       // Fallback 1: Use billing info if enabled
-      const useBillingAsShipping = await AsyncStorage.getItem('useBillingAsShipping') === 'true'
+      const useBillingAsShipping =
+        (await AsyncStorage.getItem('useBillingAsShipping')) === 'true'
       if (useBillingAsShipping) {
         let uData = userData
         if (!uData) {
@@ -199,10 +206,13 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
             phoneNumber: uData.mobile || uData.phone || '',
             email: uData.email || '',
             zipCode: uData.codigo_postal || '110101',
-            reference: uData.referencia || ''
+            reference: uData.referencia || '',
           }
           setSelectedAddress(billingAddr)
-          await AsyncStorage.setItem('@toners_selected_address', JSON.stringify(billingAddr))
+          await AsyncStorage.setItem(
+            '@toners_selected_address',
+            JSON.stringify(billingAddr),
+          )
           return
         }
       }
@@ -309,37 +319,39 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
       const shippingAddressLine =
         selectedAddress?.address || userData?.street || ''
       const shippingCity = selectedAddress?.city || userData?.ciudad || 'Loja'
-      const shippingZip = selectedAddress?.zipCode || userData?.codigo_postal || '110101'
-      const shippingReference = selectedAddress?.reference || userData?.referencia || ''
+      const shippingZip =
+        selectedAddress?.zipCode || userData?.codigo_postal || '110101'
+      const shippingReference =
+        selectedAddress?.reference || userData?.referencia || ''
 
       const shippingAddressObj =
         deliveryMethod === 'pickup'
           ? {
-            first_name: firstName,
-            last_name: lastName,
-            address_1: 'Tienda Toners',
-            city: 'Loja',
-            state: 'LOJA',
-            postcode: '110101',
-            email: shippingEmail,
-            phone: shippingPhone,
-            referencia: '',
-            type: 'RETIRO EN LOCAL',
-            total: 0,
-          }
+              first_name: firstName,
+              last_name: lastName,
+              address_1: 'Tienda Toners',
+              city: 'Loja',
+              state: 'LOJA',
+              postcode: '110101',
+              email: shippingEmail,
+              phone: shippingPhone,
+              referencia: '',
+              type: 'RETIRO EN LOCAL',
+              total: 0,
+            }
           : {
-            first_name: firstName,
-            last_name: lastName,
-            address_1: shippingAddressLine,
-            city: shippingCity,
-            state: 'LOJA',
-            postcode: shippingZip,
-            email: shippingEmail,
-            phone: shippingPhone,
-            referencia: shippingReference,
-            type: 'ENVIO A DOMICILIO',
-            total: (cartSummary?.subtotal || 0) >= 300 ? 0 : 3,
-          }
+              first_name: firstName,
+              last_name: lastName,
+              address_1: shippingAddressLine,
+              city: shippingCity,
+              state: 'LOJA',
+              postcode: shippingZip,
+              email: shippingEmail,
+              phone: shippingPhone,
+              referencia: shippingReference,
+              type: 'ENVIO A DOMICILIO',
+              total: (cartSummary?.subtotal || 0) >= 300 ? 0 : 3,
+            }
 
       const orderData: CreateOrderRequest = {
         payment_method: 'TRANSFERENCIA',
@@ -360,11 +372,18 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
       const orderResult = await orderService.createOrder(orderData)
 
       if (orderResult.success) {
+        posthog.capture('order_completed', {
+          order_id: (orderResult.message as any)?.id || orderResult.order_id,
+          payment_method: 'transfer',
+          delivery_method: deliveryMethod,
+          total: calculateTotal(),
+          total_items: cartSummary?.totalItems,
+        })
         setCreatedOrderData({
           order_id: (orderResult.message as any)?.id || orderResult.order_id,
           status: (orderResult.message as any)?.status || 'pending',
         })
-        setFinalOrderTotal(calculateTotal());
+        setFinalOrderTotal(calculateTotal())
         await clearCart()
         setShowCongratulations(true)
       } else {
@@ -462,6 +481,11 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
         )
         setPaymentezReference(reference)
         setPaymentezModalVisible(true)
+        posthog.capture('payment_initiated', {
+          payment_method: 'card',
+          amount: paymentOrder.amount,
+          total_items: cartSummary?.totalItems,
+        })
       } catch (error: any) {
         Alert.alert('Error', `No se pudo iniciar el pago: ${error.message}`)
       }
@@ -531,37 +555,39 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
       const shippingAddressLine =
         selectedAddress?.address || userData?.street || ''
       const shippingCity = selectedAddress?.city || userData?.ciudad || 'Loja'
-      const shippingZip = selectedAddress?.zipCode || userData?.codigo_postal || '110101'
-      const shippingReference = selectedAddress?.reference || userData?.referencia || ''
+      const shippingZip =
+        selectedAddress?.zipCode || userData?.codigo_postal || '110101'
+      const shippingReference =
+        selectedAddress?.reference || userData?.referencia || ''
 
       const shippingAddressObj =
         deliveryMethod === 'pickup'
           ? {
-            first_name: firstName,
-            last_name: lastName,
-            address_1: 'Tienda Toners',
-            city: 'Loja',
-            state: 'LOJA',
-            postcode: '110101',
-            email: shippingEmail,
-            phone: shippingPhone,
-            referencia: '',
-            type: 'RETIRO EN LOCAL',
-            total: 0,
-          }
+              first_name: firstName,
+              last_name: lastName,
+              address_1: 'Tienda Toners',
+              city: 'Loja',
+              state: 'LOJA',
+              postcode: '110101',
+              email: shippingEmail,
+              phone: shippingPhone,
+              referencia: '',
+              type: 'RETIRO EN LOCAL',
+              total: 0,
+            }
           : {
-            first_name: firstName,
-            last_name: lastName,
-            address_1: shippingAddressLine,
-            city: shippingCity,
-            state: 'LOJA',
-            postcode: shippingZip,
-            email: shippingEmail,
-            phone: shippingPhone,
-            referencia: shippingReference,
-            type: 'ENVIO A DOMICILIO',
-            total: (cartSummary?.subtotal || 0) >= 300 ? 0 : 3,
-          }
+              first_name: firstName,
+              last_name: lastName,
+              address_1: shippingAddressLine,
+              city: shippingCity,
+              state: 'LOJA',
+              postcode: shippingZip,
+              email: shippingEmail,
+              phone: shippingPhone,
+              referencia: shippingReference,
+              type: 'ENVIO A DOMICILIO',
+              total: (cartSummary?.subtotal || 0) >= 300 ? 0 : 3,
+            }
 
       // Crear pedido en la API después del pago exitoso
       const orderData: CreateOrderRequest = {
@@ -585,8 +611,15 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
 
       if (orderResult.success) {
         console.log('✅ Pedido creado exitosamente')
+        posthog.capture('order_completed', {
+          order_id: orderResult.order_id,
+          payment_method: 'card',
+          delivery_method: deliveryMethod,
+          total: calculateTotal(),
+          total_items: cartSummary?.totalItems,
+        })
         setCreatedOrderData(orderResult)
-        setFinalOrderTotal(calculateTotal());
+        setFinalOrderTotal(calculateTotal())
         await clearCart()
         setShowCongratulations(true)
       } else {
@@ -607,6 +640,11 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
 
   const handlePaymentezError = (error: any) => {
     console.log('🔴 Pago con error:', error)
+    posthog.capture('payment_failed', {
+      payment_method: 'card',
+      error_description: error.description || error.message,
+      total: currentTotal,
+    })
     Alert.alert(
       'Error en Pago',
       error.description || error.message || 'La transacción no fue exitosa.',
@@ -615,21 +653,36 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
 
   const handleViewOrder = () => {
     setShowCongratulations(false)
-    const itemsSnapshot = JSON.parse(JSON.stringify(cartSummary?.items || []))
+    ;(navigation as any).dispatch(
+      CommonActions.reset({
+        index: 0,
+        routes: [{ name: 'Drawer' }],
+      }),
+    )
 
-      ; (navigation as any).navigate('OrderStatus', {
-        orderData: createdOrderData,
-        orderId: createdOrderData?.order_id,
-        orderStatus: createdOrderData?.status || 'pending',
-        paymentMethod: paymentMethod,
-        cartItems: itemsSnapshot,
-        totalAmount: cartSummary?.subtotal || 0,
-      })
+    setTimeout(() => {
+      // Ir explícitamente al Tab ProfileScreen dentro de la ruta Home (Drawer)
+      ;(navigation as any).navigate('Home', { screen: 'ProfileScreen' })
+
+      setTimeout(() => {
+        ;(navigation as any).navigate('OrdersScreen', {
+          openOrderId: createdOrderData?.order_id || createdOrderData?.name,
+        })
+      }, 100)
+    }, 100)
   }
 
   const handleContinueShopping = () => {
     setShowCongratulations(false)
-    navigateToHome(navigation)
+    ;(navigation as any).dispatch(
+      CommonActions.reset({
+        index: 0,
+        routes: [{ name: 'Drawer' }],
+      }),
+    )
+    setTimeout(() => {
+      ;(navigation as any).navigate('Home', { screen: 'HomeScreen' })
+    }, 100)
   }
 
   return (
@@ -654,8 +707,6 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
               external.mb_15,
               {
                 backgroundColor: '#FFEBEE',
-                borderColor: '#ea6464ff',
-                borderWidth: 1,
                 borderRadius: 8,
                 padding: 12,
                 flexDirection: 'row',
@@ -673,8 +724,8 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
                 ⚠️ Información Incompleta
               </Text>
               <Text style={{ color: '#D32F2F', marginTop: 4 }}>
-                Completa la información de usuario en la sección de usuario antes
-                de continuar.
+                Completa la información de usuario en la sección de usuario
+                antes de continuar.
               </Text>
             </View>
             <Text
@@ -690,18 +741,16 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
           </TouchableOpacity>
         )}
         {/* Método de Entrega */}
-        <LinearGradient
-          start={{ x: 0.0, y: 0.0 }}
-          end={{ x: 0.0, y: 1.0 }}
-          colors={colors}
-          style={[styles.viewContainer, { borderRadius: 6 }]}
+        <View
+          style={[
+            styles.viewContainer,
+            {
+              borderRadius: 6,
+              backgroundColor: isDark ? '#2B2D33' : '#FFFFFF',
+            },
+          ]}
         >
-          <LinearGradient
-            start={{ x: 0.0, y: 0.0 }}
-            end={{ x: 0.0, y: 1.0 }}
-            colors={linearColorStyle}
-            style={[styles.menuItemContent]}
-          >
+          <View style={[styles.menuItemContent]}>
             <Text
               style={[
                 external.mh_15,
@@ -753,7 +802,9 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
                   Envío a Domicilio
                 </Text>
                 <Text style={[commonStyles.subtitleText]}>
-                  {(cartSummary?.subtotal || 0) >= 300 ? 'Envío Gratis' : '+ $3.00'}
+                  {(cartSummary?.subtotal || 0) >= 300
+                    ? 'Envío Gratis'
+                    : '+ $3.00'}
                 </Text>
               </View>
               <RadioButton
@@ -769,7 +820,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
                   external.mh_20,
                   external.mb_15,
                   {
-                    backgroundColor: '#F5F5F5',
+                    backgroundColor: isDark ? '#2B2D33' : '#F5F5F5',
                     padding: 15,
                     borderRadius: 8,
                     borderLeftWidth: 4,
@@ -782,7 +833,11 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
                     <Text
                       style={[
                         commonStyles.subtitleText,
-                        { color: '#333', fontWeight: 'bold', marginBottom: 5 },
+                        {
+                          color: isDark ? textColorStyle : '#333',
+                          fontWeight: 'bold',
+                          marginBottom: 5,
+                        },
                       ]}
                     >
                       📍 Enviando a: {selectedAddress.title}
@@ -790,7 +845,10 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
                     <Text
                       style={[
                         commonStyles.subtitleText,
-                        { color: '#555', marginBottom: 5 },
+                        {
+                          color: isDark ? textColorStyle : '#555',
+                          marginBottom: 5,
+                        },
                       ]}
                     >
                       {selectedAddress.address}
@@ -798,7 +856,10 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
                     <Text
                       style={[
                         commonStyles.subtitleText,
-                        { color: '#555', marginBottom: 10 },
+                        {
+                          color: isDark ? textColorStyle : '#555',
+                          marginBottom: 10,
+                        },
                       ]}
                     >
                       Tel: {selectedAddress.phoneNumber}
@@ -828,7 +889,10 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
                     <Text
                       style={[
                         commonStyles.subtitleText,
-                        { color: '#333', marginBottom: 10 },
+                        {
+                          color: isDark ? textColorStyle : '#333',
+                          marginBottom: 10,
+                        },
                       ]}
                     >
                       No has seleccionado una dirección de envío.
@@ -961,22 +1025,20 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
                 </TouchableOpacity>
               </View>
             )}
-          </LinearGradient>
-        </LinearGradient>
+          </View>
+        </View>
 
         {/* Método de Pago */}
-        <LinearGradient
-          start={{ x: 0.0, y: 0.0 }}
-          end={{ x: 0.0, y: 1.0 }}
-          colors={colors}
-          style={[styles.viewContainer, { borderRadius: 6 }]}
+        <View
+          style={[
+            styles.viewContainer,
+            {
+              borderRadius: 6,
+              backgroundColor: isDark ? '#2B2D33' : '#FFFFFF',
+            },
+          ]}
         >
-          <LinearGradient
-            start={{ x: 0.0, y: 0.0 }}
-            end={{ x: 0.0, y: 1.0 }}
-            colors={linearColorStyle}
-            style={[styles.menuItemContent]}
-          >
+          <View style={[styles.menuItemContent]}>
             <Text
               style={[
                 external.mh_15,
@@ -1085,23 +1147,21 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
                 checked={paymentMethod === 'transfer'}
               />
             </View>
-          </LinearGradient>
-        </LinearGradient>
+          </View>
+        </View>
 
         {/* Datos Bancarios - mostrar solo si selecciona transferencia */}
         {showBankDetails && (
-          <LinearGradient
-            start={{ x: 0.0, y: 0.0 }}
-            end={{ x: 0.0, y: 1.0 }}
-            colors={colors}
-            style={[styles.viewContainer, { borderRadius: 6 }]}
+          <View
+            style={[
+              styles.viewContainer,
+              {
+                borderRadius: 6,
+                backgroundColor: isDark ? '#2B2D33' : '#FFFFFF',
+              },
+            ]}
           >
-            <LinearGradient
-              start={{ x: 0.0, y: 0.0 }}
-              end={{ x: 0.0, y: 1.0 }}
-              colors={linearColorStyle}
-              style={[styles.menuItemContent, external.p_15]}
-            >
+            <View style={[styles.menuItemContent, external.p_15]}>
               <Text
                 style={[
                   commonStyles.titleText19,
@@ -1348,23 +1408,21 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
                   Enviar comprobante por Email
                 </Text>
               </TouchableOpacity>
-            </LinearGradient>
-          </LinearGradient>
+            </View>
+          </View>
         )}
 
         {paymentMethod === 'card' && (
-          <LinearGradient
-            start={{ x: 0.0, y: 0.0 }}
-            end={{ x: 0.0, y: 1.0 }}
-            colors={colors}
-            style={[styles.viewContainer, { borderRadius: 6 }]}
+          <View
+            style={[
+              styles.viewContainer,
+              {
+                borderRadius: 6,
+                backgroundColor: isDark ? '#2B2D33' : '#FFFFFF',
+              },
+            ]}
           >
-            <LinearGradient
-              start={{ x: 0.0, y: 0.0 }}
-              end={{ x: 0.0, y: 1.0 }}
-              colors={linearColorStyle}
-              style={[styles.menuItemContent]}
-            >
+            <View style={[styles.menuItemContent]}>
               <View style={[external.p_15, external.ai_center]}>
                 <Text
                   style={[
@@ -1393,8 +1451,8 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
                   />
                 </View>
               </View>
-            </LinearGradient>
-          </LinearGradient>
+            </View>
+          </View>
         )}
       </ScrollView>
 
@@ -1407,7 +1465,6 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
           backgroundColor: bgFullStyle,
         }}
       >
-
         <BottomContainer
           leftValue={
             <View style={{ marginLeft: 20 }}>
@@ -1430,12 +1487,15 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
                 external.fd_row,
                 external.ai_center,
                 external.pt_4,
-                (deliveryMethod === 'shipping' && !selectedAddress) || !isUserInfoComplete
+                (deliveryMethod === 'shipping' && !selectedAddress) ||
+                !isUserInfoComplete
                   ? { opacity: 0.5 }
                   : {},
               ]}
               disabled={
-                loading || (deliveryMethod === 'shipping' && !selectedAddress) || !isUserInfoComplete
+                loading ||
+                (deliveryMethod === 'shipping' && !selectedAddress) ||
+                !isUserInfoComplete
               }
             >
               {loading ? (

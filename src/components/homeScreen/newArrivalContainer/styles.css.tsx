@@ -6,24 +6,24 @@ import { StyleSheet } from 'react-native'
 
 const styles = StyleSheet.create({
   container: {
-    marginTop: windowHeight(7),
     flexDirection: 'row',
     padding: windowHeight(1),
     borderRadius: windowHeight(10),
     borderWidth: windowHeight(0.6),
     borderColor: '#EDF0FF',
     backgroundColor: '#fff',
+    marginBottom: windowHeight(3),
   },
   imageContainer: {
-    height: windowHeight(70),
-    width: windowWidth(108),
+    height: windowHeight(75),
+    width: windowWidth(75),
     alignItems: 'center',
     justifyContent: 'center',
   },
   image: {
-    width: windowWidth(120),
-    height: windowHeight(80),
-    resizeMode: 'cover',
+    width: windowWidth(75),
+    height: windowHeight(75),
+    resizeMode: 'contain',
   },
   textContainer: {
     ...external.mh_8,
@@ -32,6 +32,8 @@ const styles = StyleSheet.create({
     width: '75%',
     color: appColors.titleText,
     fontSize: fontSizes.FONT19,
+    lineHeight: fontSizes.FONT19 * 1.3,
+    height: fontSizes.FONT19 * 1.3 * 3,
   },
   ratingContainer: {
     ...external.fd_row,

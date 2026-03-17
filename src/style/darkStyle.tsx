@@ -1,7 +1,7 @@
 import appColors from '@src/themes/appColors'
 
 export const bgFullStyle = (value: boolean): string => {
-  const direction: string = value ? appColors.blackBg : appColors.lightScreenBg
+  const direction: string = value ? appColors.darkBackground : appColors.lightScreenBg
   return direction
 }
 
@@ -23,12 +23,12 @@ export const linearColorStyle = (value: boolean): string[] => {
 }
 
 export const subtitleColorStyle = (value: boolean): string => {
-  const direction: string = value ? appColors.screenBg : appColors.subtitle
+  const direction: string = value ? appColors.screenBg : appColors.textSecondary
   return direction
 }
 
 export const imageContainer = (value: boolean): string => {
-  const direction: string = value ? appColors.blackBg : appColors.bgLayout
+  const direction: string = value ? appColors.darkBackground : appColors.lightScreenBg
   return direction
 }
 
