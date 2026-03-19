@@ -26,7 +26,7 @@ export function TopBrandContainer({
   const navigation = useNavigation<any>()
 
   const _colors = isDark
-    ? (['#3F4146', '#26282D'] as const)
+    ? (['#FFFFFF', '#F2F2F7'] as const)
     : ([appColors.screenBg, appColors.screenBg] as const)
 
   const renderItem = ({ item }: any) => (
