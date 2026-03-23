@@ -17,7 +17,6 @@ import {
   MapAddressScreen,
   MyBeg,
   MyWhishList,
-  OnboardingTwo,
   OrderStatus,
   PaymentScreen,
   ProductDetailOne,
@@ -55,36 +54,11 @@ function SimpleLoader({ message = 'Cargando...' }: { message?: string }) {
 const AuthStack = createNativeStackNavigator()
 const MainAppStack = createNativeStackNavigator()
 
-// Stack de Autenticación Navigator
-// Determines start screen based on whether onboarding was completed
-function AuthNavigator() {
-  const { hasOnboarded } = useValues() // Get onboarding status from context
-
-  const initialRouteName = hasOnboarded ? 'Login' : 'OnboardingTwo'
-
-  return (
-    <AuthStack.Navigator
-      initialRouteName={initialRouteName}
-      screenOptions={{ headerShown: false }}
-    >
-      {!hasOnboarded && (
-        <AuthStack.Screen name="OnboardingTwo" component={OnboardingTwo} />
-      )}
-      <AuthStack.Screen name="Login" component={LoginScreen} />
-      <AuthStack.Screen name="Register" component={RegisterScreen} />
-      <AuthStack.Screen
-        name="ForgotPassword"
-        component={ForgotPasswordScreen}
-      />
-    </AuthStack.Navigator>
-  )
-}
-
-// Main App Navigator (includes Drawer and other screens accessible after login)
+// Main App Navigator (includes Drawer and other screens accessible after login or as guest)
 function MainNavigator() {
   return (
     <MainAppStack.Navigator
-      initialRouteName="Drawer" // Default to Drawer navigator
+      initialRouteName="Drawer"
       screenOptions={{ headerShown: false }}
     >
       <MainAppStack.Screen name="Drawer" component={CustomDrawerNavigator} />
@@ -114,6 +88,11 @@ function MainNavigator() {
       <MainAppStack.Screen name="MyBeg" component={MyBeg} />
       <MainAppStack.Screen name="ProfileScreen" component={ProfileScreen} />
       <MainAppStack.Screen name="UserInfoScreen" component={UserInfoScreen} />
+      
+      {/* Auth screens accessible for guests trying to log in */}
+      <MainAppStack.Screen name="Login" component={LoginScreen} />
+      <MainAppStack.Screen name="Register" component={RegisterScreen} />
+      <MainAppStack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
     </MainAppStack.Navigator>
   )
 }
@@ -151,10 +130,10 @@ export default function App(): JSX.Element {
 }
 
 function RootNavigator() {
-  const { isAuthenticated, hasOnboarded, isDark, bgFullStyle } = useValues()
+  const { isAuthenticated, isDark, bgFullStyle } = useValues()
 
   // Show loader while checking auth/onboarding status
-  if (isAuthenticated === null || hasOnboarded === null) {
+  if (isAuthenticated === null) {
     return <SimpleLoader message="Verificando sesión..." />
   }
 
@@ -179,7 +158,7 @@ function RootNavigator() {
             propsToCapture: ['testID'],
           }}
         >
-          {isAuthenticated ? <MainNavigator /> : <AuthNavigator />}
+          <MainNavigator />
         </PostHogProvider>
       </NavigationContainer>
     </SafeAreaView>

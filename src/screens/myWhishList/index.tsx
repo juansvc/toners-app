@@ -3,6 +3,7 @@
 import { Feather } from '@expo/vector-icons'
 import { useFocusEffect, useNavigation } from '@react-navigation/native'
 import { ErrorContainer, FullHeader } from '@src/commonComponents'
+import { RequireLoginView } from '@src/commonComponents/requireLoginView'
 import { FavoriteButton } from '@src/components/cartComponents'
 import { useValues } from '@src/context/valuesContext'
 import { tfacturaApiService } from '@src/services/api'
@@ -27,7 +28,7 @@ export function MyWhishList() {
   const navigation = useNavigation<any>()
   const { favorites, removeFromFavorites, removeMultipleFromFavorites } =
     useCart()
-  const { t, bgFullStyle, textColorStyle, isDark } = useValues()
+  const { t, bgFullStyle, textColorStyle, isDark, isAuthenticated } = useValues()
 
   const [favoriteProducts, setFavoriteProducts] = useState<any[]>([])
   const [isLoading, setIsLoading] = useState(false)
@@ -386,7 +387,7 @@ export function MyWhishList() {
           text={
             <View style={[external.fd_row, external.ai_center]}>
               {/* Botón de limpiar todo - Reemplazado por icono */}
-              {favoriteProducts.length > 0 && (
+              {favoriteProducts.length > 0 && isAuthenticated && (
                 <TouchableOpacity
                   onPress={handleClearAllFavorites}
                   style={{
@@ -405,7 +406,9 @@ export function MyWhishList() {
       </View>
 
       {/* Contenido */}
-      {isLoading ? (
+      {!isAuthenticated ? (
+        <RequireLoginView title="Mis Favoritos" message="Inicia sesión para guardar y ver tus productos favoritos." />
+      ) : isLoading ? (
         <View style={[external.fx_1, external.js_center, external.ai_center]}>
           <ActivityIndicator size="large" color="#1196d4" />
           <Text

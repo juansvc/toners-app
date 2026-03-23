@@ -44,8 +44,6 @@ interface CommonContextType {
   // Auth state props
   isAuthenticated: boolean | null // null = loading, true = logged in, false = logged out
   setIsAuthenticated: React.Dispatch<React.SetStateAction<boolean | null>>
-  hasOnboarded: boolean | null // null = loading, true = seen, false = not seen
-  setHasOnboarded: React.Dispatch<React.SetStateAction<boolean | null>>
   banners: Banner[]
   subanners: Banner[]
 }
@@ -65,7 +63,7 @@ export function AppProvider({ children }: AppProviderProps): JSX.Element {
 
   //  auth/onboarding globally accessible via context
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null)
-  const [hasOnboarded, setHasOnboarded] = useState<boolean | null>(null)
+  
   const [banners, setBanners] = useState<Banner[]>([])
   const [subanners, setSubanners] = useState<Banner[]>([])
 
@@ -79,21 +77,17 @@ export function AppProvider({ children }: AppProviderProps): JSX.Element {
     const checkInitialStatus = async () => {
       try {
         const token = await AsyncStorage.getItem('userToken')
-        const onboarded = await AsyncStorage.getItem('hasOnboarded')
         const theme = await AsyncStorage.getItem('isDark')
 
         setIsAuthenticated(!!token)
-        setHasOnboarded(onboarded === 'true')
         if (theme !== null) {
           setIsDarkState(theme === 'true')
         }
 
         console.log('Initial Check - Token exists:', !!token)
-        console.log('Initial Check - Has onboarded:', onboarded === 'true')
       } catch (e) {
         console.error('Failed to fetch initial status from storage', e)
         setIsAuthenticated(false)
-        setHasOnboarded(false)
       }
     }
 
@@ -166,8 +160,6 @@ export function AppProvider({ children }: AppProviderProps): JSX.Element {
     // Provide auth state and setters
     isAuthenticated,
     setIsAuthenticated,
-    hasOnboarded,
-    setHasOnboarded,
     banners,
     subanners,
   }

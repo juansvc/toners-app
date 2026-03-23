@@ -8,6 +8,7 @@ import {
 } from '@src/commonComponents'
 import { CongratulationsModal } from '@src/components/CongratulationsModal'
 import { PaymentezCheckoutModal } from '@src/components/PaymentezCheckoutModal'
+import { RequireLoginView } from '@src/commonComponents/requireLoginView'
 import { useValues } from '@src/context/valuesContext'
 import { tfacturaApiService } from '@src/services/api'
 import { useCart } from '@src/services/cartService'
@@ -89,7 +90,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
         })()
       : false
 
-  const { bgFullStyle, textColorStyle, isDark, t, viewRTLStyle, textRTLStyle } =
+  const { bgFullStyle, textColorStyle, isDark, t, viewRTLStyle, textRTLStyle, isAuthenticated } =
     useValues()
 
   const posthog = usePostHog()
@@ -682,6 +683,15 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
     setTimeout(() => {
       ;(navigation as any).navigate('Home', { screen: 'HomeScreen' })
     }, 100)
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <View style={[commonStyles.commonContainer, { backgroundColor: bgFullStyle }]}>
+        <HeaderContainer value={t('transData.checkout')} />
+        <RequireLoginView title="Completa tu compra" message="Inicia sesión para poder procesar tu pago y envíos." />
+      </View>
+    )
   }
 
   return (
