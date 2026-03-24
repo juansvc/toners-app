@@ -186,16 +186,15 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
   const [userInfo, setUserInfo] = useState<any>(null)
 
   const [deleteModalVisible, setDeleteModalVisible] = useState(false)
-  const [deleteReason, setDeleteReason] = useState('No la uso / No me sirve')
+  const [deleteReason, setDeleteReason] = useState('No es de mi utilidad')
   const [deleting, setDeleting] = useState(false)
 
   const DELETE_REASONS = [
-    'No la uso / No me sirve',
-    'La app no resuelve una necesidad real o dejó de ser útil.',
-    'Problemas de rendimiento / La app se cierra sola (crashes)',
-    'La app no es intuitiva o difícil de usar',
-    'La app se siente abandonada, no se actualiza o el contenido nunca cambia.',
-    'Ya no necesito la cuenta / Quiero borrar mis datos',
+    'No es de mi utilidad',
+    'No funciona correctamente en mi dispositivo',
+    'Es compleja y no entiendo su uso',
+    'No necesito la cuenta y quiero borrar mis datos',
+    'Otro',
   ]
 
   const [modalVisible, setModalVisible] = useState(false)
