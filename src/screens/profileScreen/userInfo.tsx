@@ -10,6 +10,7 @@ import {
 } from '@src/commonComponents'
 import { useValues } from '@src/context/valuesContext'
 import { tfacturaApiService } from '@src/services/api'
+import { logoutUser } from '@src/services/authService'
 import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
 import appColors from '@src/themes/appColors'
@@ -184,6 +185,19 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
   const [loading, setLoading] = useState(true)
   const [userInfo, setUserInfo] = useState<any>(null)
 
+  const [deleteModalVisible, setDeleteModalVisible] = useState(false)
+  const [deleteReason, setDeleteReason] = useState('No la uso / No me sirve')
+  const [deleting, setDeleting] = useState(false)
+
+  const DELETE_REASONS = [
+    'No la uso / No me sirve',
+    'La app no resuelve una necesidad real o dejó de ser útil.',
+    'Problemas de rendimiento / La app se cierra sola (crashes)',
+    'La app no es intuitiva o difícil de usar',
+    'La app se siente abandonada, no se actualiza o el contenido nunca cambia.',
+    'Ya no necesito la cuenta / Quiero borrar mis datos',
+  ]
+
   const [modalVisible, setModalVisible] = useState(false)
   const [editData, setEditData] = useState<any>({
     name: '',
@@ -251,6 +265,33 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
       .match(
         /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/,
       )
+  }
+
+  const handleDeleteAccount = async () => {
+    Alert.alert(
+      '¿Estás seguro?',
+      'Esta acción es irreversible y tu cuenta será eliminada permanentemente. ¿Deseas continuar?',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        { 
+          text: 'Eliminar cuenta', 
+          style: 'destructive',
+          onPress: async () => {
+             try {
+                setDeleting(true)
+                await tfacturaApiService.deleteAccount(deleteReason)
+                Alert.alert('Éxito', 'Tu cuenta ha sido eliminada correctamente.')
+                setDeleteModalVisible(false)
+                await logoutUser()
+             } catch (error: any) {
+                Alert.alert('Error', error.message || 'No se pudo eliminar la cuenta. Intente de nuevo.')
+             } finally {
+                setDeleting(false)
+             }
+          }
+        }
+      ]
+    )
   }
 
   const handleSave = async () => {
@@ -506,6 +547,15 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
                 onPress={handleEdit}
               />
             </View>
+
+            <TouchableOpacity 
+              style={[external.mt_20, external.mb_20, external.ai_center]} 
+              onPress={() => setDeleteModalVisible(true)}
+            >
+              <Text style={{ color: '#E02020', fontSize: 13, fontWeight: '500' }}>
+                Eliminar cuenta
+              </Text>
+            </TouchableOpacity>
           </View>
         ) : null}
       </ScrollView>
@@ -690,6 +740,55 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
               </View>
             </ScrollView>
           </KeyboardAwareContainer>
+        }
+      />
+
+      <CommonModal
+        isVisible={deleteModalVisible}
+        value={
+          <View>
+            <View style={[external.fd_row, external.ai_center, external.js_space, external.mb_20]}>
+              <Text style={[commonStyles.hederH2, { color: textColorStyle, flex: 1 }]}>
+                Eliminar cuenta
+              </Text>
+              <TouchableOpacity onPress={() => setDeleteModalVisible(false)}>
+                <Cross />
+              </TouchableOpacity>
+            </View>
+            <Text style={[commonStyles.subtitleText, { color: textColorStyle, marginBottom: 15 }]}>
+              Lamentamos verte ir. Por favor, dinos por qué deseas eliminar tu cuenta:
+            </Text>
+            
+            <View style={{ zIndex: 1000 }}>
+              <DropdownInput
+                title="Motivo"
+                value={deleteReason}
+                onSelect={(val) => setDeleteReason(val)}
+                values={DELETE_REASONS}
+              />
+            </View>
+
+            <View style={[external.mt_30, external.fd_row, external.js_space, { zIndex: 1 }]}>
+              <View style={{ width: '45%' }}>
+                <NavigationButton
+                  title="Cancelar"
+                  backgroundColor={appColors.screenBg}
+                  color={textColorStyle}
+                  borderWidth={1}
+                  onPress={() => setDeleteModalVisible(false)}
+                />
+              </View>
+              <View style={{ width: '45%' }}>
+                <NavigationButton
+                  title={deleting ? 'Eliminando...' : 'Eliminar'}
+                  backgroundColor="#E02020"
+                  color="#fff"
+                  onPress={handleDeleteAccount}
+                  disabled={deleting}
+                />
+              </View>
+            </View>
+          </View>
         }
       />
     </View>
