@@ -1,6 +1,7 @@
 import { RightArrow } from '@src/assets/icons/rightArrow'
 import { useValues } from '@src/context/valuesContext'
 import { profileData } from '@src/data/profileData'
+import { RequireLoginView } from '@src/commonComponents/requireLoginView'
 import { logoutUser } from '@src/services/authService'
 import { external } from '@src/style/external.css'
 import appColors from '@src/themes/appColors'
@@ -11,6 +12,7 @@ import styles from './style.css'
 
 export function ProfileScreen({ navigation }: any) {
   const {
+    isAuthenticated,
     textColorStyle,
     linearColorStyle,
     bgFullStyle,
@@ -66,6 +68,10 @@ export function ProfileScreen({ navigation }: any) {
         navigation.navigate(item.screenName)
       }
     }
+  }
+
+  if (!isAuthenticated) {
+    return <RequireLoginView title="Mi Perfil" message="Inicia sesión para ver y editar los datos de tu perfil." />
   }
 
   return (

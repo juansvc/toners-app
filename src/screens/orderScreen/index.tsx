@@ -5,6 +5,7 @@ import {
 } from '@expo/vector-icons'
 import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native'
 import { SolidLine } from '@src/commonComponents/solidLine'
+import { RequireLoginView } from '@src/commonComponents/requireLoginView'
 import { useValues } from '@src/context/valuesContext'
 import { type LineItem, type Order, tfacturaApiService } from '@src/services/api'
 import { commonStyles } from '@src/style/commonStyle.css'
@@ -394,7 +395,7 @@ const OrderDetailScreen = ({
 }
 
 export function OrdersScreen() {
-  const { textColorStyle, bgFullStyle } = useValues()
+  const { textColorStyle, bgFullStyle, isAuthenticated } = useValues()
   const navigation = useNavigation()
   const route = useRoute<any>()
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null)
@@ -585,7 +586,11 @@ export function OrdersScreen() {
           MIS PEDIDOS
         </Text>
       </View>
-      {renderContent()}
+      {!isAuthenticated ? (
+        <RequireLoginView title="Mis Pedidos" message="Inicia sesión para ver el historial de tus pedidos." />
+      ) : (
+        renderContent()
+      )}
     </View>
   )
 }

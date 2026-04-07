@@ -440,6 +440,11 @@ export function ProductSwiper() {
                 productId: item.targetId,
                 id: item.targetId,
               })
+            } else if (item.target === 'brand') {
+              // Navigate to brand detail
+              navigation.navigate('CategoryDetail', {
+                brand: item.targetId,
+              })
             }
           }}
           activeOpacity={0.9}
@@ -502,7 +507,7 @@ export function ProductSwiper() {
                 } else if (item.target === 'product') {
                   navigation.navigate('ProductDetailOne', { productId: item.targetId, id: item.targetId });
                 } else if (item.target === 'brand') {
-                  navigation.navigate('BrandDetail', { brandName: item.targetId });
+                  navigation.navigate('CategoryDetail', { brand: item.targetId });
                 }
               }}
             >
