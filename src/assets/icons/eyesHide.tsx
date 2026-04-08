@@ -4,7 +4,7 @@ interface KeyProps {
   color?: string
 }
 
-export function EyesHide({ color }: KeyProps) {
+export function EyesHide({ color = '#051E47' }: KeyProps) {
   return (
     <Svg width={20} height={20} fill="none">
       <Path

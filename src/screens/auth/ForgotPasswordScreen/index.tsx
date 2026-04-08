@@ -186,7 +186,7 @@ const ForgotPasswordScreen = () => {
               onPress={() => setShowTemp(!showTemp)}
               style={styles.eyeIcon}
             >
-              {showTemp ? <EyesShow /> : <EyesHide />}
+              {showTemp ? <EyesShow color={textColorStyle} /> : <EyesHide color={textColorStyle} />}
             </TouchableOpacity>
           </View>
 
@@ -204,7 +204,7 @@ const ForgotPasswordScreen = () => {
               onPress={() => setShowNew(!showNew)}
               style={styles.eyeIcon}
             >
-              {showNew ? <EyesShow /> : <EyesHide />}
+              {showNew ? <EyesShow color={textColorStyle} /> : <EyesHide color={textColorStyle} />}
             </TouchableOpacity>
           </View>
 
@@ -222,7 +222,7 @@ const ForgotPasswordScreen = () => {
               onPress={() => setShowConfirm(!showConfirm)}
               style={styles.eyeIcon}
             >
-              {showConfirm ? <EyesShow /> : <EyesHide />}
+              {showConfirm ? <EyesShow color={textColorStyle} /> : <EyesHide color={textColorStyle} />}
             </TouchableOpacity>
           </View>
 

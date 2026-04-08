@@ -173,7 +173,7 @@ const LoginScreen = () => {
           onPress={() => setShowPassword(!showPassword)}
           style={{ position: 'absolute', right: 15, top: 15 }}
         >
-          {showPassword ? <EyesShow /> : <EyesHide />}
+          {showPassword ? <EyesShow color={textColorStyle} /> : <EyesHide color={textColorStyle} />}
         </TouchableOpacity>
       </View>
 

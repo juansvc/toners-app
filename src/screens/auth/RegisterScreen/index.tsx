@@ -268,9 +268,9 @@ export function RegisterScreen() {
               style={{ position: 'absolute', right: 15, top: 15 }}
             >
               {showPassword ? (
-                <EyesShow />
+                <EyesShow color={textColorStyle} />
               ) : (
-                <EyesHide color={appColors.primary} />
+                <EyesHide color={textColorStyle} />
               )}
             </TouchableOpacity>
           </View>
@@ -316,9 +316,9 @@ export function RegisterScreen() {
               style={{ position: 'absolute', right: 15, top: 15 }}
             >
               {showConfirmPassword ? (
-                <EyesShow />
+                <EyesShow color={textColorStyle} />
               ) : (
-                <EyesHide color={appColors.primary} />
+                <EyesHide color={textColorStyle} />
               )}
             </TouchableOpacity>
           </View>
