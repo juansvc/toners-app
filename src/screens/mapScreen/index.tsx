@@ -6,7 +6,8 @@ import { external } from '@src/style/external.css'
 import appColors from '@src/themes/appColors'
 import * as Location from 'expo-location'
 import React, { useEffect, useState } from 'react'
-import { Platform, StyleSheet, Text, View } from 'react-native'
+import { Platform, StyleSheet, Text, View, TouchableOpacity } from 'react-native'
+import { MaterialIcons } from '@expo/vector-icons'
 import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps'
 
 export function MapAddressScreen({ route }: any) {
@@ -39,13 +40,29 @@ export function MapAddressScreen({ route }: any) {
       }
 
       const location = await Location.getCurrentPositionAsync({})
-      setRegion({
-        ...region,
+      setRegion((prevRegion: any) => ({
+        ...prevRegion,
         latitude: location.coords.latitude,
         longitude: location.coords.longitude,
-      })
+      }))
     })()
-  }, [region])
+  }, []) // Dependencies empty to prevent resetting on map pan
+
+  const handleLocateMe = async () => {
+    setIsGeocoding(true)
+    const { status } = await Location.requestForegroundPermissionsAsync()
+    if (status !== 'granted') {
+      setIsGeocoding(false)
+      return
+    }
+
+    const location = await Location.getCurrentPositionAsync({})
+    setRegion((prevRegion: any) => ({
+      ...prevRegion,
+      latitude: location.coords.latitude,
+      longitude: location.coords.longitude,
+    }))
+  }
 
   const performReverseGeocoding = async (
     latitude: number,
@@ -257,6 +274,27 @@ export function MapAddressScreen({ route }: any) {
             }}
           />
         </MapView>
+        
+        <TouchableOpacity 
+          style={{
+            position: 'absolute',
+            bottom: 155,
+            right: 20,
+            backgroundColor: bgFullStyle,
+            borderRadius: 30,
+            padding: 12,
+            elevation: 5,
+            shadowColor: '#000',
+            shadowOffset: { width: 0, height: 2 },
+            shadowOpacity: 0.3,
+            shadowRadius: 3,
+            zIndex: 10,
+          }}
+          onPress={handleLocateMe}
+        >
+          <MaterialIcons name="my-location" size={24} color={appColors.primary} />
+        </TouchableOpacity>
+
         <View
           style={{
             position: 'absolute',
