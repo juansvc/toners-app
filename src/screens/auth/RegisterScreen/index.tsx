@@ -25,6 +25,8 @@ import {
   View,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { PasswordValidator } from '@src/components/common/PasswordValidator'
+import { InputCheck } from '@src/utils/icon'
 import { styles } from '../LoginScreen/styles'
 
 export function RegisterScreen() {
@@ -274,6 +276,7 @@ export function RegisterScreen() {
               )}
             </TouchableOpacity>
           </View>
+          <PasswordValidator password={formData.password} />
           {errors.password ? (
             <Text
               style={{
@@ -311,16 +314,20 @@ export function RegisterScreen() {
               secureTextEntry={!showConfirmPassword}
               autoCapitalize="none"
             />
-            <TouchableOpacity
-              onPress={() => setShowConfirmPassword(!showConfirmPassword)}
-              style={{ position: 'absolute', right: 15, top: 15 }}
-            >
-              {showConfirmPassword ? (
-                <EyesShow color={textColorStyle} />
-              ) : (
-                <EyesHide color={textColorStyle} />
+            <View style={{ position: 'absolute', right: 15, top: 15, flexDirection: 'row', alignItems: 'center' }}>
+              {formData.password === formData.confirmPassword && formData.confirmPassword.length > 0 && (
+                <View style={{ marginRight: 10 }}>
+                  <InputCheck color={appColors.success || '#4CAF50'} size={20} />
+                </View>
               )}
-            </TouchableOpacity>
+              <TouchableOpacity onPress={() => setShowConfirmPassword(!showConfirmPassword)}>
+                {showConfirmPassword ? (
+                  <EyesShow color={textColorStyle} />
+                ) : (
+                  <EyesHide color={textColorStyle} />
+                )}
+              </TouchableOpacity>
+            </View>
           </View>
           {errors.confirmPassword ? (
             <Text

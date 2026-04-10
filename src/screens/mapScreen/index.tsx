@@ -25,7 +25,6 @@ export function MapAddressScreen({ route }: any) {
 
   const [addressDetails, setAddressDetails] = useState({
     city: '',
-    zipCode: '',
     address: '',
   })
   const [useNominatimOnly, setUseNominatimOnly] = useState(false)
@@ -98,9 +97,8 @@ export function MapAddressScreen({ route }: any) {
           if (addr.subregion) parts.push(addr.subregion)
         }
 
-        // Prepare fallback city/zip
+        // Prepare fallback city
         const city = addr.city || addr.subregion || addr.region || ''
-        const zipCode = addr.postalCode || ''
 
         if (parts.length === 0 && city) parts.push(city)
 
@@ -110,7 +108,6 @@ export function MapAddressScreen({ route }: any) {
         setSelectedAddress(addressString)
         setAddressDetails({
           city,
-          zipCode,
           address: addressString,
         })
         return true
@@ -196,7 +193,6 @@ export function MapAddressScreen({ route }: any) {
           addr.state ||
           addr.county ||
           ''
-        const postcode = addr.postcode || ''
 
         let addressString = ''
         if (road) addressString += road
@@ -211,7 +207,6 @@ export function MapAddressScreen({ route }: any) {
         setSelectedAddress(addressString)
         setAddressDetails({
           city: city,
-          zipCode: postcode,
           address: addressString,
         })
       } else {
@@ -230,7 +225,6 @@ export function MapAddressScreen({ route }: any) {
     setAddressDetails({
       address: `Ubicación: ${region.latitude.toFixed(4)}, ${region.longitude.toFixed(4)}`,
       city: '',
-      zipCode: '',
     })
   }
 
@@ -243,7 +237,6 @@ export function MapAddressScreen({ route }: any) {
       selectedLocation: {
         address: selectedAddress || 'Ubicación seleccionada',
         city: addressDetails.city,
-        zipCode: addressDetails.zipCode,
         latitude: region.latitude,
         longitude: region.longitude,
       },

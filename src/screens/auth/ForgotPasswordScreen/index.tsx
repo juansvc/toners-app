@@ -1,7 +1,8 @@
 import { useNavigation } from '@react-navigation/native'
 import { useTfacturaApi } from '@src/services/api'
 import { loginUser } from '@src/services/authService'
-import { BackLeft, EyesHide, EyesShow } from '@src/utils/icon' // Import icons
+import { BackLeft, EyesHide, EyesShow, InputCheck } from '@src/utils/icon' // Import icons
+import { PasswordValidator } from '@src/components/common/PasswordValidator'
 import { useState } from 'react'
 import {
   ActivityIndicator,
@@ -207,6 +208,7 @@ const ForgotPasswordScreen = () => {
               {showNew ? <EyesShow color={textColorStyle} /> : <EyesHide color={textColorStyle} />}
             </TouchableOpacity>
           </View>
+          <PasswordValidator password={newPass} />
 
           {/* Confirm Password */}
           <View style={[styles.passwordContainer, { backgroundColor: isDark ? appColors.darkBackground : appColors.white, borderColor: isDark ? '#333' : '#DDD' }]}>
@@ -218,12 +220,19 @@ const ForgotPasswordScreen = () => {
               secureTextEntry={!showConfirm}
               placeholderTextColor="#888"
             />
-            <TouchableOpacity
-              onPress={() => setShowConfirm(!showConfirm)}
-              style={styles.eyeIcon}
-            >
-              {showConfirm ? <EyesShow color={textColorStyle} /> : <EyesHide color={textColorStyle} />}
-            </TouchableOpacity>
+            <View style={{ flexDirection: 'row', alignItems: 'center', paddingRight: 5 }}>
+              {newPass === confirmPass && confirmPass.length > 0 && (
+                <View style={{ marginRight: 5 }}>
+                  <InputCheck color={appColors.success || '#4CAF50'} size={20} />
+                </View>
+              )}
+              <TouchableOpacity
+                onPress={() => setShowConfirm(!showConfirm)}
+                style={styles.eyeIcon}
+              >
+                {showConfirm ? <EyesShow color={textColorStyle} /> : <EyesHide color={textColorStyle} />}
+              </TouchableOpacity>
+            </View>
           </View>
 
           {loading ? (

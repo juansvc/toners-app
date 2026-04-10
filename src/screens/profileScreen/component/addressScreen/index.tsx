@@ -50,7 +50,6 @@ export function AddressScreen({ route }: any) {
     phoneNumber: '',
     address: '',
     city: '',
-    zipCode: '',
     email: '',
     isDefault: false,
   })
@@ -108,12 +107,6 @@ export function AddressScreen({ route }: any) {
       return
     }
 
-    // Validate Zip
-    if (!/^\d{6}$/.test(newAddress.zipCode)) {
-      Alert.alert('Error', 'El código postal debe tener exactamente 6 números')
-      return
-    }
-
     // Validate Phone (exactly 10 digits)
     if (!/^\d{10}$/.test(newAddress.phoneNumber)) {
       Alert.alert('Error', 'El teléfono debe tener exactamente 10 números')
@@ -135,7 +128,6 @@ export function AddressScreen({ route }: any) {
         phone: newAddress.phoneNumber,
         address_1: newAddress.address,
         email: newAddress.email,
-        postcode: newAddress.zipCode || '110108',
       })
 
       // 2. Update Local Storage (AsyncStorage) to keep app working as before
@@ -154,7 +146,6 @@ export function AddressScreen({ route }: any) {
               phoneNumber: newAddress.phoneNumber,
               address: newAddress.address,
               city: newAddress.city,
-              zipCode: newAddress.zipCode,
               email: newAddress.email,
               isDefault: checkedData,
             }
@@ -172,7 +163,6 @@ export function AddressScreen({ route }: any) {
           phoneNumber: newAddress.phoneNumber,
           address: newAddress.address,
           city: newAddress.city,
-          zipCode: newAddress.zipCode,
           email: newAddress.email,
           mo: 'Móvil',
           isDefault: checkedData,
@@ -266,7 +256,6 @@ export function AddressScreen({ route }: any) {
         phoneNumber: item.phoneNumber,
         address: item.address,
         city: item.city || '',
-        zipCode: item.zipCode || '',
         email: item.email || '',
         isDefault: item.isDefault || false,
       })
@@ -290,7 +279,6 @@ export function AddressScreen({ route }: any) {
           ...prev,
           address: route.params.selectedLocation.address,
           city: route.params.selectedLocation.city || prev.city || '',
-          zipCode: route.params.selectedLocation.zipCode || prev.zipCode || '',
         }
         return updated
       })
@@ -312,7 +300,6 @@ export function AddressScreen({ route }: any) {
       phoneNumber: '',
       address: '',
       city: '',
-      zipCode: '',
       email: '',
       isDefault: false,
     })
@@ -389,8 +376,7 @@ export function AddressScreen({ route }: any) {
           { textAlign: textRTLStyle },
         ]}
       >
-        {item.address} {item.city ? `, ${item.city}` : ''}{' '}
-        {item.zipCode ? ` ${item.zipCode}` : ''}
+        {item.address} {item.city ? `, ${item.city}` : ''}
       </Text>
       <View style={[styles.monoText, { flexDirection: viewRTLStyle }]}>
         <Text style={[commonStyles.subtitleText, { color: textColorStyle }]}>

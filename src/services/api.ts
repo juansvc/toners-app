@@ -728,7 +728,6 @@ class TfacturaApiService {
     phone: string
     address_1: string
     email: string
-    postcode: string
   }): Promise<any> {
     try {
       const token = await AsyncStorage.getItem('userToken')
@@ -745,7 +744,6 @@ class TfacturaApiService {
           address_1: addressData.address_1,
           address_2: 'Loja',
           email: addressData.email,
-          postcode: addressData.postcode,
         },
         Billing: {
           city: addressData.city,
@@ -755,7 +753,6 @@ class TfacturaApiService {
           address_1: addressData.address_1,
           address_2: '',
           email: addressData.email,
-          postcode: addressData.postcode,
         },
       }
 
@@ -789,7 +786,6 @@ class TfacturaApiService {
     email: string
     tax_id: string
     ciudad: string
-    codigo_postal: string
     referencia: string
   }> {
     try {
@@ -824,7 +820,6 @@ class TfacturaApiService {
     email?: string
     tax_id?: string
     ciudad?: string
-    codigo_postal?: string
     referencia?: string
   }): Promise<any> {
     try {
