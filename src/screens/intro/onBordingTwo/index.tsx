@@ -151,6 +151,15 @@ export function OnboardingTwo({ navigation }: OnboardingTwoProps) {
       <View style={styles.navigationBtnView}>
         <View style={{ bottom: windowHeight(20), gap: 17 }}>
           <NavigationButton
+            title="Explorar la Tienda"
+            backgroundColor={isDark ? '#333' : '#EEE'}
+            onPress={() => {
+              navigation.navigate('Drawer' as never)
+            }}
+            color={isDark ? '#FFF' : '#333'}
+          />
+
+          <NavigationButton
             title="Iniciar Sesión"
             backgroundColor={appColors.primary}
             onPress={() => {
@@ -160,9 +169,11 @@ export function OnboardingTwo({ navigation }: OnboardingTwoProps) {
           />
 
           <NavigationButton
-            title="Registrate"
+            title="Regístrate"
             backgroundColor={appColors.secondary}
-            onPress={() => navigation.navigate('Register' as never)}
+            onPress={() => {
+              navigation.navigate('Register' as never)
+            }}
             color={appColors.screenBg}
           />
         </View>

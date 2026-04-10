@@ -248,6 +248,10 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
         ? Math.round(((precioNormal - precioVenta) / precioNormal) * 100)
         : 0
 
+    const cardColors = isDark 
+      ? (['#2B2D33', '#2B2D33'] as const)
+      : (['#fff', '#fff'] as const)
+
     return (
       <View
         style={{
@@ -271,16 +275,16 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
           <LinearGradient
             start={{ x: 0.0, y: 0.0 }}
             end={{ x: 0.0, y: 1.0 }}
-            colors={['#fff', '#fff']}
+            colors={cardColors}
             style={[styles.viewContainer]}
           >
             <LinearGradient
               start={{ x: 0.0, y: 0.0 }}
               end={{ x: 0.0, y: 1.0 }}
-              colors={['#fff', '#fff']}
+              colors={cardColors}
               style={styles.menuItemContent}
             >
-              <View style={[styles.imgContainer, { backgroundColor: '#fff' }]}>
+              <View style={[styles.imgContainer, { backgroundColor: '#fff', borderRadius: 8, overflow: 'hidden' }]}>
                 <Image
                   style={styles.img}
                   source={imageSource}
@@ -316,7 +320,7 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
 
               <View style={[external.ph_10, external.pv_10]}>
                 <Text
-                  style={[styles.title, { color: textColorStyle }]}
+                  style={[commonStyles.titleText19, { color: textColorStyle }]}
                   numberOfLines={2}
                 >
                   {item.item_name || 'Product'}
@@ -324,7 +328,7 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
 
                 <Text
                   style={[
-                    styles.subtitle,
+                    commonStyles.subtitleText,
                     { color: textColorStyle },
                     { marginVertical: 4 },
                   ]}
@@ -433,13 +437,13 @@ export function CategoryDetail({ route }: CategoryDetailProps) {
               }}
               style={{
                 padding: 10,
-                backgroundColor: '#fff',
+                backgroundColor: isDark ? '#2B2D33' : '#fff',
                 borderRadius: 8,
                 flexDirection: 'row',
                 alignItems: 'center',
                 justifyContent: 'center',
                 borderWidth: 1,
-                borderColor: '#e0e0e0',
+                borderColor: isDark ? '#45474B' : '#e0e0e0',
               }}
             >
               <Text

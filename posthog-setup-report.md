@@ -6,8 +6,8 @@
 |------|-------|
 | SDK | `posthog-react-native` v4.37.2 |
 | Framework | Expo ~54.0.33 / React Native 0.81.5 |
-| PostHog Host | configured via `POSTHOG_HOST` env var |
-| Project Token | configured via `POSTHOG_PROJECT_TOKEN` env var |
+| PostHog Host | configured via `EXPO_PUBLIC_POSTHOG_HOST` env var |
+| Project Token | configured via `EXPO_PUBLIC_POSTHOG_PROJECT_TOKEN` env var |
 | Autocapture | touches enabled, screens disabled |
 | User identification | on login and signup |
 

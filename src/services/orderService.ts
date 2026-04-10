@@ -6,7 +6,6 @@ export interface OrderBilling {
   address_1: string
   city: string
   state: string
-  postcode: string
   email: string
   phone: string
   type?: string

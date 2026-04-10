@@ -8,6 +8,7 @@ import {
 } from '@src/commonComponents'
 import { CongratulationsModal } from '@src/components/CongratulationsModal'
 import { PaymentezCheckoutModal } from '@src/components/PaymentezCheckoutModal'
+import { RequireLoginView } from '@src/commonComponents/requireLoginView'
 import { useValues } from '@src/context/valuesContext'
 import { tfacturaApiService } from '@src/services/api'
 import { useCart } from '@src/services/cartService'
@@ -23,7 +24,7 @@ import { fontSizes } from '@src/themes/appConstant'
 import { SendMoney } from '@src/utils/icon'
 import images from '@src/utils/images'
 import { usePostHog } from 'posthog-react-native'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import {
   ActivityIndicator,
   Alert,
@@ -61,7 +62,6 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
     'shipping',
   )
   const [showBankDetails, setShowBankDetails] = useState(false)
-  const [currentTotal, setCurrentTotal] = useState('0.00')
   const [createdOrderData, setCreatedOrderData] = useState<any>(null)
   const [selectedAddress, setSelectedAddress] = useState<any>(null)
   const [userData, setUserData] = useState<any>(null)
@@ -90,7 +90,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
         })()
       : false
 
-  const { bgFullStyle, textColorStyle, isDark, t, viewRTLStyle, textRTLStyle } =
+  const { bgFullStyle, textColorStyle, isDark, t, viewRTLStyle, textRTLStyle, isAuthenticated } =
     useValues()
 
   const posthog = usePostHog()
@@ -122,9 +122,6 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
     return unsubscribe
   }, [navigation, loadSelectedAddress, loadUserData])
 
-  useEffect(() => {
-    setCurrentTotal(calculateTotal())
-  }, [calculateTotal]) // Recalculate when cart or delivery method changes
 
   const loadUserData = async () => {
     try {
@@ -205,7 +202,6 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
             city: uData.ciudad || 'Loja', // Default city or extracted
             phoneNumber: uData.mobile || uData.phone || '',
             email: uData.email || '',
-            zipCode: uData.codigo_postal || '110101',
             reference: uData.referencia || '',
           }
           setSelectedAddress(billingAddr)
@@ -253,7 +249,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
     }
   }
 
-  const calculateTotal = () => {
+  const calculateTotal = useCallback(() => {
     if (!cartSummary) return '0.00'
 
     const subtotal = cartSummary.subtotal
@@ -267,7 +263,9 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
 
     const total = subtotal - discount + shipping
     return total.toFixed(2)
-  }
+  }, [cartSummary, deliveryMethod])
+
+  const currentTotal = calculateTotal()
 
   const createOrderWithTransfer = async () => {
     try {
@@ -294,7 +292,6 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
       const billingAddressLine =
         userData?.street || selectedAddress?.address || ''
       const billingCity = userData?.ciudad || 'Loja' // Default or from user if available
-      const billingZip = userData?.codigo_postal || '110101'
       const billingReference = userData?.referencia || ''
 
       const billingAddress = {
@@ -303,7 +300,6 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
         address_1: billingAddressLine,
         city: billingCity,
         state: 'LOJA',
-        postcode: billingZip,
         email: billingEmail,
         phone: billingPhone,
         referencia: billingReference,
@@ -319,8 +315,6 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
       const shippingAddressLine =
         selectedAddress?.address || userData?.street || ''
       const shippingCity = selectedAddress?.city || userData?.ciudad || 'Loja'
-      const shippingZip =
-        selectedAddress?.zipCode || userData?.codigo_postal || '110101'
       const shippingReference =
         selectedAddress?.reference || userData?.referencia || ''
 
@@ -332,7 +326,6 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
               address_1: 'Tienda Toners',
               city: 'Loja',
               state: 'LOJA',
-              postcode: '110101',
               email: shippingEmail,
               phone: shippingPhone,
               referencia: '',
@@ -345,7 +338,6 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
               address_1: shippingAddressLine,
               city: shippingCity,
               state: 'LOJA',
-              postcode: shippingZip,
               email: shippingEmail,
               phone: shippingPhone,
               referencia: shippingReference,
@@ -529,7 +521,6 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
       const billingAddressLine =
         userData?.street || selectedAddress?.address || ''
       const billingCity = userData?.ciudad || 'Loja'
-      const billingZip = userData?.codigo_postal || '110101'
       const billingReference = userData?.referencia || ''
 
       const billingAddress = {
@@ -538,7 +529,6 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
         address_1: billingAddressLine,
         city: billingCity,
         state: 'LOJA',
-        postcode: billingZip,
         email: billingEmail,
         phone: billingPhone,
         referencia: billingReference,
@@ -555,8 +545,6 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
       const shippingAddressLine =
         selectedAddress?.address || userData?.street || ''
       const shippingCity = selectedAddress?.city || userData?.ciudad || 'Loja'
-      const shippingZip =
-        selectedAddress?.zipCode || userData?.codigo_postal || '110101'
       const shippingReference =
         selectedAddress?.reference || userData?.referencia || ''
 
@@ -568,7 +556,6 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
               address_1: 'Tienda Toners',
               city: 'Loja',
               state: 'LOJA',
-              postcode: '110101',
               email: shippingEmail,
               phone: shippingPhone,
               referencia: '',
@@ -581,7 +568,6 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
               address_1: shippingAddressLine,
               city: shippingCity,
               state: 'LOJA',
-              postcode: shippingZip,
               email: shippingEmail,
               phone: shippingPhone,
               referencia: shippingReference,
@@ -683,6 +669,15 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
     setTimeout(() => {
       ;(navigation as any).navigate('Home', { screen: 'HomeScreen' })
     }, 100)
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <View style={[commonStyles.commonContainer, { backgroundColor: bgFullStyle }]}>
+        <HeaderContainer value={t('transData.checkout')} />
+        <RequireLoginView title="Completa tu compra" message="Inicia sesión para poder procesar tu pago y envíos." />
+      </View>
+    )
   }
 
   return (

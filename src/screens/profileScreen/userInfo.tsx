@@ -7,9 +7,12 @@ import {
   TextInputs,
   KeyboardAwareContainer,
   CheckBox,
+  DropdownInput,
 } from '@src/commonComponents'
+import { ECUADOR_CITIES } from '@src/utils/ecuadorCities'
 import { useValues } from '@src/context/valuesContext'
 import { tfacturaApiService } from '@src/services/api'
+import { logoutUser } from '@src/services/authService'
 import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
 import appColors from '@src/themes/appColors'
@@ -28,136 +31,7 @@ import {
 } from 'react-native'
 import styles from './style.css'
 
-interface DropdownInputProps {
-  title: string
-  value: string
-  onSelect: (val: string) => void
-  values: string[]
-}
 
-function DropdownInput({ title, value, onSelect, values }: DropdownInputProps) {
-  const {
-    isDark,
-    textColorStyle,
-    linearColorStyle,
-    textRTLStyle,
-    viewRTLStyle,
-  } = useValues()
-  const [isOpen, setIsOpen] = useState(false)
-
-  const colors: any = isDark
-    ? ['#808184', '#2E3036']
-    : [appColors.screenBg, appColors.screenBg]
-
-  return (
-    <View style={[external.mt_10]}>
-      <View style={[external.mb_5]}>
-        <Text
-          style={[
-            commonStyles.titleText19,
-            { color: textColorStyle, textAlign: textRTLStyle },
-          ]}
-        >
-          {title}
-        </Text>
-        <TouchableOpacity
-          activeOpacity={0.9}
-          onPress={() => setIsOpen(!isOpen)}
-        >
-          <LinearGradient
-            start={{ x: 0.0, y: 0.0 }}
-            end={{ x: 1.0, y: 1.0 }}
-            colors={colors}
-            style={{
-              width: '100%',
-              backgroundColor: 'white',
-              marginTop: windowHeight(6),
-              borderRadius: windowHeight(5),
-              ...external.fd_row,
-              ...external.ai_center,
-              ...external.js_space,
-              shadowColor: '#EDF0FF',
-              elevation: 1,
-              borderWidth: windowHeight(1.5),
-              borderColor: isOpen ? appColors.primary : '#EDF0FF',
-              height: windowHeight(40), // Standard height
-            }}
-          >
-            <LinearGradient
-              start={{ x: 0.0, y: 0.0 }}
-              end={{ x: 0.0, y: 1.0 }}
-              colors={linearColorStyle}
-              style={{
-                borderRadius: 6,
-                alignItems: 'center',
-                flexDirection: viewRTLStyle,
-                width: '100%',
-                paddingHorizontal: windowHeight(10),
-                height: '100%',
-                justifyContent: 'space-between',
-              }}
-            >
-              <Text
-                style={{
-                  color: textColorStyle,
-                  flex: 1,
-                  textAlign: textRTLStyle,
-                }}
-              >
-                {value || 'Seleccione'}
-              </Text>
-              <View
-                style={{
-                  transform: [{ rotate: isOpen ? '180deg' : '0deg' }],
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  width: 20,
-                  height: 0,
-                }}
-              >
-                <DownArrow color={textColorStyle} />
-              </View>
-            </LinearGradient>
-          </LinearGradient>
-        </TouchableOpacity>
-        {isOpen && (
-          <View
-            style={{
-              backgroundColor: isDark ? '#2E3036' : '#fff',
-              borderRadius: 5,
-              marginTop: 5,
-              borderWidth: 1,
-              borderColor: '#EDF0FF',
-              elevation: 3,
-              shadowColor: '#000',
-              shadowOffset: { width: 0, height: 2 },
-              shadowOpacity: 0.1,
-              shadowRadius: 2,
-              zIndex: 1000,
-            }}
-          >
-            {values.map((item: string, index) => (
-              <TouchableOpacity
-                key={item}
-                style={{
-                  padding: 15,
-                  borderBottomWidth: index === values.length - 1 ? 0 : 1,
-                  borderBottomColor: isDark ? '#43454A' : '#f0f0f0',
-                }}
-                onPress={() => {
-                  onSelect(item)
-                  setIsOpen(false)
-                }}
-              >
-                <Text style={{ color: textColorStyle }}>{item}</Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        )}
-      </View>
-    </View>
-  )
-}
 
 interface UserInfoScreenProps {
   navigation: {
@@ -184,6 +58,18 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
   const [loading, setLoading] = useState(true)
   const [userInfo, setUserInfo] = useState<any>(null)
 
+  const [deleteModalVisible, setDeleteModalVisible] = useState(false)
+  const [deleteReason, setDeleteReason] = useState('No es de mi utilidad')
+  const [deleting, setDeleting] = useState(false)
+
+  const DELETE_REASONS = [
+    'No es de mi utilidad',
+    'No funciona correctamente en mi dispositivo',
+    'Es compleja y no entiendo su uso',
+    'No necesito la cuenta y quiero borrar mis datos',
+    'Otro',
+  ]
+
   const [modalVisible, setModalVisible] = useState(false)
   const [editData, setEditData] = useState<any>({
     name: '',
@@ -194,7 +80,6 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
     mobile: '',
     street: '',
     ciudad: '',
-    codigo_postal: '',
     referencia: '',
   })
   const [updating, setUpdating] = useState(false)
@@ -237,7 +122,6 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
         mobile: userInfo.mobile || '',
         street: userInfo.street || '',
         ciudad: userInfo.ciudad || '',
-        codigo_postal: userInfo.codigo_postal || '',
         referencia: userInfo.referencia || '',
       })
       setModalVisible(true)
@@ -253,6 +137,33 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
       )
   }
 
+  const handleDeleteAccount = async () => {
+    Alert.alert(
+      '¿Estás seguro?',
+      'Esta acción es irreversible y tu cuenta será eliminada permanentemente. ¿Deseas continuar?',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        { 
+          text: 'Eliminar cuenta', 
+          style: 'destructive',
+          onPress: async () => {
+             try {
+                setDeleting(true)
+                await tfacturaApiService.deleteAccount(deleteReason)
+                Alert.alert('Éxito', 'Tu cuenta ha sido eliminada correctamente.')
+                setDeleteModalVisible(false)
+                await logoutUser()
+             } catch (error: any) {
+                Alert.alert('Error', error.message || 'No se pudo eliminar la cuenta. Intente de nuevo.')
+             } finally {
+                setDeleting(false)
+             }
+          }
+        }
+      ]
+    )
+  }
+
   const handleSave = async () => {
     // 1. Validate fields (no empty or whitespace only)
     if (
@@ -264,7 +175,6 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
       !editData.mobile.trim() ||
       !editData.street.trim() ||
       !editData.ciudad.trim() ||
-      !editData.codigo_postal.trim() ||
       !editData.referencia.trim()
     ) {
       Alert.alert(
@@ -324,7 +234,6 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
           phone: mobileClean || phoneClean,
           address_1: editData.street,
           email: editData.email,
-          postcode: editData.codigo_postal, // Mapeado a código postal
         })
 
         const billingAddr = {
@@ -333,8 +242,7 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
           address: editData.street || '',
           city: editData.ciudad || 'Loja',
           phoneNumber: mobileClean || phoneClean || '',
-          email: editData.email || '',
-          zipCode: editData.codigo_postal || '110101'
+          email: editData.email || ''
         }
         await AsyncStorage.setItem('@toners_selected_address', JSON.stringify(billingAddr))
       } else {
@@ -467,10 +375,8 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
                 {renderInfoRow('Dirección', userInfo.street)}
                 <View style={[external.fd_row, { width: '100%' }]}>
                   {renderInfoRowHalf('Ciudad', userInfo.ciudad)}
-                  {renderInfoRowHalf('Cód. Postal', userInfo.codigo_postal)}
+                  {renderInfoRowHalf('Referencia', userInfo.referencia, true)}
                 </View>
-                <SolidLine />
-                {renderInfoRow('Referencia', userInfo.referencia, true)}
               </LinearGradient>
             </LinearGradient>
 
@@ -506,6 +412,15 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
                 onPress={handleEdit}
               />
             </View>
+
+            <TouchableOpacity 
+              style={[external.mt_20, external.mb_20, external.ai_center]} 
+              onPress={() => setDeleteModalVisible(true)}
+            >
+              <Text style={{ color: '#E02020', fontSize: 13, fontWeight: '500' }}>
+                Eliminar cuenta
+              </Text>
+            </TouchableOpacity>
           </View>
         ) : null}
       </ScrollView>
@@ -618,36 +533,28 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
                 }
                 placeHolder="Dirección"
               />
-              <View style={[external.fd_row, external.js_space]}>
-                <View style={{ width: '48%' }}>
-                  <TextInputs
+              <View style={[external.fd_row, external.js_space, { zIndex: 10 }]}>
+                <View style={{ width: '48%', zIndex: 10 }}>
+                  <DropdownInput
                     title="Ciudad*"
                     value={editData.ciudad}
-                    onChangeText={(t: string) =>
-                      setEditData({ ...editData, ciudad: t })
+                    onSelect={(val) =>
+                      setEditData({ ...editData, ciudad: val })
                     }
-                    placeHolder="Quito"
+                    values={ECUADOR_CITIES}
                   />
                 </View>
                 <View style={{ width: '48%' }}>
                   <TextInputs
-                    title="Cód. Postal*"
-                    value={editData.codigo_postal}
+                    title="Referencia*"
+                    value={editData.referencia}
                     onChangeText={(t: string) =>
-                      setEditData({ ...editData, codigo_postal: t })
+                      setEditData({ ...editData, referencia: t })
                     }
-                    placeHolder="170101"
+                    placeHolder="Junto a farmacia"
                   />
                 </View>
               </View>
-              <TextInputs
-                title="Referencia*"
-                value={editData.referencia}
-                onChangeText={(t: string) =>
-                  setEditData({ ...editData, referencia: t })
-                }
-                placeHolder="Junto a la farmacia"
-              />
 
               <View style={[external.fd_row, external.ai_center, external.mt_10, external.mb_10]}>
                 <CheckBox
@@ -690,6 +597,55 @@ export function UserInfoScreen({ navigation }: UserInfoScreenProps) {
               </View>
             </ScrollView>
           </KeyboardAwareContainer>
+        }
+      />
+
+      <CommonModal
+        isVisible={deleteModalVisible}
+        value={
+          <View>
+            <View style={[external.fd_row, external.ai_center, external.js_space, external.mb_20]}>
+              <Text style={[commonStyles.hederH2, { color: textColorStyle, flex: 1 }]}>
+                Eliminar cuenta
+              </Text>
+              <TouchableOpacity onPress={() => setDeleteModalVisible(false)}>
+                <Cross />
+              </TouchableOpacity>
+            </View>
+            <Text style={[commonStyles.subtitleText, { color: textColorStyle, marginBottom: 15 }]}>
+              Lamentamos verte ir. Por favor, dinos por qué deseas eliminar tu cuenta:
+            </Text>
+            
+            <View style={{ zIndex: 1000 }}>
+              <DropdownInput
+                title="Motivo"
+                value={deleteReason}
+                onSelect={(val) => setDeleteReason(val)}
+                values={DELETE_REASONS}
+              />
+            </View>
+
+            <View style={[external.mt_30, external.fd_row, external.js_space, { zIndex: 1 }]}>
+              <View style={{ width: '45%' }}>
+                <NavigationButton
+                  title="Cancelar"
+                  backgroundColor={appColors.screenBg}
+                  color={textColorStyle}
+                  borderWidth={1}
+                  onPress={() => setDeleteModalVisible(false)}
+                />
+              </View>
+              <View style={{ width: '45%' }}>
+                <NavigationButton
+                  title={deleting ? 'Eliminando...' : 'Eliminar'}
+                  backgroundColor="#E02020"
+                  color="#fff"
+                  onPress={handleDeleteAccount}
+                  disabled={deleting}
+                />
+              </View>
+            </View>
+          </View>
         }
       />
     </View>

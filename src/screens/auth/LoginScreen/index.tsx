@@ -66,7 +66,16 @@ const LoginScreen = () => {
       posthog.capture('user_logged_in')
 
       // Notify user of success
-      Alert.alert('¡Bienvenido!', 'Inicio de sesión correcto.')
+      Alert.alert('¡Bienvenido!', 'Inicio de sesión correcto.', [
+        {
+          text: 'OK',
+          onPress: () => {
+            if (navigation.canGoBack()) {
+              navigation.goBack()
+            }
+          }
+        }
+      ])
     } catch (error: any) {
       console.error('Login process error:', error.message)
 
@@ -164,7 +173,7 @@ const LoginScreen = () => {
           onPress={() => setShowPassword(!showPassword)}
           style={{ position: 'absolute', right: 15, top: 15 }}
         >
-          {showPassword ? <EyesShow /> : <EyesHide />}
+          {showPassword ? <EyesShow color={textColorStyle} /> : <EyesHide color={textColorStyle} />}
         </TouchableOpacity>
       </View>
 
@@ -176,7 +185,6 @@ const LoginScreen = () => {
           style={styles.loader}
         />
       ) : (
-        // Custom styled button using TouchableOpacity
         <TouchableOpacity
           style={styles.button}
           onPress={handleLogin}

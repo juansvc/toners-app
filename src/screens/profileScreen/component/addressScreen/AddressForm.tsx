@@ -4,7 +4,9 @@ import {
   SolidLine,
   TextInputs,
   KeyboardAwareContainer,
+  DropdownInput,
 } from '@src/commonComponents'
+import { ECUADOR_CITIES } from '@src/utils/ecuadorCities'
 import { useValues } from '@src/context/valuesContext'
 import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
@@ -103,44 +105,29 @@ export const AddressForm: React.FC<AddressFormProps> = ({
             setNewAddress({ ...newAddress, title: text })
           }
         />
-        <View style={[external.fd_row, external.ai_center]}>
-          <View style={{ width: '48%' }}>
-            <TextInputs
-              title={'Ciudad*'}
-              placeHolder={'Ciudad'}
+        <View style={[external.fd_row, external.ai_center, external.mb_10, external.js_space, { zIndex: 10 }]}>
+          <View style={{ width: '48%', zIndex: 10 }}>
+            <DropdownInput
+              title="Ciudad*"
               value={newAddress.city}
-              onChangeText={(text: string) => {
-                const clean = text.replace(/[^a-zA-Z\s]/g, '')
-                setNewAddress({ ...newAddress, city: clean })
-              }}
-              maxLength={20}
+              onSelect={(val) => setNewAddress({ ...newAddress, city: val })}
+              values={ECUADOR_CITIES}
             />
           </View>
-          <View style={{ width: '48%', marginLeft: 10 }}>
+          <View style={{ width: '48%' }}>
             <TextInputs
-              title={'Codigo postal*'}
-              placeHolder={'110108'}
-              value={newAddress.zipCode}
+              title={'Teléfono*'}
+              placeHolder={'0999999999'}
+              value={newAddress.phoneNumber}
               onChangeText={(text: string) => {
                 const clean = text.replace(/[^0-9]/g, '')
-                setNewAddress({ ...newAddress, zipCode: clean })
+                setNewAddress({ ...newAddress, phoneNumber: clean })
               }}
-              keyboardType="numeric"
-              maxLength={6}
+              keyboardType="phone-pad"
+              maxLength={10}
             />
           </View>
         </View>
-        <TextInputs
-          title={'Numero de telefono*'}
-          placeHolder={'0999999999'}
-          value={newAddress.phoneNumber}
-          onChangeText={(text: string) => {
-            const clean = text.replace(/[^0-9]/g, '')
-            setNewAddress({ ...newAddress, phoneNumber: clean })
-          }}
-          keyboardType="phone-pad"
-          maxLength={10}
-        />
         <TextInputs
           title={'Email*'}
           placeHolder={'Correo electrónico'}

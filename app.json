@@ -2,19 +2,20 @@
   "expo": {
     "name": "Toners",
     "slug": "toners-app",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/Logo.png",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "splash": {
+      "image": "./assets/Logo.png",
       "resizeMode": "contain",
       "backgroundColor": "#ffffff"
     },
     "ios": {
       "bundleIdentifier": "com.juansvivanco.toners",
       "supportsTablet": true,
-      "buildNumber": "1",
+      "buildNumber": "2",
       "runtimeVersion": {
         "policy": "appVersion"
       },
@@ -27,8 +28,8 @@
         "foregroundImage": "./assets/Logo.png",
         "backgroundColor": "#ffffff"
       },
-      "package": "com.juansvivanco.toners",
-      "versionCode": 1,
+      "package": "com.tonersec.toners",
+      "versionCode": 2,
       "runtimeVersion": "1.0.0",
       "config": {
         "googleMaps": {
