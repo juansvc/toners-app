@@ -7,7 +7,7 @@ module.exports = {
   ...baseConfig.expo,
   extra: {
     ...baseConfig.expo.extra,
-    posthogProjectToken: process.env.POSTHOG_PROJECT_TOKEN,
-    posthogHost: process.env.POSTHOG_HOST,
+    posthogProjectToken: process.env.EXPO_PUBLIC_POSTHOG_PROJECT_TOKEN,
+    posthogHost: process.env.EXPO_PUBLIC_POSTHOG_HOST,
   },
 }

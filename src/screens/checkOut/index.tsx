@@ -202,7 +202,6 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
             city: uData.ciudad || 'Loja', // Default city or extracted
             phoneNumber: uData.mobile || uData.phone || '',
             email: uData.email || '',
-            zipCode: uData.codigo_postal || '110101',
             reference: uData.referencia || '',
           }
           setSelectedAddress(billingAddr)
@@ -293,7 +292,6 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
       const billingAddressLine =
         userData?.street || selectedAddress?.address || ''
       const billingCity = userData?.ciudad || 'Loja' // Default or from user if available
-      const billingZip = userData?.codigo_postal || '110101'
       const billingReference = userData?.referencia || ''
 
       const billingAddress = {
@@ -302,7 +300,6 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
         address_1: billingAddressLine,
         city: billingCity,
         state: 'LOJA',
-        postcode: billingZip,
         email: billingEmail,
         phone: billingPhone,
         referencia: billingReference,
@@ -318,8 +315,6 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
       const shippingAddressLine =
         selectedAddress?.address || userData?.street || ''
       const shippingCity = selectedAddress?.city || userData?.ciudad || 'Loja'
-      const shippingZip =
-        selectedAddress?.zipCode || userData?.codigo_postal || '110101'
       const shippingReference =
         selectedAddress?.reference || userData?.referencia || ''
 
@@ -331,7 +326,6 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
               address_1: 'Tienda Toners',
               city: 'Loja',
               state: 'LOJA',
-              postcode: '110101',
               email: shippingEmail,
               phone: shippingPhone,
               referencia: '',
@@ -344,7 +338,6 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
               address_1: shippingAddressLine,
               city: shippingCity,
               state: 'LOJA',
-              postcode: shippingZip,
               email: shippingEmail,
               phone: shippingPhone,
               referencia: shippingReference,
@@ -528,7 +521,6 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
       const billingAddressLine =
         userData?.street || selectedAddress?.address || ''
       const billingCity = userData?.ciudad || 'Loja'
-      const billingZip = userData?.codigo_postal || '110101'
       const billingReference = userData?.referencia || ''
 
       const billingAddress = {
@@ -537,7 +529,6 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
         address_1: billingAddressLine,
         city: billingCity,
         state: 'LOJA',
-        postcode: billingZip,
         email: billingEmail,
         phone: billingPhone,
         referencia: billingReference,
@@ -554,8 +545,6 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
       const shippingAddressLine =
         selectedAddress?.address || userData?.street || ''
       const shippingCity = selectedAddress?.city || userData?.ciudad || 'Loja'
-      const shippingZip =
-        selectedAddress?.zipCode || userData?.codigo_postal || '110101'
       const shippingReference =
         selectedAddress?.reference || userData?.referencia || ''
 
@@ -567,7 +556,6 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
               address_1: 'Tienda Toners',
               city: 'Loja',
               state: 'LOJA',
-              postcode: '110101',
               email: shippingEmail,
               phone: shippingPhone,
               referencia: '',
@@ -580,7 +568,6 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
               address_1: shippingAddressLine,
               city: shippingCity,
               state: 'LOJA',
-              postcode: shippingZip,
               email: shippingEmail,
               phone: shippingPhone,
               referencia: shippingReference,
