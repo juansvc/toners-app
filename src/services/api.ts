@@ -204,6 +204,20 @@ class TfacturaApiService {
     }
   }
 
+  // Obtener configuración del home (banners y subanners)
+  async getHomeConfig(): Promise<HomeConfigResponse> {
+    try {
+      console.log('🏠 Fetching home config...')
+      const response = await this.axiosInstance.get<HomeConfigResponse>(
+        '/tfactura_api.home_config',
+      )
+      return response.data
+    } catch (error) {
+      console.error('❌ Error fetching home config:', error)
+      throw error instanceof Error ? error : new Error('Failed to fetch home config')
+    }
+  }
+
   // Obtener productos con todos los parámetros soportados por Tfactura
   async getProducts(filters: ProductFilters = {}): Promise<ProductsResponse> {
     try {

@@ -2,7 +2,7 @@ import { useNavigation } from '@react-navigation/native'
 import { SolidLine } from '@src/commonComponents/solidLine'
 import { NewArrivalSkeletonList } from '@src/components/common/ProductSkeleton'
 import { useValues } from '@src/context/valuesContext'
-import { tfacturaApiService } from '@src/services/api'
+import { tfacturaApiService, type HomeBanner } from '@src/services/api'
 import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
 import appColors from '@src/themes/appColors'
@@ -124,6 +124,44 @@ export function ProductSwiper() {
     },
     staleTime: 5 * 60 * 1000,
   })
+
+  // Obtener configuración del home (banners y subanners)
+  const { data: homeConfigResponse } = useQuery({
+    queryKey: ['home-config'],
+    queryFn: () => tfacturaApiService.getHomeConfig(),
+    staleTime: 10 * 60 * 1000,
+  })
+  const homeConfig = homeConfigResponse?.message
+
+  const handleBannerPress = (banner: HomeBanner) => {
+    console.log('🔗 Banner pressed:', banner.title, 'Target:', banner.target, 'Id:', banner.targetId)
+    switch (banner.target) {
+      case 'product':
+        navigation.navigate('ProductDetailOne', {
+          productId: banner.targetId,
+          id: banner.targetId,
+        })
+        break
+      case 'category':
+        navigation.navigate('CategoryDetail', {
+          categoryFilter: banner.targetId,
+          categoryName: banner.title,
+        })
+        break
+      case 'brand':
+        navigation.navigate('CategoryDetail', {
+          brand: banner.targetId,
+          categoryName: `Marca: ${banner.title}`,
+        })
+        break
+      case 'search':
+        navigation.navigate('CategoryDetail', {
+          searchQuery: banner.targetId,
+          searchMode: true,
+        })
+        break
+    }
+  }
 
   // Extraer categorías únicas de los productos (igual que las marcas)
   const _categoriesWithProducts = useMemo(() => {

@@ -16,6 +16,7 @@ import {
   type CreateOrderRequest,
   orderService,
 } from '@src/services/orderService'
+import { useCart } from '@src/services/cartService'
 import { commonStyles } from '@src/style/commonStyle.css'
 import { external } from '@src/style/external.css'
 import appColors from '@src/themes/appColors'
@@ -111,7 +112,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
 
   useEffect(() => {
     loadSelectedAddress()
-  }, [loadSelectedAddress])
+  }, [])
 
   useEffect(() => {
     const unsubscribe = (navigation as any).addListener('focus', () => {
@@ -404,7 +405,7 @@ export function CheckoutScreen({ navigation }: CheckoutScreenProps) {
         Alert.alert(
           '⚠️ Stock Insuficiente',
           'Algunos productos ya no tienen stock disponible o la cantidad en tu carrito excede el stock:\n\n' +
-            validation.errors.join('\n\n'),
+          validation.errors.join('\n\n'),
           [{ text: 'OK', style: 'default' }],
         )
         setLoading(false)
